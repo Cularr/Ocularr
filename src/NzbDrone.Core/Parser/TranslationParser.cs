@@ -21,6 +21,28 @@ public static class TranslationParser
         return title.IsNullOrWhiteSpace() ? title : TranslationMarkerRegex.Replace(title, string.Empty);
     }
 
+    public static string RemoveTranslationWords(string text)
+    {
+        return text.IsNullOrWhiteSpace() ? text : FanTranslationRegex.Replace(MachineTranslationRegex.Replace(text, string.Empty), string.Empty);
+    }
+
+    public static bool HasTranslationMarker(string title, TranslationType translationType)
+    {
+        if (title.IsNullOrWhiteSpace())
+        {
+            return false;
+        }
+
+        title = title.Replace('_', ' ');
+
+        return translationType switch
+        {
+            TranslationType.Machine => MachineTranslationRegex.IsMatch(title),
+            TranslationType.Fan => FanTranslationRegex.IsMatch(title),
+            _ => false
+        };
+    }
+
     public static TranslationType ParseTranslationType(string title)
     {
         if (title.IsNullOrWhiteSpace())

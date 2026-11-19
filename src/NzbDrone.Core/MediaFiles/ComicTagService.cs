@@ -168,6 +168,8 @@ namespace NzbDrone.Core.MediaFiles
             var archiveState = ReadArchiveState(path);
             var existing = archiveState.ComicInfo ?? new ComicInfoModel();
             var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags, HasEnded(workFile));
+            var markers = ComicMarkers.ForFile(workFile);
+            targetTags.ScanInformation = markers.AddTo(targetTags.ScanInformation);
             var diff = ComicInfoDiff.Diff(existing, targetTags);
             var format = _configService.WriteComicTagsFormat;
             var writeComicInfo = format == WriteComicTagsFormat.ExistingOnly
@@ -177,7 +179,7 @@ namespace NzbDrone.Core.MediaFiles
                 ? archiveState.HasMetronInfo
                 : format is WriteComicTagsFormat.MetronInfo or WriteComicTagsFormat.Both;
             var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
-            var targetMetronInfo = writeMetronInfo ? BuildChangedMetronInfo(path, targetTags, series, scrub, archiveState.MetronInfo, force) : null;
+            var targetMetronInfo = writeMetronInfo ? BuildChangedMetronInfo(path, targetTags, series, markers, scrub, archiveState.MetronInfo, force) : null;
 
             writeComicInfo &= force || diff.Any();
             writeMetronInfo = targetMetronInfo != null;
@@ -270,6 +272,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 var existing = ReadExistingComicInfo(path) ?? new ComicInfoModel();
                 var targetTags = _configService.ScrubComicTags ? newTags : MergeComicInfo(existing, newTags, HasEnded(file));
+                targetTags.ScanInformation = ComicMarkers.ForFile(file).AddTo(targetTags.ScanInformation);
                 var diff = ComicInfoDiff.Diff(existing, targetTags);
 
                 if (diff.Any())
@@ -433,7 +436,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, Series series, bool scrub, MetronInfoModel existingMetronInfo, bool force)
+        private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, Series series, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force)
         {
             try
             {
@@ -444,6 +447,11 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     MergeMetronInfo(existingMetronInfo, target);
                     target = existingMetronInfo;
+                }
+
+                if (target != null)
+                {
+                    target.Notes = markers.AddTo(target.Notes);
                 }
 
                 return target != null && (force || _metronInfoXmlWriter.Write(target) != existingXml) ? target : null;

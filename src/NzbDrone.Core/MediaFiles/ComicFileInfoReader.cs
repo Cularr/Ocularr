@@ -8,6 +8,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using UglyToad.PdfPig;
 using VersOne.Epub;
@@ -150,7 +151,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
-            model.TranslationType = TranslationParser.ParseTranslationType(model.ScanInformation);
+            model.TranslationType = ReadTranslationType(metadata, model.ScanInformation);
             model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
             model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
 
@@ -181,7 +182,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
-            model.TranslationType = TranslationParser.ParseTranslationType(model.ScanInformation);
+            model.TranslationType = ReadTranslationType(metadata, model.ScanInformation);
             model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
             model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
 
@@ -497,6 +498,13 @@ namespace NzbDrone.Core.MediaFiles
             ProcessSamples(samples, model);
         }
 
+        private static TranslationType ReadTranslationType(ComicMetadata metadata, string scanInformation)
+        {
+            var translationType = TranslationParser.ParseTranslationType(scanInformation);
+
+            return translationType != TranslationType.Unknown ? translationType : TranslationParser.ParseTranslationType(metadata.MetronInfo?.Notes);
+        }
+
         private static bool IsCoverToCover(ComicMetadata metadata, string scanInformation)
         {
             return metadata.ComicInfo?.Pages?.Any(p => p.Type == ComicPageType.Advertisement) == true ||
@@ -636,7 +644,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            return !string.IsNullOrWhiteSpace(scanInfo) ? QualitySource.Scan : QualitySource.Unknown;
+            return ComicMarkers.RemoveFrom(scanInfo).Any(char.IsLetterOrDigit) ? QualitySource.Scan : QualitySource.Unknown;
         }
 
         internal string GetContainerFormat(string filename)
