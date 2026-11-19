@@ -4,6 +4,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -41,6 +42,38 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
 
             Subject.GetComicInfo(ArchivePath).TranslationType.Should().Be(expected);
+        }
+
+        [TestCase("(MTL) (Upscaled) (c2c)", QualitySource.Unknown)]
+        [TestCase("TCB Scans (Fan TL)", QualitySource.Scan)]
+        [TestCase("[Upscaled]", QualitySource.Unknown)]
+        [TestCase("Fan Translation", QualitySource.Unknown)]
+        [TestCase("C2C", QualitySource.Unknown)]
+        [TestCase("Upscaled c2c", QualitySource.Unknown)]
+        [TestCase("TCB Scans [Upscaled]", QualitySource.Scan)]
+        [TestCase("MTL Scans", QualitySource.Scan)]
+        [TestCase("(TCB Scans, Upscaled)", QualitySource.Scan)]
+        [TestCase("[TCB Scans c2c]", QualitySource.Scan)]
+        [TestCase("(Upscaled, c2c)", QualitySource.Unknown)]
+        [TestCase("[MTL_Upscaled]", QualitySource.Unknown)]
+        [TestCase("[Fan_TL_c2c]", QualitySource.Unknown)]
+        public void should_not_take_written_markers_as_scan_source(string scanInformation, QualitySource expected)
+        {
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ExtractMetadata(ArchivePath))
+                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
+
+            Subject.GetComicInfo(ArchivePath).QualitySource.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_read_translation_type_from_metron_info_notes()
+        {
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ExtractMetadata(ArchivePath))
+                .Returns(new ComicMetadata { MetronInfo = new MetronInfoModel { Notes = "(MTL)" } });
+
+            Subject.GetComicInfo(ArchivePath).TranslationType.Should().Be(TranslationType.Machine);
         }
 
         [Test]

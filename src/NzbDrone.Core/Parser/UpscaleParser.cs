@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Parser;
 
 public static class UpscaleParser
 {
-    private static readonly ReleaseMarker Marker = new("upscaled?|waifu2x", p => p.Upscaled);
+    internal static readonly ReleaseMarker Marker = new("upscaled?|waifu2x", p => p.Upscaled);
 
     private static readonly Regex UpscaledPageRegex = new(@"waifu2x|\(noise_scale\)|\(scale\)\(x\d",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);

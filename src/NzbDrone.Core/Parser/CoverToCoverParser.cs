@@ -4,7 +4,7 @@ namespace NzbDrone.Core.Parser;
 
 public static class CoverToCoverParser
 {
-    private static readonly ReleaseMarker Marker = new("c2c|ctc", p => p.CoverToCover);
+    internal static readonly ReleaseMarker Marker = new("c2c|ctc", p => p.CoverToCover);
 
     public static bool IsCoverToCover(string title)
     {

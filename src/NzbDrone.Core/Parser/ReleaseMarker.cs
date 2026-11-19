@@ -11,6 +11,7 @@ public sealed class ReleaseMarker
 {
     private readonly Regex _markerRegex;
     private readonly Regex _removeRegex;
+    private readonly Regex _wordRegex;
     private readonly Func<ParsedWorkInfo, bool> _parsedMarker;
 
     public ReleaseMarker(string pattern, Func<ParsedWorkInfo, bool> parsedMarker)
@@ -18,6 +19,7 @@ public sealed class ReleaseMarker
         _markerRegex = new Regex($@"\b(?:{pattern})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         _removeRegex = new Regex($@"[ ._-]*[(\[][^)\]]*?(?<![a-z0-9])(?:{pattern})(?![a-z0-9])[^)\]]*[)\]]|[ ._-]+(?<![a-z0-9])(?:{pattern})(?![a-z0-9])[ ._-]*$",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        _wordRegex = new Regex($@"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         _parsedMarker = parsedMarker;
     }
 
@@ -50,6 +52,11 @@ public sealed class ReleaseMarker
     public string Remove(string title)
     {
         return title.IsNullOrWhiteSpace() ? title : _removeRegex.Replace(title, string.Empty);
+    }
+
+    public string RemoveWords(string text)
+    {
+        return text.IsNullOrWhiteSpace() ? text : _wordRegex.Replace(text, string.Empty);
     }
 
     private bool IsParsed(ParsedWorkInfo parsedWorkInfo)
