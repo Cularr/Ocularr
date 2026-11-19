@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             ImageHeight = workFile.MediaInfo.ImageHeight;
             ImageWidth = workFile.MediaInfo.ImageWidth;
             ColorProfile = ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo);
+            Translation = ComicInfoFormatter.FormatTranslation(workFile.MediaInfo);
             Language = workFile.MediaInfo.LanguageISO;
             Publisher = workFile.MediaInfo.Publisher;
             Writers = SplitCreators(workFile.MediaInfo.Writers);
@@ -40,6 +41,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         public int ImageHeight { get; set; }
         public int ImageWidth { get; set; }
         public string ColorProfile { get; set; }
+        public string Translation { get; set; }
         public string Language { get; set; }
         public string Publisher { get; set; }
         public List<string> Writers { get; set; }

@@ -14,6 +14,7 @@ namespace Ocularr.Api.V1.WorkFiles
         public int ImageHeight { get; set; }
         public string? Resolution { get; set; }
         public string? ColorProfile { get; set; }
+        public string? Translation { get; set; }
 
         public string? QualitySource { get; set; }
         public string? Title { get; set; }
@@ -56,6 +57,7 @@ namespace Ocularr.Api.V1.WorkFiles
                 ImageHeight = model.ImageHeight,
                 Resolution = ComicInfoFormatter.FormatResolution(model),
                 ColorProfile = ComicInfoFormatter.FormatColorProfile(model),
+                Translation = ComicInfoFormatter.FormatTranslation(model),
 
                 // Quality and metadata
                 QualitySource = model.QualitySource.ToString(),

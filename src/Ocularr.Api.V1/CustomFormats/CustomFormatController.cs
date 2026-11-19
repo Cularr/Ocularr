@@ -178,6 +178,18 @@ public class CustomFormatController : RestController<CustomFormatResource>
             Value = (int)ComicColor.Color
         };
 
+        yield return new TranslationSpecification
+        {
+            Name = "Fan Translation",
+            Value = (int)ComicTranslation.Fan
+        };
+
+        yield return new TranslationSpecification
+        {
+            Name = "Machine Translation",
+            Value = (int)ComicTranslation.Machine
+        };
+
         yield return new SeriesReleaseGroupSpecification
         {
             Name = "Same Release Group"

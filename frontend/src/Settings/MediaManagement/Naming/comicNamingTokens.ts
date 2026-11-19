@@ -29,6 +29,7 @@ export const comicInfoTokens = [
   { token: '{ComicInfo Container}', example: 'CBZ' },
   { token: '{ComicInfo ImageFormat}', example: 'JPEG' },
   { token: '{ComicInfo ColorProfile}', example: 'Color' },
+  { token: '{ComicInfo Translation}', example: 'Fan TL' },
   { token: '{ComicInfo Resolution}', example: '1920 x 2560' },
   { token: '{ComicInfo PageCount}', example: '24' },
   { token: '{ComicInfo ReadingDirection}', example: 'Left to Right' },

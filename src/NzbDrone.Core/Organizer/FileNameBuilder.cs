@@ -827,6 +827,7 @@ namespace NzbDrone.Core.Organizer
                 tokenHandlers["{ComicInfo Container}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo ImageFormat}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo ColorProfile}"] = m => "Unknown";
+                tokenHandlers["{ComicInfo Translation}"] = m => string.Empty;
                 tokenHandlers["{ComicInfo Resolution}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo PageCount}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo ReadingDirection}"] = m => "Unknown";
@@ -842,6 +843,7 @@ namespace NzbDrone.Core.Organizer
             var containerFormat = ComicInfoFormatter.FormatContainerFormat(workFile.MediaInfo);
             var imageFormat = ComicInfoFormatter.FormatImageFormat(workFile.MediaInfo);
             var colorProfile = ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo);
+            var translation = ComicInfoFormatter.FormatTranslationToken(workFile.MediaInfo);
             var resolution = ComicInfoFormatter.FormatResolution(workFile.MediaInfo);
             var readingDirection = ComicInfoFormatter.FormatReadingDirection(workFile.MediaInfo);
             var pageCount = workFile.MediaInfo.PageCount.ToString();
@@ -850,6 +852,7 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{ComicInfo Container}"] = m => containerFormat;
             tokenHandlers["{ComicInfo ImageFormat}"] = m => imageFormat;
             tokenHandlers["{ComicInfo ColorProfile}"] = m => colorProfile;
+            tokenHandlers["{ComicInfo Translation}"] = m => translation;
             tokenHandlers["{ComicInfo Resolution}"] = m => resolution;
             tokenHandlers["{ComicInfo PageCount}"] = m => pageCount;
             tokenHandlers["{ComicInfo ReadingDirection}"] = m => readingDirection;

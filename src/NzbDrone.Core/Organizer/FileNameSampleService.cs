@@ -142,6 +142,7 @@ namespace NzbDrone.Core.Organizer
                 LanguageISO = "ja",
                 Publisher = "Japanese Publisher",
                 Writers = "Manga Author",
+                TranslationType = TranslationType.Fan,
                 IsRightToLeft = true
             };
 

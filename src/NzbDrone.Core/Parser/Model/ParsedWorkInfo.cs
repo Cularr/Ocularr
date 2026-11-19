@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Parser.Model
         public bool IsVolumeTitle { get; set; }
         public bool CollectedEdition { get; set; }
         public bool ColoredEdition { get; set; }
+        public TranslationType TranslationType { get; set; }
         public bool IsSplitChapter { get; set; }
         public bool IsDecimalSplit { get; set; }
         public int? SplitPartNumber => IsSplitChapter ? SplitPart : null;

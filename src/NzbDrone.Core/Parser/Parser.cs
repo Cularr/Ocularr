@@ -596,6 +596,7 @@ namespace NzbDrone.Core.Parser
 
                                 result.CollectedEdition = CollectedEditionRegex().IsMatch(releaseTitle);
                                 result.ColoredEdition = IsColoredEdition(releaseTitle);
+                                result.TranslationType = TranslationParser.ParseTranslationType(releaseTitle);
                                 result.Languages = LanguageParser.ParseReleaseLanguages(result.ReleaseTokens, title);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
@@ -683,6 +684,7 @@ namespace NzbDrone.Core.Parser
             // from scene mappings.
             var seriesTitle = AnimeVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
             seriesTitle = ColoredEditionRegex().Replace(seriesTitle, " ");
+            seriesTitle = TranslationParser.RemoveTranslationMarkers(seriesTitle);
             seriesTitle = DuplicateSpacesRegex().Replace(seriesTitle, " ");
             seriesTitle = seriesTitle.Trim();
 
@@ -706,6 +708,7 @@ namespace NzbDrone.Core.Parser
                 FullVolume = true,
                 IsVolumeTitle = true,
                 ColoredEdition = IsColoredEdition(releaseTitle),
+                TranslationType = TranslationParser.ParseTranslationType(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
                 Quality = QualityParser.ParseQuality(title),
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle)
@@ -830,6 +833,7 @@ namespace NzbDrone.Core.Parser
             var seriesName = title.Replace('.', ' ').Replace('_', ' ');
             seriesName = CollectedEditionRegex().Replace(seriesName, "");
             seriesName = ColoredEditionRegex().Replace(seriesName, "");
+            seriesName = TranslationParser.RemoveTranslationMarkers(seriesName);
             seriesName = CompiledChapterRangeRegex().Replace(seriesName, "");
             seriesName = RequestInfoRegex().Replace(seriesName, "").Trim(' ');
 

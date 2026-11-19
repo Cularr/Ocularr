@@ -7,6 +7,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Qualities;
 using UglyToad.PdfPig;
 using VersOne.Epub;
@@ -148,6 +149,9 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Debug("Populated comic info from ComicInfo.xml: {0}", filename);
             }
 
+            model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
+            model.TranslationType = TranslationParser.ParseTranslationType(model.ScanInformation);
+
             SampleArchiveImages(filename, model, metadata.ComicInfo?.Pages);
 
             return model;
@@ -173,6 +177,9 @@ namespace NzbDrone.Core.MediaFiles
                 PopulateFromComicInfo(model, metadata.ComicInfo);
                 _logger.Debug("Populated comic info from ComicInfo.xml in folder: {0}", folderPath);
             }
+
+            model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
+            model.TranslationType = TranslationParser.ParseTranslationType(model.ScanInformation);
 
             var imageFiles = _diskProvider.GetFiles(folderPath, true)
                 .Where(ComicFolder.IsPage)

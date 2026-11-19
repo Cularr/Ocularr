@@ -175,6 +175,8 @@ namespace NzbDrone.Core.MediaFiles
                     ComicInfoFormatter.FormatImageFormat(localWork.MediaInfo));
                 environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ColorProfile",
                     ComicInfoFormatter.FormatColorSpace(localWork.MediaInfo));
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Translation",
+                    ComicInfoFormatter.FormatTranslation(localWork.MediaInfo));
                 environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageHeight",
                     localWork.MediaInfo.ImageHeight.ToString());
                 environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageWidth",
