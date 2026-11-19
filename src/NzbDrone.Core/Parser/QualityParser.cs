@@ -15,6 +15,28 @@ namespace NzbDrone.Core.Parser
     {
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(QualityParser));
 
+        public static string ParsePublisher(string name)
+        {
+            foreach (Match tag in BracketTagRegex().Matches(name))
+            {
+                var tagMatch = PublisherRegex().Match(tag.Groups["tag"].Value);
+
+                if (tagMatch.Success && tagMatch.Index == 0)
+                {
+                    return SeparatorRegex().Replace(tagMatch.Groups["publisher"].Value, " ");
+                }
+            }
+
+            var prefixMatch = PublisherRegex().Match(name);
+
+            if (prefixMatch.Success && prefixMatch.Index == 0 && name.Substring(prefixMatch.Length).TrimStart('.', '_', ' ').StartsWith('-'))
+            {
+                return SeparatorRegex().Replace(prefixMatch.Groups["publisher"].Value, " ");
+            }
+
+            return null;
+        }
+
         public static QualityModel ParseQuality(string name)
         {
             Logger.Debug("Trying to parse quality for '{0}'", name);
@@ -401,6 +423,12 @@ namespace NzbDrone.Core.Parser
         // Publisher indicators (help identify Digital releases)
         [GeneratedRegex(@"\b(?<publisher>Viz|Kodansha|Crunchyroll|ComiXology|Kindle|BookWalker|Seven[\s._-]Seas|Yen[\s._-]Press|Square[\s._-]Enix|Dark[\s._-]Horse|Image[\s._-]Comics|Marvel|DC[\s._-]Comics|Fantagraphics|TOKYOPOP|Denpa)\b", RegexOptions.IgnoreCase)]
         private static partial Regex PublisherRegex();
+
+        [GeneratedRegex(@"[\s._-]+")]
+        private static partial Regex SeparatorRegex();
+
+        [GeneratedRegex(@"[(\[](?<tag>[^()\[\]]+)[)\]]")]
+        private static partial Regex BracketTagRegex();
 
         // Scene group quality indicators
         // Known groups and their typical quality levels

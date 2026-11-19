@@ -25,6 +25,8 @@ namespace Ocularr.Api.V1.WorkFiles
         public string? ScanInformation { get; set; }
         public bool IsRightToLeft { get; set; }
         public bool IsWebtoon { get; set; }
+        public bool IsUpscaled { get; set; }
+        public bool IsCoverToCover { get; set; }
         public string? ReadingDirection { get; set; }
 
         public string? Writers { get; set; }
@@ -69,6 +71,8 @@ namespace Ocularr.Api.V1.WorkFiles
                 ScanInformation = model.ScanInformation,
                 IsRightToLeft = model.IsRightToLeft,
                 IsWebtoon = model.IsWebtoon,
+                IsUpscaled = model.IsUpscaled,
+                IsCoverToCover = model.IsCoverToCover,
                 ReadingDirection = ComicInfoFormatter.FormatReadingDirection(model),
 
                 // Creators

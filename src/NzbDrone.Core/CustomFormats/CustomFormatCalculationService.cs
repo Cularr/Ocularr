@@ -79,7 +79,10 @@ namespace NzbDrone.Core.CustomFormats
                 Languages = blocklist.Languages,
                 ReleaseGroup = parsed?.ReleaseGroup,
                 ColoredEdition = Parser.Parser.IsColoredEdition(blocklist.SourceTitle),
-                TranslationType = Parser.TranslationParser.ParseTranslationType(blocklist.SourceTitle)
+                TranslationType = Parser.TranslationParser.ParseTranslationType(blocklist.SourceTitle),
+                Upscaled = Parser.UpscaleParser.IsUpscaled(blocklist.SourceTitle),
+                Webtoon = Parser.WebtoonParser.IsWebtoon(blocklist.SourceTitle),
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(blocklist.SourceTitle)
             };
 
             var input = new CustomFormatInput
@@ -111,7 +114,10 @@ namespace NzbDrone.Core.CustomFormats
                 Languages = history.Languages,
                 ReleaseGroup = parsed?.ReleaseGroup,
                 ColoredEdition = Parser.Parser.IsColoredEdition(history.SourceTitle),
-                TranslationType = Parser.TranslationParser.ParseTranslationType(history.SourceTitle)
+                TranslationType = Parser.TranslationParser.ParseTranslationType(history.SourceTitle),
+                Upscaled = Parser.UpscaleParser.IsUpscaled(history.SourceTitle),
+                Webtoon = Parser.WebtoonParser.IsWebtoon(history.SourceTitle),
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(history.SourceTitle)
             };
 
             var input = new CustomFormatInput
@@ -139,7 +145,10 @@ namespace NzbDrone.Core.CustomFormats
                 Languages = localWork.Languages,
                 ReleaseGroup = localWork.ReleaseGroup,
                 ColoredEdition = Parser.Parser.IsColoredEdition(releaseTitle),
-                TranslationType = Parser.TranslationParser.ParseTranslationType(releaseTitle)
+                TranslationType = Parser.TranslationParser.ParseTranslationType(releaseTitle),
+                Upscaled = Parser.UpscaleParser.IsUpscaled(releaseTitle) || Parser.UpscaleParser.HasUpscaleMarker(localWork),
+                Webtoon = Parser.WebtoonParser.IsWebtoon(releaseTitle) || Parser.WebtoonParser.HasWebtoonMarker(localWork),
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(releaseTitle) || Parser.CoverToCoverParser.HasCoverToCoverMarker(localWork)
             };
 
             var input = new CustomFormatInput
@@ -152,7 +161,10 @@ namespace NzbDrone.Core.CustomFormats
                 ReleaseType = localWork.ReleaseType,
                 Filename = fileName,
                 ColorProfile = localWork.MediaInfo?.ColorProfile ?? ComicColorProfile.Unknown,
-                TranslationType = localWork.MediaInfo?.TranslationType ?? TranslationType.Unknown
+                TranslationType = localWork.MediaInfo?.TranslationType ?? TranslationType.Unknown,
+                IsUpscaled = localWork.MediaInfo?.IsUpscaled ?? false,
+                IsWebtoon = GetMeasuredWebtoon(localWork.MediaInfo),
+                IsCoverToCover = localWork.MediaInfo?.IsCoverToCover ?? false
             };
 
             return ParseCustomFormat(input);
@@ -219,7 +231,10 @@ namespace NzbDrone.Core.CustomFormats
                 Languages = workFile.Languages,
                 ReleaseGroup = workFile.ReleaseGroup,
                 ColoredEdition = Parser.Parser.IsColoredEdition(releaseTitle),
-                TranslationType = Parser.TranslationParser.ParseTranslationType(releaseTitle)
+                TranslationType = Parser.TranslationParser.ParseTranslationType(releaseTitle),
+                Upscaled = Parser.UpscaleParser.IsUpscaled(releaseTitle) || Parser.UpscaleParser.IsUpscaled(workFile.OriginalFilePath),
+                Webtoon = Parser.WebtoonParser.IsWebtoon(releaseTitle) || Parser.WebtoonParser.IsWebtoon(workFile.OriginalFilePath),
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(releaseTitle) || Parser.CoverToCoverParser.IsCoverToCover(workFile.OriginalFilePath)
             };
 
             var input = new CustomFormatInput
@@ -232,10 +247,18 @@ namespace NzbDrone.Core.CustomFormats
                 ReleaseType = workFile.ReleaseType,
                 Filename = Path.GetFileName(workFile.RelativePath),
                 ColorProfile = workFile.MediaInfo?.ColorProfile ?? ComicColorProfile.Unknown,
-                TranslationType = workFile.MediaInfo?.TranslationType ?? TranslationType.Unknown
+                TranslationType = workFile.MediaInfo?.TranslationType ?? TranslationType.Unknown,
+                IsUpscaled = workFile.MediaInfo?.IsUpscaled ?? false,
+                IsWebtoon = GetMeasuredWebtoon(workFile.MediaInfo),
+                IsCoverToCover = workFile.MediaInfo?.IsCoverToCover ?? false
             };
 
             return ParseCustomFormat(input, allCustomFormats);
+        }
+
+        private static bool? GetMeasuredWebtoon(ComicMediaInfoModel mediaInfo)
+        {
+            return mediaInfo is { ImageWidth: > 0, ImageHeight: > 0 } ? mediaInfo.IsWebtoon : null;
         }
     }
 }

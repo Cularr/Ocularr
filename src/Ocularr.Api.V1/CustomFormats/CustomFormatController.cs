@@ -190,6 +190,21 @@ public class CustomFormatController : RestController<CustomFormatResource>
             Value = (int)ComicTranslation.Machine
         };
 
+        yield return new UpscaleSpecification
+        {
+            Name = "Upscaled"
+        };
+
+        yield return new WebtoonSpecification
+        {
+            Name = "Webtoon"
+        };
+
+        yield return new CoverToCoverSpecification
+        {
+            Name = "C2C"
+        };
+
         yield return new SeriesReleaseGroupSpecification
         {
             Name = "Same Release Group"

@@ -828,6 +828,9 @@ namespace NzbDrone.Core.Organizer
                 tokenHandlers["{ComicInfo ImageFormat}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo ColorProfile}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo Translation}"] = m => string.Empty;
+                tokenHandlers["{ComicInfo Upscaled}"] = m => string.Empty;
+                tokenHandlers["{ComicInfo Webtoon}"] = m => string.Empty;
+                tokenHandlers["{ComicInfo C2C}"] = m => string.Empty;
                 tokenHandlers["{ComicInfo Resolution}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo PageCount}"] = m => "Unknown";
                 tokenHandlers["{ComicInfo ReadingDirection}"] = m => "Unknown";
@@ -844,6 +847,9 @@ namespace NzbDrone.Core.Organizer
             var imageFormat = ComicInfoFormatter.FormatImageFormat(workFile.MediaInfo);
             var colorProfile = ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo);
             var translation = ComicInfoFormatter.FormatTranslationToken(workFile.MediaInfo);
+            var upscaled = ComicInfoFormatter.FormatUpscaledToken(workFile.MediaInfo);
+            var webtoon = ComicInfoFormatter.FormatWebtoonToken(workFile.MediaInfo);
+            var coverToCover = ComicInfoFormatter.FormatCoverToCoverToken(workFile.MediaInfo);
             var resolution = ComicInfoFormatter.FormatResolution(workFile.MediaInfo);
             var readingDirection = ComicInfoFormatter.FormatReadingDirection(workFile.MediaInfo);
             var pageCount = workFile.MediaInfo.PageCount.ToString();
@@ -853,6 +859,9 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{ComicInfo ImageFormat}"] = m => imageFormat;
             tokenHandlers["{ComicInfo ColorProfile}"] = m => colorProfile;
             tokenHandlers["{ComicInfo Translation}"] = m => translation;
+            tokenHandlers["{ComicInfo Upscaled}"] = m => upscaled;
+            tokenHandlers["{ComicInfo Webtoon}"] = m => webtoon;
+            tokenHandlers["{ComicInfo C2C}"] = m => coverToCover;
             tokenHandlers["{ComicInfo Resolution}"] = m => resolution;
             tokenHandlers["{ComicInfo PageCount}"] = m => pageCount;
             tokenHandlers["{ComicInfo ReadingDirection}"] = m => readingDirection;

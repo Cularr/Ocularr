@@ -29,6 +29,9 @@ namespace NzbDrone.Core.Notifications.Webhook
             CoverArtists = SplitCreators(workFile.MediaInfo.CoverArtists);
             Translators = SplitCreators(workFile.MediaInfo.Translators);
             IsRightToLeft = workFile.MediaInfo.IsRightToLeft;
+            IsUpscaled = workFile.MediaInfo.IsUpscaled;
+            IsWebtoon = workFile.MediaInfo.IsWebtoon;
+            IsCoverToCover = workFile.MediaInfo.IsCoverToCover;
             ContentRating = workFile.MediaInfo.ContentRating;
             StoryArc = workFile.MediaInfo.StoryArc;
             ScanInformation = workFile.MediaInfo.ScanInformation;
@@ -52,6 +55,9 @@ namespace NzbDrone.Core.Notifications.Webhook
         public List<string> CoverArtists { get; set; }
         public List<string> Translators { get; set; }
         public bool IsRightToLeft { get; set; }
+        public bool IsUpscaled { get; set; }
+        public bool IsWebtoon { get; set; }
+        public bool IsCoverToCover { get; set; }
         public string ContentRating { get; set; }
         public string StoryArc { get; set; }
         public string ScanInformation { get; set; }

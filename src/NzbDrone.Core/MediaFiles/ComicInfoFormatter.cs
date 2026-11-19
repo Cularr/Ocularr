@@ -131,6 +131,21 @@ namespace NzbDrone.Core.MediaFiles
             };
         }
 
+        public static string FormatCoverToCoverToken(ComicMediaInfoModel info)
+        {
+            return info?.IsCoverToCover == true ? "c2c" : string.Empty;
+        }
+
+        public static string FormatWebtoonToken(ComicMediaInfoModel info)
+        {
+            return info?.IsWebtoon == true ? "Webtoon" : string.Empty;
+        }
+
+        public static string FormatUpscaledToken(ComicMediaInfoModel info)
+        {
+            return info?.IsUpscaled == true ? "Upscaled" : string.Empty;
+        }
+
         public static string FormatTranslationToken(ComicMediaInfoModel info)
         {
             return info?.TranslationType switch

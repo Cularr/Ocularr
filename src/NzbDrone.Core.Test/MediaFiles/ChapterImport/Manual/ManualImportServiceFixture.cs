@@ -78,6 +78,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             return Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01 (Digital) (1r0n).cbz".AsOsAgnostic(), null, _series.Id, selectChapter ? null : 1, selectChapter ? new List<int> { 10 } : new List<int>(), releaseGroup, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown).ReleaseGroup;
         }
 
+        [TestCase(1, 1, false)]
+        [TestCase(1, null, true)]
+        [TestCase(2, null, false)]
+        public void should_remap_parsed_quality_of_upscaled_file(int seriesId, int? volumeNumber, bool selectChapter)
+        {
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            var path = @"C:\Test\Downloads\Unknown Alias v01 Digital HQ Upscaled.cbz".AsOsAgnostic();
+            var item = Subject.ReprocessItem(path, null, seriesId, volumeNumber, selectChapter ? new List<int> { 10 } : new List<int>(), null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown);
+
+            item.Quality.Quality.Should().Be(Quality.WebRipHQ);
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void should_keep_cleared_release_group_when_reprocessing(bool selectChapter)

@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Linq;
+using FizzWare.NBuilder;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Parser;
+using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+
+namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
+{
+    [TestFixture]
+    public class WebtoonTokenFixture : CoreTest<FileNameBuilder>
+    {
+        private Series _series;
+        private Work _chapter;
+        private WorkFile _workFile;
+
+        [SetUp]
+        public void Setup()
+        {
+            _series = Builder<Series>.CreateNew().With(s => s.Title = "Choujin X").Build();
+            _chapter = Builder<Work>.CreateNew().With(e => e.Title = "City").With(e => e.VolumeNumber = 7).With(e => e.Number = 59).With(e => e.NumberLabel = null).Build();
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.WebRipHQ), ReleaseGroup = "OcularrTest" };
+
+            var namingConfig = NamingConfig.Default;
+            namingConfig.RenameChapters = true;
+            namingConfig.HierarchicalChapterFormat = "{Series Title} {ComicInfo Webtoon }C{chapter:00}";
+
+            Mocker.GetMock<INamingConfigService>().Setup(c => c.GetConfig()).Returns(namingConfig);
+
+            Mocker.GetMock<IQualityDefinitionService>()
+                  .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
+                  .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
+
+            Mocker.GetMock<ICustomFormatService>().Setup(v => v.All()).Returns(new List<CustomFormat>());
+        }
+
+        private string Name()
+        {
+            return Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile);
+        }
+
+        [TestCase(true, "Choujin X Webtoon C59")]
+        [TestCase(false, "Choujin X C59")]
+        public void should_name_webtoon(bool webtoon, string expected)
+        {
+            _workFile.MediaInfo = new ComicMediaInfoModel { IsWebtoon = webtoon };
+
+            Name().Should().Be(expected);
+        }
+
+        [Test]
+        public void should_be_empty_without_media_info()
+        {
+            Name().Should().Be("Choujin X C59");
+        }
+
+        [Test]
+        public void should_parse_named_webtoon_back()
+        {
+            _workFile.MediaInfo = new ComicMediaInfoModel { IsWebtoon = true };
+
+            WebtoonParser.IsWebtoon(Name()).Should().BeTrue();
+        }
+    }
+}

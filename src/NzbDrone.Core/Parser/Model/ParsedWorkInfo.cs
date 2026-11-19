@@ -28,12 +28,16 @@ namespace NzbDrone.Core.Parser.Model
         public bool CollectedEdition { get; set; }
         public bool ColoredEdition { get; set; }
         public TranslationType TranslationType { get; set; }
+        public bool Upscaled { get; set; }
+        public bool Webtoon { get; set; }
+        public bool CoverToCover { get; set; }
         public bool IsSplitChapter { get; set; }
         public bool IsDecimalSplit { get; set; }
         public int? SplitPartNumber => IsSplitChapter ? SplitPart : null;
         public bool IsMiniSeries { get; set; }
         public bool Special { get; set; }
         public string ReleaseGroup { get; set; }
+        public string Publisher { get; set; }
         public string ReleaseHash { get; set; }
         public int VolumePart { get; set; }
         public string ReleaseTokens { get; set; }

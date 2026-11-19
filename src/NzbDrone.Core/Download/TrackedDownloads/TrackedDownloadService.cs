@@ -133,6 +133,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 }
 
                 var parsedWorkInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+                UpscaleParser.RemapReleaseQuality(parsedWorkInfo);
 
                 if (parsedWorkInfo != null)
                 {
@@ -179,6 +180,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
                         parsedWorkInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
                                             _parsingService.ParseSpecialChapterTitle(parsedWorkInfo, firstHistoryItem.SourceTitle, historyForeignSeriesId, externalIds: historyExternalIds);
+                        UpscaleParser.RemapReleaseQuality(parsedWorkInfo);
 
                         if (parsedWorkInfo != null)
                         {
@@ -287,6 +289,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         private void UpdateCachedItem(TrackedDownload trackedDownload)
         {
             var parsedWorkInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+            UpscaleParser.RemapReleaseQuality(parsedWorkInfo);
 
             trackedDownload.RemoteWork = parsedWorkInfo == null ? null : _parsingService.Map(parsedWorkInfo, Guid.Empty);
 
