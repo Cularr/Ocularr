@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Text;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -72,7 +73,7 @@ namespace NzbDrone.Core.Test.ImportListTests.AniSearch
             ((AniSearchSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Get<AniSearchAuthToken>(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post<AniSearchAuthToken>(It.IsAny<HttpRequest>()))
                   .Returns<HttpRequest>(r => new HttpResponse<AniSearchAuthToken>(new HttpResponse(r, new HttpHeader(), "{ \"access_token\": \"new\", \"expires_in\": 3600, \"refresh_token\": \"next\" }")));
 
             GivenRatings(string.Empty);
@@ -80,7 +81,7 @@ namespace NzbDrone.Core.Test.ImportListTests.AniSearch
             Subject.Fetch();
 
             Mocker.GetMock<IHttpClient>()
-                  .Verify(v => v.Get<AniSearchAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/anisearch/renew?refresh_token=refresh")), Times.Once());
+                  .Verify(v => v.Post<AniSearchAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/anisearch/renew" && r.Headers.ContentType == "application/x-www-form-urlencoded" && r.ContentSummary == null && Encoding.UTF8.GetString(r.ContentData) == "refresh_token=refresh")), Times.Once());
 
             var settings = (AniSearchSettings)Subject.Definition.Settings;
             settings.AccessToken.Should().Be("new");
@@ -107,7 +108,7 @@ namespace NzbDrone.Core.Test.ImportListTests.AniSearch
 
             Subject.Test().IsValid.Should().BeTrue();
 
-            Mocker.GetMock<IHttpClient>().Verify(v => v.Get<AniSearchAuthToken>(It.IsAny<HttpRequest>()), Times.Never());
+            Mocker.GetMock<IHttpClient>().Verify(v => v.Post<AniSearchAuthToken>(It.IsAny<HttpRequest>()), Times.Never());
             Mocker.GetMock<IHttpClient>().Verify(v => v.Execute(It.Is<HttpRequest>(r => r.Headers.GetSingleValue("Authorization") == "Bearer access")), Times.AtLeastOnce());
             Mocker.GetMock<IImportListRepository>().Verify(v => v.UpdateSettings(It.IsAny<ImportListDefinition>()), Times.Never());
         }
@@ -156,7 +157,7 @@ namespace NzbDrone.Core.Test.ImportListTests.AniSearch
 
             Assert.Throws<FluentValidation.ValidationException>(() => Subject.Fetch());
 
-            Mocker.GetMock<IHttpClient>().Verify(v => v.Get<AniSearchAuthToken>(It.IsAny<HttpRequest>()), Times.Never());
+            Mocker.GetMock<IHttpClient>().Verify(v => v.Post<AniSearchAuthToken>(It.IsAny<HttpRequest>()), Times.Never());
         }
     }
 }

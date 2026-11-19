@@ -80,14 +80,11 @@ namespace NzbDrone.Core.ImportLists.AniList
 
                 Settings.Validate().Filter("RefreshToken").ThrowOnError();
 
-                var request = _requestBuilder.Create()
-                    .Resource(RenewUriPath)
-                    .AddQueryParam("refresh_token", Settings.RefreshToken)
-                    .Build();
+                var request = _requestBuilder.Create().BuildRenewRequest(RenewUriPath, Settings.RefreshToken);
 
                 try
                 {
-                    var response = _httpClient.Get<RefreshRequestResponse>(request);
+                    var response = _httpClient.Post<RefreshRequestResponse>(request);
 
                     if (response != null && response.Resource != null)
                     {

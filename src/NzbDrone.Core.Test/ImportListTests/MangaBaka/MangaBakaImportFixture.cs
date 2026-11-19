@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Text;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -56,7 +57,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             ((MangaBakaSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Get<MangaBakaAuthToken>(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post<MangaBakaAuthToken>(It.IsAny<HttpRequest>()))
                   .Returns<HttpRequest>(r => new HttpResponse<MangaBakaAuthToken>(new HttpResponse(r, new HttpHeader(), "{ \"access_token\": \"new\", \"expires_in\": 604800, \"refresh_token\": \"next\" }")));
 
             GivenLibrary(string.Empty);
@@ -64,7 +65,26 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             Subject.Fetch();
 
             Mocker.GetMock<IHttpClient>()
-                  .Verify(v => v.Get<MangaBakaAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/mangabaka/renew?refresh_token=refresh")), Times.Once());
+                  .Verify(v => v.Post<MangaBakaAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/mangabaka/renew" && r.Headers.ContentType == "application/x-www-form-urlencoded" && r.ContentSummary == null && Encoding.UTF8.GetString(r.ContentData) == "refresh_token=refresh")), Times.Once());
+        }
+
+        [Test]
+        public void should_renew_long_tokens_url_encoded_without_logging_them()
+        {
+            var settings = (MangaBakaSettings)Subject.Definition.Settings;
+            settings.Expires = DateTime.UtcNow.AddDays(-1);
+            settings.RefreshToken = new string('A', 2000) + "=";
+
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Post<MangaBakaAuthToken>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<MangaBakaAuthToken>(new HttpResponse(r, new HttpHeader(), "{ \"access_token\": \"new\", \"expires_in\": 604800 }")));
+
+            GivenLibrary(string.Empty);
+
+            Subject.Fetch();
+
+            Mocker.GetMock<IHttpClient>()
+                  .Verify(v => v.Post<MangaBakaAuthToken>(It.Is<HttpRequest>(r => r.Headers.ContentType == "application/x-www-form-urlencoded" && r.ContentSummary == null && Encoding.UTF8.GetString(r.ContentData) == "refresh_token=" + new string('A', 2000) + "%3D")), Times.Once());
         }
 
         [Test]
@@ -73,7 +93,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             ((MangaBakaSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Get<MangaBakaAuthToken>(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post<MangaBakaAuthToken>(It.IsAny<HttpRequest>()))
                   .Throws(new System.Net.Http.HttpRequestException("Name or service not known"));
 
             Mocker.GetMock<IHttpClient>()
@@ -92,7 +112,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             ((MangaBakaSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Get<MangaBakaAuthToken>(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post<MangaBakaAuthToken>(It.IsAny<HttpRequest>()))
                   .Returns<HttpRequest>(r => throw new HttpException(new HttpResponse(r, new HttpHeader(), "{}", HttpStatusCode.InternalServerError)));
 
             Mocker.GetMock<IHttpClient>()

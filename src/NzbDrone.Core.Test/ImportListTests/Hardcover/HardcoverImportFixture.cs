@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
             ((HardcoverSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Get<HardcoverAuthToken>(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post<HardcoverAuthToken>(It.IsAny<HttpRequest>()))
                   .Returns<HttpRequest>(r => new HttpResponse<HardcoverAuthToken>(new HttpResponse(r, new HttpHeader(), "{ \"access_token\": \"new\", \"expires_in\": 604800, \"refresh_token\": \"next\" }")));
 
             GivenPage(0, 1, 0);
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
             Subject.Fetch();
 
             Mocker.GetMock<IHttpClient>()
-                  .Verify(v => v.Get<HardcoverAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/hardcover/renew?refresh_token=refresh")), Times.Once());
+                  .Verify(v => v.Post<HardcoverAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/hardcover/renew" && r.Headers.ContentType == "application/x-www-form-urlencoded" && r.ContentSummary == null && Encoding.UTF8.GetString(r.ContentData) == "refresh_token=refresh")), Times.Once());
             Mocker.GetMock<IHttpClient>()
                   .Verify(v => v.Execute(It.Is<HttpRequest>(r => r.Headers.Get("Authorization") == "Bearer new")), Times.Once());
         }
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
             ((HardcoverSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Get<HardcoverAuthToken>(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post<HardcoverAuthToken>(It.IsAny<HttpRequest>()))
                   .Throws(new System.Net.Http.HttpRequestException("Name or service not known"));
 
             Mocker.GetMock<IHttpClient>()
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
             ((HardcoverSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Get<HardcoverAuthToken>(It.IsAny<HttpRequest>()))
+                  .Setup(s => s.Post<HardcoverAuthToken>(It.IsAny<HttpRequest>()))
                   .Returns<HttpRequest>(r => throw new HttpException(new HttpResponse(r, new HttpHeader(), "{}", HttpStatusCode.InternalServerError)));
 
             Mocker.GetMock<IHttpClient>()
