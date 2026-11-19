@@ -144,6 +144,12 @@ const fileNameTokens = [
 const fileNameChronologicalTokens = [
   {
     token:
+      '{Series Title} - {Release-Date} - {Linked Series Title }Vol{volume:00} Ch{chapter:00} {Quality Full}',
+    example:
+      'Weekly Shōnen Jump - 2016-03-14 - One Piece Vol2016 Ch823 Digital HQ Proper',
+  },
+  {
+    token:
       '{Series TitleYear} - {Release-Date} - {Chapter CleanTitle} {Quality Full}',
     example:
       "The Series Title's! (2010) - 2013-10-30 - Chapter Title Digital HQ Proper",
@@ -235,6 +241,10 @@ const seriesTokens = [
   },
   { token: '{Series TitleFirstCharacter}', example: 'S', footNotes: '1' },
   { token: '{Series Year}', example: '2010' },
+];
+
+const linkedSeriesTokens = [
+  { token: '{Linked Series Title}', example: 'One Piece', footNotes: '1' },
 ];
 
 const seriesIdTokens = [
@@ -348,7 +358,10 @@ function getNamingTokenGroups({
 
   groups.push({
     legend: translate('SeriesSingular'),
-    tokens: withFootNotes(seriesTokens, { 1: translate('SeriesFootNote') }),
+    tokens: withFootNotes(
+      work ? [...seriesTokens, ...linkedSeriesTokens] : seriesTokens,
+      { 1: translate('SeriesFootNote') }
+    ),
   });
 
   groups.push({
