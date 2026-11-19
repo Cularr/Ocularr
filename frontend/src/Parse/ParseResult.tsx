@@ -5,6 +5,7 @@ import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import { ParseModel } from './ParseModel';
+import ParseResultEdition from './ParseResultEdition';
 import ParseResultItem from './ParseResultItem';
 import styles from './ParseResult.module.css';
 
@@ -28,14 +29,21 @@ function ParseResult(props: ParseResultProps) {
     seriesTitle,
     seriesTitleInfo,
     releaseGroup,
+    publisher,
     releaseHash,
     volumeNumbers = [],
     chapterNumbers,
     absoluteChapterNumbers,
+    packChapterNumbers,
+    issueLabel,
+    isSplitChapter,
+    splitPart,
+    splitTotal,
     special,
     fullVolume,
     isMultiVolume,
     isPartialVolume,
+    isVolumeExtra,
     isChronological,
     releaseDate,
     quality,
@@ -68,6 +76,11 @@ function ParseResult(props: ParseResultProps) {
         />
 
         <ParseResultItem
+          title={translate('Publisher')}
+          data={publisher ?? '-'}
+        />
+
+        <ParseResultItem
           title={translate('ReleaseGroup')}
           data={releaseGroup ?? '-'}
         />
@@ -78,7 +91,7 @@ function ParseResult(props: ParseResultProps) {
         />
       </FieldSet>
 
-      <FieldSet legend={translate('EpisodeInfo')}>
+      <FieldSet legend={translate('VolumesAndChapters')}>
         <div className={styles.container}>
           <div className={styles.column}>
             <ParseResultItem
@@ -91,19 +104,19 @@ function ParseResult(props: ParseResultProps) {
                 volumeNumbers.length === 0 ||
                 (volumeNumbers.length === 1 &&
                   volumeNumbers[0] === 0 &&
-                  absoluteChapterNumbers.length)
+                  (absoluteChapterNumbers.length || isChronological))
                   ? '-'
                   : volumeNumbers.join(', ')
               }
             />
 
             <ParseResultItem
-              title={translate('EpisodeNumbers')}
+              title={translate('ChapterNumbers')}
               data={chapterNumbers.join(', ') || '-'}
             />
 
             <ParseResultItem
-              title={translate('AbsoluteEpisodeNumbers')}
+              title={translate('AbsoluteChapterNumbers')}
               data={
                 absoluteChapterNumbers.length
                   ? absoluteChapterNumbers.join(', ')
@@ -112,39 +125,71 @@ function ParseResult(props: ParseResultProps) {
             />
 
             <ParseResultItem
-              title={translate('Daily')}
-              data={isChronological ? 'True' : 'False'}
+              title={translate('Issue')}
+              data={issueLabel ?? '-'}
             />
 
             <ParseResultItem
-              title={translate('AirDate')}
+              title={translate('SplitPart')}
+              data={
+                isSplitChapter && splitPart
+                  ? `${splitPart}/${splitTotal ?? '?'}`
+                  : '-'
+              }
+            />
+
+            <ParseResultItem
+              title={translate('PackChapters')}
+              data={
+                packChapterNumbers.length
+                  ? `${packChapterNumbers[0]}-${
+                      packChapterNumbers[packChapterNumbers.length - 1]
+                    }`
+                  : '-'
+              }
+            />
+
+            <ParseResultItem
+              title={translate('ReleaseDate')}
               data={releaseDate ?? '-'}
             />
           </div>
 
           <div className={styles.column}>
             <ParseResultItem
+              title={translate('Chronological')}
+              data={isChronological ? translate('True') : translate('False')}
+            />
+
+            <ParseResultItem
               title={translate('Special')}
               data={special ? translate('True') : translate('False')}
             />
 
             <ParseResultItem
-              title={translate('FullSeason')}
+              title={translate('FullVolume')}
               data={fullVolume ? translate('True') : translate('False')}
             />
 
             <ParseResultItem
-              title={translate('MultiSeason')}
+              title={translate('MultiVolume')}
               data={isMultiVolume ? translate('True') : translate('False')}
             />
 
             <ParseResultItem
-              title={translate('PartialSeason')}
+              title={translate('PartialVolume')}
               data={isPartialVolume ? translate('True') : translate('False')}
+            />
+
+            <ParseResultItem
+              title={translate('VolumeExtra')}
+              data={isVolumeExtra ? translate('True') : translate('False')}
             />
           </div>
         </div>
       </FieldSet>
+
+      <ParseResultEdition parsedWorkInfo={parsedWorkInfo} />
 
       <FieldSet legend={translate('Quality')}>
         <div className={styles.container}>
@@ -208,7 +253,7 @@ function ParseResult(props: ParseResultProps) {
         />
 
         <ParseResultItem
-          title={translate('MatchedToSeason')}
+          title={translate('MatchedToVolume')}
           data={
             works.length
               ? [...new Set(works.map((e) => e.volumeNumber))].join(', ')
@@ -217,7 +262,7 @@ function ParseResult(props: ParseResultProps) {
         />
 
         <ParseResultItem
-          title={translate('MatchedToEpisodes')}
+          title={translate('MatchedToChapters')}
           data={
             works.length ? (
               <div>

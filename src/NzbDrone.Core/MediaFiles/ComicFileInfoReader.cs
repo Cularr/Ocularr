@@ -151,6 +151,8 @@ namespace NzbDrone.Core.MediaFiles
 
             model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
             model.TranslationType = TranslationParser.ParseTranslationType(model.ScanInformation);
+            model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
+            model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
 
             SampleArchiveImages(filename, model, metadata.ComicInfo?.Pages);
 
@@ -180,12 +182,15 @@ namespace NzbDrone.Core.MediaFiles
 
             model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
             model.TranslationType = TranslationParser.ParseTranslationType(model.ScanInformation);
+            model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
+            model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
 
             var imageFiles = _diskProvider.GetFiles(folderPath, true)
                 .Where(ComicFolder.IsPage)
                 .ToList();
 
             model.PageCount = imageFiles.Count;
+            model.IsUpscaled |= imageFiles.Any(UpscaleParser.IsUpscaledPage);
 
             if (imageFiles.Count > 0)
             {
@@ -462,6 +467,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var entries = _comicArchiveService.GetImageEntries(archivePath);
             model.PageCount = entries.Count;
+            model.IsUpscaled |= entries.Any(UpscaleParser.IsUpscaledPage);
 
             var samples = CollectSamples("archive", entries.Count, idx =>
             {
@@ -489,6 +495,13 @@ namespace NzbDrone.Core.MediaFiles
             });
 
             ProcessSamples(samples, model);
+        }
+
+        private static bool IsCoverToCover(ComicMetadata metadata, string scanInformation)
+        {
+            return metadata.ComicInfo?.Pages?.Any(p => p.Type == ComicPageType.Advertisement) == true ||
+                   CoverToCoverParser.IsCoverToCover(scanInformation) ||
+                   CoverToCoverParser.IsCoverToCover(metadata.MetronInfo?.Notes);
         }
 
         private void PopulateFromComicInfo(ComicMediaInfoModel model, ComicInfoModel info)

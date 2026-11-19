@@ -3,6 +3,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Quality;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
@@ -78,7 +79,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             _logger.Trace("Selected Source {0} ({1}) Resolution {2} ({3}) Revision {4}", source, sourceConfidence, resolution, resolutionConfidence, revision);
 
-            var quality = new QualityModel(QualityFinder.FindBySourceAndResolution(source, resolution), revision);
+            var selected = IsUpscaled(localWork)
+                ? UpscaleParser.FindUpscaledQuality(source, resolution)
+                : QualityFinder.FindBySourceAndResolution(source, resolution);
+            var quality = new QualityModel(selected, revision);
 
             if (resolutionConfidence == Confidence.MediaInfo)
             {
@@ -109,6 +113,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             localWork.Quality = quality;
 
             return localWork;
+        }
+
+        private static bool IsUpscaled(LocalWork localWork)
+        {
+            return (localWork.MediaInfo?.IsUpscaled ?? false) || UpscaleParser.HasUpscaleMarker(localWork);
         }
     }
 }

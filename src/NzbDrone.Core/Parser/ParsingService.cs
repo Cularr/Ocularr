@@ -694,6 +694,9 @@ namespace NzbDrone.Core.Parser
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
                 ColoredEdition = Parser.IsColoredEdition(releaseTitle),
                 TranslationType = TranslationParser.ParseTranslationType(releaseTitle),
+                Upscaled = UpscaleParser.IsUpscaled(releaseTitle),
+                Webtoon = WebtoonParser.IsWebtoon(releaseTitle),
+                CoverToCover = CoverToCoverParser.IsCoverToCover(releaseTitle),
                 CollectedEdition = Parser.CollectedEditionRegex().IsMatch(releaseTitle),
                 Special = true
             };

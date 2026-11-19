@@ -597,6 +597,9 @@ namespace NzbDrone.Core.Parser
                                 result.CollectedEdition = CollectedEditionRegex().IsMatch(releaseTitle);
                                 result.ColoredEdition = IsColoredEdition(releaseTitle);
                                 result.TranslationType = TranslationParser.ParseTranslationType(releaseTitle);
+                                result.Upscaled = UpscaleParser.IsUpscaled(title);
+                                result.Webtoon = WebtoonParser.IsWebtoon(title);
+                                result.CoverToCover = CoverToCoverParser.IsCoverToCover(title);
                                 result.Languages = LanguageParser.ParseReleaseLanguages(result.ReleaseTokens, title);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
@@ -604,6 +607,7 @@ namespace NzbDrone.Core.Parser
                                 Logger.Debug("Quality parsed: {0}", result.Quality);
 
                                 result.ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseGroupTitle);
+                                result.Publisher = QualityParser.ParsePublisher(title);
 
                                 var subGroup = GetSubGroup(match);
 
@@ -684,7 +688,7 @@ namespace NzbDrone.Core.Parser
             // from scene mappings.
             var seriesTitle = AnimeVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
             seriesTitle = ColoredEditionRegex().Replace(seriesTitle, " ");
-            seriesTitle = TranslationParser.RemoveTranslationMarkers(seriesTitle);
+            seriesTitle = RemoveReleaseMarkers(seriesTitle);
             seriesTitle = DuplicateSpacesRegex().Replace(seriesTitle, " ");
             seriesTitle = seriesTitle.Trim();
 
@@ -709,6 +713,9 @@ namespace NzbDrone.Core.Parser
                 IsVolumeTitle = true,
                 ColoredEdition = IsColoredEdition(releaseTitle),
                 TranslationType = TranslationParser.ParseTranslationType(releaseTitle),
+                Upscaled = UpscaleParser.IsUpscaled(releaseTitle),
+                Webtoon = WebtoonParser.IsWebtoon(releaseTitle),
+                CoverToCover = CoverToCoverParser.IsCoverToCover(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
                 Quality = QualityParser.ParseQuality(title),
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle)
@@ -828,12 +835,26 @@ namespace NzbDrone.Core.Parser
             return seriesTitleInfo;
         }
 
+        internal static string RemoveReleaseMarkers(string title)
+        {
+            string previous;
+
+            do
+            {
+                previous = title;
+                title = CoverToCoverParser.RemoveCoverToCoverMarkers(WebtoonParser.RemoveWebtoonMarkers(UpscaleParser.RemoveUpscaleMarkers(TranslationParser.RemoveTranslationMarkers(title))));
+            }
+            while (title != previous);
+
+            return title;
+        }
+
         private static string CleanSeriesName(string title)
         {
             var seriesName = title.Replace('.', ' ').Replace('_', ' ');
             seriesName = CollectedEditionRegex().Replace(seriesName, "");
             seriesName = ColoredEditionRegex().Replace(seriesName, "");
-            seriesName = TranslationParser.RemoveTranslationMarkers(seriesName);
+            seriesName = RemoveReleaseMarkers(seriesName);
             seriesName = CompiledChapterRangeRegex().Replace(seriesName, "");
             seriesName = RequestInfoRegex().Replace(seriesName, "").Trim(' ');
 
@@ -2388,7 +2409,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex VolumeMarkerRegex();
 
         // Simple title - removes quality/resolution info
-        [GeneratedRegex(@"(?:(480|540|576|720|1080|1440|2160)[ip]|(?:x[\W_]?26[456]|(?<![a-z0-9])h[\W_]?26[456])|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(?<![a-f0-9])(8|10)[ -]?bit|(?<word>(?<![a-z])(?:WebRip|Scan|Retail|Hybrid|Digital|Master)(?:[-_. ]?(?:CAM|SD|HD|FHD|UHD|Vector|ELQ|LQ|MQ|HQ|UHQ))?(?![a-z])|(?<![a-z])(?:CAM|SD|HD|FHD|UHD|Vector)(?:[-_. ]?(?:WebRip|Scan|Retail|Hybrid|Digital|Master))?(?![a-z])))\s*?", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"(?:(480|540|576|720|1080|1440|2160)[ip]|(?:x[\W_]?26[456]|(?<![a-z0-9])h[\W_]?26[456])|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(?<![a-f0-9])(8|10)[ -]?bit|(?<word>(?<![a-z])(?:WebRip|Scan|Retail|Hybrid|Digital|Master)(?:[-_. ]?(?:CAM|SD|HD|FHD|UHD|Vector|ELQ|LQ|MQ|HQ|UHQ))?(?![a-z])|(?<![a-z])(?:CAM|SD|HD|FHD|UHD|Vector)(?:[-_. ]?(?:WebRip|Scan|Retail|Hybrid|Digital|Master))?(?![a-z])|(?<![a-z0-9])(?:C2C|CTC)(?![a-z0-9])))\s*?", RegexOptions.IgnoreCase)]
         public static partial Regex SimpleTitleRegex();
 
         [GeneratedRegex(@"^(?:\[[^\]]*\][-_. ]*)+")]

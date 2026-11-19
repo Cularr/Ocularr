@@ -20,6 +20,8 @@ export interface ParsedWorkInfo {
   volumeNumbers: number[] | undefined;
   chapterNumbers: number[];
   absoluteChapterNumbers: number[];
+  packChapterNumbers: number[];
+  issueLabel?: string;
   languages: Language[];
   fullVolume: boolean;
   isPartialVolume: boolean;
@@ -29,6 +31,17 @@ export interface ParsedWorkInfo {
   releaseHash: string;
   volumePart: number;
   releaseGroup?: string;
+  publisher?: string;
+  isSplitChapter: boolean;
+  splitPart?: number;
+  splitTotal?: number;
+  collectedEdition: boolean;
+  coloredEdition: boolean;
+  translationType: 'unknown' | 'fan' | 'machine';
+  upscaled: boolean;
+  webtoon: boolean;
+  coverToCover: boolean;
+  isMiniSeries: boolean;
   releaseTokens: string;
   releaseDate?: string;
   isChronological: boolean;

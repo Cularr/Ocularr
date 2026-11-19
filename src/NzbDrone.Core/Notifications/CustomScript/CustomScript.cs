@@ -143,6 +143,9 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ContentRating", workFile.MediaInfo.ContentRating ?? string.Empty);
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_StoryArc", workFile.MediaInfo.StoryArc ?? string.Empty);
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsRightToLeft", workFile.MediaInfo.IsRightToLeft.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsUpscaled", workFile.MediaInfo.IsUpscaled.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsWebtoon", workFile.MediaInfo.IsWebtoon.ToString());
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsCoverToCover", workFile.MediaInfo.IsCoverToCover.ToString());
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_QualitySource", workFile.MediaInfo.QualitySource.ToString());
             environmentVariables.Add("Ocularr_WorkFile_CustomFormat", string.Join("|", message.ChapterInfo.CustomFormats));
             environmentVariables.Add("Ocularr_WorkFile_CustomFormatScore", message.ChapterInfo.CustomFormatScore.ToString());

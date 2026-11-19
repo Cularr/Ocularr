@@ -17,6 +17,9 @@ namespace NzbDrone.Core.CustomFormats
         public ReleaseType ReleaseType { get; set; }
         public ComicColorProfile ColorProfile { get; set; }
         public TranslationType TranslationType { get; set; }
+        public bool IsUpscaled { get; set; }
+        public bool? IsWebtoon { get; set; }
+        public bool IsCoverToCover { get; set; }
         public string SeriesReleaseGroup { get; set; }
 
         public CustomFormatInput()

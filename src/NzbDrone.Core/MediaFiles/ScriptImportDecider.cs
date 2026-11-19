@@ -205,6 +205,12 @@ namespace NzbDrone.Core.MediaFiles
                     localWork.MediaInfo.StoryArc ?? string.Empty);
                 environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsRightToLeft",
                     localWork.MediaInfo.IsRightToLeft.ToString());
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsUpscaled",
+                    localWork.MediaInfo.IsUpscaled.ToString());
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsWebtoon",
+                    localWork.MediaInfo.IsWebtoon.ToString());
+                environmentVariables.Add("Ocularr_WorkFile_ComicInfo_IsCoverToCover",
+                    localWork.MediaInfo.IsCoverToCover.ToString());
             }
 
             environmentVariables.Add("Ocularr_WorkFile_CustomFormat", string.Join("|", localWork.CustomFormats));

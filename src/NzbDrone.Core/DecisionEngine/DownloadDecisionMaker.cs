@@ -91,6 +91,8 @@ namespace NzbDrone.Core.DecisionEngine
                         parsedWorkInfo = Parser.Parser.ParseVolumeTitle(report.Title);
                     }
 
+                    UpscaleParser.RemapReleaseQuality(parsedWorkInfo);
+
                     if (parsedWorkInfo != null && !parsedWorkInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
                         var remoteWork = _parsingService.Map(parsedWorkInfo, report.ForeignSeriesId, searchCriteria, report.ExternalIds);

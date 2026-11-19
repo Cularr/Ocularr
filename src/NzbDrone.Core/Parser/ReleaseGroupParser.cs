@@ -53,7 +53,7 @@ public static class ReleaseGroupParser
     public static string ParseReleaseGroup(string title)
     {
         title = title.Trim();
-        title = FileExtensions.RemoveFileExtension(title);
+        title = Parser.RemoveReleaseMarkers(FileExtensions.RemoveFileExtension(title));
 
         var p2pMatch = P2PComicReleaseGroupRegex.Match(title);
 
