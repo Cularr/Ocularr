@@ -113,13 +113,11 @@ namespace NzbDrone.Core.ImportLists.Hardcover
 
             Settings.Validate().Filter("RefreshToken").ThrowOnError();
 
-            var httpReq = _requestBuilder.Create()
-                .Resource(RenewUriPath)
-                .AddQueryParam("refresh_token", Settings.RefreshToken)
-                .Build();
+            var httpReq = _requestBuilder.Create().BuildRenewRequest(RenewUriPath, Settings.RefreshToken);
+
             try
             {
-                var httpResp = _httpClient.Get<HardcoverAuthToken>(httpReq);
+                var httpResp = _httpClient.Post<HardcoverAuthToken>(httpReq);
 
                 if (httpResp?.Resource != null)
                 {

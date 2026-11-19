@@ -101,13 +101,11 @@ namespace NzbDrone.Core.ImportLists.AniSearch
 
             Settings.Validate().Filter("SignIn").ThrowOnError();
 
-            var httpReq = _requestBuilder.Create()
-                .Resource(RenewUriPath)
-                .AddQueryParam("refresh_token", Settings.RefreshToken)
-                .Build();
+            var httpReq = _requestBuilder.Create().BuildRenewRequest(RenewUriPath, Settings.RefreshToken);
+
             try
             {
-                var httpResp = _httpClient.Get<AniSearchAuthToken>(httpReq);
+                var httpResp = _httpClient.Post<AniSearchAuthToken>(httpReq);
 
                 if (httpResp?.Resource != null)
                 {

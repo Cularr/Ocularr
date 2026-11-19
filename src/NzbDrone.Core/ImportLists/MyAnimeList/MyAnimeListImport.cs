@@ -91,13 +91,11 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
 
             Settings.Validate().Filter("RefreshToken").ThrowOnError();
 
-            var httpReq = _requestBuilder.Create()
-                .Resource(RenewUriPath)
-                .AddQueryParam("refresh_token", Settings.RefreshToken)
-                .Build();
+            var httpReq = _requestBuilder.Create().BuildRenewRequest(RenewUriPath, Settings.RefreshToken);
+
             try
             {
-                var httpResp = _httpClient.Get<MyAnimeListAuthToken>(httpReq);
+                var httpResp = _httpClient.Post<MyAnimeListAuthToken>(httpReq);
 
                 if (httpResp?.Resource != null)
                 {
