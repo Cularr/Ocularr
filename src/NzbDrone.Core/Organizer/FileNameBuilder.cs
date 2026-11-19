@@ -41,6 +41,7 @@ namespace NzbDrone.Core.Organizer
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IExternalLinkService _externalLinkService;
         private readonly IWorkService _workService;
+        private readonly ISeriesRepository _seriesRepository;
         private readonly ICached<ChapterFormat[]> _chapterFormatCache;
         private readonly ICached<AbsoluteChapterFormat[]> _absoluteChapterFormatCache;
         private readonly ICached<bool> _requiresChapterTitleCache;
@@ -136,6 +137,7 @@ namespace NzbDrone.Core.Organizer
                                ICustomFormatCalculationService formatCalculator,
                                IExternalLinkService externalLinkService,
                                IWorkService workService,
+                               ISeriesRepository seriesRepository,
                                Logger logger)
         {
             _namingConfigService = namingConfigService;
@@ -144,6 +146,7 @@ namespace NzbDrone.Core.Organizer
             _formatCalculator = formatCalculator;
             _externalLinkService = externalLinkService;
             _workService = workService;
+            _seriesRepository = seriesRepository;
             _chapterFormatCache = cacheManager.GetCache<ChapterFormat[]>(GetType(), "chapterFormat");
             _absoluteChapterFormatCache = cacheManager.GetCache<AbsoluteChapterFormat[]>(GetType(), "absoluteChapterFormat");
             _requiresChapterTitleCache = cacheManager.GetCache<bool>(GetType(), "requiresChapterTitle");
@@ -164,6 +167,7 @@ namespace NzbDrone.Core.Organizer
                 return GetOriginalTitle(workFile, true) + extension;
             }
 
+            var fileWorks = chapters;
             chapters = ExpandVolumes(chapters, series);
 
             if (namingConfig.HierarchicalChapterFormat.IsNullOrWhiteSpace() && series.Ordering == Order.Hierarchical)
@@ -214,6 +218,7 @@ namespace NzbDrone.Core.Organizer
                 UpdateMediaInfoIfNeeded(splitPattern, workFile, series);
 
                 AddSeriesTokens(tokenHandlers, series, series.Title);
+                AddLinkedSeriesTokens(tokenHandlers, series, fileWorks);
                 AddIdTokens(tokenHandlers, series);
                 AddCreatorTokens(tokenHandlers, series);
                 AddChapterTokens(tokenHandlers, chapters);
@@ -523,6 +528,36 @@ namespace NzbDrone.Core.Organizer
 
                 return matches.Count > 0;
             });
+        }
+
+        private void AddLinkedSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, List<Work> works)
+        {
+            var title = new Lazy<string>(() => GetLinkedSeriesTitle(series, works));
+
+            tokenHandlers["{Linked Series Title}"] = m => Truncate(title.Value, m.CustomFormat);
+        }
+
+        private string GetLinkedSeriesTitle(Series series, List<Work> works)
+        {
+            var workIds = works.Select(w => w.Id).Distinct().ToList();
+
+            if (series.SeriesType != SeriesType.Magazine || workIds.Empty())
+            {
+                return string.Empty;
+            }
+
+            var seriesIds = _workService.GetWorkLinks(workIds)
+                                        .GroupBy(l => l.SeriesId)
+                                        .Where(g => workIds.All(id => g.Any(l => l.WorkId == id)))
+                                        .Select(g => g.Key)
+                                        .ToList();
+
+            var linked = seriesIds.Select(_seriesRepository.Find)
+                                  .Where(s => s != null && s.SeriesType != SeriesType.Magazine)
+                                  .OrderByOwner()
+                                  .FirstOrDefault();
+
+            return linked?.Title ?? string.Empty;
         }
 
         private void AddSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, string title)

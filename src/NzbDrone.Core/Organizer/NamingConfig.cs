@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Organizer
             CustomColonReplacementFormat = string.Empty,
             MultiChapterStyle = MultiChapterStyle.PrefixedRange,
             HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:00} {Quality Full}",
-            ChronologicalChapterFormat = "{Series Title} - {Release-Date} - Vol{volume:00} Ch{chapter:00} {Quality Full}",
+            ChronologicalChapterFormat = "{Series Title} - {Release-Date} - {Linked Series Title }Vol{volume:00} Ch{chapter:00} {Quality Full}",
             SequentialChapterFormat = "{Series Title} - Vol{volume:00}Ch{chapter:00} {Quality Full}",
             SeriesFolderFormat = "{Series Title}",
             VolumeFolderFormat = "Volume {volume}",
