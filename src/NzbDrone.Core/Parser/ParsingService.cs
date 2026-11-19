@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
@@ -31,6 +32,7 @@ namespace NzbDrone.Core.Parser
         private readonly ISeriesService _seriesService;
         private readonly IExternalLinkService _externalLinkService;
         private readonly IAlternativeTitleService _alternativeTitleService;
+        private readonly ConditionalWeakTable<ParsedWorkInfo, NamedSeries> _namedSeries = new();
         private readonly Logger _logger;
 
         public ParsingService(IWorkService workService,
@@ -121,12 +123,7 @@ namespace NzbDrone.Core.Parser
             var volumeNumber = parsedWorkInfo.VolumeNumbers.FirstOrDefault();
             var searched = searchWorks?.Where(w => candidates.Any(c => c.Id == w.Id) && (parsedWorkInfo.FullVolume || volumeNumber is not > 0 || w.VolumeNumber == volumeNumber)).ToList();
 
-            if (searched?.Count == 1)
-            {
-                return searched;
-            }
-
-            var work = PickWork(seriesWorks, series, parsedWorkInfo, candidates);
+            var work = PickSearchedWork(seriesWorks, series, parsedWorkInfo, candidates, searched?.Count == 1 ? searched[0] : null);
 
             return work == null ? new List<Work>() : new List<Work> { work };
         }
@@ -192,7 +189,7 @@ namespace NzbDrone.Core.Parser
 
             if (searched?.Count == 1)
             {
-                return searched;
+                return [PickSearchedWork(seriesWorks, series, parsedWorkInfo, candidates.Where(w => w.Number == searched[0].Number).ToList(), searched[0])];
             }
 
             var works = GetPreferredEdition(seriesWorks, series, parsedWorkInfo, candidates)
@@ -277,7 +274,7 @@ namespace NzbDrone.Core.Parser
             var works = candidates
                 .GroupBy(w => w.EffectiveNumber.Value)
                 .OrderBy(g => g.Key)
-                .Select(g => FindInSearchCriteria(searchWorks, volumeNumber, g.Key) ?? PickWork(seriesWorks, series, parsedWorkInfo, g))
+                .Select(g => PickSearchedWork(seriesWorks, series, parsedWorkInfo, g.ToList(), FindInSearchCriteria(searchWorks, volumeNumber, g.Key)))
                 .ToList();
 
             if (numbers.Count == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
@@ -303,7 +300,7 @@ namespace NzbDrone.Core.Parser
                     parsedWorkInfo.SplitPart = null;
                     parsedWorkInfo.SplitTotal = null;
 
-                    return [FindInSearchCriteria(searchWorks, volumeNumber, decimalNumber) ?? PickWork(seriesWorks, series, parsedWorkInfo, decimalWorks)];
+                    return [PickSearchedWork(seriesWorks, series, parsedWorkInfo, decimalWorks, FindInSearchCriteria(searchWorks, volumeNumber, decimalNumber))];
                 }
             }
 
@@ -317,19 +314,100 @@ namespace NzbDrone.Core.Parser
             return searched?.Count == 1 ? searched[0] : null;
         }
 
-        private Work PickWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, IEnumerable<Work> candidates)
+        private Work PickSearchedWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates, Work searched)
+        {
+            if (searched == null)
+            {
+                return PickWork(seriesWorks, series, parsedWorkInfo, candidates);
+            }
+
+            var named = GetNamedSeriesWorkIds(series, parsedWorkInfo, candidates);
+
+            return named.Any() && !named.Contains(searched.Id) ? PickWork(seriesWorks, series, parsedWorkInfo, candidates, named) : searched;
+        }
+
+        private Work PickWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, IEnumerable<Work> candidates, HashSet<int> named = null)
         {
             var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
+            var list = candidates.ToList();
+            named ??= GetNamedSeriesWorkIds(series, parsedWorkInfo, list);
 
-            return candidates
+            return list
                 .Select(w => new { Work = w, Collections = seriesWorks.GetCollections(w) })
-                .OrderBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(GetLanguage(col))) ? 0 : 1)
+                .OrderBy(c => named.Contains(c.Work.Id) ? 0 : 1)
+                .ThenBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(GetLanguage(col))) ? 0 : 1)
                 .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
                 .ThenBy(c => parsedWorkInfo.VolumeNumbers.FirstOrDefault() > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumbers.First() ? 0 : 1)
                 .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
                 .ThenBy(c => c.Work.Id)
                 .Select(c => c.Work)
                 .FirstOrDefault();
+        }
+
+        private sealed record NamedSeries(Series Series);
+
+        private HashSet<int> GetNamedSeriesWorkIds(Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates)
+        {
+            if (series.SeriesType != SeriesType.Magazine || candidates.Count < 2 || parsedWorkInfo.SeriesTitle.IsNullOrWhiteSpace())
+            {
+                return new HashSet<int>();
+            }
+
+            var named = _namedSeries.GetValue(parsedWorkInfo, info => new NamedSeries(FindNamedSeries(series, info))).Series;
+
+            if (named == null || named.Id == series.Id)
+            {
+                return new HashSet<int>();
+            }
+
+            return _workService.GetWorkLinks(candidates.Select(w => w.Id).ToList())
+                               .Where(l => l.SeriesId == named.Id)
+                               .Select(l => l.WorkId)
+                               .ToHashSet();
+        }
+
+        private static string WithoutSeriesTitle(Series series, string title)
+        {
+            if (title.IsNullOrWhiteSpace())
+            {
+                return title;
+            }
+
+            for (var index = title.IndexOf(" - ", StringComparison.Ordinal); index > 0; index = title.IndexOf(" - ", index + 3, StringComparison.Ordinal))
+            {
+                if (title.Substring(0, index).CleanSeriesTitle() == series.CleanTitle)
+                {
+                    return title.Substring(index + 3);
+                }
+            }
+
+            return title;
+        }
+
+        private Series FindNamedSeries(Series series, ParsedWorkInfo parsedWorkInfo)
+        {
+            var title = WithoutSeriesTitle(series, parsedWorkInfo.SeriesTitle);
+            var titleInfo = parsedWorkInfo.SeriesTitleInfo;
+            var named = new ParsedWorkInfo
+            {
+                SeriesTitle = title,
+                SeriesTitleInfo = new SeriesTitleInfo
+                {
+                    Title = titleInfo == null ? title : WithoutSeriesTitle(series, titleInfo.Title),
+                    TitleWithoutYear = titleInfo == null ? title : WithoutSeriesTitle(series, titleInfo.TitleWithoutYear),
+                    Year = titleInfo?.Year ?? 0,
+                    AllTitles = titleInfo?.AllTitles?.Select(t => WithoutSeriesTitle(series, t)).ToArray()
+                }
+            };
+
+            try
+            {
+                return FindSeriesByTitles(named);
+            }
+            catch (MultipleSeriesFoundException)
+            {
+                return null;
+            }
         }
 
         private static Language GetLanguage(WorkCollection collection)
@@ -351,6 +429,11 @@ namespace NzbDrone.Core.Parser
                 return _seriesService.FindByTitle(title);
             }
 
+            return FindSeriesByTitles(parsedWorkInfo);
+        }
+
+        private Series FindSeriesByTitles(ParsedWorkInfo parsedWorkInfo)
+        {
             var series = FindByAlternativeTitle(parsedWorkInfo.SeriesTitle) ?? _seriesService.FindByTitle(parsedWorkInfo.SeriesTitle);
 
             if (series == null && parsedWorkInfo.SeriesTitleInfo.AllTitles != null)
