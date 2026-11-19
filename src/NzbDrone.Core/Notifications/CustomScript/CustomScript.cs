@@ -131,6 +131,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageHeight", workFile.MediaInfo.ImageHeight.ToString());
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ImageWidth", workFile.MediaInfo.ImageWidth.ToString());
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_ColorProfile", ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo));
+            environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Translation", ComicInfoFormatter.FormatTranslation(workFile.MediaInfo));
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Publisher", workFile.MediaInfo.Publisher ?? string.Empty);
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Writers", workFile.MediaInfo.Writers ?? string.Empty);
             environmentVariables.Add("Ocularr_WorkFile_ComicInfo_Colorists", workFile.MediaInfo.Colorists ?? string.Empty);

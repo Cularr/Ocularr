@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.MediaFiles.MediaInfo
@@ -15,6 +16,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         public int ImageWidth { get; set; }
         public int ImageHeight { get; set; }
         public ComicColorProfile ColorProfile { get; set; }
+        public TranslationType TranslationType { get; set; }
 
         public QualitySource QualitySource { get; set; }
 

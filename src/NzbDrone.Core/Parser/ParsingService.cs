@@ -693,6 +693,7 @@ namespace NzbDrone.Core.Parser
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
                 ColoredEdition = Parser.IsColoredEdition(releaseTitle),
+                TranslationType = TranslationParser.ParseTranslationType(releaseTitle),
                 CollectedEdition = Parser.CollectedEditionRegex().IsMatch(releaseTitle),
                 Special = true
             };

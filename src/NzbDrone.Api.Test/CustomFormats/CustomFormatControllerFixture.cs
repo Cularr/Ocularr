@@ -29,7 +29,8 @@ namespace NzbDrone.Api.Test.CustomFormats
             {
                 new ReleaseTitleSpecification(),
                 new LanguageSpecification(),
-                new ColorSpecification()
+                new ColorSpecification(),
+                new TranslationSpecification()
             });
 
             Mocker.GetMock<ICustomFormatService>().Setup(s => s.All()).Returns(new List<CustomFormat>());
@@ -53,11 +54,15 @@ namespace NzbDrone.Api.Test.CustomFormats
                 new { Name = "Preferred Words", Implementation = nameof(ReleaseTitleSpecification) },
                 new { Name = "Raw", Implementation = nameof(ReleaseTitleSpecification) },
                 new { Name = "English", Implementation = nameof(LanguageSpecification) },
-                new { Name = "Colored", Implementation = nameof(ColorSpecification) }
+                new { Name = "Colored", Implementation = nameof(ColorSpecification) },
+                new { Name = "Fan Translation", Implementation = nameof(TranslationSpecification) },
+                new { Name = "Machine Translation", Implementation = nameof(TranslationSpecification) }
             });
 
             GetValue("English").Should().Be(Language.English.Id);
             GetValue("Colored").Should().Be((int)ComicColor.Color);
+            GetValue("Fan Translation").Should().Be((int)ComicTranslation.Fan);
+            GetValue("Machine Translation").Should().Be((int)ComicTranslation.Machine);
         }
 
         [TestCase("チェンソーマン 9", true)]

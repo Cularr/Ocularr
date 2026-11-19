@@ -1,5 +1,6 @@
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -118,6 +119,26 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return $"{info.ImageWidth} x {info.ImageHeight}";
+        }
+
+        public static string FormatTranslation(ComicMediaInfoModel info)
+        {
+            return info?.TranslationType switch
+            {
+                TranslationType.Fan => "Fan",
+                TranslationType.Machine => "Machine",
+                _ => "Unknown"
+            };
+        }
+
+        public static string FormatTranslationToken(ComicMediaInfoModel info)
+        {
+            return info?.TranslationType switch
+            {
+                TranslationType.Fan => "Fan TL",
+                TranslationType.Machine => "MTL",
+                _ => string.Empty
+            };
         }
 
         /// <summary>
