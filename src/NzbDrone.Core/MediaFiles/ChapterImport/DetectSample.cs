@@ -62,7 +62,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 return DetectSampleResult.NotSample;
             }
 
-            var extensionResult = IsSample(localWork.Path, localWork.IsSpecial);
+            var extensionResult = IsSample(localWork.Path, localWork.IsSpecial || (localWork.FileChapterInfo?.NumberedSpecial ?? false));
 
             if (extensionResult != DetectSampleResult.Indeterminate)
             {

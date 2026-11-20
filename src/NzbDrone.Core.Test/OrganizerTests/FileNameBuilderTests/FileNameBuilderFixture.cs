@@ -98,13 +98,13 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_keep_volume_zero()
+        public void should_name_volume_zero_as_special()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:000}";
             _chapter1.VolumeNumber = 0;
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
-                   .Should().Be("One Piece - Vol00 Ch001");
+                   .Should().Be("One Piece - SP001");
         }
 
         [Test]
@@ -393,7 +393,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _workFile.VolumeNumber = 0;
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
-                   .Should().Be("The Daily Manga with Eiichiro Oda - V00C01 - Romance Dawn");
+                   .Should().Be("The Daily Manga with Eiichiro Oda - SP01 - Romance Dawn");
         }
 
         [Test]

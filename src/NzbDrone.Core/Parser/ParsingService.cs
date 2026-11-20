@@ -72,7 +72,9 @@ namespace NzbDrone.Core.Parser
 
             if (parsedWorkInfo.ChapterNumbers.Any())
             {
-                return GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.ChapterNumbers.Distinct().Order().ToList(), searchWorks, parsedWorkInfo.VolumeNumbers.FirstOrDefault());
+                var chapterWorks = GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.ChapterNumbers.Distinct().Order().ToList(), searchWorks, parsedWorkInfo.VolumeNumbers.FirstOrDefault());
+
+                return chapterWorks.Empty() && parsedWorkInfo.NumberedSpecial ? GetSpecialVolumes(seriesWorks, series, parsedWorkInfo) : chapterWorks;
             }
 
             if (parsedWorkInfo.IsDaily)
@@ -109,6 +111,42 @@ namespace NzbDrone.Core.Parser
             }
 
             return new List<Work>();
+        }
+
+        private static HashSet<int> GetSpecialVolumeChapterIds(SeriesWorks seriesWorks)
+        {
+            return seriesWorks.GetCoveredIds(seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.VolumeNumber == 0));
+        }
+
+        private List<Work> GetSpecialVolumes(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
+        {
+            if (parsedWorkInfo.ChapterNumbers.Length == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
+            {
+                var decimalNumber = parsedWorkInfo.ChapterNumbers[0] + (splitPart / 10m);
+                var decimalVolume = PickSpecialVolume(seriesWorks, series, parsedWorkInfo, decimalNumber);
+
+                if (decimalVolume != null)
+                {
+                    parsedWorkInfo.ChapterNumbers = [decimalNumber];
+                    parsedWorkInfo.IsSplitChapter = false;
+                    parsedWorkInfo.IsDecimalSplit = false;
+                    parsedWorkInfo.SplitPart = null;
+                    parsedWorkInfo.SplitTotal = null;
+
+                    return [decimalVolume];
+                }
+            }
+
+            return parsedWorkInfo.ChapterNumbers
+                .Distinct()
+                .Select(n => PickSpecialVolume(seriesWorks, series, parsedWorkInfo, n))
+                .Where(w => w != null)
+                .ToList();
+        }
+
+        private Work PickSpecialVolume(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, decimal number)
+        {
+            return PickWork(seriesWorks, series, parsedWorkInfo, GetEditionVolumes(seriesWorks, parsedWorkInfo, seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.VolumeNumber == 0 && w.MatchesNumber(number)).ToList()));
         }
 
         private List<Work> GetLabelWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
@@ -264,7 +302,9 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers, List<Work> searchWorks, int volumeNumber)
         {
-            var chapters = seriesWorks.Works.Where(w => w.Kind is WorkKind.Chapter or WorkKind.PartialChapter or WorkKind.Magazine && w.EffectiveNumber.HasValue).ToList();
+            var specialIds = parsedWorkInfo.NumberedSpecial ? GetSpecialVolumeChapterIds(seriesWorks) : null;
+            var chapters = seriesWorks.Works.Where(w => w.Kind is WorkKind.Chapter or WorkKind.PartialChapter or WorkKind.Magazine && w.EffectiveNumber.HasValue && (specialIds == null || w.VolumeNumber == 0 || specialIds.Contains(w.Id))).ToList();
+            searchWorks = specialIds != null ? searchWorks?.Where(w => w.VolumeNumber == 0 || specialIds.Contains(w.Id)).ToList() : searchWorks;
             var isRange = numbers.Count > 1 && numbers.All(n => n % 1 == 0) && numbers.Last() - numbers.First() == numbers.Count - 1;
 
             var candidates = isRange

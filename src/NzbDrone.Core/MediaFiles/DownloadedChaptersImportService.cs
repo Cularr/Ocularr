@@ -140,7 +140,7 @@ namespace NzbDrone.Core.MediaFiles
                         return false;
                     }
 
-                    if (_detectSample.IsSample(series, mediaFile, chapterParseResult.IsPossibleSpecialChapter) !=
+                    if (_detectSample.IsSample(series, mediaFile, chapterParseResult.IsPossibleSpecialChapter || chapterParseResult.NumberedSpecial) !=
                         DetectSampleResult.Sample)
                     {
                         _logger.Warn("Non-sample file detected: [{0}]", mediaFile);

@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Parser.Model
         public int? SplitPartNumber => IsSplitChapter ? SplitPart : null;
         public bool IsMiniSeries { get; set; }
         public bool Special { get; set; }
+        public bool NumberedSpecial { get; set; }
         public string ReleaseGroup { get; set; }
         public string Publisher { get; set; }
         public string ReleaseHash { get; set; }
@@ -82,10 +83,10 @@ namespace NzbDrone.Core.Parser.Model
         {
             get
             {
-                return ((ReleaseDate.IsNullOrWhiteSpace() &&
+                return !NumberedSpecial && (((ReleaseDate.IsNullOrWhiteSpace() &&
                        SeriesTitle.IsNullOrWhiteSpace() &&
                        (ChapterNumbers.Length == 0 || VolumeNumbers.FirstOrDefault(-1) == 0)) || (!SeriesTitle.IsNullOrWhiteSpace() && Special)) ||
-                       (ChapterNumbers.Length == 1 && ChapterNumbers[0] == 0);
+                       (ChapterNumbers.Length == 1 && ChapterNumbers[0] == 0));
             }
 
             private set

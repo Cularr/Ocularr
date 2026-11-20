@@ -256,5 +256,27 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             result.Single().LocalWork.ReleaseType.Should().Be(ReleaseType.MultiVolumePack);
             result.Single().LocalWork.ToWorkFile().ReleaseType.Should().Be(ReleaseType.MultiVolumePack);
         }
+
+        [Test]
+        public void should_count_short_numbered_special_as_another_media_file()
+        {
+            GivenAugmentationSuccess();
+            GivenSpecifications(_pass1);
+            GivenVideoFiles(new List<string>
+            {
+                @"C:\Test\Unsorted\One Piece - Vol01 Ch05.cbz".AsOsAgnostic(),
+                @"C:\Test\Unsorted\One Piece - SP05.cbz".AsOsAgnostic()
+            });
+
+            Mocker.GetMock<IDetectSample>()
+                  .Setup(s => s.IsSample(It.IsAny<Series>(), It.IsAny<string>(), It.IsAny<bool>()))
+                  .Returns<Series, string, bool>((_, path, isSpecial) => path.Contains("SP05") && !isSpecial ? DetectSampleResult.Sample : DetectSampleResult.NotSample);
+
+            var downloadClientItemInfo = Parser.Parser.ParseTitle("One Piece - Vol01 Ch05 (Digital)");
+
+            var result = Subject.GetImportDecisions(_mediaFiles, _series, new DownloadClientItem(), downloadClientItemInfo, null, true);
+
+            result.Should().OnlyContain(d => d.LocalWork.OtherMediaFiles);
+        }
     }
 }

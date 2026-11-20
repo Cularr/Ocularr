@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -73,6 +73,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Subject.IsSample(_localWork.Series,
                 _localWork.Path,
                 _localWork.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+        }
+
+        [Test]
+        public void should_not_treat_numbered_special_as_sample()
+        {
+            GivenPageCount(5);
+            _localWork.Path = @"C:\Test\Choujin X\Choujin X - SP05.cbz".AsOsAgnostic();
+            _localWork.Works.First().PageCount = 30;
+            _localWork.FileChapterInfo = new ParsedWorkInfo { NumberedSpecial = true, VolumeNumbers = [0], ChapterNumbers = [5m] };
+
+            Subject.IsSample(_localWork).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
