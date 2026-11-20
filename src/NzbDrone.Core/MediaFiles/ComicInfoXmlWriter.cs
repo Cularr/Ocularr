@@ -200,6 +200,9 @@ namespace NzbDrone.Core.MediaFiles
             // GTIN (ISBN/UPC)
             MetadataXml.AddElementIfNotEmpty(root, "GTIN", model.GTIN);
 
+            // Kavita addition, not in the Anansi schema
+            MetadataXml.AddElementIfNotEmpty(root, "LocalizedSeries", model.LocalizedSeries);
+
             if (model.OtherElements != null)
             {
                 root.Add(model.OtherElements.Select(e => new XElement(e)));

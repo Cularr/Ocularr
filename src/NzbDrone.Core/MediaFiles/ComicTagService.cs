@@ -101,6 +101,7 @@ namespace NzbDrone.Core.MediaFiles
             return new ComicInfoModel
             {
                 Series = series.Title,
+                LocalizedSeries = GetLocalizedSeries(series),
                 Number = number,
                 Volume = workFile.VolumeNumber > 0 ? workFile.VolumeNumber : null,
                 Title = title,
@@ -502,6 +503,7 @@ namespace NzbDrone.Core.MediaFiles
                 Teams = Merge(existing.Teams, server.Teams),
                 Locations = Merge(existing.Locations, server.Locations),
                 AlternateSeries = Merge(existing.AlternateSeries, server.AlternateSeries),
+                LocalizedSeries = Merge(existing.LocalizedSeries, server.LocalizedSeries),
                 AlternateNumber = server.AlternateNumber ?? existing.AlternateNumber,
                 AlternateCount = server.AlternateCount ?? existing.AlternateCount,
                 Count = server.Count ?? (seriesEnded ? existing.Count : null),
@@ -802,6 +804,12 @@ namespace NzbDrone.Core.MediaFiles
             var count = seriesWorks.Value.Works.Count(w => w.InEdition && w.Kind == work.Kind && w.CountType == WorkCountType.Main);
 
             return count > 0 ? count : null;
+        }
+
+        private static string GetLocalizedSeries(Series series)
+        {
+            return new[] { series.OriginalTitle, series.MainTitle }
+                .FirstOrDefault(t => t.IsNotNullOrWhiteSpace() && !t.Equals(series.Title, StringComparison.OrdinalIgnoreCase));
         }
 
         private static string GetPublisher(Series series, string languageIso)

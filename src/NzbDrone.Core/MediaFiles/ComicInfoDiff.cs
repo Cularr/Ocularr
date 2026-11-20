@@ -55,6 +55,7 @@ namespace NzbDrone.Core.MediaFiles
             CompareString(output, "Teams", oldInfo.Teams, newInfo.Teams);
             CompareString(output, "Locations", oldInfo.Locations, newInfo.Locations);
             CompareString(output, "AlternateSeries", oldInfo.AlternateSeries, newInfo.AlternateSeries);
+            CompareString(output, "LocalizedSeries", oldInfo.LocalizedSeries, newInfo.LocalizedSeries);
             CompareNullableInt(output, "AlternateNumber", oldInfo.AlternateNumber, newInfo.AlternateNumber);
             CompareNullableInt(output, "AlternateCount", oldInfo.AlternateCount, newInfo.AlternateCount);
             CompareNullableInt(output, "Count", oldInfo.Count, newInfo.Count);

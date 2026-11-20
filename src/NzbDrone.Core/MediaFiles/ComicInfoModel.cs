@@ -76,6 +76,7 @@ namespace NzbDrone.Core.MediaFiles
         public string Teams { get; set; }
         public string Locations { get; set; }
         public string AlternateSeries { get; set; }
+        public string LocalizedSeries { get; set; }
         public int? AlternateNumber { get; set; }
         public int? AlternateCount { get; set; }
         public int? Count { get; set; }          // Total number of issues in series

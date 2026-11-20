@@ -119,6 +119,7 @@ namespace NzbDrone.Core.MediaFiles
                 Teams = MetadataXml.GetString(root, "Teams"),
                 Locations = MetadataXml.GetString(root, "Locations"),
                 AlternateSeries = MetadataXml.GetString(root, "AlternateSeries"),
+                LocalizedSeries = MetadataXml.GetString(root, "LocalizedSeries"),
                 AlternateNumber = MetadataXml.GetInt(root, "AlternateNumber"),
                 AlternateCount = MetadataXml.GetInt(root, "AlternateCount"),
                 Count = MetadataXml.GetInt(root, "Count"),
