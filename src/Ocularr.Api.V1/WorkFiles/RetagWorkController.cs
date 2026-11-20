@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.MediaFiles;
 using Ocularr.Http;
@@ -15,9 +17,14 @@ public class RetagWorkController : Controller
     }
 
     [HttpGet]
-    public List<RetagWorkResource> GetChapters(int seriesId) =>
-        [.. _comicTagService.GetRetagPreviewsBySeries(seriesId)
-            .Where(x => x.Changes.Any())
-            .Select(x => x.ToResource())
-            .Where(x => x != null)];
+    [Produces("application/json")]
+    public Ok<List<RetagWorkResource>> GetChapters(int seriesId, int? volumeWorkId = null, int? volumeNumber = null, int? workFileId = null)
+    {
+        var previews = workFileId.HasValue ? _comicTagService.GetRetagPreview(seriesId, workFileId.Value)
+            : volumeWorkId.HasValue ? _comicTagService.GetRetagPreviews(seriesId, volumeWorkId.Value)
+            : volumeNumber.HasValue ? _comicTagService.GetYearRetagPreviews(seriesId, volumeNumber.Value)
+            : _comicTagService.GetRetagPreviewsBySeries(seriesId);
+
+        return TypedResults.Ok(previews.Where(x => x.Changes.Any()).ToResource());
+    }
 }

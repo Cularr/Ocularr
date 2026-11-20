@@ -21,9 +21,11 @@ public class RetagWorkResource : RestResource
 
 public static class RetagWorkResourceMapper
 {
-    public static RetagWorkResource ToResource(this NzbDrone.Core.MediaFiles.RetagWorkFilePreview model) =>
-        new RetagWorkResource
+    public static RetagWorkResource ToResource(this NzbDrone.Core.MediaFiles.RetagWorkFilePreview model)
+    {
+        return new RetagWorkResource
         {
+            Id = model.WorkFileId,
             SeriesId = model.SeriesId,
             VolumeNumber = model.VolumeNumber,
             ChapterNumbers = model.ChapterNumbers?.ToList() ?? new List<decimal>(),
@@ -36,7 +38,10 @@ public static class RetagWorkResourceMapper
                 NewValue = x.Value.Item2
             }).ToList() ?? []
         };
+    }
 
-    public static List<RetagWorkResource> ToResource(this IEnumerable<NzbDrone.Core.MediaFiles.RetagWorkFilePreview> models) =>
-        [.. models.Select(ToResource)];
+    public static List<RetagWorkResource> ToResource(this IEnumerable<NzbDrone.Core.MediaFiles.RetagWorkFilePreview> models)
+    {
+        return models.Select(ToResource).ToList();
+    }
 }

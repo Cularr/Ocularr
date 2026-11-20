@@ -94,11 +94,19 @@
   cursor: default;
 }
 
-.deleteButton {
+.iconButton {
   composes: actionButton;
 
   padding: 0;
   width: 28px;
+}
+
+.retagButton {
+  composes: iconButton;
+}
+
+.deleteButton {
+  composes: iconButton;
 }
 
 .chips {
@@ -194,7 +202,7 @@
     border-top: 1px solid var(--borderColor);
   }
 
-  .deleteButton {
+  .retagButton {
     margin-left: auto;
   }
 

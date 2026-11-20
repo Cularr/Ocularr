@@ -54,7 +54,7 @@ namespace Ocularr.Api.V1.System.Plugins
 
         [HttpGet]
         [Produces("application/json")]
-        public List<PluginResource> GetPlugins()
+        public Ok<List<PluginResource>> GetPlugins()
         {
             var loaded = _pluginService.GetInstalledPlugins()
                 .Select(p => _pluginService.GetDefinition(p))
@@ -63,7 +63,7 @@ namespace Ocularr.Api.V1.System.Plugins
             var stale = _pluginService.GetStoredDefinitions()
                 .Where(d => loaded.All(l => l.Id != d.Id));
 
-            return loaded.Concat(stale).Select(ToResource).ToList();
+            return TypedResults.Ok(loaded.Concat(stale).Select(ToResource).ToList());
         }
 
         [HttpGet("schema")]

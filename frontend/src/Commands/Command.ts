@@ -107,6 +107,8 @@ export interface CommandBodyMap {
   CutoffUnmetChapterSearch: BaseCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameSeries: MultipleSeriesCommandBody;
+  RetagWorkFiles: RenameFilesCommandBody;
+  RetagSeries: MultipleSeriesCommandBody;
   MoveSeries: MoveSeriesCommandBody;
   ManualImport: ManualImportCommandBody;
   DownloadedChaptersScan: SeriesCommandBody | BaseCommandBody;

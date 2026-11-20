@@ -27,6 +27,9 @@ namespace NzbDrone.Core.MediaFiles
         ComicTagWriteResult WriteTags(WorkFile workFile, bool newDownload, bool force = false);
         void SyncTags(List<Work> works);
         List<RetagWorkFilePreview> GetRetagPreviewsBySeries(int seriesId);
+        List<RetagWorkFilePreview> GetRetagPreviews(int seriesId, int volumeWorkId);
+        List<RetagWorkFilePreview> GetYearRetagPreviews(int seriesId, int year);
+        List<RetagWorkFilePreview> GetRetagPreview(int seriesId, int workFileId);
         bool CanWriteToFile(string path);
     }
 
@@ -244,7 +247,31 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<RetagWorkFilePreview> GetRetagPreviewsBySeries(int seriesId)
         {
-            var files = _mediaFileService.GetFilesBySeries(seriesId);
+            return GetRetagPreviews(_mediaFileService.GetFilesBySeries(seriesId));
+        }
+
+        public List<RetagWorkFilePreview> GetRetagPreviews(int seriesId, int volumeWorkId)
+        {
+            return GetRetagPreviews(seriesId, _workService.GetVolumeWorks(seriesId, volumeWorkId));
+        }
+
+        public List<RetagWorkFilePreview> GetYearRetagPreviews(int seriesId, int year)
+        {
+            return GetRetagPreviews(seriesId, _workService.GetYearWorks(seriesId, year));
+        }
+
+        public List<RetagWorkFilePreview> GetRetagPreview(int seriesId, int workFileId)
+        {
+            return GetRetagPreviews(new[] { _mediaFileService.Get(workFileId) }.Where(f => f.SeriesId == seriesId));
+        }
+
+        private List<RetagWorkFilePreview> GetRetagPreviews(int seriesId, List<Work> works)
+        {
+            return GetRetagPreviews(_mediaFileService.GetFilesByWorks(works.Select(w => w.Id).ToList()).Where(f => f.SeriesId == seriesId));
+        }
+
+        private List<RetagWorkFilePreview> GetRetagPreviews(IEnumerable<WorkFile> files)
+        {
             var previews = new List<RetagWorkFilePreview>();
 
             foreach (var file in files.OrderBy(x => x.VolumeNumber).ThenBy(x => x.RelativePath))

@@ -35,6 +35,7 @@ import { SortDirection } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageWorksOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
+import RetagPreviewModal from 'Retag/RetagPreviewModal';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
 import VolumeInteractiveSearchModal from 'Series/Search/VolumeInteractiveSearchModal';
 import { Statistics } from 'Series/Series';
@@ -266,6 +267,7 @@ function SeriesDetailsVolume({
   const previousWorkFileCount = usePrevious(workFileCount);
 
   const [isOrganizeModalOpen, setIsOrganizeModalOpen] = useState(false);
+  const [isRetagModalOpen, setIsRetagModalOpen] = useState(false);
   const [isManageWorksOpen, setIsManageWorksOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isInteractiveSearchModalOpen, setIsInteractiveSearchModalOpen] =
@@ -315,6 +317,9 @@ function SeriesDetailsVolume({
     volume: scopeLabel,
   });
   const previewRenameLabel = translate('PreviewRenameForSeason', {
+    volume: scopeLabel,
+  });
+  const previewRetagLabel = translate('PreviewRetagForVolume', {
     volume: scopeLabel,
   });
   const manageWorksLabel = translate('ManageEpisodeFilesForSeason', {
@@ -415,6 +420,14 @@ function SeriesDetailsVolume({
 
   const handleOrganizeModalClose = useCallback(() => {
     setIsOrganizeModalOpen(false);
+  }, []);
+
+  const handleRetagPress = useCallback(() => {
+    setIsRetagModalOpen(true);
+  }, []);
+
+  const handleRetagModalClose = useCallback(() => {
+    setIsRetagModalOpen(false);
   }, []);
 
   const handleManageWorksPress = useCallback(() => {
@@ -647,6 +660,16 @@ function SeriesDetailsVolume({
 
               <MenuItem
                 isDisabled={!workFileCount}
+                aria-label={previewRetagLabel}
+                onPress={handleRetagPress}
+              >
+                <Icon className={styles.actionMenuIcon} name={icons.RETAG} />
+
+                {translate('PreviewRetag')}
+              </MenuItem>
+
+              <MenuItem
+                isDisabled={!workFileCount}
                 aria-label={manageWorksLabel}
                 onPress={handleManageWorksPress}
               >
@@ -710,6 +733,16 @@ function SeriesDetailsVolume({
               size={20}
               isDisabled={!workFileCount}
               onPress={handleOrganizePress}
+            />
+
+            <IconButton
+              className={styles.actionButton}
+              name={icons.RETAG}
+              title={previewRetagLabel}
+              aria-label={previewRetagLabel}
+              size={20}
+              isDisabled={!workFileCount}
+              onPress={handleRetagPress}
             />
 
             <IconButton
@@ -828,6 +861,14 @@ function SeriesDetailsVolume({
         volumeWorkId={volumeWorkId}
         volumeNumber={yearNumber}
         onModalClose={handleOrganizeModalClose}
+      />
+
+      <RetagPreviewModal
+        isOpen={isRetagModalOpen}
+        seriesId={seriesId}
+        volumeWorkId={volumeWorkId}
+        volumeNumber={yearNumber}
+        onModalClose={handleRetagModalClose}
       />
 
       <InteractiveImportModal

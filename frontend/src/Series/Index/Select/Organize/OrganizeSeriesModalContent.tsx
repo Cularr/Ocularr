@@ -1,6 +1,4 @@
-import { orderBy } from 'lodash';
-import React, { useCallback, useMemo } from 'react';
-import { useSelect } from 'App/Select/SelectContext';
+import React, { useCallback } from 'react';
 import CommandNames from 'Commands/CommandNames';
 import { useExecuteCommand } from 'Commands/useCommands';
 import Icon from 'Components/Icon';
@@ -10,9 +8,8 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { icons, kinds } from 'Helpers/Props';
-import Series from 'Series/Series';
-import useSeries from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
+import useSelectedSeriesTitles from '../useSelectedSeriesTitles';
 import styles from './OrganizeSeriesModalContent.module.css';
 
 export interface OrganizeSeriesModalContentProps {
@@ -22,26 +19,8 @@ export interface OrganizeSeriesModalContentProps {
 function OrganizeSeriesModalContent({
   onModalClose,
 }: OrganizeSeriesModalContentProps) {
-  const { data: allSeries } = useSeries();
   const executeCommand = useExecuteCommand();
-  const { useSelectedIds } = useSelect<Series>();
-  const seriesIds = useSelectedIds();
-
-  const seriesTitles = useMemo(() => {
-    const series = seriesIds.reduce((acc: Series[], id) => {
-      const s = allSeries.find((s) => s.id === id);
-
-      if (s) {
-        acc.push(s);
-      }
-
-      return acc;
-    }, []);
-
-    const sorted = orderBy(series, ['sortTitle']);
-
-    return sorted.map((s) => s.title);
-  }, [allSeries, seriesIds]);
+  const { seriesIds, seriesTitles } = useSelectedSeriesTitles();
 
   const onOrganizePress = useCallback(() => {
     executeCommand({

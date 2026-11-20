@@ -26,24 +26,27 @@ public class ParsedWorkInfoResource
 
 public static class ParsedWorkInfoResourceMapper
 {
-    public static ParsedWorkInfoResource ToResource(this ParsedWorkInfo parsedWorkInfo) => new ParsedWorkInfoResource
+    public static ParsedWorkInfoResource ToResource(this ParsedWorkInfo parsedWorkInfo)
     {
-        Quality = parsedWorkInfo.Quality,
-        ReleaseGroup = parsedWorkInfo.ReleaseGroup,
-        ReleaseHash = parsedWorkInfo.ReleaseHash,
-        FullVolume = parsedWorkInfo.FullVolume,
-        VolumeNumbers = parsedWorkInfo.VolumeNumbers,
-        ReleaseDate = parsedWorkInfo.ReleaseDate,
-        SeriesTitle = parsedWorkInfo.SeriesTitle,
-        ChapterNumbers = parsedWorkInfo.ChapterNumbers,
-        AbsoluteChapterNumbers = parsedWorkInfo.AbsoluteChapterNumbers,
-        PackChapterNumbers = parsedWorkInfo.PackChapterNumbers,
-        IsDaily = parsedWorkInfo.IsDaily,
-        IsAbsoluteNumbering = parsedWorkInfo.IsAbsoluteNumbering,
-        IsPossibleSpecialChapter = parsedWorkInfo.IsPossibleSpecialChapter,
-        Special = parsedWorkInfo.Special,
-        IsSplitChapter = parsedWorkInfo.IsSplitChapter,
-        SplitPart = parsedWorkInfo.SplitPart,
-        SplitTotal = parsedWorkInfo.SplitTotal,
-    };
+        return new ParsedWorkInfoResource
+        {
+            Quality = parsedWorkInfo.Quality,
+            ReleaseGroup = parsedWorkInfo.ReleaseGroup,
+            ReleaseHash = parsedWorkInfo.ReleaseHash,
+            FullVolume = parsedWorkInfo.FullVolume,
+            VolumeNumbers = parsedWorkInfo.VolumeNumbers,
+            ReleaseDate = parsedWorkInfo.ReleaseDate,
+            SeriesTitle = parsedWorkInfo.SeriesTitle,
+            ChapterNumbers = parsedWorkInfo.ChapterNumbers,
+            AbsoluteChapterNumbers = parsedWorkInfo.AbsoluteChapterNumbers,
+            PackChapterNumbers = parsedWorkInfo.PackChapterNumbers,
+            IsDaily = parsedWorkInfo.IsDaily,
+            IsAbsoluteNumbering = parsedWorkInfo.IsAbsoluteNumbering,
+            IsPossibleSpecialChapter = parsedWorkInfo.IsPossibleSpecialChapter,
+            Special = parsedWorkInfo.Special,
+            IsSplitChapter = parsedWorkInfo.IsSplitChapter,
+            SplitPart = parsedWorkInfo.SplitPart,
+            SplitTotal = parsedWorkInfo.SplitTotal,
+        };
+    }
 }

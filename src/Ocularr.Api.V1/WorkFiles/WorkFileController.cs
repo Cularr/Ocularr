@@ -24,7 +24,8 @@ namespace Ocularr.Api.V1.WorkFiles;
 [V1ApiController]
 public class WorkFileController : RestControllerWithSignalR<WorkFileResource, WorkFile>,
                              IHandle<WorkFileAddedEvent>,
-                             IHandle<WorkFileDeletedEvent>
+                             IHandle<WorkFileDeletedEvent>,
+                             IHandle<WorkFileRetaggedEvent>
 {
     private readonly IMediaFileService _mediaFileService;
     private readonly IDeleteSharedWorkFiles _sharedWorkFileDeletionService;
@@ -204,5 +205,14 @@ public class WorkFileController : RestControllerWithSignalR<WorkFileResource, Wo
     public void Handle(WorkFileDeletedEvent message)
     {
         BroadcastResourceChange(ModelAction.Deleted, message.WorkFile.Id);
+    }
+
+    [NonAction]
+    public void Handle(WorkFileRetaggedEvent message)
+    {
+        if (message.WorkFile.Id > 0)
+        {
+            BroadcastResourceChange(ModelAction.Updated, message.WorkFile.Id);
+        }
     }
 }
