@@ -31,6 +31,7 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex[] ReportTitleRegex =
             [
+            NumberedSpecialRegex(),
             ComicIssueLabelRegex(),
             ComicNegativeIssueRegex(),
             ComicScanIssueYearRegex(),
@@ -525,7 +526,7 @@ namespace NzbDrone.Core.Parser
                     }
                 }
 
-                if (NumberedSpecialMarkerRegex().IsMatch(releaseTitle) ||
+                if ((NumberedSpecialMarkerRegex().IsMatch(releaseTitle) && !NumberedSpecialRegex().IsMatch(releaseTitle)) ||
                     NumberedAnnualAfterVolumeRegex().IsMatch(releaseTitle) ||
                     FractionalNativeVolumeRegex().IsMatch(releaseTitle) ||
                     ScanlationChapterSuffixRegex().IsMatch(releaseTitle) ||
@@ -544,7 +545,13 @@ namespace NzbDrone.Core.Parser
                     m.Groups["word"].Success && (m.Index < subGroupLength || (m.Index < titleNumberIndex && (m.Index == 0 || !"([{".Contains(releaseTitle[m.Index - 1])))) ? m.Value : string.Empty);
 
                 // TODO: Quick fix stripping [url] - prefixes and postfixes.
-                mappedTitle.RemovePrefix(ParserCommon.WebsitePrefixRegex.Replace(mappedTitle.Value));
+                var withoutWebsite = ParserCommon.WebsitePrefixRegex.Replace(mappedTitle.Value);
+
+                if (!LeadingSpecialMarkerRegex().IsMatch(withoutWebsite))
+                {
+                    mappedTitle.RemovePrefix(withoutWebsite);
+                }
+
                 mappedTitle.RemoveSuffix(ParserCommon.WebsitePostfixRegex.Replace(mappedTitle.Value));
                 mappedTitle.RemoveSuffix(ParserCommon.CleanTorrentSuffixRegex.Replace(mappedTitle.Value));
                 mappedTitle.Replace(YearRangeRegex(), _ => string.Empty);
@@ -682,6 +689,12 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"(?:^|[-_. (\[{])SP\d+(?:v\d)?(?=$|[-_. )\]}])", RegexOptions.IgnoreCase)]
         private static partial Regex NumberedSpecialMarkerRegex();
+
+        [GeneratedRegex(@"^(?:(?<title>.+?) - )?[(\[{]?(?<special>SP)(?<chapter>0*\d{1,4}(?:\.\d{1,2})?)(?:(?:[-_. ]+SP|-)(?<chapter>0*\d{1,4}))*[)\]}]?(?=$|[-_ (\[]|\.(?![a-z]))", RegexOptions.IgnoreCase)]
+        private static partial Regex NumberedSpecialRegex();
+
+        [GeneratedRegex(@"^[(\[{]?SP\d+(?:\.\d{1,2})?[)\]}]?(?=$|[-_ (\[]|\.(?![a-z]))", RegexOptions.IgnoreCase)]
+        private static partial Regex LeadingSpecialMarkerRegex();
 
         [GeneratedRegex(@"(?:^|[-_. (\[])V(?:ol(?:ume)?)?\.?[-_ ]*\d+[-_. ]+Annual[-_. ]+\d+(?=$|[-_. ()\[\]])", RegexOptions.IgnoreCase)]
         private static partial Regex NumberedAnnualAfterVolumeRegex();
@@ -902,7 +915,8 @@ namespace NzbDrone.Core.Parser
                     ReleaseTitle = releaseTitle,
                     VolumeNumbers = [0],
                     ChapterNumbers = Array.Empty<decimal>(),
-                    AbsoluteChapterNumbers = Array.Empty<decimal>()
+                    AbsoluteChapterNumbers = Array.Empty<decimal>(),
+                    NumberedSpecial = matchCollection[0].Groups["special"].Value.Equals("SP", StringComparison.OrdinalIgnoreCase)
                 };
 
                 foreach (Match matchGroup in matchCollection)
@@ -934,7 +948,7 @@ namespace NzbDrone.Core.Parser
 
                             var workNumber = GetWorkNumber(first, result);
 
-                            if (first >= TO_ABSOLUTE_THRESHOLD)
+                            if (first >= TO_ABSOLUTE_THRESHOLD && !result.NumberedSpecial)
                             {
                                 result.AbsoluteChapterNumbers = [workNumber];
                                 result.ChapterNumbers = [];
@@ -956,7 +970,7 @@ namespace NzbDrone.Core.Parser
                             var count = last - first + 1;
                             var chapterRange = Enumerable.Range((int)first, (int)count).Select(n => (decimal)n).ToArray();
 
-                            if (first >= TO_ABSOLUTE_THRESHOLD)
+                            if (first >= TO_ABSOLUTE_THRESHOLD && !result.NumberedSpecial)
                             {
                                 result.AbsoluteChapterNumbers = chapterRange;
                                 result.ChapterNumbers = [];
@@ -1146,6 +1160,10 @@ namespace NzbDrone.Core.Parser
                 else if (distinctVolumes.Count == 2)
                 {
                     result.VolumeNumbers = Enumerable.Range(distinctVolumes.First(), distinctVolumes.Last() - distinctVolumes.First() + 1).ToList();
+                }
+                else if (result.NumberedSpecial)
+                {
+                    result.VolumeNumbers = [0];
                 }
                 else if (result.AbsoluteChapterNumbers.Empty() && result.ChapterNumbers.Any() && result.IsSplitChapter)
                 {

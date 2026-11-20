@@ -80,6 +80,12 @@ namespace NzbDrone.Core.Organizer
         private static readonly Regex FileNameCleanupRegex = new Regex(@"([- ._])(\1)+", RegexOptions.Compiled);
         private static readonly Regex TrimSeparatorsRegex = new Regex(@"[- ._]+$", RegexOptions.Compiled);
 
+        private static readonly Regex DuplicateSpecialSeparatorRegex = new Regex(@"(?<=\S)(?:[ ._]*-){2,}[ ._]*$", RegexOptions.Compiled);
+
+        private static readonly Regex SpecialMarkerRegex = new Regex(@"(?:^|(?<=[-\s(\[]))[(\[]?SP\d+(?:\.\d{1,2})?[)\]]?(?=$|[-_ (\[)\]]|\.(?![a-z]))", RegexOptions.Compiled);
+
+        private static readonly Regex LeadingSpecialSeparatorRegex = new Regex(@"^[- ._]+(?=[(\[{]?SP\d)", RegexOptions.Compiled);
+
         private static readonly Regex ScenifyRemoveChars = new Regex(@"(?<=\s)(,|<|>|\/|\\|;|:|'|""|\||`|’|~|!|\?|@|$|%|^|\*|-|_|=){1}(?=\s)|('|`|’|:|\?|,)(?=(?:(?:s|m|t|ve|ll|d|re)\s)|\s|$)|(\(|\)|\[|\]|\{|\})", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ScenifyReplaceChars = new Regex(@"[\/]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -242,6 +248,19 @@ namespace NzbDrone.Core.Organizer
 
                 component = FileNameCleanupRegex.Replace(component, match => match.Captures[0].Value[0].ToString());
                 component = TrimSeparatorsRegex.Replace(component, string.Empty);
+
+                if (chapters.All(c => c.VolumeNumber == 0))
+                {
+                    component = LeadingSpecialSeparatorRegex.Replace(component, string.Empty);
+
+                    var marker = SpecialMarkerRegex.Match(component);
+
+                    if (marker.Success)
+                    {
+                        component = DuplicateSpecialSeparatorRegex.Replace(component[..marker.Index], " - ") + component[marker.Index..];
+                    }
+                }
+
                 component = component.Replace("{ellipsis}", "...");
                 component = ReplaceReservedDeviceNames(component);
 
@@ -618,19 +637,20 @@ namespace NzbDrone.Core.Organizer
         {
             var chapterFormats = GetChapterFormat(pattern).DistinctBy(v => v.VolumeChapterPattern).ToList();
             var withoutVolume = chapters.All(c => c.VolumeNumber == null);
+            var special = chapters.All(c => c.VolumeNumber == 0);
 
             var index = 1;
             foreach (var chapterFormat in chapterFormats)
             {
-                var basePattern = withoutVolume ? VolumePrefixRegex.Replace(chapterFormat.VolumeChapterPattern, string.Empty) : chapterFormat.VolumeChapterPattern;
-                var chapterSeparator = withoutVolume ? VolumeSeparatorRegex.Replace(chapterFormat.ChapterSeparator, string.Empty) : chapterFormat.ChapterSeparator;
+                var basePattern = special ? "SP" + chapterFormat.ChapterPattern : withoutVolume ? VolumePrefixRegex.Replace(chapterFormat.VolumeChapterPattern, string.Empty) : chapterFormat.VolumeChapterPattern;
+                var chapterSeparator = special ? "-SP" : withoutVolume ? VolumeSeparatorRegex.Replace(chapterFormat.ChapterSeparator, string.Empty) : chapterFormat.ChapterSeparator;
                 var volumeChapterPattern = basePattern;
                 string formatPattern;
 
                 switch ((MultiChapterStyle)namingConfig.MultiChapterStyle)
                 {
                     case MultiChapterStyle.Duplicate:
-                        formatPattern = chapterFormat.Separator + basePattern;
+                        formatPattern = (special && chapterFormat.Separator.IsNullOrWhiteSpace() ? " " : chapterFormat.Separator) + basePattern;
                         volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
                         break;
 
@@ -663,6 +683,24 @@ namespace NzbDrone.Core.Organizer
 
                 var token = string.Format("{{Volume Chapter{0}}}", index++);
                 pattern = pattern.Replace(chapterFormat.VolumeChapterPattern, token);
+
+                if (special)
+                {
+                    var specialPattern = pattern;
+                    pattern = Regex.Replace(pattern,
+                        @"[-_. ]*(?:\([-_. ]*" + Regex.Escape(token) + @"[-_. ]*\)|\[[-_. ]*" + Regex.Escape(token) + @"[-_. ]*\]|" + Regex.Escape(token) + @")(?<after>[-_. ]*)(?<conditional>\{[-_. ]+(?=[a-z]))?",
+                        m =>
+                        {
+                            var end = m.Index + m.Length;
+                            var before = m.Index > 0 && "([".IndexOf(specialPattern[m.Index - 1]) < 0 ? " - " : string.Empty;
+                            var after = end < specialPattern.Length && ")]".IndexOf(specialPattern[end]) < 0 ? (m.Groups["after"].Value.Contains('-') ? " - " : " ") : string.Empty;
+
+                            return before + token + after + (m.Groups["conditional"].Success ? "{" : string.Empty);
+                        },
+                        RegexOptions.IgnoreCase);
+                    pattern = Regex.Replace(pattern, @"(?<=\S)[-_. ]*(?<open>[(\[])" + Regex.Escape(token), " - ${open}" + token);
+                }
+
                 tokenHandlers[token] = m => volumeChapterPattern;
             }
 

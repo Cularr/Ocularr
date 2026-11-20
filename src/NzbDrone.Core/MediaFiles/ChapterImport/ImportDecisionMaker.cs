@@ -223,14 +223,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
         private int GetNonSampleMediaFileCount(List<string> mediaFiles, Series series, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo)
         {
-            var isPossibleSpecialChapter = downloadClientItemInfo?.IsPossibleSpecialChapter ?? false;
+            var isPossibleSpecialChapter = downloadClientItemInfo is { IsPossibleSpecialChapter: true } or { NumberedSpecial: true };
 
             // If we might already have a special, don't try to get it from the folder info.
-            isPossibleSpecialChapter = isPossibleSpecialChapter || (folderInfo?.IsPossibleSpecialChapter ?? false);
+            isPossibleSpecialChapter = isPossibleSpecialChapter || folderInfo is { IsPossibleSpecialChapter: true } or { NumberedSpecial: true };
 
             return mediaFiles.Count(file =>
             {
-                var sample = _detectSample.IsSample(series, file, isPossibleSpecialChapter);
+                var sample = _detectSample.IsSample(series, file, isPossibleSpecialChapter || (Parser.Parser.ParsePath(file)?.NumberedSpecial ?? false));
 
                 if (sample == DetectSampleResult.Sample)
                 {
