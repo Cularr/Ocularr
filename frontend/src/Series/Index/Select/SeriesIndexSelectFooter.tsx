@@ -18,6 +18,7 @@ import { DeleteSeriesPayload } from './Delete/DeleteSeriesModalContent';
 import DeleteSeriesFilesModal from './Delete/Files/DeleteSeriesFilesModal';
 import EditSeriesModal from './Edit/EditSeriesModal';
 import OrganizeSeriesModal from './Organize/OrganizeSeriesModal';
+import RetagSeriesModal from './Retag/RetagSeriesModal';
 import TagsModal from './Tags/TagsModal';
 import ChangeMonitoringModal from './VolumePass/ChangeMonitoringModal';
 import styles from './SeriesIndexSelectFooter.module.css';
@@ -42,6 +43,7 @@ function SeriesIndexSelectFooter() {
   );
 
   const isOrganizingSeries = useCommandExecuting(CommandNames.RenameSeries);
+  const isRetaggingSeries = useCommandExecuting(CommandNames.RetagSeries);
 
   const isSaving = isSavingSeriesEditor || isUpdatingSeriesMonitor;
   const isDeleting = isBulkDeleting;
@@ -49,6 +51,7 @@ function SeriesIndexSelectFooter() {
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isOrganizeModalOpen, setIsOrganizeModalOpen] = useState(false);
+  const [isRetagModalOpen, setIsRetagModalOpen] = useState(false);
   const [isTagsModalOpen, setIsTagsModalOpen] = useState(false);
   const [isMonitoringModalOpen, setIsMonitoringModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -88,6 +91,14 @@ function SeriesIndexSelectFooter() {
   const onOrganizeModalClose = useCallback(() => {
     setIsOrganizeModalOpen(false);
   }, [setIsOrganizeModalOpen]);
+
+  const onRetagPress = useCallback(() => {
+    setIsRetagModalOpen(true);
+  }, [setIsRetagModalOpen]);
+
+  const onRetagModalClose = useCallback(() => {
+    setIsRetagModalOpen(false);
+  }, [setIsRetagModalOpen]);
 
   const onTagsPress = useCallback(() => {
     setIsTagsModalOpen(true);
@@ -198,6 +209,15 @@ function SeriesIndexSelectFooter() {
           </SpinnerButton>
 
           <SpinnerButton
+            kind={kinds.WARNING}
+            isSpinning={isRetaggingSeries}
+            isDisabled={!anySelected || isRetaggingSeries}
+            onPress={onRetagPress}
+          >
+            {translate('Retag')}
+          </SpinnerButton>
+
+          <SpinnerButton
             isSpinning={isSaving && isSavingTags}
             isDisabled={!anySelected || isOrganizingSeries}
             onPress={onTagsPress}
@@ -260,6 +280,11 @@ function SeriesIndexSelectFooter() {
       <OrganizeSeriesModal
         isOpen={isOrganizeModalOpen}
         onModalClose={onOrganizeModalClose}
+      />
+
+      <RetagSeriesModal
+        isOpen={isRetagModalOpen}
+        onModalClose={onRetagModalClose}
       />
 
       <DeleteSeriesModal

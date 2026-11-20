@@ -44,6 +44,7 @@ import {
   File,
   FileArchive,
   FileOutput,
+  FilePen,
   FileQuestion,
   FileText,
   FileVideo,
@@ -209,6 +210,7 @@ export const REFRESH = RefreshCw;
 export const REMOVE = X;
 export const RESTART = RotateCcw;
 export const RESTORE = History;
+export const RETAG = FilePen;
 export const REORDER = Menu;
 export const ROOT_FOLDER = FolderTree;
 export const RSS = Rss;

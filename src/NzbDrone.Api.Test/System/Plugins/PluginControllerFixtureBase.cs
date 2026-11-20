@@ -181,7 +181,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             status.Definition = _definition;
             _updateService.Setup(s => s.GetStatus(_definition, false)).Returns(status);
 
-            return Subject.GetPlugins().Single();
+            return Subject.GetPlugins().Value.Single();
         }
 
         protected static InstalledPlugin Installed(string version, bool receipt = true)

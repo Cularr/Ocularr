@@ -17,6 +17,7 @@ import {
   sizes,
   tooltipPositions,
 } from 'Helpers/Props';
+import RetagPreviewModal from 'Retag/RetagPreviewModal';
 import { CheckInputChanged } from 'typings/inputs';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
@@ -74,6 +75,8 @@ function WorkFileCard({
   onDeleteWorkFile,
 }: WorkFileCardProps) {
   const {
+    id,
+    seriesId,
     path,
     size,
     languages,
@@ -95,6 +98,8 @@ function WorkFileCard({
   ] = useModalOpenState(false);
 
   const [deleteLinked, setDeleteLinked] = useState(false);
+  const [isRetagModalOpen, setRetagModalOpen, setRetagModalClosed] =
+    useModalOpenState(false);
 
   const handleDeleteLinkedChange = useCallback(
     ({ value }: CheckInputChanged) => {
@@ -173,6 +178,18 @@ function WorkFileCard({
               position={tooltipPositions.LEFT}
             />
           ) : null}
+
+          <Button
+            className={styles.retagButton}
+            kind={kinds.DEFAULT}
+            size={sizes.SMALL}
+            outline={true}
+            title={translate('RetagFile')}
+            aria-label={translate('RetagFile')}
+            onPress={setRetagModalOpen}
+          >
+            <Icon name={icons.RETAG} size={13} />
+          </Button>
 
           <Button
             className={styles.deleteButton}
@@ -284,6 +301,13 @@ function WorkFileCard({
         confirmLabel={translate('Delete')}
         onConfirm={handleRemoveWorkFilePress}
         onCancel={setRemoveWorkFileModalClosed}
+      />
+
+      <RetagPreviewModal
+        isOpen={isRetagModalOpen}
+        seriesId={seriesId}
+        workFileId={id}
+        onModalClose={setRetagModalClosed}
       />
     </div>
   );

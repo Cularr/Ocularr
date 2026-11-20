@@ -72,7 +72,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenLoaded();
 
-            var resource = Subject.GetPlugins().Single();
+            var resource = Subject.GetPlugins().Value.Single();
 
             resource.Implementation.Should().Be(nameof(ControllerPlugin));
             resource.ImplementationName.Should().Be("Plugin");

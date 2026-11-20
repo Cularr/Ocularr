@@ -38,7 +38,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenSource(2, "alice", "Plugin");
             GivenSource(3, "nuget", "Plugin");
 
-            var resource = Subject.GetPlugins().Single();
+            var resource = Subject.GetPlugins().Value.Single();
 
             resource.Fields.Single(f => f.Name == "pluginSource").SelectOptions.Select(o => o.Value).Should().Equal(1, 2, 3);
         }
@@ -60,7 +60,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenLoaded();
             _sourceKeys[1] = ("alice", "Plugin");
 
-            Subject.GetPlugins().Single().Owner.Should().Be("alice");
+            Subject.GetPlugins().Value.Single().Owner.Should().Be("alice");
         }
     }
 }

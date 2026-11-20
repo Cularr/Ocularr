@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Disk;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.MediaFiles
+{
+    [TestFixture]
+    public class ComicTagServiceRetagPreviewFixture : CoreTest<ComicTagService>
+    {
+        private List<WorkFile> _files;
+
+        [SetUp]
+        public void Setup()
+        {
+            var series = new Series { Id = 1, Title = "Test Manga", Path = @"C:\library\Test Manga".AsOsAgnostic() };
+            var otherSeries = new Series { Id = 2, Title = "Test Magazine", Path = @"C:\library\Test Magazine".AsOsAgnostic() };
+
+            _files = Enumerable.Range(1, 4).Select(i => new WorkFile
+            {
+                Id = i,
+                SeriesId = i == 4 ? 2 : 1,
+                Series = i == 4 ? otherSeries : series,
+                RelativePath = $"Chapter {i}.cbz",
+                Works = new List<Work> { new Work { Id = i == 4 ? 1 : i, Number = i == 4 ? 1 : i } },
+                Languages = new List<Language> { Language.English },
+                MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
+            }).ToList();
+
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(It.IsAny<string>())).Returns(true);
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesBySeries(1))
+                  .Returns(_files.Where(f => f.SeriesId == 1).ToList());
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>()))
+                  .Returns<List<int>>(ids => _files.Where(f => ids.Contains(f.Works.Value[0].Id)).ToList());
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Setup(s => s.Get(It.IsAny<int>()))
+                  .Returns<int>(id => _files.Single(f => f.Id == id));
+        }
+
+        private List<int> PreviewedFileIds(List<RetagWorkFilePreview> previews)
+        {
+            return previews.Select(p => p.WorkFileId).ToList();
+        }
+
+        [Test]
+        public void should_preview_every_file_of_series()
+        {
+            PreviewedFileIds(Subject.GetRetagPreviewsBySeries(1)).Should().BeEquivalentTo(new[] { 1, 2, 3 });
+        }
+
+        [Test]
+        public void should_preview_only_files_of_volume_in_own_series()
+        {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetVolumeWorks(1, 10))
+                  .Returns(new List<Work> { new Work { Id = 1 }, new Work { Id = 2 } });
+
+            PreviewedFileIds(Subject.GetRetagPreviews(1, 10)).Should().BeEquivalentTo(new[] { 1, 2 });
+        }
+
+        [Test]
+        public void should_preview_only_files_of_year_in_own_series()
+        {
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetYearWorks(1, 2024))
+                  .Returns(new List<Work> { new Work { Id = 3 } });
+
+            PreviewedFileIds(Subject.GetYearRetagPreviews(1, 2024)).Should().BeEquivalentTo(new[] { 3 });
+        }
+
+        [Test]
+        public void should_preview_single_file()
+        {
+            PreviewedFileIds(Subject.GetRetagPreview(1, 2)).Should().BeEquivalentTo(new[] { 2 });
+        }
+
+        [Test]
+        public void should_not_preview_file_of_other_series()
+        {
+            Subject.GetRetagPreview(1, 4).Should().BeEmpty();
+        }
+    }
+}

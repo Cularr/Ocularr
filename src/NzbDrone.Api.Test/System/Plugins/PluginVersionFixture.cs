@@ -40,7 +40,7 @@ namespace NzbDrone.Api.Test.System.Plugins
 
         private (int Value, string Name)[] VersionOptions()
         {
-            return Subject.GetPlugins().Single().Fields.Single(f => f.Name == "pluginVersion")
+            return Subject.GetPlugins().Value.Single().Fields.Single(f => f.Name == "pluginVersion")
                             .SelectOptions.Select(o => (o.Value, o.Name)).ToArray();
         }
 
@@ -81,7 +81,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         {
             GivenVersions("1.0.0");
 
-            var field = Subject.GetPlugins().Single().Fields.Single(f => f.Name == "pluginVersion");
+            var field = Subject.GetPlugins().Value.Single().Fields.Single(f => f.Name == "pluginVersion");
 
             field.Type.Should().Be("select");
             field.Value.Should().Be(0);
@@ -106,7 +106,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenVersions("1.0.0", previous: "0.9.0", state: PluginState.FailedToLoad);
             _pluginService.Setup(s => s.GetPlugin(1)).Returns((IPlugin)null);
 
-            Subject.GetPlugins().Single().Fields.Select(f => f.Name).Should().Equal("pluginSource", "pluginAutoUpdate", "pluginVersion");
+            Subject.GetPlugins().Value.Single().Fields.Select(f => f.Name).Should().Equal("pluginSource", "pluginAutoUpdate", "pluginVersion");
         }
 
         [Test]
@@ -117,7 +117,7 @@ namespace NzbDrone.Api.Test.System.Plugins
             _updateService.Setup(s => s.GetStatus(It.IsAny<PluginDefinition>(), false))
                           .Returns<PluginDefinition, bool>((d, _) => new PluginUpdateStatus { Definition = d, State = PluginState.Loaded, Active = Installed("1.0.0") });
 
-            Subject.GetPlugins().Single().Fields.Single(f => f.Name == "pluginSource").Value.Should().BeNull();
+            Subject.GetPlugins().Value.Single().Fields.Single(f => f.Name == "pluginSource").Value.Should().BeNull();
         }
 
         [Test]

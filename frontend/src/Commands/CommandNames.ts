@@ -18,6 +18,8 @@ enum CommandNames {
   RefreshSeries = 'RefreshSeries',
   RenameFiles = 'RenameFiles',
   RenameSeries = 'RenameSeries',
+  RetagFiles = 'RetagWorkFiles',
+  RetagSeries = 'RetagSeries',
   ResetApiKey = 'ResetApiKey',
   ResetQualityDefinitions = 'ResetQualityDefinitions',
   RollbackPlugin = 'RollbackPlugin',

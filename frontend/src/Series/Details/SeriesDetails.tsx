@@ -34,6 +34,7 @@ import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageWorksOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import useCountryName from 'Internationalization/useCountryName';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
+import RetagPreviewModal from 'Retag/RetagPreviewModal';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
@@ -235,6 +236,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   }, [seriesId, allSeries]);
 
   const [isOrganizeModalOpen, setIsOrganizeModalOpen] = useState(false);
+  const [isRetagModalOpen, setIsRetagModalOpen] = useState(false);
   const [isManageWorksOpen, setIsManageWorksOpen] = useState(false);
   const [isEditSeriesModalOpen, setIsEditSeriesModalOpen] = useState(false);
   const [isDeleteSeriesModalOpen, setIsDeleteSeriesModalOpen] = useState(false);
@@ -269,6 +271,14 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
   const handleOrganizeModalClose = useCallback(() => {
     setIsOrganizeModalOpen(false);
+  }, []);
+
+  const handleRetagPress = useCallback(() => {
+    setIsRetagModalOpen(true);
+  }, []);
+
+  const handleRetagModalClose = useCallback(() => {
+    setIsRetagModalOpen(false);
   }, []);
 
   const handleManageWorksPress = useCallback(() => {
@@ -526,6 +536,16 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             iconName={icons.ORGANIZE}
             isDisabled={!hasWorkFiles}
             onPress={handleOrganizePress}
+          />
+
+          <ToolbarItem
+            id="preview-retag"
+            priority={1}
+            groupId="left-b"
+            label={translate('PreviewRetag')}
+            iconName={icons.RETAG}
+            isDisabled={!hasWorkFiles}
+            onPress={handleRetagPress}
           />
 
           <ToolbarItem
@@ -962,6 +982,12 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             isOpen={isOrganizeModalOpen}
             seriesId={seriesId}
             onModalClose={handleOrganizeModalClose}
+          />
+
+          <RetagPreviewModal
+            isOpen={isRetagModalOpen}
+            seriesId={seriesId}
+            onModalClose={handleRetagModalClose}
           />
 
           <InteractiveImportModal

@@ -1,5 +1,4 @@
 using FluentValidation;
-using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -30,35 +29,30 @@ public class DelayProfileController : RestController<DelayProfileResource>
         SharedValidator.RuleFor(d => d.Items)
             .Must(items => items.Select(i => i.Protocol).Distinct().Count() == items.Count)
             .WithMessage("Each protocol can only be listed once");
-    }
 
-    private DelayProfile Validate(DelayProfile model, DelayProfile? existing = null)
-    {
-        var failures = new List<ValidationFailure>();
-        var known = _downloadProtocolService.All().ToHashSet();
-
-        failures.AddRange(model.Items
-            .Where(i => !known.Contains(i.Protocol) && existing?.HasProtocol(i.Protocol) != true)
-            .Select(i => new ValidationFailure(nameof(DelayProfileResource.Items), $"Unknown download protocol '{i.Protocol.Id}'")));
-
-        if (!model.Items.Any(i => i.Allowed))
+        SharedValidator.RuleFor(d => d).Custom((delayProfile, context) =>
         {
-            failures.Add(new ValidationFailure(nameof(DelayProfileResource.Items), "At least one protocol should be enabled"));
-        }
+            var existing = delayProfile.Id > 0 ? _delayProfileService.Get(delayProfile.Id) : null;
+            var known = _downloadProtocolService.All().ToHashSet();
+            var model = delayProfile.ToModel(existing, existing == null ? known : null);
 
-        if (failures.Any())
-        {
-            throw new ValidationException(failures);
-        }
+            foreach (var item in model.Items.Where(i => !known.Contains(i.Protocol) && existing?.HasProtocol(i.Protocol) != true))
+            {
+                context.AddFailure(nameof(DelayProfileResource.Items), $"Unknown download protocol '{item.Protocol.Id}'");
+            }
 
-        return model;
+            if (!model.Items.Any(i => i.Allowed))
+            {
+                context.AddFailure(nameof(DelayProfileResource.Items), "At least one protocol should be enabled");
+            }
+        });
     }
 
     [RestPostById]
     [Consumes("application/json")]
     public Results<Created<DelayProfileResource>, NotFound> Create([FromBody] DelayProfileResource resource)
     {
-        var model = Validate(resource.ToModel(null, _downloadProtocolService.All()));
+        var model = resource.ToModel(null, _downloadProtocolService.All());
         model = _delayProfileService.Add(model);
 
         return TypedCreated(model.Id);
@@ -82,7 +76,7 @@ public class DelayProfileController : RestController<DelayProfileResource>
     public Results<Accepted<DelayProfileResource>, NotFound> Update([FromBody] DelayProfileResource resource)
     {
         var existing = _delayProfileService.Get(resource.Id);
-        var model = Validate(resource.ToModel(existing), existing);
+        var model = resource.ToModel(existing);
         _delayProfileService.Update(model);
 
         return TypedAccepted(model.Id);

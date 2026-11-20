@@ -16,20 +16,11 @@ import { useSingleSeries } from 'Series/useSeries';
 import { useNamingSettings } from 'Settings/MediaManagement/Naming/useNamingSettings';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
+import getSelectAllValue from 'Utilities/Table/getSelectAllValue';
 import useVolumeTitle from 'Volume/useVolumeTitle';
 import OrganizePreviewRow from './OrganizePreviewRow';
 import useOrganizePreview, { OrganizePreviewModel } from './useOrganizePreview';
 import styles from './OrganizePreviewModalContent.module.css';
-
-function getValue(allSelected: boolean, allUnselected: boolean) {
-  if (allSelected) {
-    return true;
-  } else if (allUnselected) {
-    return false;
-  }
-
-  return null;
-}
 
 export interface OrganizePreviewModalContentProps {
   seriesId: number;
@@ -71,7 +62,7 @@ function OrganizePreviewModalContentInner({
   const { renameChapters } = naming;
   const chapterFormat = naming[`${series.ordering}ChapterFormat`];
 
-  const selectAllValue = getValue(allSelected, allUnselected);
+  const selectAllValue = getSelectAllValue(allSelected, allUnselected);
 
   const handleSelectAllChange = useCallback(
     ({ value }: CheckInputChanged) => {

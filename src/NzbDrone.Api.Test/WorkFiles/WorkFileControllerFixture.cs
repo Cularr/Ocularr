@@ -1,9 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Datastore.Events;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.Qualities;
+using NzbDrone.SignalR;
 using NzbDrone.Test.Common;
 using Ocularr.Api.V1.WorkFiles;
 
@@ -58,6 +64,34 @@ namespace NzbDrone.Api.Test.WorkFiles
             Subject.DeleteWorkFile(10, deleteLinked);
 
             Mocker.GetMock<IDeleteSharedWorkFiles>().Verify(v => v.Delete(series, file, deleteLinked, null), Times.Once());
+        }
+
+        [Test]
+        public void should_broadcast_retagged_file()
+        {
+            var series = new NzbDrone.Core.Comic.Series { Id = 1, Path = "/comics/A", QualityProfile = new NzbDrone.Core.Profiles.Qualities.QualityProfile() };
+            var file = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "a.cbz", Quality = new QualityModel(Quality.ScanMQ), Languages = new List<Language>(), MediaInfo = new NzbDrone.Core.MediaFiles.MediaInfo.ComicMediaInfoModel() };
+
+            Mocker.GetMock<IBroadcastSignalRMessage>().SetupGet(s => s.IsConnected).Returns(true);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.Get(10)).Returns(file);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(series);
+
+            Subject.Handle(new WorkFileRetaggedEvent(series, file, new Dictionary<string, Tuple<string, string>>(), false));
+
+            Mocker.GetMock<IBroadcastSignalRMessage>()
+                  .Verify(v => v.BroadcastMessage(It.Is<SignalRMessage>(m => m.Name == "workfile" && m.Action == ModelAction.Updated)), Times.Once());
+        }
+
+        [Test]
+        public void should_not_broadcast_retag_of_unsaved_file()
+        {
+            var series = new NzbDrone.Core.Comic.Series { Id = 1, Path = "/comics/A" };
+
+            Mocker.GetMock<IBroadcastSignalRMessage>().SetupGet(s => s.IsConnected).Returns(true);
+
+            Subject.Handle(new WorkFileRetaggedEvent(series, new WorkFile { SeriesId = 1 }, new Dictionary<string, Tuple<string, string>>(), false));
+
+            Mocker.GetMock<IBroadcastSignalRMessage>().Verify(v => v.BroadcastMessage(It.IsAny<SignalRMessage>()), Times.Never());
         }
     }
 }
