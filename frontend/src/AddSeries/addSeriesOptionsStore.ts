@@ -23,7 +23,7 @@ const { useOptions, useOption, setOption } =
       monitor: 'all',
       qualityProfileId: 0,
       ordering: 'hierarchical',
-      volumeFolder: true,
+      volumeFolder: false,
       searchForMissingChapters: false,
       searchForCutoffUnmetChapters: false,
       tags: [],
