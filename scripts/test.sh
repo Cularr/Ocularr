@@ -64,12 +64,13 @@ for i in "${FILES[@]}";
 done
 
 DOTNET_PARAMS="$ASSEMBLIES --filter:$WHERE $VSTEST_PARAMS"
+NUNIT_PARAMS="-- NUnit.AssemblySelectLimit=100000"
 
 if [ "$COVERAGE" = "Coverage" ]; then
-  dotnet test $DOTNET_PARAMS --settings:"src/coverlet.runsettings" --results-directory:./CoverageResults
+  dotnet test $DOTNET_PARAMS --settings:"src/coverlet.runsettings" --results-directory:./CoverageResults $NUNIT_PARAMS
   EXIT_CODE=$?
 elif [ "$COVERAGE" = "Test" ] ; then
-  dotnet test $DOTNET_PARAMS
+  dotnet test $DOTNET_PARAMS $NUNIT_PARAMS
   EXIT_CODE=$?
 else
   echo "Run Type must be provided as third argument: Coverage or Test"

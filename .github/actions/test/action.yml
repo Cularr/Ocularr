@@ -81,7 +81,7 @@ runs:
 
     - name: Run tests
       shell: bash
-      run: dotnet test ./_tests/Ocularr.*.Test.dll --filter "${{ inputs.filter }}" --logger "trx;LogFileName=${{ env.RESULTS_NAME }}.trx" --logger "GitHubActions;summary.includePassedTests=true;summary.includeSkippedTests=true"
+      run: dotnet test ./_tests/Ocularr.*.Test.dll --filter "${{ inputs.filter }}" --logger "trx;LogFileName=${{ env.RESULTS_NAME }}.trx" --logger "GitHubActions;summary.includePassedTests=true;summary.includeSkippedTests=true" -- NUnit.AssemblySelectLimit=100000
 
     - name: Upload Test Results
       if: ${{ !cancelled() }}
