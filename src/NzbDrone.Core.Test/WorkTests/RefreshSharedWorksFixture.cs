@@ -110,6 +110,27 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_report_newly_linked_shared_work_as_changed()
+        {
+            Subject.RefreshWorks(_series, SeriesInfo(_shared, _chapter));
+
+            var changed = Subject.RefreshWorks(_magazine, MagazineInfo());
+
+            changed.Select(w => w.ForeignWorkId).Should().Contain(_shared);
+        }
+
+        [Test]
+        public void should_report_shared_work_unlinked_from_magazine_as_changed()
+        {
+            Subject.RefreshWorks(_series, SeriesInfo(_shared, _chapter));
+            Subject.RefreshWorks(_magazine, MagazineInfo());
+
+            var changed = Subject.RefreshWorks(_magazine, MagazineInfo(false));
+
+            changed.Select(w => w.ForeignWorkId).Should().Contain(_shared);
+        }
+
+        [Test]
         public void should_bind_the_shared_work_in_the_magazine()
         {
             Subject.RefreshWorks(_series, SeriesInfo(_shared));
@@ -206,6 +227,21 @@ namespace NzbDrone.Core.Test.WorkTests
             Db.All<Work>().Select(w => w.ForeignWorkId).Should().BeEquivalentTo(new[] { _shared, _issue });
             SeriesWorks(_magazine.Id).Should().Contain(w => w.ForeignWorkId == _shared);
             Db.All<WorkFileWork>().Should().ContainSingle(l => l.WorkId == SeriesWorks(_series.Id).Single().Id);
+        }
+
+        [Test]
+        public void should_report_replaced_work_moved_onto_shared_work_as_changed()
+        {
+            var old = Guid.NewGuid();
+
+            Subject.RefreshWorks(_series, SeriesInfo(_shared));
+            Subject.RefreshWorks(_magazine, new SeriesInfo { Series = _magazine, Works = new List<Work> { ForeignWork(old, WorkKind.Chapter, 823m), ForeignWork(_issue, WorkKind.Magazine, 20m) } });
+
+            var info = MagazineInfo();
+            info.WorkReplacements = new List<WorkReplacement> { new WorkReplacement(old, _shared) };
+            var changed = Subject.RefreshWorks(_magazine, info);
+
+            changed.Select(w => w.ForeignWorkId).Should().Contain(_shared);
         }
 
         [Test]

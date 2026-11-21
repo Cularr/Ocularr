@@ -565,11 +565,7 @@ namespace NzbDrone.Core.Organizer
                 return string.Empty;
             }
 
-            var seriesIds = _workService.GetWorkLinks(workIds)
-                                        .GroupBy(l => l.SeriesId)
-                                        .Where(g => workIds.All(id => g.Any(l => l.WorkId == id)))
-                                        .Select(g => g.Key)
-                                        .ToList();
+            var seriesIds = _workService.GetWorkLinks(workIds).SeriesLinkedToAll(workIds);
 
             var linked = seriesIds.Select(_seriesRepository.Find)
                                   .Where(s => s != null && s.SeriesType != SeriesType.Magazine)
