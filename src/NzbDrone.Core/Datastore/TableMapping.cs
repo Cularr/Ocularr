@@ -211,6 +211,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(w => w.HasPartialReleaseDate)
                   .Ignore(w => w.LabelNumber)
                   .Ignore(w => w.EffectiveNumber)
+                  .Ignore(w => w.HasNumber)
                   .Ignore(w => w.Series)
                   .Ignore(w => w.SeriesTitle)
                   .LazyLoad(w => w.WorkFiles,

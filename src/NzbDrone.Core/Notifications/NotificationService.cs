@@ -70,11 +70,7 @@ namespace NzbDrone.Core.Notifications
                 return GetFullVolumeMessage(series, chapters, quality);
             }
 
-            var chapterNumbers = WorkNumberFormatter.Format(chapters);
-
-            var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
-
-            return $"{series.Title} - {chapterNumbers} - {chapterTitles} [{qualityString}]";
+            return $"{WorkNumberFormatter.FormatTitle(series.Title, chapters)} [{qualityString}]";
         }
 
         private string GetFullVolumeMessage(Series series, List<Work> chapters, QualityModel quality)
@@ -82,7 +78,9 @@ namespace NzbDrone.Core.Notifications
             var qualityString = GetQualityString(series, quality);
             var volumeNumbers = chapters.Where(c => c.VolumeNumber.HasValue).Select(c => c.VolumeNumber.Value).ToList();
 
-            return $"{series.Title} - {VolumeNumbersFormatter.Format(volumeNumbers.Any() ? volumeNumbers : [0])} [{qualityString}]";
+            return volumeNumbers.Any()
+                ? $"{series.Title} - {VolumeNumbersFormatter.Format(volumeNumbers)} [{qualityString}]"
+                : $"{series.Title} [{qualityString}]";
         }
 
         private string GetQualityString(Series series, QualityModel quality)

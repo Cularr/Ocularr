@@ -244,5 +244,16 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             Assert.Throws<GutterException>(() => Subject.SearchForNewSeriesByExternalId("anilist", "1", Language.English));
             ExceptionVerification.ExpectedWarns(1);
         }
+
+        [TestCase(@"""[nn]""", null)]
+        [TestCase(@"""1A""", "1A")]
+        public void should_treat_no_number_label_as_missing(string label, string expected)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""numberLabel"": {label}, ""countType"": ""main"" }} ] }}");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
+
+            info.Works.Single().NumberLabel.Should().Be(expected);
+        }
     }
 }

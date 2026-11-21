@@ -9,6 +9,11 @@ namespace NzbDrone.Core.Works
     {
         public static string Format(Work work, bool includeVolume = true)
         {
+            if (!work.HasNumber && work.VolumeNumber == null)
+            {
+                return string.Empty;
+            }
+
             var number = work.NumberLabel.IsNotNullOrWhiteSpace() ? work.NumberLabel : work.Number?.ToString("0.##", CultureInfo.InvariantCulture);
 
             if (work.Kind == WorkKind.Volume)
@@ -38,6 +43,14 @@ namespace NzbDrone.Core.Works
             }
 
             return string.Join(" + ", labels.Where(l => l.IsNotNullOrWhiteSpace()));
+        }
+
+        public static string FormatTitle(string seriesTitle, IEnumerable<Work> works)
+        {
+            var workList = works.ToList();
+            var parts = new[] { seriesTitle, Format(workList), string.Join(" + ", workList.Select(w => w.Title).Where(t => t.IsNotNullOrWhiteSpace())) };
+
+            return string.Join(" - ", parts.Where(p => p.IsNotNullOrWhiteSpace()));
         }
     }
 }

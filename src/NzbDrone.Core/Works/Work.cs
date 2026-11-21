@@ -55,6 +55,8 @@ namespace NzbDrone.Core.Works
 
         public decimal? EffectiveNumber => NumberLabel.IsNullOrWhiteSpace() ? Number : LabelNumber;
 
+        public bool HasNumber => Number.HasValue || NumberLabel.IsNotNullOrWhiteSpace();
+
         public bool MatchesNumber(decimal number) => EffectiveNumber == number;
 
         public bool MatchesLabel(string label) => NumberLabel.IsNotNullOrWhiteSpace() && label.IsNotNullOrWhiteSpace() && LabelsMatch(NumberLabel, label);

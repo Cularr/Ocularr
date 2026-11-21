@@ -628,7 +628,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 Kind = MapWorkKind(resource.Kind),
                 CountType = resource.CountType.EqualsIgnoreCase("extra") ? WorkCountType.Extra : WorkCountType.Main,
                 Number = resource.Number,
-                NumberLabel = resource.NumberLabel,
+                NumberLabel = string.Equals(resource.NumberLabel, "[nn]", StringComparison.OrdinalIgnoreCase) ? null : resource.NumberLabel,
                 Title = resource.Title,
                 Overview = resource.Overview,
                 ReleaseDate = resource.ReleaseDate,

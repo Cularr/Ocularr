@@ -707,6 +707,37 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_map_title_matched_work_by_id()
+        {
+            GivenWork(_jaChapters, 1m);
+            var extra = GivenWork(_jaChapters, 0m, WorkCountType.Extra);
+            extra.Number = null;
+            var info = Chapters();
+            info.WorkId = extra.Id;
+
+            Subject.GetWorks(info, _series).Should().Equal(extra);
+        }
+
+        [Test]
+        public void should_pick_edition_of_title_matched_work()
+        {
+            var coloredCollection = GivenCollection(WorkKind.Volume, "en");
+            coloredCollection.EditionName = "Full Color Edition";
+            var plain = GivenWork(_enVolumes, 0m, WorkCountType.Extra);
+            var colored = GivenWork(coloredCollection, 0m, WorkCountType.Extra);
+            plain.Number = null;
+            colored.Number = null;
+            plain.Title = "Origins";
+            colored.Title = "Origins";
+            var info = Volume(1, Language.English);
+            info.VolumeNumbers = [];
+            info.WorkId = plain.Id;
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(colored);
+        }
+
+        [Test]
         public void should_map_numberless_release_to_one_shot_chapter()
         {
             _series.SeriesType = SeriesType.OneShot;

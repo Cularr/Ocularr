@@ -924,5 +924,126 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             allCriteria.OfType<SpecialChapterSearchCriteria>().Should().BeEmpty();
             allCriteria.OfType<SequentialChapterSearchCriteria>().Should().ContainSingle();
         }
+
+        [Test]
+        public async Task search_should_search_dated_work_without_number_by_release_date()
+        {
+            _series.Ordering = Order.Chronological;
+
+            var work = GivenWork(1, WorkKind.Chapter, 0);
+            work.Number = null;
+            work.ReleaseDate = "2024-03-05";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(work, true, false);
+
+            allCriteria.Single().Should().BeOfType<DailyChapterSearchCriteria>();
+        }
+
+        [Test]
+        public async Task volume_search_should_search_dated_children_of_volume_without_number_by_release_date()
+        {
+            _series.Ordering = Order.Chronological;
+
+            var volume = GivenWork(1, WorkKind.Volume, 0);
+            volume.Number = null;
+            var chapter = GivenWork(2, WorkKind.Chapter, 1);
+            chapter.ReleaseDate = "2024-03-05";
+            GivenBinding(volume, chapter);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume, false, true, true, false);
+
+            allCriteria.Single().As<DailyChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
+        }
+
+        [Test]
+        public async Task volume_search_should_search_dated_volume_without_number_or_children_by_title()
+        {
+            _series.Ordering = Order.Chronological;
+
+            var volume = GivenWork(1, WorkKind.Volume, 0);
+            volume.Number = null;
+            volume.ReleaseDate = "2024-03-05";
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume, false, true, true, false);
+
+            allCriteria.Single().Should().BeOfType<SpecialChapterSearchCriteria>();
+        }
+
+        [Test]
+        public async Task volume_search_for_sequential_should_search_released_chapters_of_incomplete_volume_without_number()
+        {
+            _series.Ordering = Order.Sequential;
+
+            var volume = GivenWork(1, WorkKind.Volume, 0);
+            volume.Number = null;
+            var released = GivenWork(2, WorkKind.Chapter, 10);
+            var upcoming = GivenWork(3, WorkKind.Chapter, 11);
+            upcoming.ReleaseDateUtc = DateTime.UtcNow.AddDays(7);
+            GivenBinding(volume, released);
+            GivenBinding(volume, upcoming);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.VolumeSearch(volume, false, true, true, false);
+
+            allCriteria.OfType<SequentialVolumeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Equal("Series+Title");
+            allCriteria.OfType<SequentialChapterSearchCriteria>().Single().Works.Should().ContainSingle().Which.Should().Be(released);
+        }
+
+        [Test]
+        public async Task search_should_reuse_title_search_for_work_without_number()
+        {
+            var work = GivenWork(1, WorkKind.Chapter, 0);
+            work.Number = null;
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(work, true, false, new TitleSearchResult(new List<Parser.Model.ReleaseInfo>(), new HashSet<int> { 1 }));
+
+            allCriteria.Should().BeEmpty();
+        }
+
+        [Test]
+        public async Task search_should_not_return_duplicate_releases_for_work_without_number()
+        {
+            var work = GivenWork(1, WorkKind.Volume, 0);
+            work.Number = null;
+            WatchForSearchCriteria();
+
+            Mocker.GetMock<IMakeDownloadDecision>()
+                .Setup(s => s.GetSearchDecision(It.IsAny<List<Parser.Model.ReleaseInfo>>(), It.IsAny<SearchCriteriaBase>()))
+                .Returns(new List<DownloadDecision>
+                {
+                    new DownloadDecision(new Parser.Model.RemoteWork { Release = new Parser.Model.ReleaseInfo { Guid = "a" } }),
+                    new DownloadDecision(new Parser.Model.RemoteWork { Release = new Parser.Model.ReleaseInfo { Guid = "a" } })
+                });
+
+            var decisions = await Subject.WorkSearch(work, true, false);
+
+            decisions.Should().ContainSingle();
+        }
+
+        [TestCase(WorkKind.Volume)]
+        [TestCase(WorkKind.Chapter)]
+        [TestCase(WorkKind.Unknown)]
+        public async Task search_should_search_work_without_number_by_series_title(WorkKind kind)
+        {
+            var work = GivenWork(1, kind, 0);
+            work.Number = null;
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.WorkSearch(work, true, false);
+
+            allCriteria.Should().ContainSingle();
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Equal("Series+Title");
+        }
     }
 }
