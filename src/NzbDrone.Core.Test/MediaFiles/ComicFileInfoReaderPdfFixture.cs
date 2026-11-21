@@ -5,9 +5,11 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Quality;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.MediaFiles.MediaInfo;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using UglyToad.PdfPig.Content;
@@ -34,8 +36,13 @@ namespace NzbDrone.Core.Test.MediaFiles
                 buildPage(builder.AddPage(595, 842), font);
             }
 
+            GivenPdfFile(builder.Build());
+        }
+
+        private void GivenPdfFile(byte[] pdf)
+        {
             _pdfPath = GetTempFilePath() + ".pdf";
-            File.WriteAllBytes(_pdfPath, builder.Build());
+            File.WriteAllBytes(_pdfPath, pdf);
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(d => d.FileExists(_pdfPath))
@@ -277,6 +284,31 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = Subject.GetComicInfo(_pdfPath);
 
+            result.IsVector.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_read_layered_scan_with_jbig2_mask()
+        {
+            string Image(int width, int height, string extra) => $"<</Type/XObject/Subtype/Image/Width {width}/Height {height}{extra}/Length 4>>\nstream\njunk\nendstream";
+
+            GivenPdfFile(ComicPdfLayoutFixture.BuildPdf(
+                "q 595 0 0 842 0 0 cm /Bg Do Q q 595 0 0 842 0 0 cm /Fg Do Q",
+                "<</XObject<</Bg 5 0 R/Fg 6 0 R>>>>",
+                new[]
+                {
+                    Image(500, 750, "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/JPXDecode"),
+                    Image(1500, 2250, "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/JPXDecode/SMask 7 0 R"),
+                    Image(1500, 2250, "/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/JBIG2Decode")
+                },
+                "0 0 595 842"));
+
+            var result = Subject.GetComicInfo(_pdfPath);
+
+            result.ImageWidth.Should().Be(1500);
+            result.ImageHeight.Should().Be(2250);
+            result.ImageFormat.Should().Be("PDF");
+            result.ColorProfile.Should().Be(ComicColorProfile.StandardRGB);
             result.IsVector.Should().BeFalse();
         }
     }
