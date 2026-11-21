@@ -51,12 +51,19 @@ export interface SelectedWork {
   works: Work[];
 }
 
-function isMatch(item: Work, filter: string, filterNumber: number) {
+function isMatch(
+  item: Work,
+  filter: string,
+  filterNumber: number,
+  seriesTitle?: string
+) {
   const label = getChapterLabel(item) || `${item.volumeNumber ?? ''}`;
 
   return (
     (item.title ?? '').toLowerCase().includes(filter) ||
-    label.toLowerCase() === filter ||
+    (label
+      ? label.toLowerCase() === filter
+      : (seriesTitle ?? '').toLowerCase().includes(filter)) ||
     item.number === filterNumber
   );
 }
@@ -112,7 +119,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
     volumeNumbers
   );
   const showVolumeNumber = (volumeNumbers?.length ?? 0) !== 1;
-  const chapterTerm = useSingleSeries(seriesId)?.chapterTerm;
+  const { chapterTerm, title: seriesTitle } = useSingleSeries(seriesId) ?? {};
 
   const { sortKey, sortDirection } = useWorkSelectionOptions();
 
@@ -250,7 +257,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
             >
               <TableBody>
                 {items.map((item) => {
-                  return isMatch(item, filter, filterNumber) ? (
+                  return isMatch(item, filter, filterNumber, seriesTitle) ? (
                     <SelectWorkRow
                       key={item.id}
                       id={item.id}
@@ -264,6 +271,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
                       isSequential={isSequential}
                       showVolumeNumber={showVolumeNumber}
                       chapterTerm={chapterTerm}
+                      seriesTitle={seriesTitle}
                     />
                   ) : null;
                 })}

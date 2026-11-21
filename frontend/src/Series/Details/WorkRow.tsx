@@ -21,6 +21,7 @@ import ChapterFormats from 'Work/ChapterFormats';
 import ChapterNumber from 'Work/ChapterNumber';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
+import getWorkTitleFallback from 'Work/getWorkTitleFallback';
 import IndexerFlags from 'Work/IndexerFlags';
 import LinkedSeriesTitle from 'Work/LinkedSeriesTitle';
 import { LinkedSeries, WorkKind } from 'Work/Work';
@@ -41,6 +42,7 @@ interface WorkRowProps {
   number?: number;
   numberLabel?: string;
   absoluteNumber?: number;
+  releaseDate?: string;
   releaseDateUtc?: string;
   lastChapterType?: string;
   title?: string;
@@ -83,6 +85,7 @@ function WorkRow({
   number,
   numberLabel,
   absoluteNumber,
+  releaseDate,
   releaseDateUtc,
   lastChapterType,
   title,
@@ -107,6 +110,7 @@ function WorkRow({
 }: WorkRowProps) {
   const {
     title: seriesTitle,
+    chapterTerm,
     monitored: seriesMonitored,
     ordering,
     seriesType,
@@ -208,6 +212,11 @@ function WorkRow({
               workId={id}
               seriesId={seriesId}
               chapterTitle={title}
+              fallback={getWorkTitleFallback(
+                { kind, volumeNumber, number, numberLabel, releaseDate },
+                chapterTerm,
+                seriesTitle
+              )}
               workEntity="works"
               lastChapterType={lastChapterType}
             />

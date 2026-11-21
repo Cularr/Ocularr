@@ -17,6 +17,7 @@ export interface ChapterNumberProps {
   ordering?: Order;
   chapterTerm?: string;
   showVolumeNumber?: boolean;
+  fallback?: string;
 }
 
 function ChapterNumber({
@@ -28,6 +29,7 @@ function ChapterNumber({
   ordering,
   chapterTerm,
   showVolumeNumber = false,
+  fallback,
 }: ChapterNumberProps) {
   const isSequentialChapter = ordering === 'sequential' && kind === 'chapter';
 
@@ -38,9 +40,10 @@ function ChapterNumber({
           ? formatWorkNumber(
               { kind, volumeNumber, number, numberLabel },
               true,
-              chapterTerm
+              chapterTerm,
+              fallback
             )
-          : getChapterLabel({ number, numberLabel })}
+          : getChapterLabel({ number, numberLabel }) || fallback}
       </span>
 
       {isSequentialChapter && !absoluteNumber ? (

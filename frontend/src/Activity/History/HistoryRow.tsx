@@ -16,6 +16,7 @@ import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
+import getWorkTitleFallback from 'Work/getWorkTitleFallback';
 import useWork from 'Work/useWork';
 import VolumeChapterNumber from 'Work/VolumeChapterNumber';
 import workEntities from 'Work/workEntities';
@@ -124,6 +125,7 @@ function HistoryRow(props: HistoryRowProps) {
                 releaseDate={work.releaseDate}
                 ordering={series.ordering}
                 chapterTerm={series.chapterTerm}
+                fallback={series.title}
               />
             </TableRowCell>
           );
@@ -137,6 +139,11 @@ function HistoryRow(props: HistoryRowProps) {
                 workEntity={workEntities.WORKS}
                 seriesId={series.id}
                 chapterTitle={work.title}
+                fallback={getWorkTitleFallback(
+                  work,
+                  series.chapterTerm,
+                  series.title
+                )}
               />
             </TableRowCell>
           );

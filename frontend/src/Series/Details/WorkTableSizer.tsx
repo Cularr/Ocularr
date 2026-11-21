@@ -18,6 +18,7 @@ import ChapterTitleLink from 'Work/ChapterTitleLink';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import getChapterLabel from 'Work/getChapterLabel';
 import getWorkStatus from 'Work/getWorkStatus';
+import getWorkTitleFallback from 'Work/getWorkTitleFallback';
 import LinkedSeriesTitle from 'Work/LinkedSeriesTitle';
 import Work from 'Work/Work';
 import { WorkFile } from 'WorkFile/WorkFile';
@@ -107,6 +108,8 @@ function WorkTableSizer({
   onMonitorWorkPress,
 }: WorkTableSizerProps) {
   const {
+    title: seriesTitle,
+    chapterTerm,
     monitored: seriesMonitored,
     ordering,
     seriesType,
@@ -203,7 +206,10 @@ function WorkTableSizer({
           work,
           linked,
           linkedTitles: linked?.map((s) => s.title).join(', '),
-          text: work.title || undefined,
+          text:
+            work.title ||
+            getWorkTitleFallback(work, chapterTerm, seriesTitle) ||
+            undefined,
         };
       });
 
@@ -290,12 +296,14 @@ function WorkTableSizer({
 
     return { visible, childIds, cells, samples, lineRows };
   }, [
+    chapterTerm,
     childWorksByParentId,
     columns,
     expandedWorkIds,
     ordering,
     seriesId,
     seriesMonitored,
+    seriesTitle,
     seriesType,
     shortDateFormat,
     showRelativeDates,

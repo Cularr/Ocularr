@@ -28,6 +28,7 @@ import WorkDetailsTab from 'Work/WorkDetailsTab';
 import workEntities from 'Work/workEntities';
 import WorkStatusLabel from 'Work/WorkStatusLabel';
 import formatWorkNumber from './formatWorkNumber';
+import { hasWorkNumber } from './getChapterLabel';
 import ChapterHistory from './History/ChapterHistory';
 import VolumeHistory from './History/VolumeHistory';
 import ChapterSearch from './Search/ChapterSearch';
@@ -186,20 +187,28 @@ function WorkDetailsModalContent({
             {seriesTitle}
           </Link>
 
-          <span className={styles.scopeSeparator}>/</span>
+          {hasWorkNumber(work) ||
+          volumeNumber != null ||
+          (ordering === 'chronological' &&
+            releaseDate &&
+            (kind === 'chapter' || kind === 'magazine')) ? (
+            <>
+              <span className={styles.scopeSeparator}>/</span>
 
-          <span className={styles.scopeWork}>
-            <VolumeChapterNumber
-              kind={kind}
-              volumeNumber={volumeNumber}
-              number={number}
-              numberLabel={numberLabel}
-              absoluteNumber={absoluteNumber}
-              releaseDate={releaseDate}
-              ordering={ordering}
-              chapterTerm={chapterTerm}
-            />
-          </span>
+              <span className={styles.scopeWork}>
+                <VolumeChapterNumber
+                  kind={kind}
+                  volumeNumber={volumeNumber}
+                  number={number}
+                  numberLabel={numberLabel}
+                  absoluteNumber={absoluteNumber}
+                  releaseDate={releaseDate}
+                  ordering={ordering}
+                  chapterTerm={chapterTerm}
+                />
+              </span>
+            </>
+          ) : null}
         </div>
 
         <div className={styles.chapterTitle}>{chapterTitle}</div>

@@ -55,6 +55,7 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import hasDifferentItems from 'Utilities/Object/hasDifferentItems';
 import translate from 'Utilities/String/translate';
+import { isWithoutWorkNumber } from 'Work/getChapterLabel';
 import { useDeleteWorkFiles, useUpdateWorkFiles } from 'WorkFile/useWorkFiles';
 import { WorkFile } from 'WorkFile/WorkFile';
 import InteractiveImportRow from './InteractiveImportRow';
@@ -1013,7 +1014,8 @@ function InteractiveImportModalContentInner(
         selectedIds={orderedSelectedIds}
         seriesId={selectedItem?.series?.id}
         volumeNumbers={
-          selectedItem?.volumeNumber == null
+          selectedItem?.volumeNumber == null ||
+          isWithoutWorkNumber(selectedItem.works)
             ? undefined
             : [selectedItem.volumeNumber]
         }

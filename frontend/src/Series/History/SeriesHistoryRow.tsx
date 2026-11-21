@@ -125,6 +125,7 @@ function SeriesHistoryRow({
           numberLabel={work.numberLabel}
           absoluteNumber={work.absoluteNumber}
           ordering={series.ordering}
+          fallback={series.title}
         />
       </TableRowCell>
 

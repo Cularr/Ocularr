@@ -58,6 +58,7 @@ export default function WorkCellContent({
           number={work.number}
           numberLabel={work.numberLabel}
           absoluteNumber={work.absoluteNumber}
+          fallback={series?.title}
           releaseDate={work.releaseDate}
           ordering={series?.ordering}
           chapterTerm={series?.chapterTerm}

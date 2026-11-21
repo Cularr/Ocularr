@@ -527,14 +527,18 @@ function SeriesDetailsVolume({
 
           {volumeWorkId == null ? (
             <div className={styles.volumeInfo}>
-              <div className={styles.volumeNumber}>{label}</div>
+              <div className={styles.volumeNumber} title={label}>
+                {label}
+              </div>
             </div>
           ) : (
             <Link
               className={styles.volumeInfoLink}
               onPress={handleVolumeTitlePress}
             >
-              <div className={styles.volumeNumber}>{label}</div>
+              <div className={styles.volumeNumber} title={label}>
+                {label}
+              </div>
               {title ? (
                 <div className={styles.volumeTitle} title={title}>
                   {title}

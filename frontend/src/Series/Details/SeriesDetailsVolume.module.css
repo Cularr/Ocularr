@@ -50,8 +50,10 @@
 }
 
 .volumeNumber {
-  flex-shrink: 0;
+  overflow: hidden;
+  min-width: 0;
   color: var(--ink);
+  text-overflow: ellipsis;
   white-space: nowrap;
   line-height: 1.2;
 }
@@ -285,6 +287,10 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 4px;
+  }
+
+  .volumeNumber {
+    max-width: 100%;
   }
 
   .volumeTitle {
