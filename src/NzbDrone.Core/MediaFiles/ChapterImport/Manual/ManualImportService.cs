@@ -204,19 +204,19 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 localWork.IndexerFlags = (IndexerFlags)indexerFlags;
                 localWork.ReleaseType = releaseType;
 
-                _localWorkFormatCalculator.UpdateChapterCustomFormats(localWork);
-
                 // Augment chapter file so imported files have all additional information an automatic import would
                 localWork = _aggregationService.Augment(localWork, downloadClientItem);
 
                 // Reapply the user-chosen values.
                 localWork.Series = series;
                 localWork.Works = chapters;
-                localWork.ReleaseGroup = finalReleaseGroup;
+                localWork.ReleaseGroup = finalReleaseGroup ?? localWork.ReleaseGroup;
                 localWork.Quality = finalQuality;
                 localWork.Languages = finalLanguages;
                 localWork.IndexerFlags = (IndexerFlags)indexerFlags;
                 localWork.ReleaseType = releaseType;
+
+                _localWorkFormatCalculator.UpdateChapterCustomFormats(localWork);
 
                 return MapItem(_importDecisionMaker.GetDecision(localWork, downloadClientItem), rootFolder, downloadId, null);
             }
@@ -633,7 +633,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 // Apply the user-chosen values.
                 localWork.Series = series;
                 localWork.Works = chapters;
-                localWork.ReleaseGroup = file.ReleaseGroup;
+                localWork.ReleaseGroup = file.ReleaseGroup ?? localWork.ReleaseGroup;
                 localWork.Quality = file.Quality;
                 localWork.IndexerFlags = (IndexerFlags)file.IndexerFlags;
                 localWork.ReleaseType = file.ReleaseType;

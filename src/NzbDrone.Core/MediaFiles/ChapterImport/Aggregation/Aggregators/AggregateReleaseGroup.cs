@@ -33,6 +33,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                 releaseGroup = GetReleaseGroup(localWork.FolderChapterInfo, false);
             }
 
+            if (releaseGroup.IsNullOrWhiteSpace())
+            {
+                releaseGroup = localWork.MediaInfo?.ReleaseGroup;
+            }
+
             localWork.ReleaseGroup = releaseGroup;
 
             return localWork;
