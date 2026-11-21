@@ -39,8 +39,18 @@ const columns = [
     isVisible: true,
   },
   {
-    name: 'foreignSeriesId',
-    label: () => translate('ForeignId'),
+    name: 'creators',
+    label: () => translate('Creators'),
+    isVisible: true,
+  },
+  {
+    name: 'seriesType',
+    label: () => translate('Type'),
+    isVisible: true,
+  },
+  {
+    name: 'actions',
+    label: '',
     isVisible: true,
   },
 ];
@@ -84,9 +94,12 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
     >
       <SelectSeriesRow
         key={series.id}
+        id={series.id}
         title={series.title}
-        foreignSeriesId={series.foreignSeriesId}
+        titleSlug={series.titleSlug}
         year={series.year}
+        creators={series.creators}
+        seriesType={series.seriesType}
       />
     </VirtualTableRowButton>
   );
@@ -160,15 +173,17 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
     [allSeries]
   );
 
-  const items = useMemo(
-    () =>
-      sortedSeries.filter(
-        (item) =>
-          item.title.toLowerCase().includes(filter.toLowerCase()) ||
-          item.foreignSeriesId.toString().includes(filter)
-      ),
-    [sortedSeries, filter]
-  );
+  const items = useMemo(() => {
+    const lowerFilter = filter.toLowerCase();
+
+    return sortedSeries.filter(
+      (item) =>
+        item.title.toLowerCase().includes(lowerFilter) ||
+        item.creators?.some((creator) =>
+          creator.name.toLowerCase().includes(lowerFilter)
+        )
+    );
+  }, [sortedSeries, filter]);
 
   return (
     <ModalContent onModalClose={onModalClose}>

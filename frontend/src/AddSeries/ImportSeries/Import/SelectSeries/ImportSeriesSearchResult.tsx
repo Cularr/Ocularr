@@ -3,7 +3,8 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
-import { ExternalLink } from 'Series/Series';
+import Language from 'Language/Language';
+import { Creator, ExternalLink, SeriesType } from 'Series/Series';
 import useExistingSeries from 'Series/useExistingSeries';
 import Guid from 'typings/Guid';
 import translate from 'Utilities/String/translate';
@@ -16,6 +17,9 @@ interface ImportSeriesSearchResultProps {
   title: string;
   year: number;
   publisher?: string;
+  originalLanguage?: Language;
+  seriesType?: SeriesType;
+  creators?: Creator[];
   link?: ExternalLink;
   isHighlighted: boolean;
   onPress: (foreignSeriesId: Guid) => void;
@@ -27,6 +31,9 @@ function ImportSeriesSearchResult({
   title,
   year,
   publisher,
+  originalLanguage,
+  seriesType,
+  creators,
   link,
   isHighlighted,
   onPress,
@@ -62,6 +69,9 @@ function ImportSeriesSearchResult({
             title={title}
             year={year}
             publisher={publisher}
+            originalLanguage={originalLanguage}
+            seriesType={seriesType}
+            creators={creators}
             isExistingSeries={!!existingSeries}
           />
         </Link>

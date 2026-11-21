@@ -1925,6 +1925,7 @@
   "OpenBrowserOnStart": "Open browser on start",
   "OpenBrowserOnStartHelpText": " Open a web browser and navigate to the {appName} homepage on app start.",
   "OpenFileBrowser": "Open file browser",
+  "OpenSeriesInNewTab": "Open series in a new tab",
   "OptionalName": "Optional name",
   "Options": "Options",
   "Or": "or",
