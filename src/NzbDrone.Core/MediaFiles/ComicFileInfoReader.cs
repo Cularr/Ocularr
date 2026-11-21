@@ -151,6 +151,8 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
+            model.Translators ??= metadata.ComicInfo?.Translator;
+            model.ReleaseGroup = ComicMarkers.ParseReleaseGroup(model.ScanInformation) ?? ComicMarkers.ParseReleaseGroup(metadata.MetronInfo?.Notes);
             model.TranslationType = ReadTranslationType(metadata, model.ScanInformation);
             model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
             model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
@@ -182,6 +184,8 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
+            model.Translators ??= metadata.ComicInfo?.Translator;
+            model.ReleaseGroup = ComicMarkers.ParseReleaseGroup(model.ScanInformation) ?? ComicMarkers.ParseReleaseGroup(metadata.MetronInfo?.Notes);
             model.TranslationType = ReadTranslationType(metadata, model.ScanInformation);
             model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
             model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);

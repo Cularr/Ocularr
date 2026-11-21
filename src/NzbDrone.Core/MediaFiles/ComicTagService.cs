@@ -17,6 +17,7 @@ using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles
@@ -180,7 +181,7 @@ namespace NzbDrone.Core.MediaFiles
             var existing = archiveState.ComicInfo ?? new ComicInfoModel();
             var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags, HasEnded(tagSeries.Series));
             var markers = ComicMarkers.ForFile(workFile);
-            targetTags.ScanInformation = markers.AddTo(targetTags.ScanInformation);
+            ApplyMarkers(targetTags, markers, newTags.Translator, scrub ? null : archiveState.ComicInfo, scrub ? null : archiveState.MetronInfo);
             var diff = ComicInfoDiff.Diff(existing, targetTags);
             var format = _configService.WriteComicTagsFormat;
             var writeComicInfo = format == WriteComicTagsFormat.ExistingOnly
@@ -307,9 +308,11 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var newTags = GetChapterMetadata(file, tagSeries);
-                var existing = ReadExistingComicInfo(path) ?? new ComicInfoModel();
-                var targetTags = _configService.ScrubComicTags ? newTags : MergeComicInfo(existing, newTags, HasEnded(tagSeries.Series));
-                targetTags.ScanInformation = ComicMarkers.ForFile(file).AddTo(targetTags.ScanInformation);
+                var archiveState = ReadArchiveState(path);
+                var scrub = _configService.ScrubComicTags;
+                var existing = archiveState.ComicInfo ?? new ComicInfoModel();
+                var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags, HasEnded(tagSeries.Series));
+                ApplyMarkers(targetTags, ComicMarkers.ForFile(file), newTags.Translator, scrub ? null : archiveState.ComicInfo, scrub ? null : archiveState.MetronInfo);
                 var diff = ComicInfoDiff.Diff(existing, targetTags);
 
                 if (diff.Any())
@@ -460,19 +463,6 @@ namespace NzbDrone.Core.MediaFiles
             return state;
         }
 
-        private ComicInfoModel ReadExistingComicInfo(string path)
-        {
-            try
-            {
-                return _comicArchiveService.ExtractComicInfo(path);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to read existing ComicInfo from {0}", path);
-                return null;
-            }
-        }
-
         private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, TagSeries tagSeries, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force)
         {
             try
@@ -533,7 +523,7 @@ namespace NzbDrone.Core.MediaFiles
                 Format = Merge(existing.Format, server.Format),
                 BlackAndWhite = Merge(existing.BlackAndWhite, server.BlackAndWhite),
                 Manga = Merge(existing.Manga, server.Manga),
-                ScanInformation = Merge(existing.ScanInformation, server.ScanInformation),
+                ScanInformation = Merge(server.ScanInformation, existing.ScanInformation),
                 AgeRating = Merge(existing.AgeRating, server.AgeRating),
                 StoryArc = Merge(existing.StoryArc, server.StoryArc),
                 StoryArcNumber = server.StoryArcNumber ?? existing.StoryArcNumber,
@@ -821,6 +811,27 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return series.OriginalLanguage == Language.Japanese && workFile.MediaInfo?.IsWebtoon != true;
+        }
+
+        private void ApplyMarkers(ComicInfoModel targetTags, ComicMarkers markers, string seriesTranslator, ComicInfoModel existing, MetronInfoModel existingMetronInfo)
+        {
+            if (markers.TranslationType == TranslationType.Unknown)
+            {
+                markers.TranslationType = TranslationParser.ParseTranslationType(existing?.ScanInformation) is var fromScan and not TranslationType.Unknown
+                    ? fromScan
+                    : TranslationParser.ParseTranslationType(existingMetronInfo?.Notes);
+            }
+
+            markers.ReleaseGroup = ComicMarkers.ParseReleaseGroup(existing?.ScanInformation) ??
+                                   ComicMarkers.ParseReleaseGroup(existingMetronInfo?.Notes) ??
+                                   markers.ReleaseGroup;
+
+            var fileTranslator = existing?.Translator.IsNotNullOrWhiteSpace() == true
+                ? existing.Translator
+                : existingMetronInfo == null ? null : _metronInfoMapper.ConvertToComicInfo(existingMetronInfo)?.Translator;
+
+            targetTags.ScanInformation = markers.AddTo(markers.ReplaceReleaseGroup(targetTags.ScanInformation));
+            targetTags.Translator = fileTranslator.IsNotNullOrWhiteSpace() ? fileTranslator : markers.AddTranslator(null) ?? seriesTranslator;
         }
 
         private TagSeries GetTagSeries(WorkFile workFile)

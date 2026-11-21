@@ -302,5 +302,56 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
 
             target.Logs.Should().NotContain(l => l.StartsWith("Manually imported"));
         }
+
+        private void GivenTaggedReleaseGroup()
+        {
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) =>
+                  {
+                      l.ReleaseGroup ??= "MangaRead";
+                      return l;
+                  });
+        }
+
+        [Test]
+        public void should_keep_tagged_release_group_when_reprocessing_without_group()
+        {
+            GivenTaggedReleaseGroup();
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01.cbz".AsOsAgnostic(), null, _series.Id, null, new List<int> { 10 }, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown).ReleaseGroup.Should().Be("MangaRead");
+        }
+
+        [Test]
+        public void should_keep_tagged_release_group_when_importing_without_group()
+        {
+            GivenTaggedReleaseGroup();
+
+            Subject.Execute(new ManualImportCommand { Files = new List<ManualImportFile> { GivenFile("Series Title v01 Ch.001.cbz") } });
+
+            Mocker.GetMock<IImportApprovedChapters>()
+                  .Verify(v => v.Import(It.Is<List<ImportDecision>>(d => d.Single().LocalWork.ReleaseGroup == "MangaRead"), true, null, It.IsAny<ImportMode>()), Times.Once());
+        }
+
+        [Test]
+        public void should_calculate_custom_formats_with_tagged_release_group_when_reprocessing()
+        {
+            GivenTaggedReleaseGroup();
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            var groups = new List<string>();
+            Mocker.GetMock<ILocalWorkCustomFormatCalculationService>()
+                  .Setup(s => s.UpdateChapterCustomFormats(It.IsAny<LocalWork>()))
+                  .Callback<LocalWork>(l => groups.Add(l.ReleaseGroup));
+
+            Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01.cbz".AsOsAgnostic(), null, _series.Id, null, new List<int> { 10 }, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown);
+
+            groups.Should().Equal("MangaRead");
+        }
     }
 }
