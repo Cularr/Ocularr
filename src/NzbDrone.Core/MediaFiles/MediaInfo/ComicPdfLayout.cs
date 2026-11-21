@@ -30,6 +30,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         private const long MaxContentBytesPerPage = 8 * 1024 * 1024;
         private const long MaxCompressedStreamBytes = 16 * 1024 * 1024;
         private const long MaxColorSpaceStreamBytes = 1024 * 1024;
+        private const long MaxJbig2GlobalsBytes = 1024 * 1024;
         private const int MaxResourceVisits = 1_000_000;
         private const long MaxDecodedBytesPerDocument = 2048L * 1024 * 1024;
 
@@ -333,16 +334,31 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 }
 
                 var expected = Math.Min(ComicImageReader.MaxImageBytes, ((((long)width * bits) + 7) / 8 * height) + height + 1024);
-                var filters = !dictionary.TryGet(NameToken.Filter, out var filter) ? [] : _resolve(filter) is ArrayToken array ? array.Data.ToList() : new List<IToken> { _resolve(filter) };
-                var raw = mask.Data.ToArray();
+                var filters = ComicPdfFilter.GetFilters(dictionary, _resolve);
 
                 return filters.Count switch
                 {
-                    0 => raw.Length <= expected,
-                    1 when filters[0] is NameToken { Data: "FlateDecode" or "Fl" } => InflateCounted(raw, expected),
-                    1 when filters[0] is NameToken { Data: "DCTDecode" or "DCT" or "JPXDecode" } => raw.Length <= ComicImageReader.MaxImageBytes,
+                    0 => mask.Data.Length <= expected,
+                    1 => ComicPdfFilter.Classify(filters[0]) switch
+                    {
+                        ComicPdfFilterKind.Flate => InflateCounted(mask.Data.ToArray(), expected),
+                        ComicPdfFilterKind.Opaque => mask.Data.Length <= ComicImageReader.MaxImageBytes && IsJbig2GlobalsBounded(dictionary),
+                        _ => false
+                    },
                     _ => false
                 };
+            }
+
+            private bool IsJbig2GlobalsBounded(DictionaryToken dictionary)
+            {
+                if (!dictionary.TryGet(NameToken.DecodeParms, out var parameters) ||
+                    (parameters is ArrayToken { Length: 1 } array ? array[0] : parameters) is not DictionaryToken values ||
+                    !values.TryGet(NameToken.Create("JBIG2Globals"), out var globals))
+                {
+                    return true;
+                }
+
+                return _resolve(globals) is StreamToken stream && stream.Data.Length <= MaxJbig2GlobalsBytes;
             }
 
             private bool InflateCounted(byte[] raw, long expected)
@@ -543,7 +559,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 return null;
             }
 
-            var filters = !stream.StreamDictionary.TryGet(NameToken.Filter, out var filter) ? [] : filter is ArrayToken array ? array.Data.ToList() : new List<IToken> { filter };
+            var filters = ComicPdfFilter.GetFilters(stream.StreamDictionary);
             var data = raw;
 
             if (filters.Count > 2)
@@ -553,15 +569,15 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
             for (var i = 0; i < filters.Count; i++)
             {
-                switch (filters[i])
+                switch (ComicPdfFilter.Classify(filters[i]))
                 {
-                    case NameToken { Data: "ASCII85Decode" or "A85" }:
+                    case ComicPdfFilterKind.Ascii85:
                         data = new UglyToad.PdfPig.Filters.Ascii85Filter().Decode(data, stream.StreamDictionary, UglyToad.PdfPig.Filters.DefaultFilterProvider.Instance, i).ToArray();
                         break;
-                    case NameToken { Data: "ASCIIHexDecode" or "AHx" }:
+                    case ComicPdfFilterKind.AsciiHex:
                         data = new UglyToad.PdfPig.Filters.AsciiHexDecodeFilter().Decode(data, stream.StreamDictionary, UglyToad.PdfPig.Filters.DefaultFilterProvider.Instance, i).ToArray();
                         break;
-                    case NameToken { Data: "FlateDecode" or "Fl" }:
+                    case ComicPdfFilterKind.Flate:
                         data = Inflate(data, maxBytes);
                         break;
                     default:
@@ -675,7 +691,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             }
 
             var expected = Math.Min(ComicImageReader.MaxImageBytes, ((rowBytes + 1) * image.HeightInSamples) + 1024);
-            var filters = !image.ImageDictionary.TryGet(NameToken.Filter, out var filter) ? [] : filter is ArrayToken array ? array.Data.ToList() : new List<IToken> { filter };
+            var filters = ComicPdfFilter.GetFilters(image.ImageDictionary);
             var data = image.RawMemory.ToArray();
 
             if (HasAbbreviatedFilterKeys(image.ImageDictionary) || !HasPlainPredictor(image, rowBytes))
@@ -686,7 +702,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             return filters.Count switch
             {
                 0 => data.Length <= expected,
-                1 when filters[0] is NameToken { Data: "FlateDecode" or "Fl" } => Inflate(data, expected) != null,
+                1 when ComicPdfFilter.Classify(filters[0]) == ComicPdfFilterKind.Flate => Inflate(data, expected) != null,
                 _ => false
             };
         }
