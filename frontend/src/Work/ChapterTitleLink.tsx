@@ -10,11 +10,12 @@ interface ChapterTitleLinkProps {
   seriesId: number;
   workEntity: WorkEntity;
   chapterTitle?: string;
+  fallback?: string;
   lastChapterType?: string;
 }
 
 function ChapterTitleLink(props: ChapterTitleLinkProps) {
-  const { chapterTitle, lastChapterType, ...otherProps } = props;
+  const { chapterTitle, fallback, lastChapterType, ...otherProps } = props;
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const handleLinkPress = useCallback(() => {
     setIsDetailsModalOpen(true);
@@ -26,7 +27,7 @@ function ChapterTitleLink(props: ChapterTitleLinkProps) {
   return (
     <div className={styles.container}>
       <Link className={styles.link} onPress={handleLinkPress}>
-        {chapterTitle}
+        {chapterTitle || fallback}
       </Link>
 
       {lastChapterType ? (

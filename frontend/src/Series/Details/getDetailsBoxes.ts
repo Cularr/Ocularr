@@ -2,6 +2,7 @@ import Series, { Statistics } from 'Series/Series';
 import * as orders from 'Utilities/Series/orders';
 import translate from 'Utilities/String/translate';
 import getVolumeTitle from 'Volume/getVolumeTitle';
+import { hasWorkNumber } from 'Work/getChapterLabel';
 import { getVolumeChapters } from 'Work/useWorks';
 import Work from 'Work/Work';
 import { getWorkTerm } from 'Work/workTerms';
@@ -59,7 +60,10 @@ function getVolumeBoxes(
       statistics: volume.statistics,
       title: volume.title,
       volumeWorkId: volume.workId,
-      label: getVolumeTitle(volume),
+      label:
+        volumeWork && !hasWorkNumber(volumeWork)
+          ? series.title
+          : getVolumeTitle(volume),
       works: children,
       isExtras: volumeWork?.countType === 'extra',
     };
@@ -130,20 +134,22 @@ export default function getDetailsBoxes(
   if (series.ordering === orders.SEQUENTIAL) {
     const chapters = works.filter((work) => work.kind === 'chapter');
 
-    return chapters.length
-      ? [
-          {
-            ...getWorksBox(
-              0,
-              getWorkTerm('chapter', series.chapterTerm).plural(),
-              chapters,
-              false,
-              workFiles
-            ),
-            statistics: series.statistics,
-          },
-        ]
-      : [];
+    if (!chapters.length) {
+      return getVolumeBoxes(series, works, workFiles);
+    }
+
+    return [
+      {
+        ...getWorksBox(
+          0,
+          getWorkTerm('chapter', series.chapterTerm).plural(),
+          chapters,
+          false,
+          workFiles
+        ),
+        statistics: series.statistics,
+      },
+    ];
   }
 
   return getVolumeBoxes(series, works, workFiles);

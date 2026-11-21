@@ -4,6 +4,7 @@ import Series from 'Series/Series';
 import translate from 'Utilities/String/translate';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
 import formatWorkNumber from 'Work/formatWorkNumber';
+import getWorkTitleFallback from 'Work/getWorkTitleFallback';
 import Work from 'Work/Work';
 import styles from './ChapterTitleCellContent.module.css';
 
@@ -30,6 +31,7 @@ export default function ChapterTitleCellContent({
         workId={work.id}
         seriesId={series.id}
         chapterTitle={work.title}
+        fallback={getWorkTitleFallback(work, series.chapterTerm, series.title)}
         workEntity="works"
       />
     );
@@ -47,13 +49,23 @@ export default function ChapterTitleCellContent({
             return (
               <div key={work.id} className={styles.row}>
                 <div className={styles.chapterNumber}>
-                  {formatWorkNumber(work, isMultiVolume, series.chapterTerm)}
+                  {formatWorkNumber(
+                    work,
+                    isMultiVolume,
+                    series.chapterTerm,
+                    series.title
+                  )}
                 </div>
 
                 <ChapterTitleLink
                   workId={work.id}
                   seriesId={series.id}
                   chapterTitle={work.title}
+                  fallback={getWorkTitleFallback(
+                    work,
+                    series.chapterTerm,
+                    series.title
+                  )}
                   workEntity="works"
                 />
               </div>

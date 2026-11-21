@@ -21,9 +21,10 @@ import ChapterFormats from 'Work/ChapterFormats';
 import ChapterNumber from 'Work/ChapterNumber';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
+import getWorkTitleFallback from 'Work/getWorkTitleFallback';
 import IndexerFlags from 'Work/IndexerFlags';
 import LinkedSeriesTitle from 'Work/LinkedSeriesTitle';
-import { LinkedSeries, WorkKind } from 'Work/Work';
+import { LinkedSeries, WorkCountType, WorkKind } from 'Work/Work';
 import WorkStatus from 'Work/WorkStatus';
 import MediaInfo from 'WorkFile/MediaInfo';
 import WorkFileLanguages from 'WorkFile/WorkFileLanguages';
@@ -35,12 +36,14 @@ interface WorkRowProps {
   id: number;
   seriesId: number;
   kind: WorkKind;
+  countType: WorkCountType;
   workFileIds: number[];
   monitored: boolean;
   volumeNumber?: number;
   number?: number;
   numberLabel?: string;
   absoluteNumber?: number;
+  releaseDate?: string;
   releaseDateUtc?: string;
   lastChapterType?: string;
   title?: string;
@@ -77,12 +80,14 @@ function WorkRow({
   id,
   seriesId,
   kind,
+  countType,
   workFileIds,
   monitored,
   volumeNumber,
   number,
   numberLabel,
   absoluteNumber,
+  releaseDate,
   releaseDateUtc,
   lastChapterType,
   title,
@@ -107,6 +112,7 @@ function WorkRow({
 }: WorkRowProps) {
   const {
     title: seriesTitle,
+    chapterTerm,
     monitored: seriesMonitored,
     ordering,
     seriesType,
@@ -208,6 +214,18 @@ function WorkRow({
               workId={id}
               seriesId={seriesId}
               chapterTitle={title}
+              fallback={getWorkTitleFallback(
+                {
+                  kind,
+                  countType,
+                  volumeNumber,
+                  number,
+                  numberLabel,
+                  releaseDate,
+                },
+                chapterTerm,
+                seriesTitle
+              )}
               workEntity="works"
               lastChapterType={lastChapterType}
             />

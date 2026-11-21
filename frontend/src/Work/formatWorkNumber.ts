@@ -1,5 +1,5 @@
 import translate from 'Utilities/String/translate';
-import getChapterLabel from './getChapterLabel';
+import getChapterLabel, { hasWorkNumber } from './getChapterLabel';
 import Work from './Work';
 import { getWorkTerm } from './workTerms';
 
@@ -11,9 +11,15 @@ type WorkNumber = Pick<
 function formatWorkNumber(
   work: WorkNumber,
   showVolumeNumber = true,
-  chapterTerm?: string
+  chapterTerm?: string,
+  fallback = ''
 ) {
   const { kind, volumeNumber } = work;
+
+  if (!hasWorkNumber(work) && volumeNumber == null) {
+    return fallback;
+  }
+
   const label = getChapterLabel(work);
 
   if (kind === 'volume') {

@@ -102,13 +102,14 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
               numberLabel: work.numberLabel,
             },
             volumeNumbers.length !== 1,
-            series?.chapterTerm
+            series?.chapterTerm,
+            series?.title
           )}
           {work.title ? ` - ${work.title}` : ''}
         </div>
       );
     });
-  }, [volumeNumbers, works, series?.chapterTerm]);
+  }, [volumeNumbers, works, series?.chapterTerm, series?.title]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);

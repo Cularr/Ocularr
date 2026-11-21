@@ -10,8 +10,9 @@ import { useSingleSeries } from 'Series/useSeries';
 import { SelectStateInputProps } from 'typings/props';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
+import getWorkTitleFallback from 'Work/getWorkTitleFallback';
 import VolumeChapterNumber from 'Work/VolumeChapterNumber';
-import Work, { WorkKind } from 'Work/Work';
+import Work, { WorkCountType, WorkKind } from 'Work/Work';
 import WorkStatus from 'Work/WorkStatus';
 import WorkFileLanguages from 'WorkFile/WorkFileLanguages';
 import WorkFileQuality from 'WorkFile/WorkFileQuality';
@@ -21,6 +22,7 @@ interface CutoffUnmetRowProps {
   id: number;
   seriesId: number;
   kind: WorkKind;
+  countType: WorkCountType;
   workFileIds: number[];
   volumeNumber?: number;
   number?: number;
@@ -37,6 +39,7 @@ function CutoffUnmetRow({
   id,
   seriesId,
   kind,
+  countType,
   workFileIds,
   volumeNumber,
   number,
@@ -106,6 +109,7 @@ function CutoffUnmetRow({
                 releaseDate={releaseDate}
                 ordering={series.ordering}
                 chapterTerm={series.chapterTerm}
+                fallback={series.title}
               />
             </TableRowCell>
           );
@@ -119,6 +123,18 @@ function CutoffUnmetRow({
                 seriesId={series.id}
                 workEntity="wanted.cutoffUnmet"
                 chapterTitle={title}
+                fallback={getWorkTitleFallback(
+                  {
+                    kind,
+                    countType,
+                    volumeNumber,
+                    number,
+                    numberLabel,
+                    releaseDate,
+                  },
+                  series.chapterTerm,
+                  series.title
+                )}
               />
             </TableRowCell>
           );

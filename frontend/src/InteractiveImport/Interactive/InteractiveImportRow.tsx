@@ -32,6 +32,7 @@ import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
 import formatWorkNumber from 'Work/formatWorkNumber';
+import { isWithoutWorkNumber } from 'Work/getChapterLabel';
 import getReleaseTypeName from 'Work/getReleaseTypeName';
 import IndexerFlags from 'Work/IndexerFlags';
 import Work from 'Work/Work';
@@ -362,12 +363,13 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   );
 
   const seriesTitle = series ? series.title : '';
+  const isWithoutNumber = isWithoutWorkNumber(works);
   const isSequential = series?.ordering === 'sequential';
 
   const chapterInfo = works.map((work) => {
     return (
       <div key={work.id}>
-        {formatWorkNumber(work, false, series?.chapterTerm)}
+        {formatWorkNumber(work, false, series?.chapterTerm, seriesTitle)}
 
         {work.title ? ` - ${work.title}` : ''}
 
@@ -421,7 +423,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         title={series ? translate('ClickToChangeSeason') : undefined}
         onPress={onSelectVolumePress}
       >
-        {volumeNumber}
+        {isWithoutNumber ? null : volumeNumber}
 
         {isReprocessing && volumeNumber == null ? (
           <LoadingIndicator className={styles.reprocessing} size={20} />
@@ -563,7 +565,9 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         selectedIds={[id]}
         seriesId={series?.id}
         isSequential={isSequential}
-        volumeNumbers={volumeNumber == null ? undefined : [volumeNumber]}
+        volumeNumbers={
+          volumeNumber == null || isWithoutNumber ? undefined : [volumeNumber]
+        }
         selectedDetails={relativePath}
         modalTitle={modalTitle}
         onWorksSelect={onWorksSelect}

@@ -36,6 +36,7 @@ interface SelectWorkRowProps {
   isSequential: boolean;
   showVolumeNumber: boolean;
   chapterTerm?: string;
+  seriesTitle?: string;
 }
 
 function SelectWorkRow({
@@ -50,6 +51,7 @@ function SelectWorkRow({
   isSequential,
   showVolumeNumber,
   chapterTerm,
+  seriesTitle,
 }: SelectWorkRowProps) {
   const { toggleSelected, useIsSelected } = useSelect<Work>();
   const isSelected = useIsSelected(id);
@@ -85,7 +87,8 @@ function SelectWorkRow({
         {formatWorkNumber(
           { kind, volumeNumber, number, numberLabel },
           showVolumeNumber,
-          chapterTerm
+          chapterTerm,
+          seriesTitle
         )}
         {warningMessage ? (
           <Icon
