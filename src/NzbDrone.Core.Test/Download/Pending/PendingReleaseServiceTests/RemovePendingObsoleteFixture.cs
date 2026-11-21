@@ -65,6 +65,17 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             });
         }
 
+        private void AddPendingWork(int id, int workId)
+        {
+            _pending.Add(new PendingRelease
+            {
+                Id = id,
+                Title = "Series.Title.Origins.abc-Ocularr",
+                ParsedWorkInfo = new ParsedWorkInfo { VolumeNumbers = [], ChapterNumbers = [], WorkId = workId },
+                Release = Builder<ReleaseInfo>.CreateNew().Build()
+            });
+        }
+
         private void InitializeReleases()
         {
             Subject.Handle(new ApplicationStartedEvent());
@@ -189,6 +200,20 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             Subject.RemovePendingQueueItemsObsolete(queueId);
 
             AssertRemoved(1, 2);
+        }
+
+        [Test]
+        public void should_not_remove_other_work_without_number()
+        {
+            AddPendingWork(id: 1, workId: 7);
+            AddPendingWork(id: 2, workId: 8);
+
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", 1, _chapter.Id));
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItemsObsolete(queueId);
+
+            AssertRemoved(1);
         }
 
         private void AssertRemoved(params int[] ids)

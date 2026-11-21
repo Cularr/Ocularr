@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Parser.Model
         public decimal[] AbsoluteChapterNumbers { get; set; }
         public decimal[] PackChapterNumbers { get; set; }
         public string IssueLabel { get; set; }
+        public int? WorkId { get; set; }
         public string ReleaseDate { get; set; }
         public List<Language> Languages { get; set; }
         public bool FullVolume { get; set; }
@@ -115,7 +116,7 @@ namespace NzbDrone.Core.Parser.Model
                     return Model.ReleaseType.MultiChapter;
                 }
 
-                if (ChapterNumbers.Length == 1 || AbsoluteChapterNumbers.Length == 1 || (IssueLabel.IsNotNullOrWhiteSpace() && !FullVolume))
+                if (ChapterNumbers.Length == 1 || AbsoluteChapterNumbers.Length == 1 || ((IssueLabel.IsNotNullOrWhiteSpace() || WorkId.HasValue) && !FullVolume))
                 {
                     return Model.ReleaseType.SingleChapter;
                 }

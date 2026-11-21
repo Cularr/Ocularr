@@ -218,6 +218,17 @@ namespace NzbDrone.Core.Organizer
                 var patternHasChapterIdentifier = GetPatternHasChapterIdentifier(splitPattern);
 
                 splitPattern = AddVolumeChapterNumberingTokens(splitPattern, tokenHandlers, chapters, namingConfig, splitOffset);
+
+                if (splitPattern.IsNullOrWhiteSpace())
+                {
+                    if (i < splitPatterns.Length - 1)
+                    {
+                        continue;
+                    }
+
+                    splitPattern = "{Series Title}";
+                }
+
                 splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, series, chapters, namingConfig, splitOffset);
                 splitPattern = splitPattern.Replace("...", "{{ellipsis}}");
 
@@ -259,6 +270,16 @@ namespace NzbDrone.Core.Organizer
                     {
                         component = DuplicateSpecialSeparatorRegex.Replace(component[..marker.Index], " - ") + component[marker.Index..];
                     }
+                }
+
+                if (component.IsNullOrWhiteSpace() && IsWithoutNumber(chapters, splitOffset))
+                {
+                    if (i < splitPatterns.Length - 1)
+                    {
+                        continue;
+                    }
+
+                    component = CleanFileName(series.Title, namingConfig);
                 }
 
                 component = component.Replace("{ellipsis}", "...");
@@ -629,15 +650,29 @@ namespace NzbDrone.Core.Organizer
         private static string GetOriginalCreatorsByRole(List<Creator> creators, CreatorRole role) =>
             string.Join(", ", creators.Where(c => c.Roles.Contains(role)).Select(c => c.OriginalName ?? c.Name));
 
+        private static bool IsWithoutNumber(List<Work> chapters, decimal splitOffset)
+        {
+            return splitOffset == 0 && chapters.All(c => c.VolumeNumber == null && !c.HasNumber);
+        }
+
         private string AddVolumeChapterNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters, NamingConfig namingConfig, decimal splitOffset)
         {
             var chapterFormats = GetChapterFormat(pattern).DistinctBy(v => v.VolumeChapterPattern).ToList();
             var withoutVolume = chapters.All(c => c.VolumeNumber == null);
+            var withoutNumber = IsWithoutNumber(chapters, splitOffset);
             var special = chapters.All(c => c.VolumeNumber == 0);
 
             var index = 1;
             foreach (var chapterFormat in chapterFormats)
             {
+                if (withoutNumber)
+                {
+                    var volumeChapter = Regex.Escape(chapterFormat.VolumeChapterPattern);
+                    var wrapped = $@"(?:\([-_. ]*{volumeChapter}[-_. ]*\)|\[[-_. ]*{volumeChapter}[-_. ]*\]|{volumeChapter})";
+                    pattern = Regex.Replace(pattern, $@"^[-_. ]*{wrapped}[-_. ]*|[-_. ]*{wrapped}", string.Empty);
+                    continue;
+                }
+
                 var basePattern = special ? "SP" + chapterFormat.ChapterPattern : withoutVolume ? VolumePrefixRegex.Replace(chapterFormat.VolumeChapterPattern, string.Empty) : chapterFormat.VolumeChapterPattern;
                 var chapterSeparator = special ? "-SP" : withoutVolume ? VolumeSeparatorRegex.Replace(chapterFormat.ChapterSeparator, string.Empty) : chapterFormat.ChapterSeparator;
                 var volumeChapterPattern = basePattern;

@@ -87,5 +87,24 @@ namespace NzbDrone.Core.Test.WorkTests
 
             WorkNumberFormatter.Format(work).Should().Be("Ch 23");
         }
+
+        [TestCase(null, null, "Series")]
+        [TestCase(null, "Torment", "Series - Torment")]
+        public void should_skip_missing_titles(string firstTitle, string secondTitle, string expected)
+        {
+            var works = new[] { new Work { Kind = WorkKind.Volume, Title = firstTitle }, new Work { Kind = WorkKind.Volume, Title = secondTitle } };
+
+            WorkNumberFormatter.FormatTitle("Series", works).Should().Be(expected);
+        }
+
+        [TestCase(WorkKind.Volume)]
+        [TestCase(WorkKind.Chapter)]
+        [TestCase(WorkKind.Unknown)]
+        public void should_not_label_work_without_number(WorkKind kind)
+        {
+            var work = new Work { Kind = kind };
+
+            WorkNumberFormatter.Format(work).Should().BeEmpty();
+        }
     }
 }

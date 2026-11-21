@@ -126,5 +126,13 @@ namespace NzbDrone.Api.Test.Calendar
         {
             SharedFeed("5").Should().Contain("SUMMARY:Weekly Shonen Jump");
         }
+
+        [TestCase("Torment", "SUMMARY:Chainsaw Man - Torment\r\n")]
+        [TestCase(null, "SUMMARY:Chainsaw Man\r\n")]
+        public void should_name_work_without_number_by_series(string title, string expected)
+        {
+            Feed(new Work { Kind = WorkKind.Volume, Title = title })
+                .Should().Contain(expected);
+        }
     }
 }

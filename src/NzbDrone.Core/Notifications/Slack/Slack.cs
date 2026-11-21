@@ -292,11 +292,7 @@ namespace NzbDrone.Core.Notifications.Slack
                 return $"{series.Title} - {VolumeNumbersFormatter.Format(volumeNumbers)}";
             }
 
-            var chapterNumbers = WorkNumberFormatter.Format(chapters);
-
-            var chapterTitles = string.Join(" + ", chapters.Select(e => e.Title));
-
-            return $"{series.Title} - {chapterNumbers} - {chapterTitles}";
+            return WorkNumberFormatter.FormatTitle(series.Title, chapters);
         }
     }
 }

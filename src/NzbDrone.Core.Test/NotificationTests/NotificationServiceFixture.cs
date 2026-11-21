@@ -118,9 +118,9 @@ namespace NzbDrone.Core.Test.NotificationTests
         }
 
         [Test]
-        public void should_keep_volume_zero_when_imported_volume_has_no_number()
+        public void should_name_imported_volume_without_number_by_series()
         {
-            ImportComplete(Volumes((int?)null)).Should().Be("Chainsaw Man - Volume 0 [Unknown]");
+            ImportComplete(new Work { Kind = WorkKind.Volume }).Should().Be("Chainsaw Man [Unknown]");
         }
 
         [Test]
@@ -128,6 +128,13 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             Grab(new Work { Kind = WorkKind.Chapter, NumberLabel = "Alpha", Title = "Origins" })
                 .Should().Be("Chainsaw Man - Ch Alpha - Origins [Unknown]");
+        }
+
+        [Test]
+        public void should_name_work_without_number_by_series()
+        {
+            Grab(new Work { Kind = WorkKind.Volume, Title = "Torment" })
+                .Should().Be("Chainsaw Man - Torment [Unknown]");
         }
     }
 }

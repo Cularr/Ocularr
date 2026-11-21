@@ -55,6 +55,11 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks, List<Work> searchWorks = null)
         {
+            if (parsedWorkInfo.WorkId.HasValue)
+            {
+                return GetTitleWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
+            }
+
             if (parsedWorkInfo.IssueLabel.IsNotNullOrWhiteSpace())
             {
                 return GetLabelWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
@@ -152,6 +157,28 @@ namespace NzbDrone.Core.Parser
         private Work PickSpecialVolume(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, decimal number)
         {
             return PickWork(seriesWorks, series, parsedWorkInfo, GetEditionVolumes(seriesWorks, parsedWorkInfo, seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.VolumeNumber == 0 && w.MatchesNumber(number)).ToList()));
+        }
+
+        private List<Work> GetTitleWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
+        {
+            var matched = seriesWorks.Works.SingleOrDefault(w => w.Id == parsedWorkInfo.WorkId);
+
+            if (matched == null)
+            {
+                return new List<Work>();
+            }
+
+            var candidates = seriesWorks.Works.Where(w => w.Kind == matched.Kind && w.CountType == matched.CountType && !w.HasNumber && string.Equals(w.Title, matched.Title, StringComparison.InvariantCultureIgnoreCase)).ToList();
+
+            if (parsedWorkInfo.FullVolume)
+            {
+                candidates = GetEditionVolumes(seriesWorks, parsedWorkInfo, candidates);
+            }
+
+            var searched = searchWorks?.Where(w => candidates.Any(c => c.Id == w.Id)).ToList();
+            var work = PickSearchedWork(seriesWorks, series, parsedWorkInfo, candidates, searched?.Count == 1 ? searched[0] : null);
+
+            return work == null ? new List<Work>() : new List<Work> { work };
         }
 
         private List<Work> GetLabelWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
@@ -722,7 +749,7 @@ namespace NzbDrone.Core.Parser
         {
             var work = _workService.FindWorkByTitle(series.Id, releaseTitle);
 
-            if (work == null || (work.EffectiveNumber == null && work.NumberLabel.IsNullOrWhiteSpace()))
+            if (work == null)
             {
                 return null;
             }
@@ -748,7 +775,19 @@ namespace NzbDrone.Core.Parser
                 Special = true
             };
 
-            if (work.EffectiveNumber == null)
+            if (!work.HasNumber)
+            {
+                info.WorkId = work.Id;
+
+                if (parsedWorkInfo != null)
+                {
+                    info.IsSplitChapter = parsedWorkInfo.IsSplitChapter;
+                    info.IsDecimalSplit = parsedWorkInfo.IsDecimalSplit;
+                    info.SplitPart = parsedWorkInfo.SplitPart;
+                    info.SplitTotal = parsedWorkInfo.SplitTotal;
+                }
+            }
+            else if (work.EffectiveNumber == null)
             {
                 info.VolumeNumbers = work.VolumeNumber.HasValue ? [work.VolumeNumber.Value] : [];
                 info.IssueLabel = work.NumberLabel;

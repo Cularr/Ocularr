@@ -87,9 +87,7 @@ public class CalendarFeedController : Controller
                     occurrence.Summary = $"{series.Title} - {chapter.Title}";
                     break;
                 default:
-                    occurrence.Summary = chapter.Title.IsNullOrWhiteSpace()
-                        ? $"{series.Title} - {WorkNumberFormatter.Format(chapter)}"
-                        : $"{series.Title} - {WorkNumberFormatter.Format(chapter)} - {chapter.Title}";
+                    occurrence.Summary = WorkNumberFormatter.FormatTitle(series.Title, new[] { chapter });
                     break;
             }
         }

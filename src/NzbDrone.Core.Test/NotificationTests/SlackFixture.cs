@@ -66,5 +66,25 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             payload.Attachments[0].Title.Should().Be("Chainsaw Man - Volumes 1-2");
         }
+
+        [Test]
+        public void should_name_work_without_number_by_series_in_delete_title()
+        {
+            SlackPayload payload = null;
+
+            Mocker.GetMock<ISlackProxy>()
+                  .Setup(s => s.SendPayload(It.IsAny<SlackPayload>(), It.IsAny<SlackSettings>()))
+                  .Callback<SlackPayload, SlackSettings>((p, _) => payload = p);
+
+            Subject.Definition = new NotificationDefinition { Settings = new SlackSettings() };
+
+            Subject.OnWorkFileDelete(new ChapterDeleteMessage
+            {
+                Series = new Series { Title = "Chainsaw Man" },
+                WorkFile = new WorkFile { Works = new List<Work> { new Work { Kind = WorkKind.Volume, Title = "Torment" } } }
+            });
+
+            payload.Attachments[0].Title.Should().Be("Chainsaw Man - Torment");
+        }
     }
 }

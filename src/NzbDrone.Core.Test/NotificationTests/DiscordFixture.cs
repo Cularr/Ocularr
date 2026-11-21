@@ -82,5 +82,29 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             payload.Embeds[0].Title.Should().Be("Chainsaw Man - Volumes 1, 3");
         }
+
+        [Test]
+        public void should_name_work_without_number_by_series_in_grab_title()
+        {
+            DiscordPayload payload = null;
+
+            Mocker.GetMock<IDiscordProxy>()
+                  .Setup(s => s.SendPayload(It.IsAny<DiscordPayload>(), It.IsAny<DiscordSettings>()))
+                  .Callback<DiscordPayload, DiscordSettings>((p, _) => payload = p);
+
+            Subject.Definition = new NotificationDefinition { Settings = new DiscordSettings { GrabFields = new int[0] } };
+
+            var series = new Series { Title = "Chainsaw Man" };
+            var works = new List<Work> { new Work { Kind = WorkKind.Volume, Title = "Torment" } };
+
+            Subject.OnGrab(new GrabMessage
+            {
+                Series = series,
+                Quality = new QualityModel(Quality.Unknown),
+                Chapter = new RemoteWork { Series = series, Works = works, ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.Unknown) } }
+            });
+
+            payload.Embeds[0].Title.Should().Be("Chainsaw Man - Torment");
+        }
     }
 }
