@@ -47,6 +47,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
         }
 
+        [TestCase(WorkKind.Chapter)]
+        [TestCase(WorkKind.Volume)]
+        public void should_return_true_when_title_only_file_matched_the_one_shot_work(WorkKind kind)
+        {
+            _localWork.FileChapterInfo.FullVolume = true;
+            _localWork.FileChapterInfo.IsVolumeTitle = true;
+            _localWork.Works = new List<Work> { new Work { Kind = kind } };
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
         [Test]
         public void should_return_true_when_file_does_not_contain_the_full_volume()
         {

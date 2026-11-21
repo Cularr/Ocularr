@@ -74,6 +74,11 @@ namespace NzbDrone.Core.Parser
             {
                 var chapterWorks = GetChapterWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.ChapterNumbers.Distinct().Order().ToList(), searchWorks, parsedWorkInfo.VolumeNumbers.FirstOrDefault());
 
+                if (chapterWorks.Empty() && parsedWorkInfo.IsVolumeTitle && series.SeriesType == SeriesType.OneShot)
+                {
+                    return GetOneShotWorks(seriesWorks, series, parsedWorkInfo);
+                }
+
                 return chapterWorks.Empty() && parsedWorkInfo.NumberedSpecial ? GetSpecialVolumes(seriesWorks, series, parsedWorkInfo) : chapterWorks;
             }
 
@@ -207,7 +212,9 @@ namespace NzbDrone.Core.Parser
         private List<Work> GetOneShotWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
         {
             var main = seriesWorks.Works.Where(w => w.CountType == WorkCountType.Main).ToList();
-            var candidates = (main.Any(w => w.Kind == WorkKind.Volume) ? main.Where(w => w.Kind == WorkKind.Volume) : main.Where(w => w.Kind == WorkKind.Chapter)).ToList();
+            var candidates = main.Any(w => w.Kind == WorkKind.Volume)
+                ? GetEditionVolumes(seriesWorks, parsedWorkInfo, main.Where(w => w.Kind == WorkKind.Volume).ToList())
+                : main.Where(w => w.Kind == WorkKind.Chapter).ToList();
 
             if (candidates.Select(w => w.Number).Distinct().Count() != 1)
             {
