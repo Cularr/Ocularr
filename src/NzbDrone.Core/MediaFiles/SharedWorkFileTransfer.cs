@@ -73,12 +73,12 @@ namespace NzbDrone.Core.MediaFiles
                 return new List<Series>();
             }
 
-            var candidates = _workLinkRepository.GetByWorkIds(workIds)
-                                                .Where(l => l.SeriesId != series.Id && (excludedSeriesIds == null || !excludedSeriesIds.Contains(l.SeriesId)))
-                                                .GroupBy(l => l.SeriesId)
-                                                .Where(g => workIds.All(id => g.Any(l => l.WorkId == id)))
-                                                .Select(g => g.Key)
-                                                .ToList();
+            var links = _workLinkRepository.GetByWorkIds(workIds)
+                                           .Where(l => l.SeriesId != series.Id && (excludedSeriesIds == null || !excludedSeriesIds.Contains(l.SeriesId)))
+                                           .ToList();
+            var candidates = links.SeriesLinkedToAll(workIds)
+                                  .Where(id => links.Where(l => l.SeriesId == id).All(l => l.Monitored))
+                                  .ToList();
 
             if (candidates.Empty())
             {
@@ -86,8 +86,8 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return _seriesService.GetSeries(candidates)
-                                 .OrderBy(s => s.SeriesType == SeriesType.Magazine)
-                                 .ThenBy(s => s.Added)
+                                 .Where(s => s.Monitored)
+                                 .OrderByOwner()
                                  .ToList();
         }
 

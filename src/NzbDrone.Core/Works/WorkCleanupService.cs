@@ -1,5 +1,6 @@
 using System.Linq;
 using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.Works
@@ -12,13 +13,15 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly IWorkLinkRepository _linkRepository;
         private readonly IWorkFileStateService _fileStateService;
+        private readonly IComicTagService _comicTagService;
 
         public WorkCleanupService(IWorkRepository workRepository,
                                   IWorkBindingRepository bindingRepository,
                                   IWorkCollectionRepository collectionRepository,
                                   IWorkCollectionMemberRepository memberRepository,
                                   IWorkLinkRepository linkRepository,
-                                  IWorkFileStateService fileStateService)
+                                  IWorkFileStateService fileStateService,
+                                  IComicTagService comicTagService)
         {
             _workRepository = workRepository;
             _bindingRepository = bindingRepository;
@@ -26,6 +29,7 @@ namespace NzbDrone.Core.Works
             _memberRepository = memberRepository;
             _linkRepository = linkRepository;
             _fileStateService = fileStateService;
+            _comicTagService = comicTagService;
         }
 
         public void HandleAsync(SeriesDeletedEvent message)
@@ -35,6 +39,10 @@ namespace NzbDrone.Core.Works
                 .SelectMany(s => _linkRepository.GetSharingSeriesIds(s.Id))
                 .Where(id => !deletedIds.Contains(id))
                 .ToHashSet();
+            var linkedWorks = message.Series
+                .SelectMany(s => _workRepository.GetBySeriesId(s.Id))
+                .Select(w => w.ForeignWorkId)
+                .ToList();
 
             foreach (var series in message.Series)
             {
@@ -47,6 +55,7 @@ namespace NzbDrone.Core.Works
             if (survivors.Any())
             {
                 _fileStateService.Recalculate(survivors.First(), survivors.Skip(1));
+                _comicTagService.SyncTags(_workRepository.FindByForeignWorkIds(linkedWorks));
             }
         }
     }

@@ -47,6 +47,17 @@ namespace NzbDrone.Core.Test.MediaFiles
             });
         }
 
+        private void GivenLinkedSeries(params (Series Series, bool Monitored)[] linked)
+        {
+            Mocker.GetMock<IWorkLinkRepository>()
+                  .Setup(s => s.GetByWorkIds(It.IsAny<List<int>>()))
+                  .Returns<List<int>>(ids => linked.SelectMany(l => ids.Select(id => new WorkLink { SeriesId = l.Series.Id, WorkId = id, Monitored = l.Monitored })).ToList());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
+                  .Returns<IEnumerable<int>>(ids => linked.Select(l => l.Series).Where(x => ids.Contains(x.Id)).ToList());
+        }
+
         private bool Holds(params int[] workIds)
         {
             return Subject.HoldsFile(new List<Series> { _holder }, workIds.ToList());
@@ -183,6 +194,52 @@ namespace NzbDrone.Core.Test.MediaFiles
             _files[1].ReleaseGroup = "B";
 
             Holds(1).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_hold_for_unmonitored_series()
+        {
+            _holder.Monitored = false;
+            GivenLinkedSeries((_holder, true));
+
+            Subject.FindHolders(new Series { Id = 1 }, new List<int> { 1 }).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_hold_for_unmonitored_link()
+        {
+            _holder.Monitored = true;
+            GivenLinkedSeries((_holder, false));
+
+            Subject.FindHolders(new Series { Id = 1 }, new List<int> { 1 }).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_allow_monitored_magazine_last()
+        {
+            var magazine = new Series { Id = 3, Monitored = true, SeriesType = SeriesType.Magazine, Added = System.DateTime.UtcNow.AddDays(-1) };
+            var unmonitored = new Series { Id = 4, Monitored = true, Added = System.DateTime.UtcNow.AddDays(-2) };
+            _holder.Monitored = true;
+            _holder.Added = System.DateTime.UtcNow;
+            GivenLinkedSeries((magazine, true), (unmonitored, false), (_holder, true));
+
+            Subject.FindHolders(new Series { Id = 1 }, new List<int> { 1 }).Select(s => s.Id).Should().Equal(2, 3);
+        }
+
+        [Test]
+        public void should_plan_hand_over_to_series_when_only_magazine_holds()
+        {
+            var magazine = new Series { Id = 3, Monitored = true, SeriesType = SeriesType.Magazine };
+            _holder.Monitored = true;
+            GivenLinkedSeries((magazine, true), (_holder, true));
+            GivenFile(3, null, null, 1);
+
+            var file = new WorkFile { Id = 9, SeriesId = 1, Works = new List<Work> { new() { Id = 1 } } };
+
+            var plan = Subject.PlanHandOver(new Series { Id = 1 }, new[] { file });
+
+            plan.Should().ContainKey(9);
+            plan[9].Holder.Should().BeSameAs(_holder);
         }
 
         [Test]

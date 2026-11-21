@@ -44,6 +44,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
         private readonly IConfigService _configService;
         private readonly ISeriesService _seriesService;
+        private readonly ISeriesRepository _seriesRepository;
         private readonly IMediaFileService _mediaFileService;
         private readonly IWorkService _workService;
         private readonly IDiskProvider _diskProvider;
@@ -58,6 +59,7 @@ namespace NzbDrone.Core.MediaFiles
             IMetronInfoXmlWriter metronInfoXmlWriter,
             IConfigService configService,
             ISeriesService seriesService,
+            ISeriesRepository seriesRepository,
             IMediaFileService mediaFileService,
             IWorkService workService,
             IDiskProvider diskProvider,
@@ -71,6 +73,7 @@ namespace NzbDrone.Core.MediaFiles
             _metronInfoXmlWriter = metronInfoXmlWriter;
             _configService = configService;
             _seriesService = seriesService;
+            _seriesRepository = seriesRepository;
             _mediaFileService = mediaFileService;
             _workService = workService;
             _diskProvider = diskProvider;
@@ -84,13 +87,15 @@ namespace NzbDrone.Core.MediaFiles
 
         public ComicInfoModel GetChapterMetadata(WorkFile workFile)
         {
-            var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
+            var tagSeries = GetTagSeries(workFile);
 
-            if (series == null)
-            {
-                _logger.Debug("Series not found for chapter file {0}", workFile.Id);
-                return null;
-            }
+            return tagSeries == null ? null : GetChapterMetadata(workFile, tagSeries);
+        }
+
+        private ComicInfoModel GetChapterMetadata(WorkFile workFile, TagSeries tagSeries)
+        {
+            var series = tagSeries.Series;
+            var magazines = tagSeries.Magazines;
 
             var orderedChapters = workFile.Works?.Value?.OrderBy(c => c.Number).ToList();
             var firstChapter = orderedChapters?.FirstOrDefault();
@@ -105,6 +110,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 Series = series.Title,
                 LocalizedSeries = GetLocalizedSeries(series),
+                SeriesGroup = magazines.Any() ? string.Join(", ", magazines) : null,
                 Number = number,
                 Volume = workFile.VolumeNumber > 0 ? workFile.VolumeNumber : null,
                 Title = title,
@@ -161,17 +167,18 @@ namespace NzbDrone.Core.MediaFiles
                 return ComicTagWriteResult.Failed;
             }
 
-            var newTags = GetChapterMetadata(workFile);
+            var tagSeries = GetTagSeries(workFile);
 
-            if (newTags == null)
+            if (tagSeries == null)
             {
                 return ComicTagWriteResult.Skipped;
             }
 
+            var newTags = GetChapterMetadata(workFile, tagSeries);
             var scrub = _configService.ScrubComicTags;
             var archiveState = ReadArchiveState(path);
             var existing = archiveState.ComicInfo ?? new ComicInfoModel();
-            var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags, HasEnded(workFile));
+            var targetTags = scrub ? newTags : MergeComicInfo(existing, newTags, HasEnded(tagSeries.Series));
             var markers = ComicMarkers.ForFile(workFile);
             targetTags.ScanInformation = markers.AddTo(targetTags.ScanInformation);
             var diff = ComicInfoDiff.Diff(existing, targetTags);
@@ -182,8 +189,7 @@ namespace NzbDrone.Core.MediaFiles
             var writeMetronInfo = format == WriteComicTagsFormat.ExistingOnly
                 ? archiveState.HasMetronInfo
                 : format is WriteComicTagsFormat.MetronInfo or WriteComicTagsFormat.Both;
-            var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
-            var targetMetronInfo = writeMetronInfo ? BuildChangedMetronInfo(path, targetTags, series, markers, scrub, archiveState.MetronInfo, force) : null;
+            var targetMetronInfo = writeMetronInfo ? BuildChangedMetronInfo(path, targetTags, tagSeries, markers, scrub, archiveState.MetronInfo, force) : null;
 
             writeComicInfo &= force || diff.Any();
             writeMetronInfo = targetMetronInfo != null;
@@ -216,7 +222,7 @@ namespace NzbDrone.Core.MediaFiles
                     relinked = copies.Where(c => _linkedWorkFileService.Relink(workFile, path, c)).ToList();
                 }
 
-                _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(series, workFile, diff, scrub));
+                _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(tagSeries.Holder, workFile, diff, scrub));
                 relinked.ForEach(c => _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(_seriesService.GetSeries(c.SeriesId), c, diff, scrub)));
             }
             catch (Exception ex)
@@ -236,6 +242,8 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var workFiles = _mediaFileService.GetFilesByWorks(works.Select(w => w.Id).ToList());
+            var holders = workFiles.Select(f => f.SeriesId).Distinct().Where(id => _seriesRepository.Find(id) != null).ToHashSet();
+            workFiles = workFiles.Where(f => holders.Contains(f.SeriesId)).ToList();
 
             _logger.Debug("Syncing comic tags for {0} files", workFiles.Count);
 
@@ -291,15 +299,16 @@ namespace NzbDrone.Core.MediaFiles
                     continue;
                 }
 
-                var newTags = GetChapterMetadata(file);
+                var tagSeries = GetTagSeries(file);
 
-                if (newTags == null)
+                if (tagSeries == null)
                 {
                     continue;
                 }
 
+                var newTags = GetChapterMetadata(file, tagSeries);
                 var existing = ReadExistingComicInfo(path) ?? new ComicInfoModel();
-                var targetTags = _configService.ScrubComicTags ? newTags : MergeComicInfo(existing, newTags, HasEnded(file));
+                var targetTags = _configService.ScrubComicTags ? newTags : MergeComicInfo(existing, newTags, HasEnded(tagSeries.Series));
                 targetTags.ScanInformation = ComicMarkers.ForFile(file).AddTo(targetTags.ScanInformation);
                 var diff = ComicInfoDiff.Diff(existing, targetTags);
 
@@ -464,12 +473,12 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, Series series, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force)
+        private MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, TagSeries tagSeries, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force)
         {
             try
             {
                 var existingXml = existingMetronInfo == null ? null : _metronInfoXmlWriter.Write(existingMetronInfo);
-                var target = _metronInfoMapper.ConvertFromComicInfo(targetComicInfo, series);
+                var target = _metronInfoMapper.ConvertFromComicInfo(targetComicInfo, tagSeries.Series);
 
                 if (target != null && !scrub && existingMetronInfo != null)
                 {
@@ -480,6 +489,11 @@ namespace NzbDrone.Core.MediaFiles
                 if (target != null)
                 {
                     target.Notes = markers.AddTo(target.Notes);
+
+                    if (tagSeries.Magazines.Any())
+                    {
+                        target.Reprints = tagSeries.Magazines.Select(m => new MetronInfoResource { Value = m }).ToList();
+                    }
                 }
 
                 return target != null && (force || _metronInfoXmlWriter.Write(target) != existingXml) ? target : null;
@@ -809,11 +823,35 @@ namespace NzbDrone.Core.MediaFiles
             return series.OriginalLanguage == Language.Japanese && workFile.MediaInfo?.IsWebtoon != true;
         }
 
-        private bool HasEnded(WorkFile workFile)
+        private TagSeries GetTagSeries(WorkFile workFile)
         {
-            var series = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
+            var holder = workFile.Series?.Value ?? _seriesService.GetSeries(workFile.SeriesId);
 
-            return HasEnded(series);
+            if (holder == null)
+            {
+                _logger.Debug("Series not found for chapter file {0}", workFile.Id);
+                return null;
+            }
+
+            var workIds = workFile.Works?.Value?.Select(w => w.Id).Distinct().ToList() ?? [];
+            var links = workIds.Empty() ? [] : _workService.GetWorkLinks(workIds).ToList();
+            var storyIds = links.SeriesLinkedToAll(workIds);
+            var linked = links.Select(l => l.SeriesId)
+                              .Distinct()
+                              .Select(_seriesRepository.Find)
+                              .Where(s => s != null)
+                              .OrderByOwner()
+                              .ToList();
+
+            var series = holder.SeriesType == SeriesType.Magazine
+                ? linked.FirstOrDefault(s => s.SeriesType != SeriesType.Magazine && storyIds.Contains(s.Id)) ?? holder
+                : holder;
+
+            var magazines = linked.Where(s => s.SeriesType == SeriesType.Magazine && s.Id != series.Id)
+                                  .Select(s => s.Title)
+                                  .ToList();
+
+            return new TagSeries(holder, series, magazines);
         }
 
         private static bool HasEnded(Series series)
@@ -891,5 +929,7 @@ namespace NzbDrone.Core.MediaFiles
             public string Editor { get; set; }
             public string Translator { get; set; }
         }
+
+        private record TagSeries(Series Holder, Series Series, List<string> Magazines);
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
@@ -109,7 +110,52 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IComicTagService>()
-                .Verify(v => v.SyncTags(works), Times.Once());
+                .Verify(v => v.SyncTags(It.Is<List<Work>>(l => l.Select(w => w.Id).SequenceEqual(new[] { 1, 2 }))), Times.Once());
+        }
+
+        [Test]
+        public void should_sync_tags_of_all_works_when_series_type_changes()
+        {
+            var newSeriesInfo = _series.JsonClone();
+            newSeriesInfo.SeriesType = _series.SeriesType == SeriesType.Magazine ? SeriesType.Manga : SeriesType.Magazine;
+            var works = new List<Work> { new Work { Id = 1 } };
+
+            GivenNewSeriesInfo(newSeriesInfo);
+
+            Mocker.GetMock<IRefreshWorkService>()
+                  .Setup(s => s.RefreshWorks(It.IsAny<Series>(), It.IsAny<SeriesInfo>()))
+                  .Returns(new List<Work>());
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksBySeries(_series.Id))
+                  .Returns(works);
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<IComicTagService>()
+                .Verify(v => v.SyncTags(It.Is<List<Work>>(l => l.Select(w => w.Id).SequenceEqual(new[] { 1 }))), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_works_changed_outside_series_when_forcing_tag_update()
+        {
+            var newSeriesInfo = _series.JsonClone();
+            newSeriesInfo.Status = SeriesStatusType.Completed;
+
+            GivenNewSeriesInfo(newSeriesInfo);
+
+            Mocker.GetMock<IRefreshWorkService>()
+                  .Setup(s => s.RefreshWorks(It.IsAny<Series>(), It.IsAny<SeriesInfo>()))
+                  .Returns(new List<Work> { new Work { Id = 2 }, new Work { Id = 3 } });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksBySeries(_series.Id))
+                  .Returns(new List<Work> { new Work { Id = 1 }, new Work { Id = 2 } });
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<IComicTagService>()
+                .Verify(v => v.SyncTags(It.Is<List<Work>>(l => l.Select(w => w.Id).OrderBy(id => id).SequenceEqual(new[] { 1, 2, 3 }))), Times.Once());
         }
 
         [Test]

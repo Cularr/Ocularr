@@ -80,9 +80,8 @@ namespace NzbDrone.Core.MediaFiles
 
             var links = _workLinkRepository.GetByWorkIds(workIds);
             var targetIds = links.Where(l => l.SeriesId != source.SeriesId)
-                                 .GroupBy(l => l.SeriesId)
-                                 .Where(g => workIds.All(id => g.Any(l => l.WorkId == id)) && g.All(l => l.Monitored))
-                                 .Select(g => g.Key)
+                                 .SeriesLinkedToAll(workIds)
+                                 .Where(id => links.Where(l => l.SeriesId == id).All(l => l.Monitored))
                                  .ToList();
 
             if (targetIds.Empty())

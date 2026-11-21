@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Comic
             if (GetTagData(series) != oldTagData)
             {
                 _logger.Debug("Forcing tag update due to series updates");
-                changedWorks = _workService.GetWorksBySeries(series.Id);
+                changedWorks = _workService.GetWorksBySeries(series.Id).UnionBy(changedWorks, w => w.Id).ToList();
             }
 
             _comicTagService.SyncTags(changedWorks);
@@ -171,6 +171,7 @@ namespace NzbDrone.Core.Comic
                 series.Title,
                 series.Year,
                 series.Status,
+                series.SeriesType,
                 series.SelectedCollectionId,
                 series.Overview,
                 series.OriginalLanguage,

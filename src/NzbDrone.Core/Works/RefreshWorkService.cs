@@ -77,6 +77,7 @@ namespace NzbDrone.Core.Works
         private Dictionary<Guid, Work> SyncWorks(Series series, SeriesInfo seriesInfo, out List<Work> added, out List<Work> inserted, out List<Work> updated, out List<Work> removed, out List<Work> changed)
         {
             var existing = _workRepository.GetBySeriesId(series.Id).ToDictionary(w => w.ForeignWorkId);
+            var merged = new HashSet<Guid>();
 
             foreach (var (oldId, newId) in seriesInfo.WorkReplacements)
             {
@@ -84,6 +85,8 @@ namespace NzbDrone.Core.Works
                 {
                     continue;
                 }
+
+                merged.Add(newId);
 
                 if (existing.TryGetValue(newId, out var kept))
                 {
@@ -119,7 +122,7 @@ namespace NzbDrone.Core.Works
                 {
                     toUpdate.Add(work);
 
-                    if (HasTagChanges(work, remote))
+                    if (HasTagChanges(work, remote) || merged.Contains(remote.ForeignWorkId))
                     {
                         toChange.Add(work);
                     }
@@ -179,7 +182,9 @@ namespace NzbDrone.Core.Works
             inserted = toInsert;
             updated = toUpdate;
             removed = existing.Values.ToList();
-            changed = toChange;
+            changed = toChange.Concat(toLink)
+                              .Concat(_workRepository.FindByForeignWorkIds(existing.Keys))
+                              .ToList();
 
             return result;
         }

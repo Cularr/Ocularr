@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -71,6 +73,18 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Mocker.GetMock<IWorkFileStateService>().Verify(v => v.Recalculate(1, It.Is<IEnumerable<int>>(ids => ids.Empty())), Times.Once());
             Mocker.GetMock<IWorkFileStateService>().Verify(v => v.Recalculate(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
+        public void should_sync_tags_of_works_shared_with_deleted_series()
+        {
+            var shared = Db.Insert(new Work { SeriesId = 1, ForeignWorkId = Guid.NewGuid(), Kind = WorkKind.Chapter });
+            Mocker.Resolve<IWorkRepository>().InsertLinks(new[] { new Work { Id = shared.Id, SeriesId = 2 } });
+            GivenGraph(2);
+
+            Subject.HandleAsync(new SeriesDeletedEvent(new List<Series> { new Series { Id = 2 } }, false, false));
+
+            Mocker.GetMock<IComicTagService>().Verify(v => v.SyncTags(It.Is<List<Work>>(l => l.Single().Id == shared.Id)), Times.Once());
         }
     }
 }

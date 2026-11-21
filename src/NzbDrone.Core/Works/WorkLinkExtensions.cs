@@ -6,6 +6,14 @@ namespace NzbDrone.Core.Works
 {
     public static class WorkLinkExtensions
     {
+        public static List<int> SeriesLinkedToAll(this IEnumerable<WorkLink> links, ICollection<int> workIds)
+        {
+            return links.GroupBy(l => l.SeriesId)
+                        .Where(g => workIds.All(id => g.Any(l => l.WorkId == id)))
+                        .Select(g => g.Key)
+                        .ToList();
+        }
+
         public static List<int> WorkIds(this WorkFile workFile)
         {
             return (workFile.Works?.Value ?? new List<Work>()).Select(w => w.Id).Distinct().ToList();
