@@ -214,6 +214,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             item.SplitTotal.Should().BeNull();
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_parse_quality_when_reprocessing_without_quality(bool selectChapter)
+        {
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalWork, DownloadClientItem>((l, _) => new ImportDecision(l));
+
+            var item = Subject.ReprocessItem(@"C:\Test\Downloads\Series Title (2021) (Digital) (Group).cbz".AsOsAgnostic(), null, _series.Id, selectChapter ? null : 1, selectChapter ? new List<int> { 10 } : new List<int>(), null, null, new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown);
+
+            item.Quality.Quality.Source.Should().Be(QualitySource.Digital);
+        }
+
         [Test]
         public void should_import_split_parts_of_a_chapter_together()
         {

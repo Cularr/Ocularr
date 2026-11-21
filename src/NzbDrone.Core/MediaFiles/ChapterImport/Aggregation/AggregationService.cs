@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
@@ -48,7 +49,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
             if (localWork.DownloadClientChapterInfo == null &&
                 localWork.FolderChapterInfo == null &&
                 localWork.FileChapterInfo == null &&
-                localWork.MediaInfo?.Number == null)
+                localWork.MediaInfo?.Number == null &&
+                localWork.Works.Empty())
             {
                 if (isMediaFile)
                 {

@@ -79,5 +79,26 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
             _localWork.Works.Should().Equal(_chapter);
             _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(42);
         }
+
+        [Test]
+        public void should_not_fail_when_nothing_parses_but_works_were_chosen()
+        {
+            _mediaInfo.Number = null;
+            _localWork.Works = new List<Work> { _chapter };
+
+            Action augment = () => Subject.Augment(_localWork, null);
+
+            augment.Should().NotThrow();
+        }
+
+        [Test]
+        public void should_fail_when_nothing_parses_and_no_works_were_chosen()
+        {
+            _mediaInfo.Number = null;
+
+            Action augment = () => Subject.Augment(_localWork, null);
+
+            augment.Should().Throw<AugmentingFailedException>();
+        }
     }
 }

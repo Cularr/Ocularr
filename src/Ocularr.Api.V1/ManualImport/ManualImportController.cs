@@ -82,7 +82,7 @@ public class ManualImportController : Controller
                 processedItem.Languages = item.Languages;
             }
 
-            if (item.Quality?.Quality != Quality.Unknown)
+            if (item.Quality != null && item.Quality.Quality != Quality.Unknown)
             {
                 processedItem.Quality = item.Quality;
             }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -130,6 +131,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             try
             {
                 var fileChapterInfo = _diskProvider.ParsePath(localWork.Path);
+
+                if (fileChapterInfo == null && localWork.DownloadClientChapterInfo == null && localWork.FolderChapterInfo == null && localWork.Series.SeriesType == SeriesType.OneShot)
+                {
+                    fileChapterInfo = Parser.Parser.ParseVolumeTitle(Path.GetFileName(localWork.Path));
+                }
 
                 localWork.FileChapterInfo = fileChapterInfo;
                 localWork.Size = _diskProvider.GetMediaSize(localWork.Path);

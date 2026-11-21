@@ -670,6 +670,43 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_map_numberless_file_with_embedded_number_to_one_shot_volume()
+        {
+            _series.SeriesType = SeriesType.OneShot;
+            var volume = GivenWork(_jaVolumes, 1m);
+            var info = VolumeTitle();
+            info.ChapterNumbers = [1m];
+
+            Subject.GetWorks(info, _series).Should().Equal(volume);
+        }
+
+        [Test]
+        public void should_map_numberless_file_with_embedded_partial_number_to_partial_chapter()
+        {
+            _series.SeriesType = SeriesType.OneShot;
+            var chapter = GivenWork(_enChapters, 1m);
+            var partial = GivenPartialChapter(chapter, 1.1m);
+            var info = VolumeTitle();
+            info.ChapterNumbers = [1.1m];
+
+            Subject.GetWorks(info, _series).Should().Equal(partial);
+        }
+
+        [Test]
+        public void should_map_colored_numberless_release_to_colored_one_shot_volume()
+        {
+            _series.SeriesType = SeriesType.OneShot;
+            var coloredCollection = GivenCollection(WorkKind.Volume, "en");
+            coloredCollection.EditionName = "Full Color Edition";
+            GivenWork(_enVolumes, 1m);
+            var colored = GivenWork(coloredCollection, 1m);
+            var info = VolumeTitle();
+            info.ColoredEdition = true;
+
+            Subject.GetWorks(info, _series).Should().Equal(colored);
+        }
+
+        [Test]
         public void should_map_numberless_release_to_one_shot_chapter()
         {
             _series.SeriesType = SeriesType.OneShot;

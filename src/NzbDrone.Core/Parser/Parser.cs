@@ -725,6 +725,7 @@ namespace NzbDrone.Core.Parser
                 FullVolume = true,
                 IsVolumeTitle = true,
                 ColoredEdition = IsColoredEdition(releaseTitle),
+                CollectedEdition = CollectedEditionRegex().IsMatch(releaseTitle),
                 TranslationType = TranslationParser.ParseTranslationType(releaseTitle),
                 Upscaled = UpscaleParser.IsUpscaled(releaseTitle),
                 Webtoon = WebtoonParser.IsWebtoon(releaseTitle),

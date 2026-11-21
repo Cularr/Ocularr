@@ -99,6 +99,41 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                   });
         }
 
+        [TestCase(SeriesType.OneShot, true)]
+        [TestCase(SeriesType.Comic, false)]
+        public void should_parse_one_shot_files_by_title(SeriesType seriesType, bool expected)
+        {
+            ParsedWorkInfo fileChapterInfo = null;
+            _series.SeriesType = seriesType;
+            GivenSpecifications(_pass1);
+            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\Series Title - The Complete Collection (2021) (Digital) (Group).cbz".AsOsAgnostic() });
+
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Callback<LocalWork, DownloadClientItem>((localWork, _) => fileChapterInfo = localWork.FileChapterInfo);
+
+            Subject.GetImportDecisions(_mediaFiles, _series);
+
+            (fileChapterInfo?.IsVolumeTitle ?? false).Should().Be(expected);
+        }
+
+        [Test]
+        public void should_not_parse_one_shot_file_by_title_when_download_was_parsed()
+        {
+            ParsedWorkInfo fileChapterInfo = null;
+            _series.SeriesType = SeriesType.OneShot;
+            GivenSpecifications(_pass1);
+            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\scan.cbz".AsOsAgnostic() });
+
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Callback<LocalWork, DownloadClientItem>((localWork, _) => fileChapterInfo = localWork.FileChapterInfo);
+
+            Subject.GetImportDecisions(_mediaFiles, _series, null, new ParsedWorkInfo { ChapterNumbers = [1m] }, null, false);
+
+            fileChapterInfo.Should().BeNull();
+        }
+
         [Test]
         public void should_call_all_specifications()
         {

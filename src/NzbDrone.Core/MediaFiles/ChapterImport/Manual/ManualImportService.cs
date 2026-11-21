@@ -182,7 +182,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
                 var chapters = _workService.GetWorks(seriesId, workIds);
                 var finalReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path);
-                var finalQuality = quality.Quality == Quality.Unknown ? Parser.UpscaleParser.ParseFileQuality(path) : quality;
+                var finalQuality = (quality?.Quality ?? Quality.Unknown) == Quality.Unknown ? Parser.UpscaleParser.ParseFileQuality(path) : quality;
                 var finalLanguages =
                     languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown
                         ? languageParse
@@ -243,7 +243,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     Size = _diskProvider.GetMediaSize(path),
                     ReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path),
                     Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? ParseLanguages(path) : languages,
-                    Quality = quality.Quality == Quality.Unknown ? Parser.UpscaleParser.ParseFileQuality(path) : quality,
+                    Quality = (quality?.Quality ?? Quality.Unknown) == Quality.Unknown ? Parser.UpscaleParser.ParseFileQuality(path) : quality,
                     IndexerFlags = (IndexerFlags)indexerFlags,
                     ReleaseType = releaseType
                 };

@@ -29,6 +29,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
+            if (localWork.FileChapterInfo.IsVolumeTitle && localWork.Works.Count == 1)
+            {
+                _logger.Debug("File matched the work of a one-shot by title, accepting");
+                return ImportSpecDecision.Accept();
+            }
+
             if (localWork.FileChapterInfo.FullVolume)
             {
                 _logger.Debug("Single chapter file detected as containing all chapters in the volume due to no chapter parsed from the file name.");
