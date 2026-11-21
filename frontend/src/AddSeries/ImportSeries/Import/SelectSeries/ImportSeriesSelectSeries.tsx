@@ -378,6 +378,9 @@ function ImportSeriesSelectSeries({
                     title={getTitle(item, itemLanguage)}
                     year={item.year}
                     publisher={getPublisher(item, itemLanguage)}
+                    originalLanguage={item.originalLanguage}
+                    seriesType={item.seriesType}
+                    creators={item.creators}
                     link={item.externalLinks?.find((l) => l.url)}
                     isHighlighted={index === highlightedIndex}
                     onPress={handleSeriesSelect}

@@ -17,8 +17,20 @@
   flex: 0 0 70px;
 }
 
-.foreignSeriesId {
+.creators {
   composes: cell;
 
-  flex: 0 0 300px;
+  flex: 2 0 140px;
+}
+
+.seriesType {
+  composes: cell;
+
+  flex: 0 0 90px;
+}
+
+.actions {
+  composes: cell;
+
+  flex: 0 0 40px;
 }

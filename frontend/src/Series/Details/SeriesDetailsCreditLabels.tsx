@@ -5,6 +5,7 @@ import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import Series from 'Series/Series';
 import getCreatorNames, {
   formatCreatorNames,
+  getMainCreatorNames,
 } from 'Utilities/Series/getCreatorNames';
 import { getPublisherNames } from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
@@ -62,9 +63,7 @@ function SeriesDetailsCreditLabels({
   const { creators = [] } = series;
   const writers = getCreatorNames(creators, 'story');
   const artists = getCreatorNames(creators, 'art');
-  const creatorLabel = formatCreatorNames([
-    ...new Set([...writers, ...artists]),
-  ]);
+  const creatorLabel = formatCreatorNames(getMainCreatorNames(creators));
 
   const originalPublishers = getPublisherNames(series, 'original');
   const englishPublishers = getPublisherNames(series, 'english');

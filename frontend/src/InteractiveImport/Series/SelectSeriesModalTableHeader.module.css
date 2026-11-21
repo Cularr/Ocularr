@@ -10,8 +10,20 @@
   flex: 0 0 70px;
 }
 
-.foreignSeriesId {
+.creators {
   composes: headerCell  from 'Components/Table/VirtualTableHeaderCell.module.css';
 
-  flex: 0 0 300px;
+  flex: 2 0 140px;
+}
+
+.seriesType {
+  composes: headerCell  from 'Components/Table/VirtualTableHeaderCell.module.css';
+
+  flex: 0 0 90px;
+}
+
+.actions {
+  composes: headerCell  from 'Components/Table/VirtualTableHeaderCell.module.css';
+
+  flex: 0 0 40px;
 }

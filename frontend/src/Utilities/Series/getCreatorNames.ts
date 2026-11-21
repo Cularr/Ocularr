@@ -6,6 +6,15 @@ function getCreatorNames(creators: Creator[], role: 'story' | 'art') {
     .map((c) => c.name);
 }
 
+export function getMainCreatorNames(creators: Creator[]) {
+  return [
+    ...new Set([
+      ...getCreatorNames(creators, 'story'),
+      ...getCreatorNames(creators, 'art'),
+    ]),
+  ];
+}
+
 export function formatCreatorNames(names: string[]) {
   return names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0];
 }
