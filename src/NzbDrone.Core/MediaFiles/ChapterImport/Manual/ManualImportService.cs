@@ -686,7 +686,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             foreach (var groupedTrackedDownload in importedTrackedDownload.GroupBy(i => i.TrackedDownload.DownloadItem.DownloadId).ToList())
             {
                 var trackedDownload = groupedTrackedDownload.First().TrackedDownload;
-                var importedSeries = imported.First().ImportDecision.LocalWork.Series;
+                var importedSeries = groupedTrackedDownload.First().ImportResult.ImportDecision.LocalWork.Series;
                 var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;
 
                 if (_diskProvider.FolderExists(outputPath))
