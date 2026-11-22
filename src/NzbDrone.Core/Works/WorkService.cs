@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Cache;
+using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
@@ -60,6 +61,7 @@ namespace NzbDrone.Core.Works
         private readonly IWorkFileStateService _fileStateService;
         private readonly ISharedWorkNeighbourhood _sharedWorkNeighbourhood;
         private readonly IConfigService _configService;
+        private readonly IEventAggregator _eventAggregator;
         private readonly ICached<HashSet<int>> _missingFromDiskCache;
         private readonly Logger _logger;
 
@@ -72,6 +74,7 @@ namespace NzbDrone.Core.Works
                            ISharedWorkNeighbourhood sharedWorkNeighbourhood,
                            IConfigService configService,
                            ICacheManager cacheManager,
+                           IEventAggregator eventAggregator,
                            Logger logger)
         {
             _workRepository = workRepository;
@@ -83,6 +86,7 @@ namespace NzbDrone.Core.Works
             _sharedWorkNeighbourhood = sharedWorkNeighbourhood;
             _configService = configService;
             _missingFromDiskCache = cacheManager.GetCache<HashSet<int>>(GetType());
+            _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
@@ -316,6 +320,8 @@ namespace NzbDrone.Core.Works
             _workRepository.SetMonitored(work.SeriesId, workIds, monitored);
 
             _logger.Debug("Monitored flag for work {0} and {1} bound works set to {2}", work, workIds.Count - 1, monitored);
+
+            _eventAggregator.PublishEvent(new SeriesWorksMonitoredChangedEvent([work.SeriesId]));
         }
 
         public void SetWorkMonitored(IEnumerable<int> workIds, bool monitored, bool includeBoundWorks = true, int? seriesId = null)
@@ -335,6 +341,10 @@ namespace NzbDrone.Core.Works
 
                 _workRepository.SetMonitored(series.Key, ids, monitored);
             }
+
+            var seriesIds = works.Select(w => w.SeriesId).Distinct().ToList();
+
+            _eventAggregator.PublishEvent(new SeriesWorksMonitoredChangedEvent(seriesIds));
         }
 
         public void Handle(WorkFileAddedEvent message)
