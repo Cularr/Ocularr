@@ -177,6 +177,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(d => d.TorrentDelay)
                   .Ignore(d => d.PreferredProtocol);
             Mapper.Entity<User>("Users").RegisterModel();
+            Mapper.Entity<OidcLogout>("OidcLogouts").RegisterModel();
             Mapper.Entity<CommandModel>("Commands").RegisterModel()
                 .Ignore(c => c.Message);
 

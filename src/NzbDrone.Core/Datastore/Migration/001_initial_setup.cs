@@ -33,6 +33,12 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Salt").AsString().Nullable()
                 .WithColumn("Iterations").AsInt32().Nullable();
 
+            // OidcLogouts
+            Create.TableForModel("OidcLogouts")
+                .WithColumn("SessionId").AsString().Nullable()
+                .WithColumn("Subject").AsString().Nullable()
+                .WithColumn("Timestamp").AsDateTimeOffset();
+
             // QualityDefinitions
             Create.TableForModel("QualityDefinitions")
                 .WithColumn("Quality").AsInt32().NotNullable().Unique()
