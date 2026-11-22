@@ -37,6 +37,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                             IHandle<SeriesRenamedEvent>,
                             IHandle<SeriesBulkEditedEvent>,
                             IHandle<MediaCoversUpdatedEvent>,
+                            IHandle<SeriesWorksMonitoredChangedEvent>,
                             IHandle<WorkFileStatesChangedEvent>
 {
     private readonly ISeriesService _seriesService;
@@ -444,6 +445,15 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         if (message.Updated)
         {
             BroadcastResourceChange(ModelAction.Updated, message.Series.Id);
+        }
+    }
+
+    [NonAction]
+    public void Handle(SeriesWorksMonitoredChangedEvent message)
+    {
+        foreach (var seriesId in message.SeriesIds)
+        {
+            BroadcastResourceChange(ModelAction.Updated, seriesId);
         }
     }
 
