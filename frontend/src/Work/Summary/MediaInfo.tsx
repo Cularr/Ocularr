@@ -9,7 +9,12 @@ function MediaInfo(props: MediaInfoProps) {
   return (
     <DescriptionList>
       {getEntries(props).map(([key, value]) => {
-        if (value == null || value === '') {
+        if (
+          value == null ||
+          value === '' ||
+          value === 0 ||
+          (typeof value === 'string' && value.toLowerCase() === 'unknown')
+        ) {
           return null;
         }
 
