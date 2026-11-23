@@ -308,7 +308,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.ImageWidth.Should().Be(1500);
             result.ImageHeight.Should().Be(2250);
             result.ImageFormat.Should().Be("PDF");
-            result.ColorProfile.Should().Be(ComicColorProfile.StandardRGB);
+            result.ColorProfile.Should().Be(ComicColorProfile.Unknown);
             result.IsVector.Should().BeFalse();
         }
     }
