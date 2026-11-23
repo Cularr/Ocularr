@@ -1973,6 +1973,7 @@
   "ParseModalUnableToParse": "Unable to parse the provided title, please try again.",
   "PartialChapter": "Part",
   "PartialChapters": "Parts",
+  "PartialColor": "Partial Color",
   "PartialSeason": "Partial Season",
   "PartialUpgradeAllowed": "Allow Partial Upgrades",
   "PartialUpgradeAllowedHelpText": "Allow a release that contains fewer chapters than the existing file to replace it",

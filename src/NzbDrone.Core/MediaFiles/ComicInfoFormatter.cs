@@ -46,6 +46,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 ComicColorProfile.StandardRGB => "Color",
                 ComicColorProfile.Grayscale => "Grayscale",
+                ComicColorProfile.PartialColor => "Partial Color",
                 ComicColorProfile.CMYK => "CMYK",
                 ComicColorProfile.AdobeRGB => "Adobe RGB",
                 ComicColorProfile.WideGamut => "Wide Gamut",
@@ -101,6 +102,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 ComicColorProfile.StandardRGB => "Color",
                 ComicColorProfile.Grayscale => "B&W",
+                ComicColorProfile.PartialColor => "Partial Color",
                 ComicColorProfile.CMYK => "CMYK",
                 ComicColorProfile.AdobeRGB => "Adobe RGB",
                 ComicColorProfile.WideGamut => "Wide Gamut",

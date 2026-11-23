@@ -23,6 +23,8 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ColorSpecification
         [TestCase(ComicColorProfile.AdobeRGB, false, true)]
         [TestCase(ComicColorProfile.WideGamut, false, true)]
         [TestCase(ComicColorProfile.CMYK, false, true)]
+        [TestCase(ComicColorProfile.PartialColor, false, false)]
+        [TestCase(ComicColorProfile.PartialColor, true, false)]
         [TestCase(ComicColorProfile.Grayscale, false, false)]
         [TestCase(ComicColorProfile.Grayscale, true, false)]
         [TestCase(ComicColorProfile.Unknown, true, true)]
@@ -37,6 +39,10 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ColorSpecification
         [TestCase(ComicColorProfile.Grayscale, false, true)]
         [TestCase(ComicColorProfile.Grayscale, true, true)]
         [TestCase(ComicColorProfile.StandardRGB, false, false)]
+        [TestCase(ComicColorProfile.AdobeRGB, false, false)]
+        [TestCase(ComicColorProfile.WideGamut, false, false)]
+        [TestCase(ComicColorProfile.CMYK, false, false)]
+        [TestCase(ComicColorProfile.PartialColor, false, false)]
         [TestCase(ComicColorProfile.Unknown, false, false)]
         [TestCase(ComicColorProfile.Unknown, true, false)]
         public void should_match_grayscale(ComicColorProfile profile, bool coloredEdition, bool expected)
@@ -44,6 +50,30 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ColorSpecification
             Subject.Value = (int)ComicColor.Grayscale;
 
             Subject.IsSatisfiedBy(Input(profile, coloredEdition)).Should().Be(expected);
+        }
+
+        [TestCase(ComicColorProfile.PartialColor, false, true)]
+        [TestCase(ComicColorProfile.PartialColor, true, true)]
+        [TestCase(ComicColorProfile.StandardRGB, false, false)]
+        [TestCase(ComicColorProfile.AdobeRGB, false, false)]
+        [TestCase(ComicColorProfile.WideGamut, false, false)]
+        [TestCase(ComicColorProfile.CMYK, false, false)]
+        [TestCase(ComicColorProfile.Grayscale, false, false)]
+        [TestCase(ComicColorProfile.Unknown, false, false)]
+        [TestCase(ComicColorProfile.Unknown, true, false)]
+        public void should_match_partial_color(ComicColorProfile profile, bool coloredEdition, bool expected)
+        {
+            Subject.Value = (int)ComicColor.PartialColor;
+
+            Subject.IsSatisfiedBy(Input(profile, coloredEdition)).Should().Be(expected);
+        }
+
+        [Test]
+        public void should_validate_partial_color()
+        {
+            Subject.Value = (int)ComicColor.PartialColor;
+
+            Subject.Validate().IsValid.Should().BeTrue();
         }
 
         [Test]

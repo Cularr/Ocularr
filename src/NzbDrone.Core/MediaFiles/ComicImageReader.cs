@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
@@ -18,6 +19,9 @@ namespace NzbDrone.Core.MediaFiles
         public const long MaxImagePixels = 100_000_000;
 
         private const int ThumbnailWidth = 256;
+        private const long MaxParallelImagePixels = 25_000_000;
+
+        private static readonly SemaphoreSlim LargeImageGate = new(1, 1);
 
         internal static readonly SixLabors.ImageSharp.Configuration PageConfiguration = new(new JpegConfigurationModule(), new PngConfigurationModule(), new WebpConfigurationModule(), new GifConfigurationModule(), new BmpConfigurationModule());
 
@@ -35,7 +39,18 @@ namespace NzbDrone.Core.MediaFiles
 
         public static ComicPageSampleModel Read(Stream source, long maxBytes = MaxImageBytes)
         {
+            if (source is MemoryStream { Position: 0 } memory && memory.Length <= maxBytes)
+            {
+                return Read(memory);
+            }
+
             using var buffer = LimitedRead.ToMemory(source, maxBytes, "Image");
+
+            return Read(buffer);
+        }
+
+        private static ComicPageSampleModel Read(MemoryStream buffer)
+        {
             try
             {
                 var info = Image.Identify(new DecoderOptions { Configuration = PageConfiguration }, buffer);
@@ -47,7 +62,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 buffer.Position = 0;
-                using var image = Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration, MaxFrames = 1, TargetSize = GetThumbnailSize(info.Width, info.Height) }, buffer);
+                using var image = Decode((long)info.Width * info.Height, () => Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration, MaxFrames = 1, TargetSize = GetThumbnailSize(info.Width, info.Height) }, buffer));
                 return CreateSample(info.Width, info.Height, format, image);
             }
             catch (UnknownImageFormatException)
@@ -70,9 +85,31 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var size = GetThumbnailSize(width, height);
-                using var thumbnail = page.ThumbnailImage(size.Width, height: size.Height);
-                using var image = Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration }, thumbnail.WriteToBuffer(".png"));
+                using var image = Decode((long)width * height, () =>
+                {
+                    using var thumbnail = page.ThumbnailImage(size.Width, height: size.Height);
+                    return Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration }, thumbnail.WriteToBuffer(".png"));
+                });
                 return CreateSample(width, height, format, image);
+            }
+        }
+
+        private static Image<Rgba32> Decode(long pixels, Func<Image<Rgba32>> decode)
+        {
+            if (pixels <= MaxParallelImagePixels)
+            {
+                return decode();
+            }
+
+            LargeImageGate.Wait();
+
+            try
+            {
+                return decode();
+            }
+            finally
+            {
+                LargeImageGate.Release();
             }
         }
 
@@ -88,7 +125,7 @@ namespace NzbDrone.Core.MediaFiles
                 Width = width,
                 Height = height,
                 ImageFormat = format,
-                ColorProfile = GetColor(image),
+                ColorProfile = ComicPageColor.Classify(image),
                 TopEdge = GetEdge(image, 0),
                 BottomEdge = GetEdge(image, image.Height - 1)
             };
@@ -105,26 +142,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return edge;
-        }
-
-        private static ComicColorProfile GetColor(Image<Rgba32> image)
-        {
-            var color = false;
-            image.ProcessPixelRows(accessor =>
-            {
-                for (var y = 0; y < accessor.Height && !color; y++)
-                {
-                    foreach (var pixel in accessor.GetRowSpan(y))
-                    {
-                        if (pixel.A > 0 && (Math.Abs(pixel.R - pixel.G) > 4 || Math.Abs(pixel.R - pixel.B) > 4 || Math.Abs(pixel.G - pixel.B) > 4))
-                        {
-                            color = true;
-                            break;
-                        }
-                    }
-                }
-            });
-            return color ? ComicColorProfile.StandardRGB : ComicColorProfile.Grayscale;
         }
     }
 }

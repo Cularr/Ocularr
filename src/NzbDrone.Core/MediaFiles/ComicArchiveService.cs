@@ -19,7 +19,7 @@ namespace NzbDrone.Core.MediaFiles
         ComicMetadata ExtractMetadata(string archivePath);
         List<string> GetImageEntries(string archivePath);
         bool IsIntact(string archivePath);
-        Stream GetEntryStream(string archivePath, string entryName);
+        IEnumerable<ComicArchiveData> ReadEntries(string archivePath, IReadOnlyCollection<string> entryNames);
 
         void WriteComicInfo(string archivePath, ComicInfoModel model);
         void WriteMetronInfo(string archivePath, MetronInfoModel model);
@@ -302,31 +302,46 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public Stream GetEntryStream(string archivePath, string entryName)
+        public IEnumerable<ComicArchiveData> ReadEntries(string archivePath, IReadOnlyCollection<string> entryNames)
         {
-            try
+            var wanted = new HashSet<string>(entryNames, StringComparer.Ordinal);
+            using var archive = OpenArchive(archivePath);
+
+            if (archive == null || wanted.Count == 0)
             {
-                using var archive = OpenArchive(archivePath);
-
-                if (archive == null)
-                {
-                    return null;
-                }
-
-                var entry = archive.Entries.FirstOrDefault(e =>
-                    !e.IsDirectory && e.Key != null && e.Key.Equals(entryName, StringComparison.OrdinalIgnoreCase));
-
-                if (entry == null)
-                {
-                    return null;
-                }
-
-                return ReadEntryLimited(entry, ComicImageReader.MaxImageBytes);
+                yield break;
             }
-            catch (Exception ex)
+
+            if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
             {
-                _logger.Warn(ex, "Failed to get entry {0} from archive: {1}", entryName, archivePath);
-                return null;
+                using var reader = archive.ExtractAllEntries();
+
+                while (wanted.Count > 0 && reader.MoveToNextEntry())
+                {
+                    var data = ReadWantedEntry(archivePath, reader.Entry, reader.OpenEntryStream, wanted);
+
+                    if (data != null)
+                    {
+                        yield return new ComicArchiveData(reader.Entry.Key, data);
+                    }
+                }
+
+                yield break;
+            }
+
+            foreach (var entry in archive.Entries)
+            {
+                if (wanted.Count == 0)
+                {
+                    yield break;
+                }
+
+                var data = ReadWantedEntry(archivePath, entry, entry.OpenEntryStream, wanted);
+
+                if (data != null)
+                {
+                    yield return new ComicArchiveData(entry.Key, data);
+                }
             }
         }
 
@@ -681,6 +696,26 @@ namespace NzbDrone.Core.MediaFiles
             using var entryStream = entry.OpenEntryStream();
 
             return LimitedRead.ToMemory(entryStream, maxBytes, entry.Key);
+        }
+
+        private MemoryStream ReadWantedEntry(string archivePath, IEntry entry, Func<Stream> open, HashSet<string> wanted)
+        {
+            if (entry.IsDirectory || entry.Key == null || !wanted.Remove(entry.Key))
+            {
+                return null;
+            }
+
+            try
+            {
+                using var stream = open();
+
+                return LimitedRead.ToMemory(stream, ComicImageReader.MaxImageBytes, entry.Key);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _logger.Debug(ex, "Failed to read entry {0} from archive: {1}", entry.Key, archivePath);
+                return null;
+            }
         }
 
         private static IArchiveEntry FindEntry(IArchive archive, string fileName)

@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
@@ -23,6 +24,8 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private const string ArchivePath = "/media/manga/chapter.cbz";
 
+        private readonly Dictionary<string, Func<MemoryStream>> _entries = new();
+
         [SetUp]
         public void Setup()
         {
@@ -37,6 +40,38 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IComicArchiveService>()
                 .Setup(s => s.GetImageEntries(ArchivePath))
                 .Returns([]);
+
+            _entries.Clear();
+
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ReadEntries(ArchivePath, It.IsAny<IReadOnlyCollection<string>>()))
+                .Returns((string path, IReadOnlyCollection<string> names) => ReadEntries(names));
+        }
+
+        private void GivenEntry(string name, Func<MemoryStream> open)
+        {
+            _entries[name] = open;
+        }
+
+        private IEnumerable<ComicArchiveData> ReadEntries(IReadOnlyCollection<string> names)
+        {
+            foreach (var name in names.Where(_entries.ContainsKey))
+            {
+                MemoryStream data = null;
+
+                try
+                {
+                    data = _entries[name]();
+                }
+                catch (InvalidOperationException)
+                {
+                }
+
+                if (data != null)
+                {
+                    yield return new ComicArchiveData(name, data);
+                }
+            }
         }
 
         [Test]
@@ -269,6 +304,20 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.GetComicInfo(ArchivePath);
 
             result.ColorProfile.Should().Be(ComicColorProfile.Grayscale);
+        }
+
+        [Test]
+        public void should_prefer_color_pixels_over_black_and_white_flag()
+        {
+            GivenArchivePages(Enumerable.Range(0, 5).Select(_ => CreateColorPngBytes()).ToArray());
+
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ExtractMetadata(ArchivePath))
+                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { BlackAndWhite = "Yes" } });
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.ColorProfile.Should().Be(ComicColorProfile.StandardRGB);
         }
 
         [Test]
@@ -726,31 +775,23 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { ComicInfo = comicInfo });
 
-            // Set up 5 image entries
+            // Set up 7 image entries
             Mocker.GetMock<IComicArchiveService>()
                 .Setup(s => s.GetImageEntries(ArchivePath))
-                .Returns(["page1.jpg", "page2.jpg", "page3.jpg", "page4.jpg", "page5.jpg"]);
+                .Returns(["page1.jpg", "page2.jpg", "page3.jpg", "page4.jpg", "page5.jpg", "page6.jpg", "page7.jpg"]);
 
             // Create mock streams for images
             var grayBytes = CreateGrayscaleJpegBytes();
             var colorBytes = CreateColorJpegBytes();
 
-            // 3 grayscale, 2 color - majority grayscale
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page1.jpg"))
-                .Returns(new MemoryStream(grayBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page2.jpg"))
-                .Returns(new MemoryStream(grayBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page3.jpg"))
-                .Returns(new MemoryStream(grayBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page4.jpg"))
-                .Returns(new MemoryStream(colorBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page5.jpg"))
-                .Returns(new MemoryStream(colorBytes));
+            // Pages 2-6 are sampled: 4 grayscale, 1 color - majority grayscale
+            GivenEntry("page1.jpg", () => new MemoryStream(grayBytes));
+            GivenEntry("page2.jpg", () => new MemoryStream(grayBytes));
+            GivenEntry("page3.jpg", () => new MemoryStream(grayBytes));
+            GivenEntry("page4.jpg", () => new MemoryStream(colorBytes));
+            GivenEntry("page5.jpg", () => new MemoryStream(grayBytes));
+            GivenEntry("page6.jpg", () => new MemoryStream(grayBytes));
+            GivenEntry("page7.jpg", () => new MemoryStream(grayBytes));
 
             var result = Subject.GetComicInfo(ArchivePath);
 
@@ -766,30 +807,22 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { ComicInfo = comicInfo });
 
-            // Set up 5 image entries
+            // Set up 7 image entries
             Mocker.GetMock<IComicArchiveService>()
                 .Setup(s => s.GetImageEntries(ArchivePath))
-                .Returns(["page1.jpg", "page2.jpg", "page3.jpg", "page4.jpg", "page5.jpg"]);
+                .Returns(["page1.jpg", "page2.jpg", "page3.jpg", "page4.jpg", "page5.jpg", "page6.jpg", "page7.jpg"]);
 
             var grayBytes = CreateGrayscaleJpegBytes();
             var colorBytes = CreateColorJpegBytes();
 
-            // 3 color, 2 grayscale - majority color
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page1.jpg"))
-                .Returns(new MemoryStream(colorBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page2.jpg"))
-                .Returns(new MemoryStream(colorBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page3.jpg"))
-                .Returns(new MemoryStream(colorBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page4.jpg"))
-                .Returns(new MemoryStream(grayBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page5.jpg"))
-                .Returns(new MemoryStream(grayBytes));
+            // Pages 2-6 are sampled: 4 color, 1 grayscale - majority color
+            GivenEntry("page1.jpg", () => new MemoryStream(colorBytes));
+            GivenEntry("page2.jpg", () => new MemoryStream(colorBytes));
+            GivenEntry("page3.jpg", () => new MemoryStream(colorBytes));
+            GivenEntry("page4.jpg", () => new MemoryStream(grayBytes));
+            GivenEntry("page5.jpg", () => new MemoryStream(colorBytes));
+            GivenEntry("page6.jpg", () => new MemoryStream(colorBytes));
+            GivenEntry("page7.jpg", () => new MemoryStream(colorBytes));
 
             var result = Subject.GetComicInfo(ArchivePath);
 
@@ -816,15 +849,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             // Second image is typical content page (800x1200)
             var pageBytes = CreateColorJpegBytes(800, 1200);
 
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "cover.jpg"))
-                .Returns(new MemoryStream(coverBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page1.jpg"))
-                .Returns(new MemoryStream(pageBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page2.jpg"))
-                .Returns(new MemoryStream(pageBytes));
+            GivenEntry("cover.jpg", () => new MemoryStream(coverBytes));
+            GivenEntry("page1.jpg", () => new MemoryStream(pageBytes));
+            GivenEntry("page2.jpg", () => new MemoryStream(pageBytes));
 
             var result = Subject.GetComicInfo(ArchivePath);
 
@@ -851,15 +878,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             var jpgBytes = CreateColorJpegBytes();
 
             // 2 JPG, 1 PNG - majority JPG
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page1.png"))
-                .Returns(new MemoryStream(pngBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page2.jpg"))
-                .Returns(new MemoryStream(jpgBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page3.jpg"))
-                .Returns(new MemoryStream(jpgBytes));
+            GivenEntry("page1.png", () => new MemoryStream(pngBytes));
+            GivenEntry("page2.jpg", () => new MemoryStream(jpgBytes));
+            GivenEntry("page3.jpg", () => new MemoryStream(jpgBytes));
             var result = Subject.GetComicInfo(ArchivePath);
 
             result.ImageFormat.Should().BeEquivalentTo("Jpeg");
@@ -880,15 +901,9 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var pageBytes = CreateColorJpegBytes(640, 960);
 
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page1.jpg"))
-                .Returns(new MemoryStream(pageBytes));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page2.jpg"))
-                .Throws(new InvalidOperationException("bad image stream"));
-            Mocker.GetMock<IComicArchiveService>()
-                .Setup(s => s.GetEntryStream(ArchivePath, "page3.jpg"))
-                .Returns(new MemoryStream([1, 2, 3, 4]));
+            GivenEntry("page1.jpg", () => new MemoryStream(pageBytes));
+            GivenEntry("page2.jpg", () => throw new InvalidOperationException("bad image stream"));
+            GivenEntry("page3.jpg", () => new MemoryStream([1, 2, 3, 4]));
 
             var result = Subject.GetComicInfo(ArchivePath);
 
@@ -1075,9 +1090,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             for (var i = 0; i < pages.Length; i++)
             {
                 var bytes = pages[i];
-                Mocker.GetMock<IComicArchiveService>()
-                    .Setup(s => s.GetEntryStream(ArchivePath, entries[i]))
-                    .Returns(() => new MemoryStream(bytes));
+                GivenEntry(entries[i], () => new MemoryStream(bytes));
             }
         }
 

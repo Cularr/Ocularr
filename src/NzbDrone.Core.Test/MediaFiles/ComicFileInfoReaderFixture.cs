@@ -55,11 +55,12 @@ namespace NzbDrone.Core.Test.MediaFiles
             var traced = new Mock<IComicArchiveService>(MockBehavior.Strict);
             traced.Setup(x => x.ExtractMetadata(It.IsAny<string>())).Returns((string p) => _archive.ExtractMetadata(p));
             traced.Setup(x => x.GetImageEntries(It.IsAny<string>())).Returns((string p) => _archive.GetImageEntries(p));
-            traced.Setup(x => x.GetEntryStream(It.IsAny<string>(), It.IsAny<string>())).Returns((string p, string entry) =>
-            {
-                _sampledEntries.Add(entry);
-                return _archive.GetEntryStream(p, entry);
-            });
+            traced.Setup(x => x.ReadEntries(It.IsAny<string>(), It.IsAny<IReadOnlyCollection<string>>())).Returns((string p, IReadOnlyCollection<string> entries) =>
+                _archive.ReadEntries(p, entries).Select(e =>
+                {
+                    _sampledEntries.Add(e.Entry);
+                    return e;
+                }));
             _reader = new ComicFileInfoReader(disk.Object, traced.Object, new MetronInfoMapper(), _logger);
         }
 
@@ -170,9 +171,9 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private Dictionary<string, string> PageHashes(string path)
         {
-            return _archive.GetImageEntries(path).ToDictionary(entry => entry, entry =>
+            return _archive.ReadEntries(path, _archive.GetImageEntries(path)).ToDictionary(e => e.Entry, e =>
             {
-                using var stream = _archive.GetEntryStream(path, entry);
+                using var stream = e.Data;
                 return Convert.ToHexString(SHA256.HashData(stream));
             });
         }

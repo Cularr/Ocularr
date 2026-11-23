@@ -8,6 +8,9 @@ namespace NzbDrone.Core.CustomFormats
         Color = 1,
 
         [FieldOption(label: "Grayscale")]
-        Grayscale = 2
+        Grayscale = 2,
+
+        [FieldOption(label: "PartialColor")]
+        PartialColor = 3
     }
 }
