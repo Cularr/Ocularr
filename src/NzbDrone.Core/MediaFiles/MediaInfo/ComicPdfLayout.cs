@@ -14,6 +14,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
     {
         private const double RasterPageCoverage = 0.5;
         private const double MainImageShare = 0.1;
+        private const double ColorImageShare = 0.25;
         private const double VectorArtCoverage = 0.25;
         private const double MinimumArtSize = 2;
         private const int CoverageGrid = 128;
@@ -22,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         private const int MaxStateDepth = 128;
         private const int MaxPlacedImages = 1_000;
         private const int MaxCoverageShapes = 10_000;
-        private const int MaxImageSide = 30_000;
+        internal const int MaxImageSide = 30_000;
         private const int MaxPageTreeNodes = 20_000;
         private const int MaxOperandNesting = 64;
         private const int MaxFormDepth = 8;
@@ -632,7 +633,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 Width = (int)Math.Round(width * AreaWeightedUpperMedian(placed, i => i.DensityX)),
                 Height = (int)Math.Round(height * AreaWeightedUpperMedian(placed, i => i.DensityY)),
                 ImageFormat = "PDF",
-                ColorProfile = GetColorProfile(placed.MaxBy(i => i.Area).BitsPerPixel)
+                ColorProfile = placed.Count(i => i.Area >= largest * ColorImageShare) > 1 ? ComicColorProfile.Unknown : ComicPdfColor.Classify(placed.MaxBy(i => i.Area).Image)
             };
         }
 
@@ -681,7 +682,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             return IsPlainPngColorSpace(image) && IsImageDataBounded(image) && image.TryGetPng(out var png) ? (png, ".png") : null;
         }
 
-        private static bool IsImageDataBounded(IPdfImage image)
+        internal static bool IsImageDataBounded(IPdfImage image)
         {
             var rowBytes = (((long)image.WidthInSamples * GetPdfColorComponents(image) * image.BitsPerComponent) + 7) / 8;
 
@@ -886,7 +887,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                    Math.Abs(bounds.Top - pageHeight) <= toleranceY;
         }
 
-        private static bool IsPlainJpegColorSpace(IPdfImage image)
+        internal static bool IsPlainJpegColorSpace(IPdfImage image)
         {
             if (image.ImageDictionary.ContainsKey(NameToken.DecodeParms))
             {
@@ -896,7 +897,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             return image.ColorSpaceDetails?.Type is ColorSpace.DeviceGray or ColorSpace.DeviceRGB;
         }
 
-        private static bool IsPlainPngColorSpace(IPdfImage image)
+        internal static bool IsPlainPngColorSpace(IPdfImage image)
         {
             var details = image.ColorSpaceDetails;
 
@@ -909,7 +910,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                    (details is IndexedColorSpaceDetails indexed && indexed.BaseColorSpace?.Type is ColorSpace.DeviceGray or ColorSpace.DeviceRGB);
         }
 
-        private static bool IsJpeg(IPdfImage image)
+        internal static bool IsJpeg(IPdfImage image)
         {
             if (!image.ImageDictionary.TryGet(NameToken.Filter, out var filter))
             {
@@ -940,11 +941,10 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                     continue;
                 }
 
-                var bpp = image.BitsPerComponent * (image.IsImageMask ? 1 : GetPdfColorComponents(image));
                 var swapsAxis = Math.Abs(Math.Sin(image.Bounds.Rotation * Math.PI / 180)) > Math.Abs(Math.Cos(image.Bounds.Rotation * Math.PI / 180));
                 var densityX = image.WidthInSamples / Math.Abs(image.Bounds.Width);
                 var densityY = image.HeightInSamples / Math.Abs(image.Bounds.Height);
-                placed.Add(swapsAxis ? new PdfPlacedImage(image, bounds, area, densityY, densityX, bpp) : new PdfPlacedImage(image, bounds, area, densityX, densityY, bpp));
+                placed.Add(swapsAxis ? new PdfPlacedImage(image, bounds, area, densityY, densityX) : new PdfPlacedImage(image, bounds, area, densityX, densityY));
             }
 
             return placed;
@@ -1043,7 +1043,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             return density(ordered[^1]);
         }
 
-        private sealed record PdfPlacedImage(IPdfImage Image, PdfRectangle Bounds, double Area, double DensityX, double DensityY, int BitsPerPixel);
+        private sealed record PdfPlacedImage(IPdfImage Image, PdfRectangle Bounds, double Area, double DensityX, double DensityY);
 
         private static int GetPdfColorComponents(IPdfImage img)
         {
@@ -1056,11 +1056,6 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 "Indexed" => 1,
                 _ => 3
             };
-        }
-
-        private static ComicColorProfile GetColorProfile(int bpp)
-        {
-            return bpp <= 16 ? ComicColorProfile.Grayscale : ComicColorProfile.StandardRGB;
         }
 
         private readonly record struct ContentContext(StreamToken Stream, DictionaryToken Resources);
