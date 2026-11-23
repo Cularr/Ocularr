@@ -34,9 +34,12 @@ namespace NzbDrone.Core.CustomFormats
         {
             if (input.ColorProfile != ComicColorProfile.Unknown)
             {
-                var isColor = input.ColorProfile != ComicColorProfile.Grayscale;
-
-                return (ComicColor)Value == ComicColor.Color ? isColor : !isColor;
+                return (ComicColor)Value switch
+                {
+                    ComicColor.Grayscale => input.ColorProfile == ComicColorProfile.Grayscale,
+                    ComicColor.PartialColor => input.ColorProfile == ComicColorProfile.PartialColor,
+                    _ => input.ColorProfile is not (ComicColorProfile.Grayscale or ComicColorProfile.PartialColor)
+                };
             }
 
             return (ComicColor)Value == ComicColor.Color && (input.ChapterInfo?.ColoredEdition ?? false);

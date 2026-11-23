@@ -40,11 +40,6 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             return busy >= MinimumSeams && continuous * 2 >= busy;
         }
 
-        public static bool NeedsMoreSeams(IReadOnlyCollection<ComicPageSampleModel> pages)
-        {
-            return pages.Any(p => p.TopEdge != null) && CountSeams(pages).Busy < MinimumSeams;
-        }
-
         private static SeamCounts CountSeams(IReadOnlyCollection<ComicPageSampleModel> pages)
         {
             var byIndex = pages.Where(p => !p.IsCover).GroupBy(p => p.PageIndex).ToDictionary(g => g.Key, g => g.First());
