@@ -10,6 +10,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         public int SchemaRevision { get; set; }
 
         public string ContainerFormat { get; set; }
+        public bool IsEncrypted { get; set; }
         public int PageCount { get; set; }
 
         public string ImageFormat { get; set; }

@@ -10,6 +10,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
@@ -314,6 +315,37 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             result.Single().LocalWork.ReleaseType.Should().Be(ReleaseType.MultiVolumePack);
             result.Single().LocalWork.ToWorkFile().ReleaseType.Should().Be(ReleaseType.MultiVolumePack);
+        }
+
+        [Test]
+        public void should_reject_password_protected_file_without_works_as_password_protected()
+        {
+            GivenSpecifications(_pass1);
+            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\a8f3c2e1.cbz".AsOsAgnostic() });
+
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Callback<LocalWork, DownloadClientItem>((localWork, _) => localWork.MediaInfo = new ComicMediaInfoModel { IsEncrypted = true });
+
+            var result = Subject.GetImportDecisions(_mediaFiles, _series);
+
+            result.Single().Rejections.Should().ContainSingle().Which.Reason.Should().Be(ImportRejectionReason.PasswordProtected);
+        }
+
+        [Test]
+        public void should_reject_unparsable_password_protected_file_as_password_protected()
+        {
+            GivenSpecifications(_pass1);
+            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\a8f3c2e1.cbz".AsOsAgnostic() });
+
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Callback<LocalWork, DownloadClientItem>((localWork, _) => localWork.MediaInfo = new ComicMediaInfoModel { IsEncrypted = true })
+                  .Throws(new AugmentingFailedException("Unable to parse chapter info"));
+
+            var result = Subject.GetImportDecisions(_mediaFiles, _series);
+
+            result.Single().Rejections.Should().ContainSingle().Which.Reason.Should().Be(ImportRejectionReason.PasswordProtected);
         }
 
         [Test]

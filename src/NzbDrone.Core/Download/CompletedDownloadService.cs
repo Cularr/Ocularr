@@ -177,19 +177,18 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            if (importResults.Count == 1)
+            var rejectedResult = importResults.Count == 1
+                ? importResults.First()
+                : importResults.FirstOrDefault(r => r.ImportDecision.Rejections.Any(x => x.Reason == ImportRejectionReason.PasswordProtected));
+
+            if (rejectedResult != null && _rejectedImportService.Process(trackedDownload, rejectedResult))
             {
-                var firstResult = importResults.First();
-
-                if (_rejectedImportService.Process(trackedDownload, firstResult))
+                if (trackedDownload.State != TrackedDownloadState.FailedPending)
                 {
-                    if (trackedDownload.State != TrackedDownloadState.FailedPending)
-                    {
-                        SetStateToImportBlocked(trackedDownload);
-                    }
-
-                    return;
+                    SetStateToImportBlocked(trackedDownload);
                 }
+
+                return;
             }
 
             var statusMessages = new List<TrackedDownloadStatusMessage>

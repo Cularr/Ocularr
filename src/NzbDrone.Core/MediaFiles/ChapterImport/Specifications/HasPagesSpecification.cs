@@ -24,6 +24,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
+            if (localWork.MediaInfo.IsEncrypted)
+            {
+                _logger.Debug("File is password protected");
+                return ImportSpecDecision.Reject(ImportRejectionReason.PasswordProtected, "File is password protected");
+            }
+
             if (localWork.MediaInfo.PageCount > 0)
             {
                 return ImportSpecDecision.Accept();

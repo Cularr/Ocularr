@@ -67,6 +67,15 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_flag_password_protected_pdf()
+        {
+            var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Archives", "encrypted.pdf");
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(path)).Returns(() => new FileStream(path, FileMode.Open, FileAccess.Read));
+
+            Subject.Read(path, true).MediaInfo.IsEncrypted.Should().BeTrue();
+        }
+
+        [Test]
         public void should_return_empty_for_non_pdf()
         {
             var path = GetTempFilePath() + ".pdf";

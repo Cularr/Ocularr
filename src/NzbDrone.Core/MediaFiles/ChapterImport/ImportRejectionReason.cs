@@ -45,5 +45,6 @@ public enum ImportRejectionReason
     FewerPages,
     SeriesMatchNotClose,
     SeriesAmbiguous,
-    SeriesTagMismatch
+    SeriesTagMismatch,
+    PasswordProtected
 }

@@ -147,7 +147,7 @@ namespace NzbDrone.Core.MediaFiles
 
             var model = read();
 
-            if (model.PageCount == 0 || model.ImageWidth > 0)
+            if (model.IsEncrypted || model.PageCount == 0 || model.ImageWidth > 0)
             {
                 _comicReadCache.Set(filename, "comicinfo", model);
             }
@@ -164,6 +164,12 @@ namespace NzbDrone.Core.MediaFiles
             };
 
             var metadata = _comicReadCache.ExtractMetadata(_comicArchiveService, filename);
+
+            if (metadata.IsEncrypted)
+            {
+                model.IsEncrypted = true;
+                return model;
+            }
 
             if (metadata.HasMetronInfo)
             {

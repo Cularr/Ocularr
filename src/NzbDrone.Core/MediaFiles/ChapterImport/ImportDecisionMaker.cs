@@ -127,6 +127,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             return new ImportDecision(localWork, reasons.ToArray());
         }
 
+        private static ImportDecision RejectPasswordProtected(LocalWork localWork)
+        {
+            return new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.PasswordProtected, "File is password protected"));
+        }
+
         private ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem, bool otherFiles)
         {
             ImportDecision decision = null;
@@ -151,7 +156,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                 if (localWork.Works.Empty())
                 {
-                    if (IsPartialVolume(localWork))
+                    if (localWork.MediaInfo?.IsEncrypted == true)
+                    {
+                        decision = RejectPasswordProtected(localWork);
+                    }
+                    else if (IsPartialVolume(localWork))
                     {
                         decision = new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.PartialVolume, "Partial volume packs are not supported"));
                     }
@@ -183,7 +192,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             }
             catch (AugmentingFailedException)
             {
-                decision = new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.UnableToParse, "Unable to parse file"));
+                decision = localWork.MediaInfo?.IsEncrypted == true
+                    ? RejectPasswordProtected(localWork)
+                    : new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.UnableToParse, "Unable to parse file"));
             }
             catch (Exception ex)
             {

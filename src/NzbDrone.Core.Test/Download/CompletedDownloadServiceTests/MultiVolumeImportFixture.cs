@@ -164,6 +164,25 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
+        public void should_fail_download_when_several_files_are_password_protected()
+        {
+            _trackedDownload.RemoteWork.Release = new ReleaseInfo { IndexerId = 1 };
+            Mocker.SetConstant<IRejectedImportService>(Mocker.Resolve<RejectedImportService>());
+            Mocker.GetMock<IDownloadedChaptersImportService>()
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+                  .Returns(_volumes.Select(v => new ImportResult(
+                          new ImportDecision(
+                              new LocalWork { Path = $@"C:\TestPath\Series Title v{v.Number:00} (Digital).cbz", Works = new List<Work> { v } },
+                              new ImportRejection(ImportRejectionReason.PasswordProtected, "File is password protected")),
+                          "File is password protected"))
+                      .ToList());
+
+            Subject.Import(_trackedDownload);
+
+            _trackedDownload.State.Should().Be(TrackedDownloadState.FailedPending);
+        }
+
+        [Test]
         public void should_mark_multi_volume_download_as_imported_if_all_volumes_were_imported()
         {
             GivenImportedVolumes(_volumes);
