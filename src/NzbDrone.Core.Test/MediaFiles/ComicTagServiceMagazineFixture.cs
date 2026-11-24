@@ -13,14 +13,13 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ComicTagServiceMagazineFixture : CoreTest<ComicTagService>
+    public class ComicTagServiceMagazineFixture : ComicTagFixtureBase<ComicTagService>
     {
         private Series _story;
         private Series _magazine;
@@ -28,10 +27,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         private Work _chapter;
 
         [SetUp]
-        public void Setup()
+        public void SetupSeries()
         {
-            GivenComicTagServices();
-
             _story = new Series { Id = 17, Title = "ONE PIECE", SeriesType = SeriesType.Manga, Genres = new List<string> { "Adventure" }, Overview = "Pirates" };
             _magazine = new Series { Id = 16, Title = "Weekly Shōnen Jump", SeriesType = SeriesType.Magazine, Genres = new List<string> { "Anthology" }, Overview = "Magazine" };
             _chapter = new Work { Id = 810, Number = 810 };
@@ -161,11 +158,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var path = Path.Combine(_story.Path, file.RelativePath);
 
             Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
-            Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
-            GivenComicTagServices();
-            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.MetronInfo);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
+            GivenWritablePath(path, ComicTagTestFormat.MetronInfo);
 
             Subject.WriteTags(file, false);
 
@@ -182,9 +175,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             file.RelativePath = "One Piece - c810.cbz";
             var path = Path.Combine(_magazine.Path, file.RelativePath);
 
-            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
+            GivenWritablePath(path, ComicTagTestFormat.ComicInfo);
 
             Subject.WriteTags(file, false);
 
@@ -204,9 +195,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var copies = new List<WorkFile> { new() { Id = 6, SeriesId = 16 }, new() { Id = 7, SeriesId = 18 } };
             var calls = new List<string>();
 
-            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
+            GivenWritablePath(path, ComicTagTestFormat.ComicInfo);
             Mocker.GetMock<IComicArchiveWriter>()
                   .Setup(s => s.WriteMetadata(path, It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()))
                   .Callback(() => calls.Add("write"));
@@ -233,9 +222,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var path = Path.Combine(_story.Path, file.RelativePath);
             var copy = new WorkFile { Id = 6, SeriesId = 16 };
 
-            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
+            GivenWritablePath(path, ComicTagTestFormat.ComicInfo);
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(16)).Returns(_magazine);
             Mocker.GetMock<ILinkedWorkFileService>().Setup(s => s.FindCopies(file)).Returns(new List<WorkFile> { copy });
             Mocker.GetMock<ILinkedWorkFileService>().Setup(s => s.Relink(file, path, copy, null)).Returns(true);

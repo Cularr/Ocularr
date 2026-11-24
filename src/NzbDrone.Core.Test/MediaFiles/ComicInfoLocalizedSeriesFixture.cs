@@ -3,29 +3,22 @@ using System.Xml.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ComicInfoLocalizedSeriesFixture : CoreTest<ComicTagService>
+    public class ComicInfoLocalizedSeriesFixture : ComicTagFixtureBase<ComicTagService>
     {
-        private WorkFile _file;
-
         [SetUp]
-        public void Setup()
+        public void SetupFile()
         {
-            GivenComicTagServices();
-
             _file = new WorkFile
             {
                 Series = new Series { Title = "Choujin X", OriginalTitle = "超人X", MainTitle = "Choujin X", OriginalLanguage = Language.Japanese },
@@ -77,13 +70,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var existing = BuildComicInfo(_file);
             existing.LocalizedSeries = "超人エックス";
 
-            Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
-
-            GivenComicTagServices();
-            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false, true);
 

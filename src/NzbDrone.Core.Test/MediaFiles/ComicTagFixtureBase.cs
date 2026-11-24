@@ -5,6 +5,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Extras.Metadata;
 using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
@@ -66,23 +67,56 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns(new SeriesWorks { Works = works.ToList() });
         }
 
-        protected void GivenWritableFile(ComicTagTestFormat format, MetronInfoModel existingMetronInfo)
+        protected void GivenWritablePath(string path, ComicTagTestFormat format, ComicTagsWriteMode? mode = ComicTagsWriteMode.AllFiles)
         {
-            _file.Path = @"C:\library\Test Manga\Chapter 1.cbz".AsOsAgnostic();
-
             Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
 
             GivenComicTagServices();
 
-            GivenComicTags(ComicTagsWriteMode.AllFiles, format);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(BuildComicInfo(_file));
+            GivenComicTags(mode, format);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
+            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
+        }
+
+        protected void GivenWritableFile(ComicTagTestFormat format, MetronInfoModel existingMetronInfo, ComicInfoModel existingComicInfo = null, ComicTagsWriteMode? mode = ComicTagsWriteMode.AllFiles)
+        {
+            _file.Path ??= @"C:\library\Test Manga\Chapter 1.cbz".AsOsAgnostic();
+
+            GivenWritablePath(_file.Path, format, mode);
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existingComicInfo ?? BuildComicInfo(_file));
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetronInfo(_file.Path)).Returns(existingMetronInfo);
 
             Mocker.GetMock<IMetronInfoMapper>()
                   .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
                   .Returns(() => new MetronInfoModel { Number = "1" });
+        }
+
+        protected void GivenComicTags(ComicTagsWriteMode? mode, ComicTagTestFormat format = ComicTagTestFormat.ComicInfo, bool scrub = false, params IMetadata[] others)
+        {
+            var settings = new ComicTagsMetadataSettings
+            {
+                WriteMode = (int)(mode ?? ComicTagsWriteMode.NewFiles),
+                WriteComicInfo = format is ComicTagTestFormat.ComicInfo or ComicTagTestFormat.Both or ComicTagTestFormat.ExistingOnly,
+                WriteMetronInfo = format is ComicTagTestFormat.MetronInfo or ComicTagTestFormat.Both or ComicTagTestFormat.ExistingOnly,
+                ExistingFormatsOnly = format == ComicTagTestFormat.ExistingOnly,
+                Scrub = scrub
+            };
+
+            var consumers = mode.HasValue
+                ? new List<IMetadata> { new ComicTagsMetadata { Definition = new MetadataDefinition { Id = 1, Enable = true, Settings = settings } } }
+                : new List<IMetadata>();
+
+            consumers.AddRange(others);
+
+            Mocker.GetMock<IMetadataFactory>().Setup(s => s.Enabled()).Returns(consumers);
+        }
+
+        protected ComicInfoModel BuildComicInfo(WorkFile workFile)
+        {
+            var builder = Mocker.Resolve<IComicTagBuilder>();
+            var tagSeries = builder.GetTagSeries(workFile);
+
+            return tagSeries == null ? null : Mocker.Resolve<IComicTagMapper>().ToComicInfo(builder.BuildTag(workFile, tagSeries), null, ComicTagMapper.SpaceSeparator);
         }
 
         protected List<WorkFile> GivenRetagFiles(int count, params int[] failing)

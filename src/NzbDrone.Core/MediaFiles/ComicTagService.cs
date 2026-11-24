@@ -123,9 +123,9 @@ namespace NzbDrone.Core.MediaFiles
             var writeComicInfo = prepared.WriteComicInfo;
             var writeMetronInfo = prepared.WriteMetronInfo;
             var targetMetronInfo = writeMetronInfo ? _comicTagMerger.BuildChangedMetronInfo(path, prepared.Target, tagSeries, prepared.Markers, prepared.Scrub, archiveState.MetronInfo, force) : null;
-            var targetTags = _comicTagMapper.ToComicInfo(prepared.Target, prepared.Scrub ? null : archiveState.ComicInfo, ComicTagMapper.SpaceSeparator);
+            var targetTags = _comicTagMapper.ToComicInfo(prepared.Target, prepared.Scrub ? null : archiveState.ComicInfo, settings.GetLinkSeparator());
 
-            writeComicInfo &= force || diff.Any() || !archiveState.HasComicInfo;
+            writeComicInfo &= force || diff.Any() || !archiveState.HasComicInfo || archiveState.ComicInfo.Web != targetTags.Web;
             writeMetronInfo = targetMetronInfo != null;
 
             if (!writeComicInfo && !writeMetronInfo)

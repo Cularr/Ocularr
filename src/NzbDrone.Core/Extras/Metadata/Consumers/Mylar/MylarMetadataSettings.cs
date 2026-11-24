@@ -17,6 +17,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
         {
             SeriesMetadata = true;
             SeriesImages = true;
+            VolumeCovers = true;
         }
 
         [FieldDefinition(0, Label = "MetadataSettingsSeriesMetadata", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "series.json")]
@@ -24,6 +25,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
 
         [FieldDefinition(1, Label = "MetadataSettingsSeriesImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "poster.jpg")]
         public bool SeriesImages { get; set; }
+
+        [FieldDefinition(2, Label = "MetadataSettingsVolumeCovers", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "MetadataSettingsVolumeCoversHelpText")]
+        public bool VolumeCovers { get; set; }
 
         public bool IsValid => true;
 

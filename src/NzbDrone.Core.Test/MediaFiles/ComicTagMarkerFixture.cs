@@ -3,29 +3,22 @@ using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ComicTagMarkerFixture : CoreTest<ComicTagService>
+    public class ComicTagMarkerFixture : ComicTagFixtureBase<ComicTagService>
     {
-        private WorkFile _file;
-
         [SetUp]
-        public void Setup()
+        public void SetupFile()
         {
-            GivenComicTagServices();
-
             _file = new WorkFile
             {
                 Series = new Series { Title = "Choujin X", OriginalLanguage = Language.Japanese },
@@ -37,25 +30,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             };
         }
 
-        private void GivenWritableFile(ComicTagsWriteMode? setting, ComicTagTestFormat format, ComicInfoModel existing = null)
-        {
-            Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
-            GivenComicTagServices();
-
-            GivenComicTags(setting, format);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing ?? BuildComicInfo(_file));
-
-            Mocker.GetMock<IMetronInfoMapper>()
-                  .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
-                  .Returns(() => new MetronInfoModel { Number = "59" });
-        }
-
         [Test]
         public void should_write_markers_into_scan_information()
         {
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null);
 
             Subject.WriteTags(_file, false);
 
@@ -69,7 +47,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var existing = BuildComicInfo(_file);
             existing.ScanInformation = "TCB Scans";
             _file.MediaInfo.ScanInformation = "TCB Scans";
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false);
 
@@ -80,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_markers_into_metron_info_notes()
         {
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.MetronInfo);
+            GivenWritableFile(ComicTagTestFormat.MetronInfo, null);
 
             Subject.WriteTags(_file, false);
 
@@ -91,7 +69,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_write_markers_when_tag_writing_is_disabled()
         {
-            GivenWritableFile(null, ComicTagTestFormat.Both);
+            GivenWritableFile(ComicTagTestFormat.Both, null, mode: null);
 
             Subject.WriteTags(_file, false);
 
@@ -105,7 +83,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.ReleaseGroup = "MangaRead";
             var existing = BuildComicInfo(_file);
             existing.Translator = null;
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false);
 
@@ -119,7 +97,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Series.Value.Creators = new List<Creator> { new Creator { Name = "Official TL", Roles = new List<CreatorRole> { CreatorRole.Translator } } };
             var existing = BuildComicInfo(_file);
             existing.Translator = "Jane Doe";
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false, true);
 
@@ -134,7 +112,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Series.Value.Creators = new List<Creator> { new Creator { Name = "Official TL", Roles = new List<CreatorRole> { CreatorRole.Translator } } };
             var existing = BuildComicInfo(_file);
             existing.Translator = null;
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false);
 
@@ -149,7 +127,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var existing = BuildComicInfo(_file);
             existing.Translator = null;
             var metronInfo = new MetronInfoModel { Notes = "[ReleaseGroup: Original]" };
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetronInfo(_file.Path)).Returns(metronInfo);
             Mocker.GetMock<IMetronInfoMapper>().Setup(s => s.ConvertToComicInfo(metronInfo)).Returns(new ComicInfoModel { Translator = "Jane Doe" });
 
@@ -166,7 +144,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.MediaInfo.ScanInformation = "[ReleaseGroup: Old]";
             var existing = BuildComicInfo(_file);
             existing.ScanInformation = "[ReleaseGroup: Original]";
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false);
 
@@ -183,7 +161,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var existing = BuildComicInfo(_file);
             existing.Translator = null;
             var metronInfo = new MetronInfoModel { Notes = "[ReleaseGroup: Original]" };
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetronInfo(_file.Path)).Returns(metronInfo);
             Mocker.GetMock<IMetronInfoMapper>().Setup(s => s.ConvertToComicInfo(metronInfo)).Returns(new ComicInfoModel { Translator = "Jane Doe" });
             Mocker.GetMock<IMediaFileService>().Setup(s => s.Get(5)).Returns(_file);
@@ -201,7 +179,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var existing = BuildComicInfo(_file);
             existing.ScanInformation = null;
             var metronInfo = new MetronInfoModel { Notes = "[ReleaseGroup: Original]" };
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetronInfo(_file.Path)).Returns(metronInfo);
 
             Subject.WriteTags(_file, false);
@@ -218,7 +196,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var existing = BuildComicInfo(_file);
             existing.Translator = null;
             existing.ScanInformation = "(Fan TL) [ReleaseGroup: MangaRead]";
-            GivenWritableFile(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false);
 

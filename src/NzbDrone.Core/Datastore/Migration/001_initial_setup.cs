@@ -162,6 +162,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseDate").AsString().Nullable()
                 .WithColumn("ReleaseDateUtc").AsDateTimeOffset().Nullable()
                 .WithColumn("PageCount").AsInt32().Nullable()
+                .WithColumn("Isbn").AsString().Nullable()
                 .WithColumn("Images").AsString().NotNullable()
                 .WithColumn("Monitored").AsBoolean().NotNullable()
                 .WithColumn("FileState").AsInt32().NotNullable().WithDefaultValue(0)

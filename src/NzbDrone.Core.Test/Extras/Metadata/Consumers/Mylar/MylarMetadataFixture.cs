@@ -4,10 +4,12 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata;
 using NzbDrone.Core.Extras.Metadata.Consumers.Mylar;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -33,9 +35,22 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
                                      .With(s => s.Images = new List<MediaCover.MediaCover> { new() { CoverType = MediaCoverTypes.Poster, RemoteUrl = "https://images.example/berserk.jpg" } })
                                      .Build();
 
+            Mocker.SetConstant<IMarkdownTextConverter>(new MarkdownTextConverter());
+
             Subject.Definition = new MetadataDefinition { Settings = new MylarMetadataSettings() };
 
             GivenWorks(Work(WorkKind.Volume, true), Work(WorkKind.Volume, true), Work(WorkKind.Volume, false), Work(WorkKind.Chapter, true));
+        }
+
+        [Test]
+        public void should_write_description_text_without_markdown()
+        {
+            _series.Overview = "**Guts** is a [mercenary](https://example.com).\n\n*The Black Swordsman.*";
+
+            var metadata = JObject.Parse(Subject.SeriesMetadata(_series, SeriesMetadataReason.Scan).Contents)["metadata"];
+
+            metadata["description_text"].Value<string>().Should().Be("Guts is a mercenary. The Black Swordsman.");
+            metadata["description_formatted"].Value<string>().Should().Be(_series.Overview);
         }
 
         [Test]
@@ -146,6 +161,99 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
         public void should_ignore_files_in_subfolders()
         {
             Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Volume 01", "series.json")).Should().BeNull();
+        }
+
+        [TestCase("https://images.example/berserk-v01.jpg", ".jpg")]
+        [TestCase("https://images.example/berserk-v01.webp?size=large", ".webp")]
+        [TestCase("https://images.example/cover/berserk-v01", ".jpg")]
+        public void should_write_volume_cover_next_to_volume_file(string url, string extension)
+        {
+            var workFile = VolumeFile(url);
+
+            var result = Subject.ChapterImages(_series, workFile);
+
+            result.Should().ContainSingle();
+            result[0].RelativePath.Should().Be(Path.Combine("Volume 01", "Berserk v01" + extension));
+            result[0].Url.Should().Be(url);
+        }
+
+        [Test]
+        public void should_not_write_cover_for_chapter_file()
+        {
+            var workFile = VolumeFile("https://images.example/berserk-v01.jpg");
+            workFile.Works.Value[0].Kind = WorkKind.Chapter;
+
+            Subject.ChapterImages(_series, workFile).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_write_volume_cover_when_disabled()
+        {
+            ((MylarMetadataSettings)Subject.Definition.Settings).VolumeCovers = false;
+
+            Subject.ChapterImages(_series, VolumeFile("https://images.example/berserk-v01.jpg")).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_write_volume_cover_without_poster()
+        {
+            var workFile = VolumeFile("https://images.example/berserk-v01.jpg");
+            workFile.Works.Value[0].Images = new List<MediaCover.MediaCover>();
+
+            Subject.ChapterImages(_series, workFile).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_write_volume_cover_for_folder()
+        {
+            var workFile = VolumeFile("https://images.example/berserk-v01.jpg");
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.FolderExists(Path.Combine(_series.Path, workFile.RelativePath)))
+                  .Returns(true);
+
+            Subject.ChapterImages(_series, workFile).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_find_volume_cover()
+        {
+            var folder = Path.Combine(_series.Path, "Volume 01");
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(folder, false))
+                  .Returns(new[] { Path.Combine(folder, "Berserk v01.cbz"), Path.Combine(folder, "Berserk v01.jpg") });
+
+            var metadata = Subject.FindMetadataFile(_series, Path.Combine(folder, "Berserk v01.jpg"));
+
+            metadata.Type.Should().Be(MetadataType.ChapterImage);
+            metadata.RelativePath.Should().Be(Path.Combine("Volume 01", "Berserk v01.jpg"));
+        }
+
+        [Test]
+        public void should_not_find_image_without_volume_file()
+        {
+            var folder = Path.Combine(_series.Path, "Volume 01");
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(folder, false))
+                  .Returns(new[] { Path.Combine(folder, "Berserk v01.cbz"), Path.Combine(folder, "scan.jpg") });
+
+            Subject.FindMetadataFile(_series, Path.Combine(folder, "scan.jpg")).Should().BeNull();
+        }
+
+        private WorkFile VolumeFile(string url)
+        {
+            return new WorkFile
+            {
+                Id = 1,
+                SeriesId = _series.Id,
+                RelativePath = Path.Combine("Volume 01", "Berserk v01.cbz"),
+                Works = new List<Work>
+                {
+                    new() { Kind = WorkKind.Volume, VolumeNumber = 1, Images = new List<MediaCover.MediaCover> { new() { CoverType = MediaCoverTypes.Poster, RemoteUrl = url } } }
+                }
+            };
         }
 
         private void GivenWorks(params Work[] works)

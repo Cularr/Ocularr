@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NLog;
@@ -102,7 +103,7 @@ namespace NzbDrone.Core.Comic
             }
 
             var seriesInfo = info.Series;
-            var oldTagData = GetTagData(series);
+            var oldTagData = GetTagData(series, _externalLinkService.GetBySeriesId(series.Id));
 
             if (series.ForeignSeriesId != seriesInfo.ForeignSeriesId)
             {
@@ -154,8 +155,9 @@ namespace NzbDrone.Core.Comic
             }
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
+            _externalLinkService.SyncExternalLinksForSeries(series.Id, info.ExternalLinks);
 
-            if (GetTagData(series) != oldTagData)
+            if (GetTagData(series, info.ExternalLinks) != oldTagData)
             {
                 _logger.Debug("Forcing tag update due to series updates");
                 changedWorks = _workService.GetWorksBySeries(series.Id).UnionBy(changedWorks, w => w.Id).ToList();
@@ -163,15 +165,13 @@ namespace NzbDrone.Core.Comic
 
             _comicTagService.SyncTags(changedWorks);
 
-            _externalLinkService.SyncExternalLinksForSeries(series.Id, info.ExternalLinks);
-
             _logger.Debug("Finished series refresh for {0}", series.Title);
             _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));
 
             return series;
         }
 
-        private static string GetTagData(Series series)
+        private static string GetTagData(Series series, List<ExternalLink> links)
         {
             return new
             {
@@ -185,7 +185,9 @@ namespace NzbDrone.Core.Comic
                 series.Publishers,
                 series.Creators,
                 series.Genres,
-                series.ContentRating
+                series.ContentRating,
+                series.Ratings,
+                Links = (links ?? []).Where(l => l.RelationshipType == RelationshipType.Source).Select(l => l.Url).Order()
             }.ToJson();
         }
 

@@ -33,6 +33,7 @@ interface Work extends ModelBase {
   releaseDateUtc?: string;
   lastSearchTime?: string;
   pageCount?: number;
+  isbn?: string;
   overview?: string;
   fileState: WorkFileState;
   hasFile: boolean;

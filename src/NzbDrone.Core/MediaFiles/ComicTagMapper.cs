@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 
 namespace NzbDrone.Core.MediaFiles
@@ -9,24 +11,59 @@ namespace NzbDrone.Core.MediaFiles
         ComicTag FromComicInfo(ComicInfoModel comicInfo);
         ComicTag FromMetronInfo(MetronInfoModel metronInfo);
         ComicInfoModel ToComicInfo(ComicTag tag, ComicInfoModel existing, string linkSeparator);
+        MetronInfoModel ToMetronInfo(ComicTag tag, Series series);
     }
 
     public class ComicTagMapper : IComicTagMapper
     {
         public const string SpaceSeparator = " ";
-
-        private static readonly Regex LinkSplitRegex = new(@"[\s,]+", RegexOptions.Compiled);
+        public const string CommaSeparator = ",";
 
         private readonly IMetronInfoMapper _metronInfoMapper;
+        private readonly IMarkdownTextConverter _markdownTextConverter;
 
-        public ComicTagMapper(IMetronInfoMapper metronInfoMapper)
+        public ComicTagMapper(IMetronInfoMapper metronInfoMapper, IMarkdownTextConverter markdownTextConverter)
         {
             _metronInfoMapper = metronInfoMapper;
+            _markdownTextConverter = markdownTextConverter;
         }
 
         public ComicTag FromMetronInfo(MetronInfoModel metronInfo)
         {
-            return metronInfo == null ? null : FromComicInfo(_metronInfoMapper.ConvertToComicInfo(metronInfo));
+            if (metronInfo == null)
+            {
+                return null;
+            }
+
+            var tag = FromComicInfo(_metronInfoMapper.ConvertToComicInfo(metronInfo));
+
+            if (tag == null)
+            {
+                return null;
+            }
+
+            tag.Links = metronInfo.Urls?.Select(u => u.Url).Where(u => u.IsNotNullOrWhiteSpace()).ToList() ?? new();
+
+            return tag;
+        }
+
+        public MetronInfoModel ToMetronInfo(ComicTag tag, Series series)
+        {
+            var metronInfo = _metronInfoMapper.ConvertFromComicInfo(ToComicInfo(tag, null, SpaceSeparator), series);
+
+            if (metronInfo == null)
+            {
+                return null;
+            }
+
+            metronInfo.Urls = tag.Links.Select((l, i) => new MetronInfoUrl { Url = l, IsPrimary = i == 0 }).ToList();
+
+            if (metronInfo.Series != null)
+            {
+                metronInfo.Series.Summary = _markdownTextConverter.ToPlainText(metronInfo.Series.Summary);
+            }
+
+            return metronInfo;
         }
 
         public ComicTag FromComicInfo(ComicInfoModel comicInfo)
@@ -66,7 +103,7 @@ namespace NzbDrone.Core.MediaFiles
                 StoryArc = comicInfo.StoryArc,
                 StoryArcNumber = comicInfo.StoryArcNumber,
                 GTIN = comicInfo.GTIN,
-                Links = comicInfo.Web == null ? new() : LinkSplitRegex.Split(comicInfo.Web).Where(l => l.Length > 0).ToList(),
+                Links = ReadLinks(comicInfo.Web),
                 Notes = comicInfo.Notes,
                 Characters = comicInfo.Characters,
                 Teams = comicInfo.Teams,
@@ -141,6 +178,15 @@ namespace NzbDrone.Core.MediaFiles
                 Review = tag.Review,
                 OtherElements = existing?.OtherElements
             };
+        }
+
+        private static List<string> ReadLinks(string web)
+        {
+            var links = new List<ExternalLink>();
+
+            ComicMetadataLinks.ReadUrls(web, links, false);
+
+            return links.Select(l => l.Url).ToList();
         }
     }
 }

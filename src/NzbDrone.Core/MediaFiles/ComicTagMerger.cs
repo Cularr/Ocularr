@@ -19,14 +19,12 @@ namespace NzbDrone.Core.MediaFiles
     public class ComicTagMerger : IComicTagMerger
     {
         private readonly IComicTagMapper _comicTagMapper;
-        private readonly IMetronInfoMapper _metronInfoMapper;
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
         private readonly Logger _logger;
 
-        public ComicTagMerger(IComicTagMapper comicTagMapper, IMetronInfoMapper metronInfoMapper, IMetronInfoXmlWriter metronInfoXmlWriter, Logger logger)
+        public ComicTagMerger(IComicTagMapper comicTagMapper, IMetronInfoXmlWriter metronInfoXmlWriter, Logger logger)
         {
             _comicTagMapper = comicTagMapper;
-            _metronInfoMapper = metronInfoMapper;
             _metronInfoXmlWriter = metronInfoXmlWriter;
             _logger = logger;
         }
@@ -165,6 +163,7 @@ namespace NzbDrone.Core.MediaFiles
             MergeList(existing, incoming, m => m.Teams, (m, v) => m.Teams = v);
             MergeList(existing, incoming, m => m.Locations, (m, v) => m.Locations = v);
             MergeList(existing, incoming, m => m.Arcs, (m, v) => m.Arcs = v);
+            MergeList(existing, incoming, m => m.Urls, (m, v) => m.Urls = v);
         }
 
         private static string Merge(string existing, string incoming) =>
@@ -195,7 +194,7 @@ namespace NzbDrone.Core.MediaFiles
 
             var fileTranslator = existing?.Translator.IsNotNullOrWhiteSpace() == true
                 ? existing.Translator
-                : existingMetronInfo == null ? null : _metronInfoMapper.ConvertToComicInfo(existingMetronInfo)?.Translator;
+                : _comicTagMapper.FromMetronInfo(existingMetronInfo)?.Translator;
 
             targetTags.ScanInformation = markers.AddTo(markers.ReplaceReleaseGroup(targetTags.ScanInformation));
             targetTags.Translator = fileTranslator.IsNotNullOrWhiteSpace() ? fileTranslator : markers.AddTranslator(null) ?? seriesTranslator;
@@ -206,7 +205,7 @@ namespace NzbDrone.Core.MediaFiles
             try
             {
                 var existingXml = existingMetronInfo == null ? null : _metronInfoXmlWriter.Write(existingMetronInfo);
-                var target = _metronInfoMapper.ConvertFromComicInfo(_comicTagMapper.ToComicInfo(targetTag, null, ComicTagMapper.SpaceSeparator), tagSeries.Series);
+                var target = _comicTagMapper.ToMetronInfo(targetTag, tagSeries.Series);
 
                 if (target != null && !scrub && existingMetronInfo != null)
                 {

@@ -37,13 +37,17 @@ namespace NzbDrone.Core.MediaFiles
         private readonly ISeriesService _seriesService;
         private readonly ISeriesRepository _seriesRepository;
         private readonly IWorkService _workService;
+        private readonly IExternalLinkService _externalLinkService;
+        private readonly IMarkdownTextConverter _markdownTextConverter;
         private readonly Logger _logger;
 
-        public ComicTagBuilder(ISeriesService seriesService, ISeriesRepository seriesRepository, IWorkService workService, Logger logger)
+        public ComicTagBuilder(ISeriesService seriesService, ISeriesRepository seriesRepository, IWorkService workService, IExternalLinkService externalLinkService, IMarkdownTextConverter markdownTextConverter, Logger logger)
         {
             _seriesService = seriesService;
             _seriesRepository = seriesRepository;
             _workService = workService;
+            _externalLinkService = externalLinkService;
+            _markdownTextConverter = markdownTextConverter;
             _logger = logger;
         }
 
@@ -156,7 +160,7 @@ namespace NzbDrone.Core.MediaFiles
                 Number = number,
                 Volume = workFile.VolumeNumber > 0 ? workFile.VolumeNumber : null,
                 Title = title,
-                Summary = firstChapter?.Overview ?? series.Overview,
+                Summary = _markdownTextConverter.ToPlainText(firstChapter?.Overview ?? series.Overview),
                 Year = year,
                 Month = month,
                 Day = day,
@@ -178,7 +182,24 @@ namespace NzbDrone.Core.MediaFiles
                 StoryArc = workFile.MediaInfo?.StoryArc,
                 Count = GetEditionCount(firstChapter, series, seriesWorks),
                 ScanInformation = workFile.MediaInfo?.ScanInformation,
+                CommunityRating = GetCommunityRating(series),
+                GTIN = orderedChapters?.Count == 1 ? firstChapter.Isbn : null,
+                Links = GetLinks(series)
             };
+        }
+
+        private static decimal? GetCommunityRating(Series series)
+        {
+            return series.Ratings?.Votes > 0 ? Math.Round(Math.Clamp(series.Ratings.Value, 0, 10) / 2, 1, MidpointRounding.AwayFromZero) : null;
+        }
+
+        private List<string> GetLinks(Series series)
+        {
+            return (_externalLinkService.GetBySeriesId(series.Id) ?? [])
+                .Where(l => l.RelationshipType == RelationshipType.Source && l.Url.IsNotNullOrWhiteSpace())
+                .Select(l => l.Url)
+                .Distinct()
+                .ToList();
         }
 
         private static CreatorFields BuildCreatorLists(Series series)
@@ -280,7 +301,7 @@ namespace NzbDrone.Core.MediaFiles
             chapterNumber = null;
             chapterTitle = null;
 
-            var isVolumeFile = orderedChapters != null && orderedChapters.Count > 0 && orderedChapters.All(w => w.Kind == WorkKind.Volume);
+            var isVolumeFile = workFile.IsVolumeFile();
             var kindName = isVolumeFile ? "Volume" : "Chapter";
 
             if (orderedChapters != null && orderedChapters.Count > 1)

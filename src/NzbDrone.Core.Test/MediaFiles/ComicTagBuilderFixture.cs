@@ -14,6 +14,67 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class ComicTagBuilderFixture : ComicTagFixtureBase<ComicTagBuilder>
     {
+        [TestCase(8.6, 120, 4.3)]
+        [TestCase(10, 3, 5.0)]
+        [TestCase(7.25, 10, 3.6)]
+        public void should_write_series_rating_out_of_five(decimal value, int votes, decimal expected)
+        {
+            _file.Series.Value.Ratings = new Ratings { Value = value, Votes = votes };
+
+            BuildComicInfo(_file).CommunityRating.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_not_write_rating_without_votes()
+        {
+            _file.Series.Value.Ratings = new Ratings { Value = 0, Votes = 0 };
+
+            BuildComicInfo(_file).CommunityRating.Should().BeNull();
+        }
+
+        [Test]
+        public void should_write_summary_as_plain_text()
+        {
+            _file.Series.Value.Overview = "**Guts** is a [mercenary](https://example.com).";
+
+            BuildComicInfo(_file).Summary.Should().Be("Guts is a mercenary.");
+        }
+
+        [Test]
+        public void should_write_isbn_of_single_work()
+        {
+            _file.Works.Value[0].Isbn = "9784088725093";
+
+            BuildComicInfo(_file).GTIN.Should().Be("9784088725093");
+        }
+
+        [Test]
+        public void should_not_write_isbn_for_file_with_several_works()
+        {
+            _file.Works = new List<Work> { new() { Number = 1, Isbn = "9784088725093" }, new() { Number = 2, Isbn = "9784088725581" } };
+
+            BuildComicInfo(_file).GTIN.Should().BeNull();
+        }
+
+        [Test]
+        public void should_write_series_source_links()
+        {
+            _file.Series.Value.Id = 1;
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(1))
+                  .Returns(new List<ExternalLink>
+                  {
+                      new() { Name = "AniList", Url = "https://anilist.co/manga/1", RelationshipType = RelationshipType.Source },
+                      new() { Name = "MangaBaka", Url = "https://mangabaka.org/2", RelationshipType = RelationshipType.Source },
+                      new() { Name = "AniList", Url = "https://anilist.co/manga/1", RelationshipType = RelationshipType.Source },
+                      new() { Name = "Sequel", Url = "https://anilist.co/manga/3", RelationshipType = RelationshipType.Sequel },
+                      new() { Name = "Kitsu", ExternalId = "4", RelationshipType = RelationshipType.Source }
+                  });
+
+            BuildComicInfo(_file).Web.Should().Be("https://anilist.co/manga/1 https://mangabaka.org/2");
+        }
+
         [TestCase("2002-05-14", "2002-05-14", 2002, 5, 14)]
         [TestCase("2002-05", "2002-05-31", 2002, 5, null)]
         [TestCase("2002", "2002-12-31", 2002, null, null)]

@@ -13,6 +13,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         string Overview,
         string ReleaseDate,
         int? PageCount,
+        string Isbn,
         string ImageUrl);
 
     public record WorkBindingResource(
