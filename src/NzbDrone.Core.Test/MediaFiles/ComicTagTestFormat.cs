@@ -1,4 +1,4 @@
-namespace NzbDrone.Core.Test.Framework
+namespace NzbDrone.Core.Test.MediaFiles
 {
     public enum ComicTagTestFormat
     {

@@ -12,7 +12,6 @@ using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 

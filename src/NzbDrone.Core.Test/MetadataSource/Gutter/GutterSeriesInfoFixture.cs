@@ -255,5 +255,18 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
             info.Works.Single().NumberLabel.Should().Be(expected);
         }
+
+        [TestCase(@"""4088725093""", "9784088725093")]
+        [TestCase(@"""978-4-08-872509-3""", "9784088725093")]
+        [TestCase(@"""not an isbn""", null)]
+        [TestCase("null", null)]
+        public void should_map_work_isbn_as_isbn13(string isbn, string expected)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""isbn"": {isbn}, ""countType"": ""main"" }} ] }}");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
+
+            info.Works.Single().Isbn.Should().Be(expected);
+        }
     }
 }

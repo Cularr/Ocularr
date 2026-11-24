@@ -71,6 +71,7 @@ function WorkSummary({
     kind,
     countType,
     pageCount,
+    isbn,
     linkedSeries = [],
   } = useWork(workId, workEntity) as Work;
 
@@ -129,6 +130,13 @@ function WorkSummary({
           <div className={styles.metaItem}>
             <span className={styles.metaLabel}>{translate('Pages')}</span>
             <span className={styles.metaValue}>{pageCount}</span>
+          </div>
+        ) : null}
+
+        {isbn ? (
+          <div className={styles.metaItem}>
+            <span className={styles.metaLabel}>{translate('Isbn')}</span>
+            <span className={styles.metaValue}>{isbn}</span>
           </div>
         ) : null}
 

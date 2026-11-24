@@ -9,7 +9,6 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata;
 using NzbDrone.Core.Extras.Metadata.Consumers.ComicInfo;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -37,7 +36,8 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
             };
 
             Mocker.SetConstant<IComicInfoXmlWriter>(new ComicInfoXmlWriter());
-            Mocker.SetConstant<IComicTagMapper>(new ComicTagMapper(new MetronInfoMapper()));
+            Mocker.SetConstant<IMarkdownTextConverter>(new MarkdownTextConverter());
+            Mocker.SetConstant<IComicTagMapper>(Mocker.Resolve<ComicTagMapper>());
 
             Subject.Definition = new MetadataDefinition { Settings = new ComicInfoMetadataSettings() };
 

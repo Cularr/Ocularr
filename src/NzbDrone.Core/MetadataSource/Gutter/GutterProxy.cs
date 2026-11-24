@@ -16,6 +16,7 @@ using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Works;
@@ -647,7 +648,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 Title = resource.Title,
                 Overview = resource.Overview,
                 ReleaseDate = resource.ReleaseDate,
-                PageCount = resource.PageCount
+                PageCount = resource.PageCount,
+                Isbn = IsbnValidator.ToIsbn13(resource.Isbn)
             };
 
             work.ReleaseDateUtc = ParseReleaseDate(resource.ReleaseDate);

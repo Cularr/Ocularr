@@ -10,22 +10,19 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ComicTagServiceRetagPreviewFixture : CoreTest<ComicTagService>
+    public class ComicTagServiceRetagPreviewFixture : ComicTagFixtureBase<ComicTagService>
     {
         private List<WorkFile> _files;
 
         [SetUp]
-        public void Setup()
+        public void SetupFiles()
         {
-            GivenComicTagServices();
-
             var series = new Series { Id = 1, Title = "Test Manga", Path = @"C:\library\Test Manga".AsOsAgnostic() };
             var otherSeries = new Series { Id = 2, Title = "Test Magazine", Path = @"C:\library\Test Magazine".AsOsAgnostic() };
 

@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Works
         public string ReleaseDate { get; set; }
         public DateTime? ReleaseDateUtc { get; set; }
         public int? PageCount { get; set; }
+        public string Isbn { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public bool Monitored { get; set; }
         public WorkFileState FileState { get; set; }

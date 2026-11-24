@@ -156,6 +156,7 @@ namespace NzbDrone.Core.Works
                 work.ReleaseDate = remote.ReleaseDate;
                 work.ReleaseDateUtc = remote.ReleaseDateUtc;
                 work.PageCount = remote.PageCount;
+                work.Isbn = remote.Isbn;
                 work.Images = remote.Images;
 
                 result[work.ForeignWorkId] = work;
@@ -196,7 +197,8 @@ namespace NzbDrone.Core.Works
                    work.NumberLabel != remote.NumberLabel ||
                    work.Title != remote.Title ||
                    work.Overview != remote.Overview ||
-                   work.ReleaseDate != remote.ReleaseDate;
+                   work.ReleaseDate != remote.ReleaseDate ||
+                   work.Isbn != remote.Isbn;
         }
 
         private void SyncCollections(Series series, List<ForeignWorkCollection> remoteCollections, Dictionary<Guid, Work> works, bool keepMissing)

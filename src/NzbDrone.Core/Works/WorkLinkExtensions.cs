@@ -18,5 +18,12 @@ namespace NzbDrone.Core.Works
         {
             return (workFile.Works?.Value ?? new List<Work>()).Select(w => w.Id).Distinct().ToList();
         }
+
+        public static bool IsVolumeFile(this WorkFile workFile)
+        {
+            var works = workFile.Works?.Value;
+
+            return works != null && works.Count > 0 && works.All(w => w.Kind == WorkKind.Volume);
+        }
     }
 }

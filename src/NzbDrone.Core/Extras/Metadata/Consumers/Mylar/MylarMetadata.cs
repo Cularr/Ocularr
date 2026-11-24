@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using NLog;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata.Files;
@@ -21,32 +22,43 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
 
         private readonly IMapCoversToLocal _mediaCoverService;
         private readonly IWorkService _workService;
+        private readonly IMarkdownTextConverter _markdownTextConverter;
+        private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public MylarMetadata(IMapCoversToLocal mediaCoverService, IWorkService workService, Logger logger)
+        public MylarMetadata(IMapCoversToLocal mediaCoverService, IWorkService workService, IMarkdownTextConverter markdownTextConverter, IDiskProvider diskProvider, Logger logger)
         {
+            _diskProvider = diskProvider;
+            _markdownTextConverter = markdownTextConverter;
             _mediaCoverService = mediaCoverService;
             _workService = workService;
             _logger = logger;
         }
+
+        private static readonly HashSet<string> ImageExtensions = new() { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
 
         public override string Name => "Komga (Mylar series.json)";
 
         public override MetadataFile FindMetadataFile(Series series, string path)
         {
             var relativePath = series.Path.GetRelativePath(path);
-
-            if (Path.GetDirectoryName(relativePath).IsNotNullOrWhiteSpace())
-            {
-                return null;
-            }
-
             var metadata = new MetadataFile
             {
                 SeriesId = series.Id,
                 Consumer = GetType().Name,
                 RelativePath = relativePath
             };
+
+            if (IsVolumeCover(path))
+            {
+                metadata.Type = MetadataType.ChapterImage;
+                return metadata;
+            }
+
+            if (Path.GetDirectoryName(relativePath).IsNotNullOrWhiteSpace())
+            {
+                return null;
+            }
 
             if (relativePath.Equals(SeriesJson, StringComparison.OrdinalIgnoreCase))
             {
@@ -83,7 +95,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
                     Publisher = series.GetMainPublisher() ?? string.Empty,
                     Name = series.Title,
                     Year = series.Year,
-                    DescriptionText = series.Overview.IsNullOrWhiteSpace() ? string.Empty : Regex.Replace(series.Overview, @"\s+", " ").Trim(),
+                    DescriptionText = Regex.Replace(_markdownTextConverter.ToPlainText(series.Overview) ?? string.Empty, @"\s+", " ").Trim(),
                     DescriptionFormatted = series.Overview,
                     BookType = "Print",
                     AgeRating = SeriesContentRating.ToMylarAgeRating(series.ContentRating),
@@ -122,7 +134,41 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
 
         public override List<ImageFileResult> ChapterImages(Series series, WorkFile workFile)
         {
-            return new List<ImageFileResult>();
+            var works = workFile.Works?.Value;
+
+            if (!Settings.VolumeCovers || !workFile.IsVolumeFile())
+            {
+                return new List<ImageFileResult>();
+            }
+
+            var url = works.OrderBy(w => w.VolumeNumber).First().Images?.FirstOrDefault(i => i.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
+
+            if (url.IsNullOrWhiteSpace() || _diskProvider.FolderExists(Path.Combine(series.Path, workFile.RelativePath)))
+            {
+                return new List<ImageFileResult>();
+            }
+
+            return new List<ImageFileResult> { new(Path.ChangeExtension(workFile.RelativePath, GetImageExtension(url)), url) };
+        }
+
+        private static string GetImageExtension(string url)
+        {
+            var extension = Uri.TryCreate(url, UriKind.Absolute, out var uri) ? Path.GetExtension(uri.AbsolutePath).ToLowerInvariant() : null;
+
+            return ImageExtensions.Contains(extension) ? extension : ".jpg";
+        }
+
+        private bool IsVolumeCover(string path)
+        {
+            if (!ImageExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()))
+            {
+                return false;
+            }
+
+            var bookPath = Path.ChangeExtension(path, null);
+
+            return _diskProvider.GetFiles(Path.GetDirectoryName(path), false)
+                                .Any(f => MediaFileExtensions.Extensions.Contains(Path.GetExtension(f)) && Path.ChangeExtension(f, null).PathEquals(bookPath));
         }
 
         private int GetTotalIssues(Series series)

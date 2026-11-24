@@ -23,6 +23,7 @@ namespace Ocularr.Api.V1.Works
         public DateTime? ReleaseDateUtc { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public int? PageCount { get; set; }
+        public string? Isbn { get; set; }
         public string? Overview { get; set; }
         public WorkFileState FileState { get; set; }
         public bool HasFile { get; set; }
@@ -73,6 +74,7 @@ namespace Ocularr.Api.V1.Works
                 ReleaseDate = model.ReleaseDate,
                 ReleaseDateUtc = model.ReleaseDateUtc,
                 PageCount = model.PageCount,
+                Isbn = model.Isbn,
                 Overview = model.Overview,
                 LastSearchTime = model.LastSearchTime,
 
