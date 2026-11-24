@@ -8,9 +8,6 @@ import { ContentRatingLevel } from './contentRatings';
 
 export interface MetadataSourceSettingsModel {
   preferredMetadataLanguage: number;
-  writeComicTags: string;
-  writeComicTagsFormat: string;
-  scrubComicTags: boolean;
   maxContentRating: ContentRatingLevel;
 }
 

@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Works.Value[0].ReleaseDate = releaseDate;
             _file.Works.Value[0].ReleaseDateUtc = DateTime.ParseExact(releaseDateUtc, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.Year.Should().Be(year);
             result.Month.Should().Be(month);
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_translated_file_language_instead_of_series_original_language()
         {
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.LanguageISO.Should().Be("en");
             _file.Series.Value.OriginalLanguage.Should().Be(Language.Japanese);
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.MediaInfo.LanguageISO = null;
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.LanguageISO.Should().Be("en");
         }
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Languages = new List<Language> { Language.Unknown };
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.LanguageISO.Should().Be("en");
         }
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Languages = new List<Language> { Language.Japanese };
             _file.MediaInfo.LanguageISO = "ja";
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.LanguageISO.Should().Be("ja");
         }
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 new Work { Id = 4, Kind = WorkKind.Chapter, InEdition = false },
                 new Work { Id = 5, Kind = WorkKind.Volume });
 
-            Build(_file).Count.Should().Be(2);
+            BuildComicInfo(_file).Count.Should().Be(2);
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 new Work { Id = 5, Kind = WorkKind.Volume },
                 new Work { Id = 6, Kind = WorkKind.Volume, InEdition = false });
 
-            Build(_file).Count.Should().Be(1);
+            BuildComicInfo(_file).Count.Should().Be(1);
         }
 
         [Test]
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             GivenEditionWorks(SeriesStatusType.Ongoing, new Work { Id = 1, Kind = WorkKind.Chapter });
 
-            Build(_file).Count.Should().BeNull();
+            BuildComicInfo(_file).Count.Should().BeNull();
         }
 
         [Test]
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenEditions(new WorkCollection { Id = 5, Language = "de" });
 
-            Build(_file).LanguageISO.Should().Be("de");
+            BuildComicInfo(_file).LanguageISO.Should().Be("de");
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenEditions(new WorkCollection { Id = 5, Language = "de" }, new WorkCollection { Id = 6, Language = "fr" });
             _file.Series.Value.SelectedCollectionId = 6;
 
-            Build(_file).LanguageISO.Should().Be("fr");
+            BuildComicInfo(_file).LanguageISO.Should().Be("fr");
         }
 
         [Test]
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenEditions(new WorkCollection { Id = 5 });
 
-            Build(_file).LanguageISO.Should().Be("ja");
+            BuildComicInfo(_file).LanguageISO.Should().Be("ja");
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Works = new List<Work> { new Work { Kind = WorkKind.Volume, Number = 5 } };
             _file.VolumeNumber = 5;
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.Volume.Should().Be(5);
             result.Number.Should().BeNull();
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 7.5m } };
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.Number.Should().Be("7.5");
             result.Title.Should().Be("Chapter 7.5");
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.SplitPart = 2;
             _file.SplitTotal = 3;
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.Number.Should().Be("5.2");
             result.Title.Should().Be("Chapter 5 (Part 2 of 3)");
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.IsSplitPart = true;
             _file.SplitPart = 2;
 
-            var result = Build(_file);
+            var result = BuildComicInfo(_file);
 
             result.Number.Should().Be("5.2");
             result.Title.Should().Be("Chapter 5 (Part 2)");
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Series.Value.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Shueisha", Type = PublisherType.Original } };
             _file.Languages = new List<Language>();
 
-            Build(_file).Publisher.Should().BeNull();
+            BuildComicInfo(_file).Publisher.Should().BeNull();
         }
 
         [TestCase("English", "VIZ Media")]
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             };
             _file.Languages = new List<Language> { language == "English" ? Language.English : language == "Japanese" ? Language.Japanese : Language.Spanish };
 
-            Build(_file).Publisher.Should().Be(expected);
+            BuildComicInfo(_file).Publisher.Should().Be(expected);
         }
 
         [TestCase("Japanese", false, "YesAndRightToLeft")]
@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Series.Value.OriginalLanguage = language == "Japanese" ? Language.Japanese : Language.Korean;
             _file.MediaInfo = new ComicMediaInfoModel { IsWebtoon = webtoon };
 
-            Build(_file).Manga.Should().Be(expected);
+            BuildComicInfo(_file).Manga.Should().Be(expected);
         }
     }
 }

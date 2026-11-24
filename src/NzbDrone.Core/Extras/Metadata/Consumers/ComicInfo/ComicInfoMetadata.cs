@@ -14,17 +14,20 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.ComicInfo
 {
     public class ComicInfoMetadata : MetadataBase<ComicInfoMetadataSettings>
     {
-        private readonly IComicTagService _comicTagService;
+        private readonly IComicTagBuilder _comicTagBuilder;
+        private readonly IComicTagMapper _comicTagMapper;
         private readonly IComicInfoXmlWriter _comicInfoXmlWriter;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public ComicInfoMetadata(IComicTagService comicTagService,
+        public ComicInfoMetadata(IComicTagBuilder comicTagBuilder,
+                                 IComicTagMapper comicTagMapper,
                                  IComicInfoXmlWriter comicInfoXmlWriter,
                                  IDiskProvider diskProvider,
                                  Logger logger)
         {
-            _comicTagService = comicTagService;
+            _comicTagBuilder = comicTagBuilder;
+            _comicTagMapper = comicTagMapper;
             _comicInfoXmlWriter = comicInfoXmlWriter;
             _diskProvider = diskProvider;
             _logger = logger;
@@ -80,12 +83,14 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.ComicInfo
                 return null;
             }
 
-            var model = _comicTagService.GetChapterMetadata(workFile);
+            var tagSeries = _comicTagBuilder.GetTagSeries(workFile);
 
-            if (model == null)
+            if (tagSeries == null)
             {
                 return null;
             }
+
+            var model = _comicTagMapper.ToComicInfo(_comicTagBuilder.BuildTag(workFile, tagSeries), null, ComicTagMapper.SpaceSeparator);
 
             _logger.Debug("Generating ComicInfo.xml for: {0}", workFilePath);
 

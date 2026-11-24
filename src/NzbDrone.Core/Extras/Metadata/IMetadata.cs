@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Extras.Metadata
         List<ImageFileResult> SeriesImages(Series series);
         List<ImageFileResult> VolumeImages(Series series, Work volume);
         List<ImageFileResult> ChapterImages(Series series, WorkFile workFile);
+        ComicTag ChapterTags(Series series, WorkFile workFile, ComicTag tag);
     }
 
     public enum SeriesMetadataReason

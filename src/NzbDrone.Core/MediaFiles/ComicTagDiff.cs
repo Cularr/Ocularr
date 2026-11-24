@@ -5,9 +5,9 @@ using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public static class ComicInfoDiff
+    public static class ComicTagDiff
     {
-        public static Dictionary<string, Tuple<string, string>> Diff(ComicInfoModel oldInfo, ComicInfoModel newInfo)
+        public static Dictionary<string, Tuple<string, string>> Diff(ComicTag oldInfo, ComicTag newInfo)
         {
             var output = new Dictionary<string, Tuple<string, string>>();
 
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.MediaFiles
             CompareString(output, "StoryArc", oldInfo.StoryArc, newInfo.StoryArc);
             CompareNullableInt(output, "StoryArcNumber", oldInfo.StoryArcNumber, newInfo.StoryArcNumber);
             CompareString(output, "GTIN", oldInfo.GTIN, newInfo.GTIN);
-            CompareString(output, "Web", oldInfo.Web, newInfo.Web);
+            CompareString(output, "Links", JoinLinks(oldInfo.Links), JoinLinks(newInfo.Links));
             CompareString(output, "Notes", oldInfo.Notes, newInfo.Notes);
             CompareString(output, "Characters", oldInfo.Characters, newInfo.Characters);
             CompareString(output, "Teams", oldInfo.Teams, newInfo.Teams);
@@ -77,6 +77,8 @@ namespace NzbDrone.Core.MediaFiles
 
             return output;
         }
+
+        private static string JoinLinks(List<string> links) => links?.Count > 0 ? string.Join(", ", links) : null;
 
         private static void CompareString(Dictionary<string, Tuple<string, string>> output, string field, string oldValue, string newValue)
         {

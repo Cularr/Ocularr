@@ -29,7 +29,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IComicTagBuilder
     {
         ComicTagSeries GetTagSeries(WorkFile workFile);
-        ComicInfoModel BuildComicInfo(WorkFile workFile, ComicTagSeries tagSeries);
+        ComicTag BuildTag(WorkFile workFile, ComicTagSeries tagSeries);
     }
 
     public class ComicTagBuilder : IComicTagBuilder
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.MediaFiles
             return distinct.Count > 0 ? string.Join(",", distinct) : null;
         }
 
-        public ComicInfoModel BuildComicInfo(WorkFile workFile, ComicTagSeries tagSeries)
+        public ComicTag BuildTag(WorkFile workFile, ComicTagSeries tagSeries)
         {
             var series = tagSeries.Series;
             var magazines = tagSeries.Magazines;
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.MediaFiles
             var seriesWorks = new Lazy<SeriesWorks>(() => _workService.GetSeriesWorks(series.Id));
             var languageIso = GetFileLanguage(workFile) ?? GetEditionLanguage(orderedChapters, series, seriesWorks) ?? GetLanguageIsoCode(series.OriginalLanguage);
 
-            return new ComicInfoModel
+            return new ComicTag
             {
                 Series = series.Title,
                 LocalizedSeries = GetLocalizedSeries(series),

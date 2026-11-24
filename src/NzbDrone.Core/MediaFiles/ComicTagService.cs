@@ -7,8 +7,9 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Extras.Metadata;
+using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Works;
 
@@ -16,7 +17,6 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IComicTagService
     {
-        ComicInfoModel GetChapterMetadata(WorkFile workFile);
         ComicTagWriteResult WriteTags(WorkFile workFile, bool newDownload, bool force = false);
         void SyncTags(List<Work> works);
         List<RetagWorkFilePreview> GetRetagPreviewsBySeries(int seriesId);
@@ -32,6 +32,9 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IComicArchiveMetadataReader _comicArchiveMetadataReader;
         private readonly IComicTagBuilder _comicTagBuilder;
         private readonly IComicTagMerger _comicTagMerger;
+        private readonly IComicTagMapper _comicTagMapper;
+        private readonly IMetadataFactory _metadataFactory;
+        private readonly IComicTagPipeline _comicTagPipeline;
         private readonly IConfigService _configService;
         private readonly ISeriesService _seriesService;
         private readonly ISeriesRepository _seriesRepository;
@@ -48,6 +51,9 @@ namespace NzbDrone.Core.MediaFiles
             IComicArchiveMetadataReader comicArchiveMetadataReader,
             IComicTagBuilder comicTagBuilder,
             IComicTagMerger comicTagMerger,
+            IComicTagMapper comicTagMapper,
+            IMetadataFactory metadataFactory,
+            IComicTagPipeline comicTagPipeline,
             IConfigService configService,
             ISeriesService seriesService,
             ISeriesRepository seriesRepository,
@@ -63,6 +69,9 @@ namespace NzbDrone.Core.MediaFiles
             _comicArchiveMetadataReader = comicArchiveMetadataReader;
             _comicTagBuilder = comicTagBuilder;
             _comicTagMerger = comicTagMerger;
+            _comicTagMapper = comicTagMapper;
+            _metadataFactory = metadataFactory;
+            _comicTagPipeline = comicTagPipeline;
             _configService = configService;
             _seriesService = seriesService;
             _seriesRepository = seriesRepository;
@@ -77,24 +86,13 @@ namespace NzbDrone.Core.MediaFiles
 
         public bool CanWriteToFile(string path) => _comicArchiveWriter.CanWrite(path);
 
-        public ComicInfoModel GetChapterMetadata(WorkFile workFile)
-        {
-            var tagSeries = _comicTagBuilder.GetTagSeries(workFile);
-
-            return tagSeries == null ? null : _comicTagBuilder.BuildComicInfo(workFile, tagSeries);
-        }
-
         public ComicTagWriteResult WriteTags(WorkFile workFile, bool newDownload, bool force = false)
         {
-            if (!force)
-            {
-                var setting = _configService.WriteComicTags;
+            var settings = GetSettings();
 
-                if (setting == WriteComicTagsType.No ||
-                    (setting == WriteComicTagsType.NewFiles && !newDownload))
-                {
-                    return ComicTagWriteResult.Skipped;
-                }
+            if (settings == null || (!force && settings.WriteMode == (int)ComicTagsWriteMode.NewFiles && !newDownload))
+            {
+                return ComicTagWriteResult.Skipped;
             }
 
             var path = GetPath(workFile);
@@ -119,24 +117,15 @@ namespace NzbDrone.Core.MediaFiles
                 return ComicTagWriteResult.Skipped;
             }
 
-            var newTags = _comicTagBuilder.BuildComicInfo(workFile, tagSeries);
-            var scrub = _configService.ScrubComicTags;
-            var archiveState = ReadArchiveState(path);
-            var existing = archiveState.ComicInfo ?? new ComicInfoModel();
-            var targetTags = scrub ? newTags : _comicTagMerger.MergeComicInfo(existing, newTags, ComicTagBuilder.HasEnded(tagSeries.Series));
-            var markers = ComicMarkers.ForFile(workFile);
-            _comicTagMerger.ApplyMarkers(targetTags, markers, newTags.Translator, scrub ? null : archiveState.ComicInfo, scrub ? null : archiveState.MetronInfo);
-            var diff = ComicInfoDiff.Diff(existing, targetTags);
-            var format = _configService.WriteComicTagsFormat;
-            var writeComicInfo = format == WriteComicTagsFormat.ExistingOnly
-                ? archiveState.HasComicInfo
-                : format is WriteComicTagsFormat.ComicInfo or WriteComicTagsFormat.Both;
-            var writeMetronInfo = format == WriteComicTagsFormat.ExistingOnly
-                ? archiveState.HasMetronInfo
-                : format is WriteComicTagsFormat.MetronInfo or WriteComicTagsFormat.Both;
-            var targetMetronInfo = writeMetronInfo ? _comicTagMerger.BuildChangedMetronInfo(path, targetTags, tagSeries, markers, scrub, archiveState.MetronInfo, force) : null;
+            var prepared = Prepare(workFile, path, tagSeries, settings);
+            var archiveState = prepared.ArchiveState;
+            var diff = prepared.Diff;
+            var writeComicInfo = prepared.WriteComicInfo;
+            var writeMetronInfo = prepared.WriteMetronInfo;
+            var targetMetronInfo = writeMetronInfo ? _comicTagMerger.BuildChangedMetronInfo(path, prepared.Target, tagSeries, prepared.Markers, prepared.Scrub, archiveState.MetronInfo, force) : null;
+            var targetTags = _comicTagMapper.ToComicInfo(prepared.Target, prepared.Scrub ? null : archiveState.ComicInfo, ComicTagMapper.SpaceSeparator);
 
-            writeComicInfo &= force || diff.Any();
+            writeComicInfo &= force || diff.Any() || !archiveState.HasComicInfo;
             writeMetronInfo = targetMetronInfo != null;
 
             if (!writeComicInfo && !writeMetronInfo)
@@ -147,7 +136,7 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                _logger.Debug("Writing metadata for {0} (format: {1}, {2} changes)", path, format, diff.Count);
+                _logger.Debug("Writing metadata for {0} (ComicInfo: {1}, MetronInfo: {2}, {3} changes)", path, writeComicInfo, writeMetronInfo, diff.Count);
 
                 var copies = _linkedWorkFileService.FindCopies(workFile);
                 _comicArchiveWriter.WriteMetadata(path, writeComicInfo ? targetTags : null, writeMetronInfo ? targetMetronInfo : null);
@@ -167,8 +156,8 @@ namespace NzbDrone.Core.MediaFiles
                     relinked = copies.Where(c => _linkedWorkFileService.Relink(workFile, path, c)).ToList();
                 }
 
-                _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(tagSeries.Holder, workFile, diff, scrub));
-                relinked.ForEach(c => _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(_seriesService.GetSeries(c.SeriesId), c, diff, scrub)));
+                _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(tagSeries.Holder, workFile, diff, prepared.Scrub));
+                relinked.ForEach(c => _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(_seriesService.GetSeries(c.SeriesId), c, diff, prepared.Scrub)));
             }
             catch (Exception ex)
             {
@@ -181,7 +170,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public void SyncTags(List<Work> works)
         {
-            if (_configService.WriteComicTags != WriteComicTagsType.Sync || works.Empty())
+            if (GetSettings()?.WriteMode != (int)ComicTagsWriteMode.Sync || works.Empty())
             {
                 return;
             }
@@ -226,6 +215,12 @@ namespace NzbDrone.Core.MediaFiles
         private List<RetagWorkFilePreview> GetRetagPreviews(IEnumerable<WorkFile> files)
         {
             var previews = new List<RetagWorkFilePreview>();
+            var settings = GetSettings();
+
+            if (settings == null)
+            {
+                return previews;
+            }
 
             foreach (var file in files.OrderBy(x => x.VolumeNumber).ThenBy(x => x.RelativePath))
             {
@@ -251,15 +246,10 @@ namespace NzbDrone.Core.MediaFiles
                     continue;
                 }
 
-                var newTags = _comicTagBuilder.BuildComicInfo(file, tagSeries);
-                var archiveState = ReadArchiveState(path);
-                var scrub = _configService.ScrubComicTags;
-                var existing = archiveState.ComicInfo ?? new ComicInfoModel();
-                var targetTags = scrub ? newTags : _comicTagMerger.MergeComicInfo(existing, newTags, ComicTagBuilder.HasEnded(tagSeries.Series));
-                _comicTagMerger.ApplyMarkers(targetTags, ComicMarkers.ForFile(file), newTags.Translator, scrub ? null : archiveState.ComicInfo, scrub ? null : archiveState.MetronInfo);
-                var diff = ComicInfoDiff.Diff(existing, targetTags);
+                var prepared = Prepare(file, path, tagSeries, settings);
+                var diff = prepared.Diff;
 
-                if (diff.Any())
+                if ((prepared.WriteComicInfo || prepared.WriteMetronInfo) && diff.Any())
                 {
                     previews.Add(new RetagWorkFilePreview
                     {
@@ -274,6 +264,28 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return previews;
+        }
+
+        private ComicTagsMetadataSettings GetSettings()
+        {
+            return _metadataFactory.Enabled().Select(c => c.Definition.Settings).OfType<ComicTagsMetadataSettings>().FirstOrDefault();
+        }
+
+        private PreparedTags Prepare(WorkFile workFile, string path, ComicTagSeries tagSeries, ComicTagsMetadataSettings settings)
+        {
+            var newTags = _comicTagPipeline.Apply(tagSeries.Series, workFile, _comicTagBuilder.BuildTag(workFile, tagSeries));
+            var scrub = settings.Scrub;
+            var archiveState = ReadArchiveState(path);
+            var fileTags = _comicTagMapper.FromComicInfo(archiveState.ComicInfo) ?? _comicTagMapper.FromMetronInfo(archiveState.MetronInfo);
+            var existing = fileTags ?? new ComicTag();
+            var target = scrub ? newTags : _comicTagMerger.MergeTag(existing, newTags, ComicTagBuilder.HasEnded(tagSeries.Series));
+            var markers = ComicMarkers.ForFile(workFile);
+            _comicTagMerger.ApplyMarkers(target, markers, newTags.Translator, scrub ? null : fileTags, scrub ? null : archiveState.MetronInfo);
+
+            var writeComicInfo = settings.WriteComicInfo && (!settings.ExistingFormatsOnly || archiveState.HasComicInfo);
+            var writeMetronInfo = settings.WriteMetronInfo && (!settings.ExistingFormatsOnly || archiveState.HasMetronInfo);
+
+            return new PreparedTags(archiveState, target, markers, scrub, writeComicInfo, writeMetronInfo, ComicTagDiff.Diff(existing, target));
         }
 
         private string GetPath(WorkFile workFile)
@@ -334,14 +346,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return state;
-        }
-
-        private class ArchiveReadState
-        {
-            public ComicInfoModel ComicInfo { get; set; }
-            public MetronInfoModel MetronInfo { get; set; }
-            public bool HasComicInfo => ComicInfo != null;
-            public bool HasMetronInfo => MetronInfo != null;
         }
     }
 }
