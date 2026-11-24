@@ -29,6 +29,13 @@ public class RejectedImportService : IRejectedImportService
             return false;
         }
 
+        if (importResult.ImportDecision.Rejections.Any(r => r.Reason == ImportRejectionReason.PasswordProtected))
+        {
+            _logger.Trace("Download '{0}' contains password protected file, marking as failed", trackedDownload.DownloadItem.Title);
+            trackedDownload.Fail();
+            return true;
+        }
+
         var indexerSettings = _cachedIndexerSettingsProvider.GetSettings(trackedDownload.RemoteWork.Release.IndexerId);
         var rejectionReason = importResult.ImportDecision.Rejections.FirstOrDefault()?.Reason;
 

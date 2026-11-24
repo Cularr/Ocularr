@@ -188,6 +188,13 @@ namespace NzbDrone.Core.MediaFiles
                     return metadata;
                 }
 
+                if (archive.Entries.Any(e => !e.IsDirectory && e.IsEncrypted))
+                {
+                    _logger.Debug("Archive is password protected: {0}", archivePath);
+                    metadata.IsEncrypted = true;
+                    return metadata;
+                }
+
                 IArchiveEntry metronInfoEntry = null;
                 IArchiveEntry comicInfoEntry = null;
                 IArchiveEntry comicbookEntry = null;
@@ -269,6 +276,11 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     _logger.Debug("No metadata XML files found in archive: {0}", archivePath);
                 }
+            }
+            catch (CryptographicException)
+            {
+                _logger.Debug("Archive is password protected: {0}", archivePath);
+                metadata.IsEncrypted = true;
             }
             catch (Exception ex)
             {
@@ -743,7 +755,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return ArchiveFactory.OpenArchive(archivePath);
             }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
+            catch (Exception ex) when (ex is not OutOfMemoryException and not CryptographicException)
             {
                 NLog.LogManager.GetCurrentClassLogger().Warn(ex, "Failed to open archive: {0}", archivePath);
                 return null;

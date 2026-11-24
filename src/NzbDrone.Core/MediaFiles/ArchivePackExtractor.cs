@@ -29,6 +29,7 @@ namespace NzbDrone.Core.MediaFiles
         public string StagingFolder { get; set; }
         public List<string> Files { get; set; } = new();
         public string Error { get; set; }
+        public bool Encrypted { get; set; }
         public bool Success => Error == null;
     }
 
@@ -169,6 +170,7 @@ namespace NzbDrone.Core.MediaFiles
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
+                extraction.Encrypted |= ex is SharpCompress.Common.CryptographicException;
                 extraction.Error = ex is InvalidDataException ? ex.Message : $"Unable to unpack archive: {ex.Message}";
             }
 
@@ -235,6 +237,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (entry.IsEncrypted)
             {
+                extraction.Encrypted = true;
                 throw new InvalidDataException("Archive is encrypted");
             }
 

@@ -155,9 +155,9 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static ImportResult UnpackFailedResult(ArchivePackExtraction extraction)
+        public static ImportResult UnpackFailedResult(ArchivePackExtraction extraction)
         {
-            return new ImportResult(new ImportDecision(new LocalWork { Path = extraction.PackPath }, new ImportRejection(ImportRejectionReason.UnpackFailed, extraction.Error)), extraction.Error);
+            return new ImportResult(new ImportDecision(new LocalWork { Path = extraction.PackPath }, new ImportRejection(extraction.Encrypted ? ImportRejectionReason.PasswordProtected : ImportRejectionReason.UnpackFailed, extraction.Error)), extraction.Error);
         }
     }
 }

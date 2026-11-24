@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
 using UglyToad.PdfPig;
+using UglyToad.PdfPig.Exceptions;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -108,6 +109,15 @@ namespace NzbDrone.Core.MediaFiles
                     {
                         pdf.Dispose();
                     }
+                }
+            }
+            catch (PdfDocumentEncryptedException)
+            {
+                _logger.Debug("PDF is password protected: {0}", path);
+
+                if (read.MediaInfo != null)
+                {
+                    read.MediaInfo.IsEncrypted = true;
                 }
             }
             catch (Exception ex)
