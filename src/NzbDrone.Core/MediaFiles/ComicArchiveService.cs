@@ -312,31 +312,14 @@ namespace NzbDrone.Core.MediaFiles
                 yield break;
             }
 
-            if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
-            {
-                using var reader = archive.ExtractAllEntries();
-
-                while (wanted.Count > 0 && reader.MoveToNextEntry())
-                {
-                    var data = ReadWantedEntry(archivePath, reader.Entry, reader.OpenEntryStream, wanted);
-
-                    if (data != null)
-                    {
-                        yield return new ComicArchiveData(reader.Entry.Key, data);
-                    }
-                }
-
-                yield break;
-            }
-
-            foreach (var entry in archive.Entries)
+            foreach (var (entry, open) in ArchiveLimits.InOrder(archive))
             {
                 if (wanted.Count == 0)
                 {
                     yield break;
                 }
 
-                var data = ReadWantedEntry(archivePath, entry, entry.OpenEntryStream, wanted);
+                var data = ReadWantedEntry(archivePath, entry, open, wanted);
 
                 if (data != null)
                 {
@@ -431,22 +414,17 @@ namespace NzbDrone.Core.MediaFiles
             {
                 File.Copy(archivePath, partial);
 
-                using (var zipArchive = ZipFile.Open(partial, ZipArchiveMode.Update))
+                using (var stream = new FileStream(partial, FileMode.Open, FileAccess.ReadWrite))
+                using (var zipFile = new ICSharpCode.SharpZipLib.Zip.ZipFile(stream))
                 {
-                    foreach (var (entryName, xmlContent) in entries)
-                    {
-                        var existingEntries = zipArchive.Entries
-                            .Where(e => string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase))
-                            .ToList();
+                    var existingEntries = zipFile.Cast<ICSharpCode.SharpZipLib.Zip.ZipEntry>()
+                        .Where(e => entries.Any(x => string.Equals(GetEntryFileName(e.Name), x.Name, StringComparison.OrdinalIgnoreCase)))
+                        .ToList();
 
-                        existingEntries.ForEach(e => e.Delete());
-
-                        var newEntry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
-
-                        using var entryStream = newEntry.Open();
-                        var xmlBytes = System.Text.Encoding.UTF8.GetBytes(xmlContent);
-                        entryStream.Write(xmlBytes, 0, xmlBytes.Length);
-                    }
+                    zipFile.BeginUpdate(new ICSharpCode.SharpZipLib.Zip.DiskArchiveStorage(zipFile, ICSharpCode.SharpZipLib.Zip.FileUpdateMode.Direct));
+                    existingEntries.ForEach(e => zipFile.Delete(e));
+                    entries.ForEach(e => zipFile.Add(new ZipXmlDataSource(e.Xml), e.Name, ICSharpCode.SharpZipLib.Zip.CompressionMethod.Deflated));
+                    zipFile.CommitUpdate();
                 }
 
                 _mediaFileAttributeService.SetFilePermissions(partial);
@@ -463,6 +441,11 @@ namespace NzbDrone.Core.MediaFiles
                     File.Delete(partial);
                 }
 
+                if (ex is ICSharpCode.SharpZipLib.Zip.ZipException)
+                {
+                    throw new InvalidDataException(ex.Message, ex);
+                }
+
                 throw;
             }
         }
@@ -473,7 +456,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 if (ComicContainerInspector.IsZip(archivePath))
                 {
-                    using var zipFile = new ICSharpCode.SharpZipLib.Zip.ZipFile(archivePath);
+                    using var zipFile = new ICSharpCode.SharpZipLib.Zip.ZipFile(new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024));
 
                     return zipFile.TestArchive(true);
                 }
@@ -483,16 +466,12 @@ namespace NzbDrone.Core.MediaFiles
                     return ComicContainerInspector.GetMimeType(archivePath) != null || !ComicContainerInspector.HasArchiveExtension(archivePath);
                 }
 
-                using var archive = ArchiveFactory.Open(archivePath);
-                using var reader = archive.ExtractAllEntries();
+                using var archive = ArchiveFactory.OpenArchive(archivePath);
 
-                while (reader.MoveToNextEntry())
+                foreach (var (entry, open) in ArchiveLimits.InOrder(archive).Where(e => !e.Entry.IsDirectory))
                 {
-                    if (!reader.Entry.IsDirectory)
-                    {
-                        using var stream = reader.OpenEntryStream();
-                        stream.CopyTo(Stream.Null);
-                    }
+                    using var stream = open();
+                    stream.CopyTo(Stream.Null);
                 }
 
                 return true;
@@ -580,21 +559,9 @@ namespace NzbDrone.Core.MediaFiles
                 pages += copy.IsPage ? 1 : 0;
             }
 
-            if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
+            foreach (var (entry, open) in ArchiveLimits.InOrder(archive))
             {
-                using var reader = archive.ExtractAllEntries();
-
-                while (reader.MoveToNextEntry())
-                {
-                    Copy(reader.Entry, reader.OpenEntryStream);
-                }
-            }
-            else
-            {
-                foreach (var entry in files)
-                {
-                    Copy(entry, entry.OpenEntryStream);
-                }
+                Copy(entry, open);
             }
 
             return wanted.Count == 0 ? pages : 0;
@@ -709,7 +676,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 using var stream = open();
 
-                return LimitedRead.ToMemory(stream, ComicImageReader.MaxImageBytes, entry.Key);
+                return LimitedRead.ToImage(stream, entry.Size, ComicImageReader.MaxSampleBytes, entry.Key);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
@@ -774,7 +741,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                return ArchiveFactory.Open(archivePath);
+                return ArchiveFactory.OpenArchive(archivePath);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {

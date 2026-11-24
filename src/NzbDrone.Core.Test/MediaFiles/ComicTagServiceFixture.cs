@@ -618,7 +618,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenWritableFile(WriteComicTagsFormat.Both, null);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.EnableMediaInfo).Returns(true);
-            Mocker.GetMock<IComicFileInfoReader>().Setup(s => s.GetComicInfo(_file.Path)).Returns(new ComicMediaInfoModel { Title = "Written" });
+            Mocker.GetMock<IComicFileInfoReader>().Setup(s => s.RefreshComicInfo(_file.Path, It.IsAny<ComicMediaInfoModel>())).Returns(new ComicMediaInfoModel { Title = "Written" });
 
             Subject.WriteTags(_file, false);
 
@@ -637,7 +637,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(libraryPath), Times.Once());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.RefreshComicInfo(libraryPath, It.IsAny<ComicMediaInfoModel>()), Times.Once());
         }
 
         [Test]
@@ -647,7 +647,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.RefreshComicInfo(It.IsAny<string>(), It.IsAny<ComicMediaInfoModel>()), Times.Never());
         }
 
         [Test]
@@ -658,7 +658,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.GetComicInfo(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IComicFileInfoReader>().Verify(v => v.RefreshComicInfo(It.IsAny<string>(), It.IsAny<ComicMediaInfoModel>()), Times.Never());
         }
     }
 }

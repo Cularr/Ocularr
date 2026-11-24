@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 
 namespace NzbDrone.Core.MediaFiles
@@ -6,9 +7,34 @@ namespace NzbDrone.Core.MediaFiles
     {
         public static MemoryStream ToMemory(Stream source, long maxBytes, string name)
         {
-            var memory = new MemoryStream();
+            return Copy(source, new MemoryStream(), maxBytes, name);
+        }
+
+        public static MemoryStream ToImage(Stream source, long declaredBytes, long maxBytes, string name)
+        {
+            if (declaredBytes > maxBytes)
+            {
+                throw new InvalidDataException($"'{name}' exceeds maximum allowed size of {maxBytes} bytes");
+            }
+
+            var header = new byte[12];
+            var read = source.ReadAtLeast(header, header.Length, false);
+
+            if (!ComicImageReader.HasImageSignature(header.AsSpan(0, read)))
+            {
+                throw new InvalidDataException($"'{name}' is not an image");
+            }
+
+            var memory = new MemoryStream((int)Math.Max(declaredBytes, read));
+            memory.Write(header, 0, read);
+
+            return Copy(source, memory, maxBytes, name);
+        }
+
+        private static MemoryStream Copy(Stream source, MemoryStream memory, long maxBytes, string name)
+        {
             var buffer = new byte[81920];
-            long total = 0;
+            var total = memory.Length;
             int read;
 
             while ((read = source.Read(buffer, 0, buffer.Length)) > 0)

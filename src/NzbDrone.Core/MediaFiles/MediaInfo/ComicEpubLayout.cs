@@ -132,13 +132,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             var header = new byte[12];
             var read = stream.ReadAtLeast(header, header.Length, false);
 
-            return read >= 4 &&
-                   ((header[0] == 0xFF && header[1] == 0xD8) ||
-                    (header[0] == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G') ||
-                    (header[0] == 'G' && header[1] == 'I' && header[2] == 'F') ||
-                    (header[0] == 'B' && header[1] == 'M') ||
-                    (read >= 12 && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F' && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P') ||
-                    (read >= 12 && header[4] == 'f' && header[5] == 't' && header[6] == 'y' && header[7] == 'p'));
+            return ComicImageReader.HasImageSignature(header.AsSpan(0, read));
         }
 
         public static List<EpubLocalByteContentFileRef> GetImageOnlyPages(IReadOnlyList<EpubLocalByteContentFileRef> images, List<EpubLocalTextContentFileRef> readingOrder, IEnumerable<EpubLocalTextContentFileRef> styles)

@@ -14,7 +14,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ArchivePackExtractorFixture : CoreTest<ArchivePackExtractor>
+    public partial class ArchivePackExtractorFixture : CoreTest<ArchivePackExtractor>
     {
         private string _downloads;
         private string _temp;
@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(s => s.GetAvailableSpace(It.IsAny<string>())).Returns((long?)null);
             disk.Setup(s => s.FileExists(It.IsAny<string>())).Returns<string>(File.Exists);
             disk.Setup(s => s.EnsureFolder(It.IsAny<string>())).Callback<string>(p => Directory.CreateDirectory(p));
+            disk.Setup(s => s.GetFileSize(It.IsAny<string>())).Returns<string>(p => new FileInfo(p).Length);
         }
 
         private string DownloadPath(string name) => Path.Combine(_downloads, name);

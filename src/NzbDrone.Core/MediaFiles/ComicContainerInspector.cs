@@ -9,6 +9,8 @@ namespace NzbDrone.Core.MediaFiles
 {
     public static class ComicContainerInspector
     {
+        private const int HeaderBytes = 16 * 1024;
+
         private static readonly IContentInspector Inspector = new ContentInspectorBuilder
         {
             Definitions = EbookDefinitions.All()
@@ -70,7 +72,15 @@ namespace NzbDrone.Core.MediaFiles
 
         public static string GetMimeType(string path)
         {
-            return Inspector.Inspect(path).ByMimeType().FirstOrDefault()?.MimeType;
+            var header = new byte[HeaderBytes];
+            int read;
+
+            using (var stream = File.OpenRead(path))
+            {
+                read = stream.ReadAtLeast(header, header.Length, false);
+            }
+
+            return Inspector.Inspect(header.AsSpan(0, read).ToArray()).ByMimeType().FirstOrDefault()?.MimeType;
         }
 
         public static bool IsArchive(string path)

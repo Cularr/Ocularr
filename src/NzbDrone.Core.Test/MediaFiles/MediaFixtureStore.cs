@@ -67,22 +67,23 @@ namespace NzbDrone.Core.Test.MediaFiles
             try
             {
                 using var stream = await download();
-                using var archive = ArchiveFactory.Open(stream);
+                using var archive = ArchiveFactory.OpenArchive(stream);
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
                 if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
                 {
                     using var reader = archive.ExtractAllEntries();
-                    while (await reader.MoveToNextEntryAsync())
+
+                    while (reader.MoveToNextEntry())
                     {
-                        await Extract(staging, files, seen, reader.Entry, async token => await reader.OpenEntryStreamAsync(token));
+                        await Extract(staging, files, seen, reader.Entry, _ => Task.FromResult<Stream>(reader.OpenEntryStream()));
                     }
                 }
                 else
                 {
                     foreach (var entry in archive.Entries)
                     {
-                        await Extract(staging, files, seen, entry, token => entry.OpenEntryStreamAsync(token));
+                        await Extract(staging, files, seen, entry, token => entry.OpenEntryStreamAsync(token).AsTask());
                     }
                 }
 

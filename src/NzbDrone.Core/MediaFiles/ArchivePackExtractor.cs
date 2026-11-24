@@ -8,6 +8,7 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using SharpCompress.Archives;
 using SharpCompress.Common;
 
@@ -36,6 +37,7 @@ namespace NzbDrone.Core.MediaFiles
         public long MaxTotalBytes { get; set; } = 50L * 1024 * 1024 * 1024;
         public int MaxEntries { get; set; } = 10_000;
         public long MinFreeSpaceBytes { get; set; } = 100L * 1024 * 1024;
+        public long MaxExpansion { get; set; } = 10;
     }
 
     public class ArchivePackExtractor : IArchivePackExtractor
@@ -46,12 +48,14 @@ namespace NzbDrone.Core.MediaFiles
 
         private readonly IDiskProvider _diskProvider;
         private readonly IAppFolderInfo _appFolderInfo;
+        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public ArchivePackExtractor(IDiskProvider diskProvider, IAppFolderInfo appFolderInfo, Logger logger)
+        public ArchivePackExtractor(IDiskProvider diskProvider, IAppFolderInfo appFolderInfo, IConfigService configService, Logger logger)
         {
             _diskProvider = diskProvider;
             _appFolderInfo = appFolderInfo;
+            _configService = configService;
             _logger = logger;
         }
 
@@ -66,7 +70,7 @@ namespace NzbDrone.Core.MediaFiles
                     return false;
                 }
 
-                using var archive = ArchiveFactory.Open(path);
+                using var archive = ArchiveFactory.OpenArchive(path);
                 var entries = 0;
                 var pages = 0;
                 var media = 0;
@@ -196,10 +200,12 @@ namespace NzbDrone.Core.MediaFiles
         private void ExtractEntries(string path, ArchivePackExtraction extraction)
         {
             var freeSpace = _diskProvider.GetAvailableSpace(extraction.StagingFolder);
+            var reserve = Math.Max(Limits.MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting * 1024L * 1024L);
+            var maxBytes = Math.Min(Limits.MaxTotalBytes, _diskProvider.GetFileSize(path) * Limits.MaxExpansion);
             var state = new ExtractionState
             {
                 Root = Path.GetFullPath(extraction.StagingFolder) + Path.DirectorySeparatorChar,
-                MaxBytes = freeSpace.HasValue ? Math.Min(Limits.MaxTotalBytes, freeSpace.Value - Limits.MinFreeSpaceBytes) : Limits.MaxTotalBytes
+                MaxBytes = freeSpace.HasValue ? Math.Min(maxBytes, freeSpace.Value - reserve) : maxBytes
             };
 
             if (state.MaxBytes <= 0)
@@ -207,23 +213,11 @@ namespace NzbDrone.Core.MediaFiles
                 throw new InvalidDataException("Not enough free space to unpack archive");
             }
 
-            using var archive = ArchiveFactory.Open(path);
+            using var archive = ArchiveFactory.OpenArchive(path);
 
-            if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
+            foreach (var (entry, open) in ArchiveLimits.InOrder(archive))
             {
-                using var reader = archive.ExtractAllEntries();
-
-                while (reader.MoveToNextEntry())
-                {
-                    ExtractEntry(path, reader.Entry, reader.OpenEntryStream, extraction, state);
-                }
-            }
-            else
-            {
-                foreach (var entry in archive.Entries)
-                {
-                    ExtractEntry(path, entry, entry.OpenEntryStream, extraction, state);
-                }
+                ExtractEntry(path, entry, open, extraction, state);
             }
 
             if (extraction.Files.Count == 0)

@@ -16,6 +16,7 @@ namespace NzbDrone.Core.MediaFiles
     internal static class ComicImageReader
     {
         public const long MaxImageBytes = 150 * 1024 * 1024;
+        public const long MaxSampleBytes = 64 * 1024 * 1024;
         public const long MaxImagePixels = 100_000_000;
 
         private const int ThumbnailWidth = 256;
@@ -35,6 +36,19 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return null;
             }
+        }
+
+        public static bool HasImageSignature(ReadOnlySpan<byte> header)
+        {
+            return header.Length >= 4 &&
+                   ((header[0] == 0xFF && header[1] == 0xD8) ||
+                    (header[0] == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G') ||
+                    (header[0] == 'G' && header[1] == 'I' && header[2] == 'F') ||
+                    (header[0] == 'B' && header[1] == 'M') ||
+                    (header[0] == 'I' && header[1] == 'I' && header[2] == 42 && header[3] == 0) ||
+                    (header[0] == 'M' && header[1] == 'M' && header[2] == 0 && header[3] == 42) ||
+                    (header.Length >= 12 && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F' && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P') ||
+                    (header.Length >= 12 && header[4] == 'f' && header[5] == 't' && header[6] == 'y' && header[7] == 'p'));
         }
 
         public static ComicPageSampleModel Read(Stream source, long maxBytes = MaxImageBytes)
@@ -67,7 +81,7 @@ namespace NzbDrone.Core.MediaFiles
             }
             catch (UnknownImageFormatException)
             {
-                var bytes = buffer.ToArray();
+                var bytes = buffer.TryGetBuffer(out var segment) && segment.Offset == 0 && segment.Count == segment.Array.Length ? segment.Array : buffer.ToArray();
                 var (loaded, format) = NetVips.Image.FindLoadBuffer(bytes) switch
                 {
                     "VipsForeignLoadHeifBuffer" => (NetVips.Image.HeifloadBuffer(bytes, n: 1), "AVIF"),
