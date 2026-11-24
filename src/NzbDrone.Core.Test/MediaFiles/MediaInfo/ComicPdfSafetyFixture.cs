@@ -9,7 +9,7 @@ using UglyToad.PdfPig;
 namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
 {
     [TestFixture]
-    public class ComicPdfLayoutFixture
+    public class ComicPdfSafetyFixture
     {
         private static byte[] BuildPdf(string content, params string[] forms)
         {
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
         private static bool IsSafe(byte[] pdf)
         {
             using var document = PdfDocument.Open(pdf);
-            return ComicPdfLayout.IsDocumentSafe(document);
+            return new ComicPdfSafety(new ComicPdfStreamDecoder(), new ComicPdfTokenizer()).IsDocumentSafe(document);
         }
 
         [Test]

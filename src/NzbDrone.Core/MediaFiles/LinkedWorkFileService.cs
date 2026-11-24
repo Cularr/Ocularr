@@ -114,8 +114,8 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
 
-            var partial = ComicArchiveService.GetPartialPath(newPath);
-            var backup = newPath == oldPath && _diskProvider.FileExists(oldPath) ? ComicArchiveService.GetPartialPath(oldPath) : null;
+            var partial = ComicArchiveEntries.GetPartialPath(newPath);
+            var backup = newPath == oldPath && _diskProvider.FileExists(oldPath) ? ComicArchiveEntries.GetPartialPath(oldPath) : null;
             var backedUp = false;
 
             try

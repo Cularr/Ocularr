@@ -19,13 +19,15 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicInfoReaders();
+
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(ArchivePath)).Returns(true);
 
             Mocker.GetMock<IComicArchiveService>()
                 .Setup(s => s.GetImageEntries(ArchivePath))
                 .Returns(new List<string> { "001.jpg", "002.jpg", "003.jpg" });
 
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Fresh" } });
 

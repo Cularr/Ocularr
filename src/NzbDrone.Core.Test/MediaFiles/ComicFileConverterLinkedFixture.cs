@@ -10,7 +10,6 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.MediaFiles.MediaInfo;
-using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -51,7 +50,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(d => d.GetFileSize(It.IsAny<string>())).Returns((string p) => new FileInfo(p).Length);
             disk.Setup(d => d.GetParentFolder(It.IsAny<string>())).Returns((string p) => Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(p)));
 
-            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(new ComicInfoXmlParser(TestLogger), new CoMetXmlParser(TestLogger), new ComicInfoXmlWriter(), new MetronInfoXmlParser(TestLogger), new MetronInfoXmlWriter(), disk.Object, Mocker.GetMock<IMediaFileAttributeService>().Object, TestLogger));
+            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(TestLogger));
+            GivenCbzPageWriter();
 
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(_series);
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(2)).Returns(_magazine);

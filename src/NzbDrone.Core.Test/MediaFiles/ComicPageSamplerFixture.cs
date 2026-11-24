@@ -16,6 +16,12 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class ComicPageSamplerFixture : CoreTest<ComicFileInfoReader>
     {
+        [SetUp]
+        public void GivenReaders()
+        {
+            GivenComicInfoReaders();
+        }
+
         private const string ArchivePath = "/media/manga/volume.cbz";
 
         [TestCase(3, 0, 2)]
@@ -91,7 +97,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var requested = new List<string>();
 
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(ArchivePath)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetadata(ArchivePath)).Returns(new ComicMetadata());
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(ArchivePath)).Returns(new ComicMetadata());
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(ArchivePath)).Returns(entries);
             Mocker.GetMock<IComicArchiveService>()
                 .Setup(s => s.ReadEntries(ArchivePath, It.IsAny<IReadOnlyCollection<string>>()))

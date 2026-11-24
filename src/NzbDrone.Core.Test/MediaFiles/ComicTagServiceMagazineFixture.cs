@@ -30,6 +30,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicTagServices();
+
             _story = new Series { Id = 17, Title = "ONE PIECE", SeriesType = SeriesType.Manga, Genres = new List<string> { "Adventure" }, Overview = "Pirates" };
             _magazine = new Series { Id = 16, Title = "Weekly Shōnen Jump", SeriesType = SeriesType.Magazine, Genres = new List<string> { "Anthology" }, Overview = "Magazine" };
             _chapter = new Work { Id = 810, Number = 810 };
@@ -160,14 +162,15 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
             Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
+            GivenComicTagServices();
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.MetronInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(path)).Returns(true);
+            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
 
             Subject.WriteTags(file, false);
 
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveWriter>()
                   .Verify(v => v.WriteMetadata(path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.Reprints.Single().Value == "Weekly Shōnen Jump")), Times.Once());
         }
 
@@ -183,7 +186,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(path)).Returns(true);
+            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
 
             Subject.WriteTags(file, false);
 
@@ -206,8 +209,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
+            Mocker.GetMock<IComicArchiveWriter>()
                   .Setup(s => s.WriteMetadata(path, It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()))
                   .Callback(() => calls.Add("write"));
             Mocker.GetMock<ILinkedWorkFileService>()
@@ -236,7 +239,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(path)).Returns(true);
+            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(path)).Returns(true);
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(16)).Returns(_magazine);
             Mocker.GetMock<ILinkedWorkFileService>().Setup(s => s.FindCopies(file)).Returns(new List<WorkFile> { copy });
             Mocker.GetMock<ILinkedWorkFileService>().Setup(s => s.Relink(file, path, copy, null)).Returns(true);

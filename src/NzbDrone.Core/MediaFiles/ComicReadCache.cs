@@ -82,9 +82,9 @@ namespace NzbDrone.Core.MediaFiles
             return value;
         }
 
-        public static ComicMetadata ExtractMetadata(this IComicReadCache cache, IComicArchiveService archiveService, string path)
+        public static ComicMetadata ExtractMetadata(this IComicReadCache cache, IComicArchiveMetadataReader metadataReader, string path)
         {
-            return cache.GetOrRead(path, "metadata", () => archiveService.ExtractMetadata(path));
+            return cache.GetOrRead(path, "metadata", () => metadataReader.ExtractMetadata(path));
         }
 
         public static List<string> GetImageEntries(this IComicReadCache cache, IComicArchiveService archiveService, string path)

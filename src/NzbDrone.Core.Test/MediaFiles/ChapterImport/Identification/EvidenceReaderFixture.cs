@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
                   .Setup(d => d.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                   .Setup(s => s.ExtractMetadata(It.IsAny<string>()))
                   .Returns(new ComicMetadata());
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
 
             if (metadata != null)
             {
-                Mocker.GetMock<IComicArchiveService>()
+                Mocker.GetMock<IComicArchiveMetadataReader>()
                       .Setup(s => s.ExtractMetadata(path))
                       .Returns(metadata);
             }

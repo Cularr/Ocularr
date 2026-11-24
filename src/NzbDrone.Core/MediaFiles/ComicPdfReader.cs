@@ -37,13 +37,17 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IComicReadCache _comicReadCache;
         private readonly IPdfMetadataReader _pdfMetadataReader;
+        private readonly IComicPdfSafety _comicPdfSafety;
+        private readonly IComicPdfPageSampler _comicPdfPageSampler;
         private readonly Logger _logger;
 
-        public ComicPdfReader(IDiskProvider diskProvider, IComicReadCache comicReadCache, IPdfMetadataReader pdfMetadataReader, Logger logger)
+        public ComicPdfReader(IDiskProvider diskProvider, IComicReadCache comicReadCache, IPdfMetadataReader pdfMetadataReader, IComicPdfSafety comicPdfSafety, IComicPdfPageSampler comicPdfPageSampler, Logger logger)
         {
             _diskProvider = diskProvider;
             _comicReadCache = comicReadCache;
             _pdfMetadataReader = pdfMetadataReader;
+            _comicPdfSafety = comicPdfSafety;
+            _comicPdfPageSampler = comicPdfPageSampler;
             _logger = logger;
         }
 
@@ -163,7 +167,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 pdf.Document = PdfDocument.Open(pdf.Stream);
-                pdf.Safe = pdf.Document.NumberOfPages <= ArchiveLimits.MaxEntries && ComicPdfLayout.IsDocumentSafe(pdf.Document);
+                pdf.Safe = pdf.Document.NumberOfPages <= ArchiveLimits.MaxEntries && _comicPdfSafety.IsDocumentSafe(pdf.Document);
 
                 return pdf;
             }
@@ -216,7 +220,7 @@ namespace NzbDrone.Core.MediaFiles
             var samples = ComicPageSampler.Collect("PDF", document.NumberOfPages, idx =>
             {
                 var page = document.GetPage(idx + 1);
-                var sample = ComicPdfLayout.SamplePage(page, out var isVector);
+                var sample = _comicPdfPageSampler.SamplePage(page, out var isVector);
 
                 if (isVector)
                 {

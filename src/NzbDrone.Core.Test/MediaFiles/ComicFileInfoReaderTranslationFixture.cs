@@ -17,6 +17,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicInfoReaders();
+
             Mocker.GetMock<IDiskProvider>()
                 .Setup(d => d.FileExists(ArchivePath))
                 .Returns(true);
@@ -37,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase(null, TranslationType.Unknown)]
         public void should_read_translation_type_from_scan_information(string scanInformation, TranslationType expected)
         {
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
 
@@ -59,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("[Fan_TL_c2c]", QualitySource.Unknown)]
         public void should_not_take_written_markers_as_scan_source(string scanInformation, QualitySource expected)
         {
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
 
@@ -69,7 +71,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_translation_type_from_metron_info_notes()
         {
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { MetronInfo = new MetronInfoModel { Notes = "(MTL)" } });
 
@@ -79,7 +81,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_translation_type_from_comic_info_when_metron_info_exists()
         {
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata
                 {
@@ -101,7 +103,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FolderExists(folder)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFiles(folder, true)).Returns([]);
 
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(folder))
                 .Returns(new ComicMetadata
                 {

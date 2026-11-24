@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var path = Path.Combine(TempFolder, "chapter.pdf");
             File.WriteAllBytes(path, TestBooks.Pdf("/Title (Saga)", null));
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
+            GivenCbzPageWriter();
 
             Subject.ConvertToCbz(path);
 

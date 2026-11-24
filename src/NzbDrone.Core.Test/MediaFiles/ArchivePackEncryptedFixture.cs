@@ -5,7 +5,8 @@ using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
-    public partial class ArchivePackExtractorFixture
+    [TestFixture]
+    public class ArchivePackEncryptedFixture : ArchivePackExtractorTestBase
     {
         [Test]
         public void should_flag_password_protected_pack()

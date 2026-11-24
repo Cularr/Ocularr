@@ -5,11 +5,13 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Cloud;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Http.Dispatchers;
 using NzbDrone.Common.Http.Proxy;
 using NzbDrone.Common.TPL;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Http;
@@ -17,6 +19,8 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
+using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Security;
@@ -59,10 +63,38 @@ namespace NzbDrone.Core.Test.Framework
                   .Returns(grabbed ? new List<WorkHistory> { new WorkHistory { EventType = WorkHistoryEventType.Grabbed } } : new List<WorkHistory>());
         }
 
+        protected void GivenPdfLayout()
+        {
+            var decoder = new ComicPdfStreamDecoder();
+            var inspector = new ComicPdfImageInspector(decoder);
+
+            Mocker.SetConstant<IComicPdfSafety>(new ComicPdfSafety(decoder, new ComicPdfTokenizer()));
+            Mocker.SetConstant<IComicPdfPageSampler>(new ComicPdfPageSampler(new ComicPdfColor(inspector)));
+            Mocker.SetConstant<IComicPdfPageImages>(new ComicPdfPageImages(inspector));
+        }
+
+        protected void GivenCbzPageWriter()
+        {
+            Mocker.SetConstant<IComicCbzPageWriter>(new ComicCbzPageWriter(Mocker.Resolve<IComicArchiveService>(), Mocker.Resolve<IComicInfoXmlWriter>(), Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IComicPdfReader>(), Mocker.Resolve<IComicPdfPageImages>(), TestLogger));
+        }
+
         protected void GivenPdfReader()
         {
+            GivenPdfLayout();
             Mocker.SetConstant<IPdfMetadataReader>(Mocker.Resolve<PdfMetadataReader>());
             Mocker.SetConstant<IComicPdfReader>(Mocker.Resolve<ComicPdfReader>());
+        }
+
+        protected void GivenComicInfoReaders()
+        {
+            Mocker.SetConstant<IComicTagReader>(new ComicTagReader());
+            Mocker.SetConstant<IComicEbookInfoReader>(new ComicEbookInfoReader(Mocker.Resolve<IDiskProvider>(), TestLogger));
+        }
+
+        protected void GivenComicTagServices()
+        {
+            Mocker.SetConstant<IComicTagBuilder>(new ComicTagBuilder(Mocker.Resolve<ISeriesService>(), Mocker.Resolve<ISeriesRepository>(), Mocker.Resolve<IWorkService>(), TestLogger));
+            Mocker.SetConstant<IComicTagMerger>(new ComicTagMerger(Mocker.Resolve<IMetronInfoMapper>(), Mocker.Resolve<IMetronInfoXmlWriter>(), TestLogger));
         }
 
         protected void GivenOwnFileCoverage()

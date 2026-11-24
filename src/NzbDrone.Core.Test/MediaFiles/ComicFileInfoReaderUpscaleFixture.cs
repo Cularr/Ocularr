@@ -16,12 +16,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicInfoReaders();
+
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(ArchivePath)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FolderExists(ArchivePath)).Returns(false);
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FolderExists(FolderPath)).Returns(true);
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(ArchivePath)).Returns([]);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetadata(ArchivePath)).Returns(new ComicMetadata());
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetadata(FolderPath)).Returns(new ComicMetadata());
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(ArchivePath)).Returns(new ComicMetadata());
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(FolderPath)).Returns(new ComicMetadata());
         }
 
         [TestCase("Upscaled", true)]
@@ -29,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("300dpi scan", false)]
         public void should_read_upscale_from_scan_information(string scanInformation, bool expected)
         {
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
 
@@ -39,7 +41,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_upscale_from_metron_info_notes()
         {
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata { MetronInfo = new MetronInfoModel { Notes = "Upscaled" } });
 
