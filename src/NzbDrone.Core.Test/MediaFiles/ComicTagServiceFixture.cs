@@ -7,9 +7,12 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Extras.Metadata;
+using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
+using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
@@ -23,9 +26,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Works.Value[0].Kind = WorkKind.Chapter;
             GivenEditionWorks(SeriesStatusType.Ongoing, new Work { Id = 1, Kind = WorkKind.Chapter });
-            GivenWritableFile(WriteComicTagsFormat.ComicInfo, null);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null);
 
-            var existing = Build(_file);
+            var existing = BuildComicInfo(_file);
             existing.Count = 12;
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
 
@@ -39,9 +42,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Works.Value[0].Kind = WorkKind.Chapter;
             GivenEditionWorks(SeriesStatusType.Completed);
-            GivenWritableFile(WriteComicTagsFormat.ComicInfo, null);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null);
 
-            var existing = Build(_file);
+            var existing = BuildComicInfo(_file);
             existing.Count = 12;
             existing.Title = "Old title";
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
@@ -55,10 +58,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase(true, false)]
         public void should_keep_unknown_elements_unless_scrubbing(bool scrub, bool kept)
         {
-            GivenWritableFile(WriteComicTagsFormat.ComicInfo, null);
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.ScrubComicTags).Returns(scrub);
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null);
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, scrub);
 
-            var existing = Build(_file);
+            var existing = BuildComicInfo(_file);
             existing.Title = "Old title";
             existing.OtherElements = new List<XElement> { new XElement("MetronId", "12345") };
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
@@ -71,7 +74,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_missing_metron_info_when_comic_info_is_current()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
 
             Subject.WriteTags(_file, false);
 
@@ -81,7 +84,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_rewrite_stale_metron_info_when_comic_info_is_current()
         {
-            GivenWritableFile(WriteComicTagsFormat.MetronInfo, new MetronInfoModel { Number = "2" });
+            GivenWritableFile(ComicTagTestFormat.MetronInfo, new MetronInfoModel { Number = "2" });
 
             Subject.WriteTags(_file, false);
 
@@ -91,7 +94,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_write_when_both_formats_are_current()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "1" });
+            GivenWritableFile(ComicTagTestFormat.Both, new MetronInfoModel { Number = "1" });
 
             Subject.WriteTags(_file, false);
 
@@ -99,17 +102,76 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_not_write_when_comic_tags_is_disabled_even_when_forced()
+        {
+            GivenWritableFile(ComicTagTestFormat.Both, null);
+            GivenComicTags(null);
+
+            Subject.WriteTags(_file, false, force: true).Should().Be(ComicTagWriteResult.Skipped);
+
+            Mocker.GetMock<IComicArchiveWriter>().Verify(s => s.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_metron_info_data_when_adding_comic_info()
+        {
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, new MetronInfoModel { Number = "1", Characters = new List<MetronInfoResource> { new() { Value = "Guts" } } });
+            Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
+            GivenComicTagServices();
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns((ComicInfoModel)null);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveWriter>().Verify(s => s.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Characters == "Guts"), null), Times.Once());
+        }
+
+        [Test]
+        public void should_write_tag_changed_by_other_consumer()
+        {
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, null);
+
+            var consumer = new Mock<IMetadata>();
+            consumer.SetupGet(c => c.Definition).Returns(new MetadataDefinition { Id = 2, Enable = true });
+            consumer.Setup(c => c.ChapterTags(It.IsAny<Series>(), _file, It.IsAny<ComicTag>()))
+                    .Returns<Series, WorkFile, ComicTag>((_, _, tag) =>
+                    {
+                        tag.Notes = "From plugin";
+                        return tag;
+                    });
+
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo, others: consumer.Object);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveWriter>().Verify(s => s.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Notes == "From plugin"), null), Times.Once());
+        }
+
+        [Test]
+        public void should_add_missing_comic_info_when_metron_info_is_current()
+        {
+            var metronInfo = new MetronInfoModel { Number = "1" };
+
+            GivenWritableFile(ComicTagTestFormat.Both, metronInfo);
+            Mocker.GetMock<IMetronInfoMapper>().Setup(s => s.ConvertToComicInfo(metronInfo)).Returns(BuildComicInfo(_file));
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns((ComicInfoModel)null);
+
+            Subject.WriteTags(_file, false);
+
+            Mocker.GetMock<IComicArchiveWriter>().Verify(s => s.WriteMetadata(_file.Path, It.IsNotNull<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Once());
+        }
+
+        [Test]
         public void should_report_written_unchanged_and_skipped_tags()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
 
             Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Written);
 
-            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "1" });
+            GivenWritableFile(ComicTagTestFormat.Both, new MetronInfoModel { Number = "1" });
 
             Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Unchanged);
 
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.No);
+            GivenComicTags(null);
 
             Subject.WriteTags(_file, false).Should().Be(ComicTagWriteResult.Skipped);
         }
@@ -117,7 +179,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_report_failed_tag_write()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
             Mocker.GetMock<IComicArchiveWriter>()
                   .Setup(s => s.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()))
                   .Throws(new IOException("Disk full"));
@@ -130,7 +192,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_report_failed_when_archive_cannot_be_inspected()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
             Mocker.GetMock<IComicArchiveWriter>()
                   .Setup(s => s.CanWrite(_file.Path))
                   .Throws(new UnauthorizedAccessException("Access denied"));
@@ -159,7 +221,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_resolve_path_from_series_when_retagging_stored_file()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
             var path = _file.Path;
             _file.Path = null;
             _file.Series.Value.Path = Path.GetDirectoryName(path);
@@ -173,7 +235,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_tags_to_library_file_after_import_move()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
             var libraryPath = _file.Path;
             _file.Path = @"C:\downloads\complete\Test Manga v01\Test Manga v01.cbz".AsOsAgnostic();
             _file.Series.Value.Path = Path.GetDirectoryName(libraryPath);
@@ -199,7 +261,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_clear_stale_number_when_retagging_volume_file()
         {
             _file.Works = new List<Work> { new Work { Kind = WorkKind.Volume, Number = 6 } };
-            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "6" });
+            GivenWritableFile(ComicTagTestFormat.Both, new MetronInfoModel { Number = "6" });
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(new ComicInfoModel { Number = "6" });
             Mocker.GetMock<IMetronInfoMapper>()
                   .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
@@ -221,7 +283,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 CommunityRating = new MetronInfoCommunityRating { AverageRating = 4.5m, RatingCount = 1250 }
             };
 
-            GivenWritableFile(WriteComicTagsFormat.MetronInfo, existing);
+            GivenWritableFile(ComicTagTestFormat.MetronInfo, existing);
             Mocker.GetMock<IMetronInfoMapper>()
                   .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
                   .Returns(() => new MetronInfoModel { Number = "1", CommunityRating = new MetronInfoCommunityRating { AverageRating = 4.5m } });
@@ -233,7 +295,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenRealMetronInfoMapper(MetronInfoModel existingMetronInfo)
         {
-            GivenWritableFile(WriteComicTagsFormat.MetronInfo, existingMetronInfo);
+            GivenWritableFile(ComicTagTestFormat.MetronInfo, existingMetronInfo);
             Mocker.GetMock<IMetronInfoMapper>()
                   .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
                   .Returns<ComicInfoModel, Series>((c, s) => new MetronInfoMapper().ConvertFromComicInfo(c, s));
@@ -272,7 +334,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_refresh_media_info_after_writing_tags()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.EnableMediaInfo).Returns(true);
             Mocker.GetMock<IComicFileInfoReader>().Setup(s => s.RefreshComicInfo(_file.Path, It.IsAny<ComicMediaInfoModel>())).Returns(new ComicMediaInfoModel { Title = "Written" });
 
@@ -284,7 +346,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_refresh_media_info_from_library_path_while_importing()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
             var libraryPath = _file.Path;
             _file.Series.Value.Path = Path.GetDirectoryName(libraryPath);
             _file.RelativePath = Path.GetFileName(libraryPath);
@@ -299,7 +361,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_refresh_media_info_when_disabled()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, null);
+            GivenWritableFile(ComicTagTestFormat.Both, null);
 
             Subject.WriteTags(_file, false);
 
@@ -309,7 +371,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_refresh_media_info_when_tags_are_current()
         {
-            GivenWritableFile(WriteComicTagsFormat.Both, new MetronInfoModel { Number = "1" });
+            GivenWritableFile(ComicTagTestFormat.Both, new MetronInfoModel { Number = "1" });
             Mocker.GetMock<IConfigService>().SetupGet(s => s.EnableMediaInfo).Returns(true);
 
             Subject.WriteTags(_file, false);

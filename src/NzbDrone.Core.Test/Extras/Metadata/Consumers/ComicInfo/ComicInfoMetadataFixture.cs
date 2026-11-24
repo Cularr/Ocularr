@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -8,6 +9,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Metadata;
 using NzbDrone.Core.Extras.Metadata.Consumers.ComicInfo;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -35,12 +37,19 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
             };
 
             Mocker.SetConstant<IComicInfoXmlWriter>(new ComicInfoXmlWriter());
+            Mocker.SetConstant<IComicTagMapper>(new ComicTagMapper(new MetronInfoMapper()));
 
             Subject.Definition = new MetadataDefinition { Settings = new ComicInfoMetadataSettings() };
 
-            Mocker.GetMock<IComicTagService>()
-                  .Setup(s => s.GetChapterMetadata(_workFile))
-                  .Returns(new ComicInfoModel { Series = "BERSERK", Number = "1", Volume = 1 });
+            var tagSeries = new ComicTagSeries(_series, _series, new List<string>());
+
+            Mocker.GetMock<IComicTagBuilder>()
+                  .Setup(s => s.GetTagSeries(_workFile))
+                  .Returns(tagSeries);
+
+            Mocker.GetMock<IComicTagBuilder>()
+                  .Setup(s => s.BuildTag(_workFile, tagSeries))
+                  .Returns(new ComicTag { Series = "BERSERK", Number = "1", Volume = 1 });
         }
 
         [Test]
@@ -71,7 +80,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
 
             Subject.ChapterMetadata(_series, _workFile).Should().BeNull();
 
-            Mocker.GetMock<IComicTagService>().Verify(s => s.GetChapterMetadata(It.IsAny<WorkFile>()), Times.Never());
+            Mocker.GetMock<IComicTagBuilder>().Verify(s => s.BuildTag(It.IsAny<WorkFile>(), It.IsAny<ComicTagSeries>()), Times.Never());
         }
 
         [Test]
@@ -85,9 +94,9 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
         [Test]
         public void should_not_write_without_metadata()
         {
-            Mocker.GetMock<IComicTagService>()
-                  .Setup(s => s.GetChapterMetadata(_workFile))
-                  .Returns((ComicInfoModel)null);
+            Mocker.GetMock<IComicTagBuilder>()
+                  .Setup(s => s.GetTagSeries(_workFile))
+                  .Returns((ComicTagSeries)null);
 
             Subject.ChapterMetadata(_series, _workFile).Should().BeNull();
         }

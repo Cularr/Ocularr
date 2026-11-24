@@ -11,27 +11,29 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IComicTagMerger
     {
-        ComicInfoModel MergeComicInfo(ComicInfoModel existing, ComicInfoModel server, bool seriesEnded);
-        void ApplyMarkers(ComicInfoModel targetTags, ComicMarkers markers, string seriesTranslator, ComicInfoModel existing, MetronInfoModel existingMetronInfo);
-        MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, ComicTagSeries tagSeries, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force);
+        ComicTag MergeTag(ComicTag existing, ComicTag server, bool seriesEnded);
+        void ApplyMarkers(ComicTag targetTags, ComicMarkers markers, string seriesTranslator, ComicTag existing, MetronInfoModel existingMetronInfo);
+        MetronInfoModel BuildChangedMetronInfo(string path, ComicTag targetTag, ComicTagSeries tagSeries, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force);
     }
 
     public class ComicTagMerger : IComicTagMerger
     {
+        private readonly IComicTagMapper _comicTagMapper;
         private readonly IMetronInfoMapper _metronInfoMapper;
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
         private readonly Logger _logger;
 
-        public ComicTagMerger(IMetronInfoMapper metronInfoMapper, IMetronInfoXmlWriter metronInfoXmlWriter, Logger logger)
+        public ComicTagMerger(IComicTagMapper comicTagMapper, IMetronInfoMapper metronInfoMapper, IMetronInfoXmlWriter metronInfoXmlWriter, Logger logger)
         {
+            _comicTagMapper = comicTagMapper;
             _metronInfoMapper = metronInfoMapper;
             _metronInfoXmlWriter = metronInfoXmlWriter;
             _logger = logger;
         }
 
-        public ComicInfoModel MergeComicInfo(ComicInfoModel existing, ComicInfoModel server, bool seriesEnded)
+        public ComicTag MergeTag(ComicTag existing, ComicTag server, bool seriesEnded)
         {
-            return new ComicInfoModel
+            return new ComicTag
             {
                 Series = Merge(existing.Series, server.Series),
                 Number = server.Number,
@@ -52,7 +54,6 @@ namespace NzbDrone.Core.MediaFiles
                 Publisher = Merge(existing.Publisher, server.Publisher),
                 Genre = Merge(existing.Genre, server.Genre),
                 PageCount = server.PageCount > 0 ? server.PageCount : existing.PageCount,
-                Pages = server.Pages ?? existing.Pages,
                 LanguageISO = Merge(existing.LanguageISO, server.LanguageISO),
                 Format = Merge(existing.Format, server.Format),
                 BlackAndWhite = Merge(existing.BlackAndWhite, server.BlackAndWhite),
@@ -62,7 +63,7 @@ namespace NzbDrone.Core.MediaFiles
                 StoryArc = Merge(existing.StoryArc, server.StoryArc),
                 StoryArcNumber = server.StoryArcNumber ?? existing.StoryArcNumber,
                 GTIN = Merge(existing.GTIN, server.GTIN),
-                Web = Merge(existing.Web, server.Web),
+                Links = server.Links?.Count > 0 ? server.Links : existing.Links,
                 Notes = Merge(existing.Notes, server.Notes),
                 Characters = Merge(existing.Characters, server.Characters),
                 Teams = Merge(existing.Teams, server.Teams),
@@ -77,8 +78,7 @@ namespace NzbDrone.Core.MediaFiles
                 Tags = Merge(existing.Tags, server.Tags),
                 MainCharacterOrTeam = Merge(existing.MainCharacterOrTeam, server.MainCharacterOrTeam),
                 CommunityRating = server.CommunityRating ?? existing.CommunityRating,
-                Review = Merge(existing.Review, server.Review),
-                OtherElements = existing.OtherElements
+                Review = Merge(existing.Review, server.Review)
             };
         }
 
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public void ApplyMarkers(ComicInfoModel targetTags, ComicMarkers markers, string seriesTranslator, ComicInfoModel existing, MetronInfoModel existingMetronInfo)
+        public void ApplyMarkers(ComicTag targetTags, ComicMarkers markers, string seriesTranslator, ComicTag existing, MetronInfoModel existingMetronInfo)
         {
             if (markers.TranslationType == TranslationType.Unknown)
             {
@@ -201,12 +201,12 @@ namespace NzbDrone.Core.MediaFiles
             targetTags.Translator = fileTranslator.IsNotNullOrWhiteSpace() ? fileTranslator : markers.AddTranslator(null) ?? seriesTranslator;
         }
 
-        public MetronInfoModel BuildChangedMetronInfo(string path, ComicInfoModel targetComicInfo, ComicTagSeries tagSeries, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force)
+        public MetronInfoModel BuildChangedMetronInfo(string path, ComicTag targetTag, ComicTagSeries tagSeries, ComicMarkers markers, bool scrub, MetronInfoModel existingMetronInfo, bool force)
         {
             try
             {
                 var existingXml = existingMetronInfo == null ? null : _metronInfoXmlWriter.Write(existingMetronInfo);
-                var target = _metronInfoMapper.ConvertFromComicInfo(targetComicInfo, tagSeries.Series);
+                var target = _metronInfoMapper.ConvertFromComicInfo(_comicTagMapper.ToComicInfo(targetTag, null, ComicTagMapper.SpaceSeparator), tagSeries.Series);
 
                 if (target != null && !scrub && existingMetronInfo != null)
                 {

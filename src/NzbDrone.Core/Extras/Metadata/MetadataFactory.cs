@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
+using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.ThingiProvider;
 
@@ -26,7 +27,7 @@ namespace NzbDrone.Core.Extras.Metadata
         {
             var definitions = new List<MetadataDefinition>();
 
-            foreach (var provider in _providers)
+            foreach (var provider in _providers.OrderBy(p => p is not ComicTagsMetadata))
             {
                 definitions.Add(new MetadataDefinition
                 {

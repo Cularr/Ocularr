@@ -45,6 +45,11 @@ namespace NzbDrone.Core.Extras.Metadata
         public abstract List<ImageFileResult> VolumeImages(Series series, Work volume);
         public abstract List<ImageFileResult> ChapterImages(Series series, WorkFile workFile);
 
+        public virtual ComicTag ChapterTags(Series series, WorkFile workFile, ComicTag tag)
+        {
+            return tag;
+        }
+
         public virtual object RequestAction(string action, IDictionary<string, string> query)
         {
             return null;

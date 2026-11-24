@@ -5,10 +5,11 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -39,8 +40,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
             }).ToList();
 
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);
             Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(It.IsAny<string>())).Returns(true);
 
@@ -55,6 +55,37 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.Get(It.IsAny<int>()))
                   .Returns<int>(id => _files.Single(f => f.Id == id));
+        }
+
+        [Test]
+        public void should_not_preview_when_comic_tags_is_disabled()
+        {
+            GivenComicTags(null);
+
+            Subject.GetRetagPreviewsBySeries(1).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_preview_files_without_existing_formats_when_only_updating_existing()
+        {
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ExistingOnly);
+
+            Subject.GetRetagPreviewsBySeries(1).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_preview_against_metron_info_when_file_has_no_comic_info()
+        {
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.MetronInfo);
+            Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
+            GivenComicTagServices();
+            Mocker.GetMock<IComicArchiveMetadataReader>()
+                  .Setup(s => s.ExtractMetronInfo(It.IsAny<string>()))
+                  .Returns(new MetronInfoModel { Series = new MetronInfoSeries { Name = "Old Title" }, Number = "1" });
+
+            var preview = Subject.GetRetagPreview(1, 1).Single();
+
+            preview.Changes["Series"].Item1.Should().Be("Old Title");
         }
 
         private List<int> PreviewedFileIds(List<RetagWorkFilePreview> previews)

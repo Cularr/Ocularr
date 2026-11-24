@@ -5,7 +5,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
@@ -67,21 +67,20 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Series.Value.OriginalTitle = originalTitle;
             _file.Series.Value.MainTitle = mainTitle;
 
-            Subject.GetChapterMetadata(_file).LocalizedSeries.Should().Be(expected);
+            BuildComicInfo(_file).LocalizedSeries.Should().Be(expected);
         }
 
         [Test]
         public void should_keep_existing_localized_series_when_none_is_known()
         {
             _file.Series.Value.OriginalTitle = null;
-            var existing = Subject.GetChapterMetadata(_file);
+            var existing = BuildComicInfo(_file);
             existing.LocalizedSeries = "超人エックス";
 
             Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
 
             GivenComicTagServices();
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.ComicInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_file.Path)).Returns(true);
             Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(_file.Path)).Returns(true);
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
