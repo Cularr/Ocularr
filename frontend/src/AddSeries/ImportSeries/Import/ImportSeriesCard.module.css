@@ -204,3 +204,25 @@
     display: none;
   }
 }
+
+.fileCount {
+  margin-top: 3px;
+  font-size: 0.75rem;
+}
+
+.matchReason {
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--inkMuted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+.fileList {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  color: var(--inkMuted);
+  font-size: 0.6875rem;
+  font-family: var(--monoSpaceFontFamily);
+}

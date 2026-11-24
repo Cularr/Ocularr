@@ -13,6 +13,7 @@ using NLog;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Quality;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Parser.Model;
@@ -61,7 +62,8 @@ namespace NzbDrone.Core.Test.MediaFiles
                     _sampledEntries.Add(e.Entry);
                     return e;
                 }));
-            _reader = new ComicFileInfoReader(disk.Object, traced.Object, new MetronInfoMapper(), _logger);
+            var cache = new Mock<IComicReadCache>().Object;
+            _reader = new ComicFileInfoReader(disk.Object, traced.Object, new MetronInfoMapper(), cache, new ComicPdfReader(disk.Object, cache, new PdfMetadataReader(_logger), _logger), _logger);
         }
 
         [OneTimeTearDown]

@@ -15,6 +15,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Comic
@@ -28,6 +29,8 @@ namespace NzbDrone.Core.Comic
         private readonly IRefreshWorkService _refreshWorkService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
+        private readonly IUnsortedFolderScanner _unsortedFolderScanner;
+        private readonly IRootFolderService _rootFolderService;
         private readonly ICheckIfSeriesShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
@@ -49,6 +52,8 @@ namespace NzbDrone.Core.Comic
                                     IComicTagService comicTagService,
                                     IWorkService workService,
                                     IAlternativeTitleService alternativeTitleService,
+                                    IUnsortedFolderScanner unsortedFolderScanner,
+                                    IRootFolderService rootFolderService,
                                     Logger logger)
         {
             _seriesInfo = seriesInfo;
@@ -58,6 +63,8 @@ namespace NzbDrone.Core.Comic
             _refreshWorkService = refreshWorkService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
+            _unsortedFolderScanner = unsortedFolderScanner;
+            _rootFolderService = rootFolderService;
             _checkIfSeriesShouldBeRefreshed = checkIfSeriesShouldBeRefreshed;
             _configService = configService;
             _commandResultReporter = commandResultReporter;
@@ -182,25 +189,35 @@ namespace NzbDrone.Core.Comic
             }.ToJson();
         }
 
-        private void RescanSeries(Series series, bool isNew, CommandTrigger trigger)
+        private SeriesScanSkippedReason? GetRescanSkipReason(bool isNew, CommandTrigger trigger)
         {
             var rescanAfterRefresh = _configService.RescanAfterRefresh;
 
             if (isNew)
             {
+                return null;
+            }
+
+            if (rescanAfterRefresh == RescanAfterRefreshType.Never)
+            {
+                return SeriesScanSkippedReason.NeverRescanAfterRefresh;
+            }
+
+            return rescanAfterRefresh == RescanAfterRefreshType.AfterManual && trigger != CommandTrigger.Manual ? SeriesScanSkippedReason.RescanAfterManualRefreshOnly : null;
+        }
+
+        private void RescanSeries(Series series, bool isNew, CommandTrigger trigger)
+        {
+            var skipReason = GetRescanSkipReason(isNew, trigger);
+
+            if (isNew)
+            {
                 _logger.Trace("Forcing rescan of {0}. Reason: New series", series);
             }
-            else if (rescanAfterRefresh == RescanAfterRefreshType.Never)
+            else if (skipReason.HasValue)
             {
-                _logger.Trace("Skipping rescan of {0}. Reason: never rescan after refresh", series);
-                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.NeverRescanAfterRefresh));
-
-                return;
-            }
-            else if (rescanAfterRefresh == RescanAfterRefreshType.AfterManual && trigger != CommandTrigger.Manual)
-            {
-                _logger.Trace("Skipping rescan of {0}. Reason: not after automatic scans", series);
-                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RescanAfterManualRefreshOnly));
+                _logger.Trace("Skipping rescan of {0}. Reason: {1}", series, skipReason.Value);
+                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, skipReason.Value));
 
                 return;
             }
@@ -242,6 +259,11 @@ namespace NzbDrone.Core.Comic
                         series = RefreshSeriesInfo(seriesId);
                         UpdateTags(series);
                         RescanSeries(series, isNew, trigger);
+
+                        if (isNew)
+                        {
+                            _unsortedFolderScanner.ScanRootFolder(_rootFolderService.GetBestRootFolderPath(series.Path));
+                        }
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -295,6 +317,11 @@ namespace NzbDrone.Core.Comic
                         UpdateTags(seriesLocal);
                         RescanSeries(seriesLocal, false, trigger);
                     }
+                }
+
+                if (!GetRescanSkipReason(false, trigger).HasValue)
+                {
+                    _unsortedFolderScanner.ScanAll();
                 }
             }
 

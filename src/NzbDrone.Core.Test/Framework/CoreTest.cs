@@ -11,7 +11,12 @@ using NzbDrone.Common.Http.Dispatchers;
 using NzbDrone.Common.Http.Proxy;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.History;
 using NzbDrone.Core.Http;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.BookMetadata;
+using NzbDrone.Core.MediaFiles.ChapterImport;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Security;
@@ -36,6 +41,28 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.SetConstant<IHttpClient>(new HttpClient(Array.Empty<IHttpRequestInterceptor>(), Mocker.Resolve<CacheManager>(), Mocker.Resolve<RateLimitService>(), Mocker.Resolve<IHttpDispatcher>(), TestLogger));
             Mocker.SetConstant<IOcularrCloudRequestBuilder>(Mocker.Resolve<OcularrCloudRequestBuilder>());
             Mocker.SetConstant<IGutterRequestBuilder>(Mocker.Resolve<GutterRequestBuilder>());
+        }
+
+        protected void GivenDownloadImport(bool grabbed = false)
+        {
+            Mocker.SetConstant<IDownloadSeriesResolver>(Mocker.Resolve<DownloadSeriesResolver>());
+            Mocker.SetConstant<IImportFileCheck>(Mocker.Resolve<ImportFileCheck>());
+            Mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(TestLogger));
+            Mocker.SetConstant<IChapterBatchImporter>(Mocker.Resolve<ChapterBatchImporter>());
+
+            Mocker.GetMock<ISeriesIdentificationService>()
+                  .Setup(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>()))
+                  .Returns(new List<LocalSeriesGroup>());
+
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.Find(It.IsAny<string>(), WorkHistoryEventType.Grabbed))
+                  .Returns(grabbed ? new List<WorkHistory> { new WorkHistory { EventType = WorkHistoryEventType.Grabbed } } : new List<WorkHistory>());
+        }
+
+        protected void GivenPdfReader()
+        {
+            Mocker.SetConstant<IPdfMetadataReader>(Mocker.Resolve<PdfMetadataReader>());
+            Mocker.SetConstant<IComicPdfReader>(Mocker.Resolve<ComicPdfReader>());
         }
 
         protected void GivenOwnFileCoverage()

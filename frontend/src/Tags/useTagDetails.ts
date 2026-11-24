@@ -14,6 +14,7 @@ export interface TagDetail extends ModelBase {
   restrictionIds: number[];
   excludedReleaseProfileIds: number[];
   seriesIds: number[];
+  rootFolderIds: number[];
 }
 
 const useTagDetails = () => {
@@ -43,6 +44,7 @@ export const useTagDetail = (id: number) => {
       downloadClientIds: [],
       autoTagIds: [],
       seriesIds: [],
+      rootFolderIds: [],
     }
   );
 };

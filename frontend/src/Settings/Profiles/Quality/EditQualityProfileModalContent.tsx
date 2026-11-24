@@ -75,8 +75,10 @@ function EditQualityProfileModalContent({
     [item.items, itemFailures]
   );
 
-  const { seriesCount, importListCount } = useQualityProfileInUse(id);
-  const isInUse = seriesCount !== 0 || importListCount !== 0;
+  const { seriesCount, importListCount, rootFolderCount } =
+    useQualityProfileInUse(id);
+  const isInUse =
+    seriesCount !== 0 || importListCount !== 0 || rootFolderCount !== 0;
 
   const [mode, setMode] = useState<EditQualityProfileMode>('default');
 
@@ -574,6 +576,13 @@ function EditQualityProfileModalContent({
                       <div>
                         {translate('QualityProfileUsedInCountImportLists', {
                           count: importListCount,
+                        })}
+                      </div>
+                    ) : null}
+                    {rootFolderCount ? (
+                      <div>
+                        {translate('QualityProfileUsedInCountRootFolders', {
+                          count: rootFolderCount,
                         })}
                       </div>
                     ) : null}

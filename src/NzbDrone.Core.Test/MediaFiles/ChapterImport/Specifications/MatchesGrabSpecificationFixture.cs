@@ -115,6 +115,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         }
 
         [Test]
+        public void should_check_grab_with_series_works_of_the_import()
+        {
+            GivenHistoryForChapters(_chapter2);
+            _localWork.SeriesWorks = new SeriesWorks { Works = new List<Work> { _chapter1, _chapter2, _chapter3 } };
+
+            Subject.IsSatisfiedBy(_localWork, _downloadClientItem).Accepted.Should().BeFalse();
+
+            Mocker.GetMock<IWorkService>().Verify(s => s.GetSeriesWorks(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
         public void should_be_rejected_if_file_chapter_does_not_match_single_grabbed_release_info()
         {
             GivenHistoryForChapters(_chapter2);

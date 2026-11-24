@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using NzbDrone.Core.MediaFiles.BookMetadata;
 
 namespace NzbDrone.Core.MetadataSource.Gutter
 {
@@ -17,6 +18,20 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         public static bool IsMarker(string key)
         {
             return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
+        }
+
+        public static string IdRoute(string prefix, string id)
+        {
+            prefix = prefix.ToLowerInvariant();
+
+            if (prefix == "isbn")
+            {
+                var isbn = IsbnValidator.ToIsbn13(id);
+
+                return isbn == null ? null : $"work/isbn/{isbn}";
+            }
+
+            return IsMarker(prefix) ? null : $"{prefix}/{Uri.EscapeDataString(id)}";
         }
 
         public static GutterSearchTerm Parse(string term)

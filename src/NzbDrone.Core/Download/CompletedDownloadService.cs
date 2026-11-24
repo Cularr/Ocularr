@@ -215,8 +215,32 @@ namespace NzbDrone.Core.Download
             }
         }
 
+        private void FollowImportedSeries(TrackedDownload trackedDownload, List<ImportResult> importResults)
+        {
+            var remoteWork = trackedDownload.RemoteWork;
+            var imported = importResults.Where(r => r.Result == ImportResultType.Imported).Select(r => r.ImportDecision.LocalWork).ToList();
+
+            if (imported.Count == 0 || remoteWork?.Series == null || imported.Any(l => l.Series == null || l.Series.Id == remoteWork.Series.Id))
+            {
+                return;
+            }
+
+            var series = imported[0].Series;
+            var works = _parsingService.GetWorks(remoteWork.ParsedWorkInfo, series);
+
+            if (works.Count > 0 || importResults.All(r => r.Result == ImportResultType.Imported))
+            {
+                remoteWork.Series = series;
+                remoteWork.Works = works.Count > 0 ? works : imported.SelectMany(l => l.Works).ToList();
+                remoteWork.SeriesWorks = _workService.GetSeriesWorks(series.Id);
+                remoteWork.SharedSeriesWorks = null;
+            }
+        }
+
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
+            FollowImportedSeries(trackedDownload, importResults);
+
             var missingSplitPart = SplitChapterValidator.FindMissingSplitPart(importResults, _mediaFileService.GetFilesByWork);
 
             if (missingSplitPart != null)

@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Parser.Model
             Languages = new List<Language>();
         }
 
-        public bool IsDaily
+        public bool IsChronological
         {
             get
             {
@@ -132,6 +132,18 @@ namespace NzbDrone.Core.Parser.Model
 
         public bool PackSpans(decimal chapter) => PackChapterNumbers.Any() && chapter >= PackChapterNumbers.First() && chapter <= PackChapterNumbers.Last();
 
+        public List<decimal> GetTagNumbers()
+        {
+            var numbers = AbsoluteChapterNumbers.Concat(ChapterNumbers ?? []).ToList();
+
+            if (IsSplitChapter && SplitPart is >= 1 and <= 9)
+            {
+                numbers.AddRange(numbers.Select(n => n + (SplitPart.Value / 10m)).ToList());
+            }
+
+            return numbers;
+        }
+
         public bool IsOtherSplitPart(ParsedWorkInfo other) => SplitPartNumber != null && other?.SplitPartNumber != null && SplitPartNumber != other.SplitPartNumber;
 
         public bool IsSameSplitSource(ParsedWorkInfo other) =>
@@ -142,7 +154,7 @@ namespace NzbDrone.Core.Parser.Model
         {
             var chapterString = "[Unknown Chapter]";
 
-            if (IsDaily && ChapterNumbers.Empty())
+            if (IsChronological && ChapterNumbers.Empty())
             {
                 chapterString = string.Format("{0}", ReleaseDate);
             }

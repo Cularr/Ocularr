@@ -59,6 +59,13 @@ namespace NzbDrone.Common.Disk
             return dirFiles.Select(f => new FileInfo(f)).Max(c => c.LastWriteTimeUtc);
         }
 
+        public DateTime FileGetCreationTime(string path)
+        {
+            CheckFileExists(path);
+
+            return new FileInfo(path).CreationTimeUtc;
+        }
+
         public DateTime FileGetLastWrite(string path)
         {
             CheckFileExists(path);

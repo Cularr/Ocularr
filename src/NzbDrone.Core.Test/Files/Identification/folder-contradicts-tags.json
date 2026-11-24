@@ -1,0 +1,5 @@
+{
+  "files": [{ "path": "/unsorted/Saga/001.cbz", "folderTitle": "Saga", "seriesTitle": "Monstress", "publisher": "Image", "sources": "Tags" }],
+  "candidates": [{ "series": { "id": 1, "title": "Saga", "year": 2012, "publishers": [{ "name": "Image" }] }, "works": [] }],
+  "notAutomatic": true
+}

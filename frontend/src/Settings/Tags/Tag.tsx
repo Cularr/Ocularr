@@ -26,6 +26,7 @@ function Tag({ id, label }: TagProps) {
     downloadClientIds,
     autoTagIds,
     seriesIds,
+    rootFolderIds,
   } = useTagDetail(id);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isDeleteTagModalOpen, setIsDeleteTagModalOpen] = useState(false);
@@ -39,7 +40,8 @@ function Tag({ id, label }: TagProps) {
     indexerIds.length ||
     downloadClientIds.length ||
     autoTagIds.length ||
-    seriesIds.length
+    seriesIds.length ||
+    rootFolderIds.length
   );
 
   const mergedReleaseProfileIds = Array.from(
@@ -117,6 +119,12 @@ function Tag({ id, label }: TagProps) {
             label={translate('AutoTagging')}
             count={autoTagIds.length}
           />
+
+          <TagInUse
+            label={translate('RootFolder')}
+            labelPlural={translate('RootFolders')}
+            count={rootFolderIds.length}
+          />
         </div>
       ) : (
         <div>{translate('NoLinks')}</div>
@@ -133,6 +141,7 @@ function Tag({ id, label }: TagProps) {
         indexerIds={indexerIds}
         downloadClientIds={downloadClientIds}
         autoTagIds={autoTagIds}
+        rootFolderIds={rootFolderIds}
         isOpen={isDetailsModalOpen}
         onModalClose={handeDetailsModalClose}
         onDeleteTagPress={handleDeleteTagPress}

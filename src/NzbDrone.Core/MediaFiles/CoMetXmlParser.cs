@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NLog;
+using NzbDrone.Core.MediaFiles.BookMetadata;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -157,43 +158,7 @@ namespace NzbDrone.Core.MediaFiles
 
             var value = GtinSeparatorRegex.Replace(identifier, string.Empty).ToUpperInvariant();
 
-            return IsValidIsbn10(value) || IsValidGtin(value) ? value : null;
-        }
-
-        private static bool IsValidIsbn10(string value)
-        {
-            if (value.Length != 10 || !value[..9].All(char.IsAsciiDigit) || !(char.IsAsciiDigit(value[9]) || value[9] == 'X'))
-            {
-                return false;
-            }
-
-            var sum = 0;
-
-            for (var i = 0; i < 10; i++)
-            {
-                var digit = value[i] == 'X' ? 10 : value[i] - '0';
-                sum += digit * (10 - i);
-            }
-
-            return sum % 11 == 0;
-        }
-
-        private static bool IsValidGtin(string value)
-        {
-            if (value.Length is not (8 or 12 or 13 or 14) || !value.All(char.IsAsciiDigit))
-            {
-                return false;
-            }
-
-            var sum = 0;
-
-            for (var i = 0; i < value.Length - 1; i++)
-            {
-                var digit = value[value.Length - 2 - i] - '0';
-                sum += i % 2 == 0 ? digit * 3 : digit;
-            }
-
-            return (10 - (sum % 10)) % 10 == value[^1] - '0';
+            return IsbnValidator.IsValidIsbn10(value) || IsbnValidator.IsValidGtin(value) ? value : null;
         }
     }
 }

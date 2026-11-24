@@ -76,7 +76,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             if (ValidateParsedWorkInfo.ValidateForSeriesType(bestChapterInfoForChapters, localWork.Series, isMediaFile))
             {
-                var chapters = _parsingService.GetWorks(bestChapterInfoForChapters, localWork.Series);
+                var chapters = _parsingService.GetWorks(bestChapterInfoForChapters, localWork.Series, localWork.SeriesWorks);
 
                 if (chapters.Empty() && bestChapterInfoForChapters.IsPossibleSpecialChapter)
                 {
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 
                     if (parsedSpecialChapterInfo != null)
                     {
-                        chapters = _parsingService.GetWorks(parsedSpecialChapterInfo, localWork.Series);
+                        chapters = _parsingService.GetWorks(parsedSpecialChapterInfo, localWork.Series, localWork.SeriesWorks);
                     }
                 }
 

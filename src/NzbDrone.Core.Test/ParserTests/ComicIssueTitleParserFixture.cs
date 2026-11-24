@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
             result.ChapterNumbers.Concat(result.AbsoluteChapterNumbers).Should().Equal((decimal)number);
-            result.IsDaily.Should().BeFalse();
+            result.IsChronological.Should().BeFalse();
         }
 
         [TestCase("X-23 003 (2011) (Digital) (2063px) (Zone-Empire) [CV244789].cbr", "X-23", 3)]
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.SeriesTitle.Should().Be("ODY-C");
             result.AbsoluteChapterNumbers.Should().Equal((decimal)number);
-            result.IsDaily.Should().BeFalse();
+            result.IsChronological.Should().BeFalse();
         }
 
         [TestCase("Spy x Family Band 013 (2024)", "Spy x Family", new[] { 13 }, new int[0])]

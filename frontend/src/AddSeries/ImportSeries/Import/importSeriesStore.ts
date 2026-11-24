@@ -8,7 +8,7 @@ import {
 } from 'AddSeries/addSeriesOptionsStore';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import Language from 'Language/Language';
-import { UnmappedFolder } from 'RootFolder/useRootFolders';
+import { UnmappedFolder, UnsortedItem } from 'RootFolder/useRootFolders';
 import { Order, SeriesMonitor } from 'Series/Series';
 
 interface ImportSeriesViewOptions {
@@ -27,7 +27,9 @@ const viewOptions = createOptionsStore<ImportSeriesViewOptions>(
 export const useImportSeriesViewOption = viewOptions.useOption;
 export const setImportSeriesViewOption = viewOptions.setOption;
 
-export interface UnamppedFolderItem extends UnmappedFolder {
+export interface UnamppedFolderItem
+  extends UnmappedFolder,
+    Partial<Omit<UnsortedItem, keyof UnmappedFolder>> {
   id: string;
 }
 
@@ -43,6 +45,12 @@ export interface ImportSeriesItem {
   ordering: Order;
   name: string;
   hasSearched: boolean;
+  groupKey?: string;
+  files?: string[];
+  fileCount?: number;
+  reason?: string;
+  matchDistance?: number;
+  matchReasons?: string[];
 }
 
 interface ImportSeriesState {
@@ -67,11 +75,28 @@ export const useEnsureImportSeriesItems = (
   const language = useAddSeriesLanguage();
 
   useEffect(() => {
+    const ids = new Set(unmappedFolders.map((folder) => folder.id));
+
+    removeImportSeriesItems(
+      Object.values(importSeriesStore.getState().items)
+        .filter((item) => item.groupKey && !ids.has(item.id))
+        .map((item) => item.id)
+    );
+
     unmappedFolders.forEach((unmappedFolder) => {
       const existingItem =
         importSeriesStore.getState().items[unmappedFolder.id];
 
       if (existingItem) {
+        if (existingItem.groupKey) {
+          updateImportSeriesItem({
+            id: unmappedFolder.id,
+            files: unmappedFolder.files,
+            fileCount: unmappedFolder.fileCount,
+            reason: unmappedFolder.reason,
+          });
+        }
+
         return;
       }
 
@@ -136,6 +161,41 @@ export const removeImportSeriesItemByPath = (path: string) => {
 
     return { items };
   });
+};
+
+export const removeImportSeriesItems = (ids: string[]) => {
+  if (!ids.length) {
+    return;
+  }
+
+  importSeriesStore.setState((state) => ({
+    items: Object.fromEntries(
+      Object.entries(state.items).filter(([id]) => !ids.includes(id))
+    ),
+  }));
+};
+
+export const applyLookupResult = (
+  id: string,
+  results: readonly AddSeries[],
+  selectedSeries: AddSeries | undefined,
+  canAutoMatch: boolean
+) => {
+  const guess = results[0]?.matchDecision ? results[0] : undefined;
+  const match =
+    canAutoMatch && (!guess || guess.matchDecision !== 'unknown')
+      ? results[0]
+      : undefined;
+
+  updateImportSeriesItem({
+    id,
+    hasSearched: true,
+    selectedSeries: match ?? selectedSeries,
+    matchDistance: guess?.matchDistance,
+    matchReasons: guess?.matchReasons,
+  });
+
+  return match;
 };
 
 export const clearImportSeries = () => {

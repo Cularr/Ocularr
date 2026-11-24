@@ -227,21 +227,7 @@ namespace NzbDrone.Core.Works
                     _collectionRepository.Insert(collection);
                 }
 
-                var position = 0;
-
-                foreach (var workId in remote.WorkIds.Distinct())
-                {
-                    if (works.TryGetValue(workId, out var work))
-                    {
-                        members.Add(new WorkCollectionMember
-                        {
-                            SeriesId = series.Id,
-                            CollectionId = collection.Id,
-                            WorkId = work.Id,
-                            Position = ++position
-                        });
-                    }
-                }
+                members.AddRange(remote.MapMembers(collection.Id, works, series.Id));
             }
 
             if (keepMissing)
@@ -273,16 +259,7 @@ namespace NzbDrone.Core.Works
 
         private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works, bool keepMissing)
         {
-            var bindings = remoteBindings
-                .Where(b => b.ParentWorkId != b.ChildWorkId && works.ContainsKey(b.ParentWorkId) && works.ContainsKey(b.ChildWorkId))
-                .Select(b => new WorkBinding
-                {
-                    SeriesId = series.Id,
-                    ParentWorkId = works[b.ParentWorkId].Id,
-                    ChildWorkId = works[b.ChildWorkId].Id
-                })
-                .DistinctBy(b => new { b.ParentWorkId, b.ChildWorkId })
-                .ToList();
+            var bindings = ForeignWorkBinding.Map(remoteBindings, works, series.Id);
 
             var existing = _bindingRepository.GetBySeriesId(series.Id).ToDictionary(b => new { b.ParentWorkId, b.ChildWorkId });
             var newBindings = bindings.Where(b => !existing.Remove(new { b.ParentWorkId, b.ChildWorkId })).ToList();

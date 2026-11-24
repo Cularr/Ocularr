@@ -9,6 +9,7 @@ using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 
 namespace NzbDrone.Core.RootFolders
@@ -18,8 +19,9 @@ namespace NzbDrone.Core.RootFolders
         List<RootFolder> All();
         List<RootFolder> AllWithUnmappedFolders();
         RootFolder Add(RootFolder rootDir);
+        RootFolder Update(RootFolder rootFolder);
         void Remove(int id);
-        RootFolder Get(int id, bool timeout);
+        RootFolder Get(int id, bool timeout, bool unsorted = false);
         string GetBestRootFolderPath(string path);
     }
 
@@ -29,6 +31,7 @@ namespace NzbDrone.Core.RootFolders
         private readonly IDiskProvider _diskProvider;
         private readonly ISeriesRepository _seriesRepository;
         private readonly INamingConfigService _namingConfigService;
+        private readonly Lazy<IUnsortedFolderScanner> _unsortedFolderScanner;
         private readonly Logger _logger;
 
         private readonly ICached<string> _cache;
@@ -43,7 +46,9 @@ namespace NzbDrone.Core.RootFolders
                                                                      ".appledesktop",
                                                                      ".appledouble",
                                                                      "@eadir",
-                                                                     ".grab"
+                                                                     ".grab",
+                                                                     ReservedFolders.Ignore,
+                                                                     ReservedFolders.Unsorted
                                                                  };
 
         public RootFolderService(IRootFolderRepository rootFolderRepository,
@@ -51,12 +56,14 @@ namespace NzbDrone.Core.RootFolders
                                  ISeriesRepository seriesRepository,
                                  INamingConfigService namingConfigService,
                                  ICacheManager cacheManager,
+                                 Lazy<IUnsortedFolderScanner> unsortedFolderScanner,
                                  Logger logger)
         {
             _rootFolderRepository = rootFolderRepository;
             _diskProvider = diskProvider;
             _seriesRepository = seriesRepository;
             _namingConfigService = namingConfigService;
+            _unsortedFolderScanner = unsortedFolderScanner;
             _logger = logger;
 
             _cache = cacheManager.GetCache<string>(GetType());
@@ -80,7 +87,7 @@ namespace NzbDrone.Core.RootFolders
                 {
                     if (folder.Path.IsPathValid(PathValidationType.CurrentOs))
                     {
-                        GetDetails(folder, seriesPaths, true);
+                        GetDetails(folder, seriesPaths, true, false);
                     }
                 }
 
@@ -122,10 +129,26 @@ namespace NzbDrone.Core.RootFolders
             _rootFolderRepository.Insert(rootFolder);
             var seriesPaths = _seriesRepository.AllSeriesPaths();
 
-            GetDetails(rootFolder, seriesPaths, true);
+            GetDetails(rootFolder, seriesPaths, true, false);
             _cache.Clear();
 
             return rootFolder;
+        }
+
+        public RootFolder Update(RootFolder rootFolder)
+        {
+            var existing = _rootFolderRepository.Get(rootFolder.Id);
+
+            existing.DefaultQualityProfileId = rootFolder.DefaultQualityProfileId;
+            existing.DefaultMonitorOption = rootFolder.DefaultMonitorOption;
+            existing.DefaultNewItemMonitorOption = rootFolder.DefaultNewItemMonitorOption;
+            existing.DefaultTags = rootFolder.DefaultTags ?? new HashSet<int>();
+
+            _rootFolderRepository.Update(existing);
+            GetDetails(existing, _seriesRepository.AllSeriesPaths(), true, false);
+            _cache.Clear();
+
+            return existing;
         }
 
         public void Remove(int id)
@@ -152,13 +175,13 @@ namespace NzbDrone.Core.RootFolders
             }
 
             var subFolderDepth = _namingConfigService.GetConfig().SeriesFolderFormat.Count(f => f == Path.DirectorySeparatorChar);
-            var possibleSeriesFolders = _diskProvider.GetDirectories(path).ToList();
+            var possibleSeriesFolders = _diskProvider.GetDirectories(path).Where(NotReserved).ToList();
 
             if (subFolderDepth > 0)
             {
                 for (var i = 0; i < subFolderDepth; i++)
                 {
-                    possibleSeriesFolders = possibleSeriesFolders.SelectMany(_diskProvider.GetDirectories).ToList();
+                    possibleSeriesFolders = possibleSeriesFolders.SelectMany(_diskProvider.GetDirectories).Where(NotReserved).ToList();
                 }
             }
 
@@ -182,12 +205,17 @@ namespace NzbDrone.Core.RootFolders
             return results.OrderBy(u => u.Name, StringComparer.InvariantCultureIgnoreCase).ToList();
         }
 
-        public RootFolder Get(int id, bool timeout)
+        private static bool NotReserved(string folder)
+        {
+            return !ReservedFolders.IsReserved(Path.GetFileName(folder));
+        }
+
+        public RootFolder Get(int id, bool timeout, bool unsorted = false)
         {
             var rootFolder = _rootFolderRepository.Get(id);
             var seriesPaths = _seriesRepository.AllSeriesPaths();
 
-            GetDetails(rootFolder, seriesPaths, timeout);
+            GetDetails(rootFolder, seriesPaths, timeout, unsorted);
 
             return rootFolder;
         }
@@ -197,7 +225,7 @@ namespace NzbDrone.Core.RootFolders
             return _cache.Get(path, () => GetBestRootFolderPathInternal(path), TimeSpan.FromDays(1));
         }
 
-        private void GetDetails(RootFolder rootFolder, Dictionary<int, string> seriesPaths, bool timeout)
+        private void GetDetails(RootFolder rootFolder, Dictionary<int, string> seriesPaths, bool timeout, bool unsorted)
         {
             Task.Run(() =>
             {
@@ -208,6 +236,11 @@ namespace NzbDrone.Core.RootFolders
                     rootFolder.FreeSpace = _diskProvider.GetAvailableSpace(rootFolder.Path);
                     rootFolder.TotalSpace = _diskProvider.GetTotalSize(rootFolder.Path);
                     rootFolder.UnmappedFolders = GetUnmappedFolders(rootFolder.Path, seriesPaths);
+
+                    if (unsorted)
+                    {
+                        rootFolder.UnsortedItems = _unsortedFolderScanner.Value.GetLeftovers(rootFolder.Path);
+                    }
                 }
             }).Wait(timeout ? 5000 : -1);
         }

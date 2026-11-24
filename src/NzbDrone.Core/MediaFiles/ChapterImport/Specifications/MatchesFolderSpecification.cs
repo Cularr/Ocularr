@@ -54,8 +54,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var folderChapters = _parsingService.GetWorks(folderInfo, localWork.Series);
-            var fileChapters = _parsingService.GetWorks(fileInfo, localWork.Series);
+            var folderChapters = _parsingService.GetWorks(folderInfo, localWork.Series, localWork.SeriesWorks);
+            var fileChapters = _parsingService.GetWorks(fileInfo, localWork.Series, localWork.SeriesWorks);
 
             if (folderChapters.Empty())
             {
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var seriesWorks = _workService.GetSeriesWorks(localWork.Series.Id);
+            var seriesWorks = localWork.SeriesWorks ?? _workService.GetSeriesWorks(localWork.Series.Id);
             var expected = seriesWorks.GetCoveredIds(folderChapters);
 
             var unexpected = fileChapters.Where(e => !seriesWorks.Covers(expected, e)).ToList();

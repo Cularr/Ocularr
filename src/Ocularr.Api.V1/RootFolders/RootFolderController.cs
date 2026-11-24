@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.RootFolders;
+using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.SignalR;
 using Ocularr.Http;
@@ -25,7 +26,8 @@ public class RootFolderController : RestControllerWithSignalR<RootFolderResource
                             RecycleBinValidator recycleBinValidator,
                             StartupFolderValidator startupFolderValidator,
                             SystemFolderValidator systemFolderValidator,
-                            FolderWritableValidator folderWritableValidator)
+                            FolderWritableValidator folderWritableValidator,
+                            QualityProfileExistsValidator qualityProfileExistsValidator)
     : base(signalRBroadcaster)
     {
         _rootFolderService = rootFolderService;
@@ -33,20 +35,25 @@ public class RootFolderController : RestControllerWithSignalR<RootFolderResource
         SharedValidator.RuleFor(c => c.Path)
             .Cascade(CascadeMode.Stop)
             .IsValidPath()
-                       .SetValidator(rootFolderValidator)
                        .SetValidator(mappedNetworkDriveValidator)
                        .SetValidator(startupFolderValidator)
                        .SetValidator(recycleBinValidator)
                        .SetValidator(pathExistsValidator)
                        .SetValidator(systemFolderValidator)
                        .SetValidator(folderWritableValidator);
+
+        PostValidator.RuleFor(c => c.Path)
+            .SetValidator(rootFolderValidator);
+
+        SharedValidator.RuleFor(c => c.DefaultQualityProfileId)
+            .SetValidator(qualityProfileExistsValidator);
     }
 
     protected override RootFolderResource GetResourceById(int id)
     {
         var timeout = Request?.GetBooleanQueryParameter("timeout", true) ?? true;
 
-        return _rootFolderService.Get(id, timeout).ToResource();
+        return _rootFolderService.Get(id, timeout, HttpMethods.IsGet(Request?.Method ?? string.Empty)).ToResource();
     }
 
     [RestPostById]
@@ -56,6 +63,15 @@ public class RootFolderController : RestControllerWithSignalR<RootFolderResource
         var model = rootFolderResource.ToModel();
 
         return TypedCreated(_rootFolderService.Add(model).Id);
+    }
+
+    [RestPutById]
+    [Consumes("application/json")]
+    public Results<Accepted<RootFolderResource>, NotFound> UpdateRootFolder([FromBody] RootFolderResource rootFolderResource)
+    {
+        _rootFolderService.Update(rootFolderResource.ToModel());
+
+        return TypedAccepted(rootFolderResource.Id);
     }
 
     [HttpGet]

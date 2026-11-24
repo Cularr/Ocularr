@@ -36,8 +36,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
             _mediaInfo = new ComicMediaInfoModel { Series = "Test Manga", Volume = 3, Number = "42" };
             Mocker.GetMock<IComicFileInfoReader>().Setup(s => s.GetComicInfo(_localWork.Path)).Returns(_mediaInfo);
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _localWork.Series))
-                .Returns<ParsedWorkInfo, Series>((info, series) =>
+                .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _localWork.Series, null))
+                .Returns<ParsedWorkInfo, Series, SeriesWorks>((info, series, seriesWorks) =>
                     info.VolumeNumbers.SequenceEqual(new[] { 3 }) && info.ChapterNumbers.SequenceEqual(new decimal[] { 42 })
                         ? new List<Work> { _chapter }
                         : new List<Work>());

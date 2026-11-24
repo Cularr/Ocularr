@@ -3,6 +3,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using Ocularr.Http.REST;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -65,6 +66,9 @@ public class SeriesResource : RestResource
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [SwaggerIgnore]
     public bool? IsExcluded { get; set; }
+    public IdentificationDecision? MatchDecision { get; set; }
+    public double? MatchDistance { get; set; }
+    public List<string>? MatchReasons { get; set; }
 }
 
 public static class SeriesResourceMapper

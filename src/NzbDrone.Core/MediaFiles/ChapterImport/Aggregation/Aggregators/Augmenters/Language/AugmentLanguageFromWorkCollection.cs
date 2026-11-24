@@ -26,7 +26,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
                 return null;
             }
 
-            var seriesWorks = _workService.GetSeriesWorks(localWork.Series.Id);
+            var seriesWorks = localWork.SeriesWorks ?? _workService.GetSeriesWorks(localWork.Series.Id);
             var selectedCollectionId = localWork.Series.SelectedCollectionId;
 
             var language = localWork.Works

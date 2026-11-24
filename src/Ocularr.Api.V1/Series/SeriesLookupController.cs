@@ -8,6 +8,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
@@ -27,8 +28,7 @@ public class SeriesLookupController : Controller
     private readonly IImportListExclusionService _importListExclusionService;
     private readonly IConfigService _configService;
     private readonly IRootFolderService _rootFolderService;
-    private readonly ILibraryIdReader _libraryIdReader;
-    private readonly IExternalLinkResolver _externalLinkResolver;
+    private readonly IFolderPresampleService _folderPresampleService;
     private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly IExternalLinkService _externalLinkService;
 
@@ -38,8 +38,7 @@ public class SeriesLookupController : Controller
                                   IImportListExclusionService importListExclusionService,
                                   IConfigService configService,
                                   IRootFolderService rootFolderService,
-                                  ILibraryIdReader libraryIdReader,
-                                  IExternalLinkResolver externalLinkResolver,
+                                  IFolderPresampleService folderPresampleService,
                                   ISeriesTranslationService seriesTranslationService,
                                   IExternalLinkService externalLinkService)
     {
@@ -49,15 +48,14 @@ public class SeriesLookupController : Controller
         _importListExclusionService = importListExclusionService;
         _configService = configService;
         _rootFolderService = rootFolderService;
-        _libraryIdReader = libraryIdReader;
-        _externalLinkResolver = externalLinkResolver;
+        _folderPresampleService = folderPresampleService;
         _seriesTranslationService = seriesTranslationService;
         _externalLinkService = externalLinkService;
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<IEnumerable<SeriesResource>> Search([FromQuery] string term, [FromQuery] int? language = null, [FromQuery] string? path = null, [FromQuery] string[]? contentRatings = null)
+    public Ok<IEnumerable<SeriesResource>> Search([FromQuery] string term, [FromQuery] int? language = null, [FromQuery] string? path = null, [FromQuery] string[]? contentRatings = null, [FromQuery] string? groupKey = null)
     {
         var languageId = language ?? _configService.PreferredMetadataLanguage;
         var searchLanguage = Language.All.FirstOrDefault(l => l.Id == languageId);
@@ -69,40 +67,39 @@ public class SeriesLookupController : Controller
 
         var ratings = contentRatings is { Length: > 0 } ? contentRatings : ContentRatingLevels.UpTo(_configService.MaxContentRating)?.ToArray();
         var results = _searchProxy.SearchForNewSeries(term, searchLanguage, ratings);
-        var storedIdMatch = FindByStoredIds(path, searchLanguage);
+        var guess = Presample(path, groupKey, searchLanguage);
+        var guessed = guess?.Candidate?.Series;
 
-        if (storedIdMatch != null)
+        if (guessed != null)
         {
-            results = results.Where(s => s.ForeignSeriesId != storedIdMatch.ForeignSeriesId).Prepend(storedIdMatch).ToList();
+            results = results.Where(s => s.ForeignSeriesId != guessed.ForeignSeriesId).Prepend(guessed).ToList();
         }
 
-        return TypedResults.Ok(MapToResource(results));
+        var resources = MapToResource(results).ToList();
+
+        if (guess != null && resources.Count > 0 && (guessed != null || guess.Mixed))
+        {
+            resources[0].MatchDecision = guess.Decision;
+            resources[0].MatchDistance = guessed == null ? null : guess.Distance?.NormalizedDistance();
+            resources[0].MatchReasons = guess.Mixed ? new List<string> { "folder holds several series" } : guess.Reasons;
+        }
+
+        return TypedResults.Ok<IEnumerable<SeriesResource>>(resources);
     }
 
-    private NzbDrone.Core.Comic.Series? FindByStoredIds(string? path, Language language)
+    private LocalSeriesGroup? Presample(string? path, string? groupKey, Language language)
     {
         if (path.IsNullOrWhiteSpace() || !path.IsPathValid(PathValidationType.CurrentOs) || !_rootFolderService.All().Any(r => r.Path.IsParentPath(path)))
         {
             return null;
         }
 
-        var matches = _libraryIdReader.Read(path)
-            .Select(link =>
-            {
-                try
-                {
-                    return _externalLinkResolver.Resolve(link, language);
-                }
-                catch (Exception)
-                {
-                    return null;
-                }
-            })
-            .Where(s => s != null && s.SeriesType != SeriesType.Novel)
-            .DistinctBy(s => s!.ForeignSeriesId)
-            .ToList();
+        if (groupKey.IsNotNullOrWhiteSpace())
+        {
+            return ReservedFolders.IsInside(path, ReservedFolders.Unsorted) ? _folderPresampleService.PresampleGroup(path, groupKey, language) : null;
+        }
 
-        return matches.Count == 1 ? matches[0] : null;
+        return _folderPresampleService.Presample(path, language);
     }
 
     private IEnumerable<SeriesResource> MapToResource(IEnumerable<NzbDrone.Core.Comic.Series> series)

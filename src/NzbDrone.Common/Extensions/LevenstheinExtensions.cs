@@ -50,6 +50,11 @@ namespace NzbDrone.Common.Extensions
             return matrix[other.Length];
         }
 
+        public static double LevenshteinCoefficient(this string a, string b)
+        {
+            return 1.0 - ((double)a.LevenshteinDistance(b) / Math.Max(a.Length, b.Length));
+        }
+
         public static int LevenshteinDistanceClean(this string expected, string other)
         {
             expected = expected.ToLower().Replace(".", "");

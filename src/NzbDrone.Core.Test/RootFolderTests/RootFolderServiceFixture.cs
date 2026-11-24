@@ -8,6 +8,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
@@ -106,6 +107,20 @@ namespace NzbDrone.Core.Test.RootFolderTests
             Assert.Throws<UnauthorizedAccessException>(() => Subject.Add(new RootFolder { Path = @"C:\Series".AsOsAgnostic() }));
         }
 
+        [Test]
+        public void should_update_root_folder()
+        {
+            var path = @"C:\Comics".AsOsAgnostic();
+            var rootFolder = new RootFolder { Id = 1, Path = @"C:\Elsewhere".AsOsAgnostic(), DefaultQualityProfileId = 2, DefaultTags = new HashSet<int> { 5 } };
+
+            Mocker.GetMock<IRootFolderRepository>().Setup(s => s.Get(1)).Returns(new RootFolder { Id = 1, Path = path });
+            Mocker.GetMock<ISeriesRepository>().Setup(s => s.AllSeriesPaths()).Returns(new Dictionary<int, string>());
+
+            Subject.Update(rootFolder);
+
+            Mocker.GetMock<IRootFolderRepository>().Verify(v => v.Update(It.Is<RootFolder>(r => r.Path == path && r.DefaultQualityProfileId == 2 && r.DefaultTags.Contains(5))), Times.Once());
+        }
+
         [TestCase("$recycle.bin")]
         [TestCase("system volume information")]
         [TestCase("recycler")]
@@ -115,6 +130,10 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [TestCase(".appledouble")]
         [TestCase("@eadir")]
         [TestCase(".grab")]
+        [TestCase(".ignore")]
+        [TestCase(".unsorted")]
+        [TestCase(".Unsorted")]
+        [TestCase(".IGNORE")]
         public void should_get_root_folder_with_subfolders_excluding_special_sub_folders(string subFolder)
         {
             var rootFolderPath = @"C:\Test\Series".AsOsAgnostic();
@@ -148,6 +167,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             unmappedFolders.Count.Should().BeGreaterThan(0);
             unmappedFolders.Should().NotContain(u => u.Name == subFolder);
+            Mocker.GetMock<IDiskProvider>().Verify(v => v.CreateFolder(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -190,6 +210,45 @@ namespace NzbDrone.Core.Test.RootFolderTests
             var unmappedFolders = Subject.Get(rootFolder.Id, false).UnmappedFolders;
 
             unmappedFolders.Count.Should().Be(3);
+        }
+
+        [Test]
+        public void should_not_descend_into_reserved_folders()
+        {
+            _namingConfig.SeriesFolderFormat = "{Series TitleFirstCharacter}\\{Series Title}".AsOsAgnostic();
+
+            var rootFolder = new RootFolder { Id = 1, Path = @"C:\Test\Series".AsOsAgnostic() };
+            var letter = Path.Combine(rootFolder.Path, "S");
+            var ignored = Path.Combine(rootFolder.Path, ".ignore");
+
+            Mocker.GetMock<IRootFolderRepository>().Setup(s => s.Get(1)).Returns(rootFolder);
+            Mocker.GetMock<ISeriesRepository>().Setup(s => s.AllSeriesPaths()).Returns(new Dictionary<int, string>());
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(rootFolder.Path)).Returns(new[] { letter, ignored });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(letter)).Returns(new[] { Path.Combine(letter, "Saga") });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(ignored)).Returns(new[] { Path.Combine(ignored, "Saga") });
+
+            Subject.Get(1, false).UnmappedFolders.Should().ContainSingle().Which.Path.Should().Be(Path.Combine(letter, "Saga"));
+        }
+
+        [Test]
+        public void should_list_unsorted_items_for_single_root_folder_only()
+        {
+            var rootFolder = new RootFolder { Id = 1, Path = @"C:\Comics".AsOsAgnostic() };
+            var items = new List<UnsortedItem> { new UnsortedItem { Name = "Saga", GroupKey = "title:saga" } };
+
+            Mocker.GetMock<IRootFolderRepository>().Setup(s => s.Get(1)).Returns(rootFolder);
+            Mocker.GetMock<IRootFolderRepository>().Setup(s => s.All()).Returns(new List<RootFolder> { rootFolder });
+            Mocker.GetMock<ISeriesRepository>().Setup(s => s.AllSeriesPaths()).Returns(new Dictionary<int, string>());
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(rootFolder.Path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(rootFolder.Path)).Returns(new string[0]);
+            Mocker.GetMock<IUnsortedFolderScanner>().Setup(s => s.GetLeftovers(rootFolder.Path)).Returns(items);
+            Mocker.SetConstant(new Lazy<IUnsortedFolderScanner>(() => Mocker.GetMock<IUnsortedFolderScanner>().Object));
+
+            Subject.Get(1, true, true).UnsortedItems.Should().BeEquivalentTo(items);
+            Subject.Get(1, true);
+            Subject.AllWithUnmappedFolders();
+
+            Mocker.GetMock<IUnsortedFolderScanner>().Verify(s => s.GetLeftovers(It.IsAny<string>()), Times.Once());
         }
     }
 }

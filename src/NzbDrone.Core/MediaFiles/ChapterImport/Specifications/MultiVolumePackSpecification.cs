@@ -120,7 +120,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
         private bool IsNumberInSeveralPackVolumes(LocalWork localWork)
         {
             var packVolumes = (localWork.DownloadClientChapterInfo?.IsMultiVolume == true ? localWork.DownloadClientChapterInfo : localWork.FolderChapterInfo).VolumeNumbers;
-            var chapters = _workService.GetSeriesWorks(localWork.Series.Id)?.Works
+            var chapters = (localWork.SeriesWorks ?? _workService.GetSeriesWorks(localWork.Series.Id))?.Works
                 .Where(w => w.Kind is WorkKind.Chapter or WorkKind.PartialChapter or WorkKind.Magazine && w.VolumeNumber.HasValue && packVolumes.Contains(w.VolumeNumber.Value))
                 .ToList() ?? [];
 

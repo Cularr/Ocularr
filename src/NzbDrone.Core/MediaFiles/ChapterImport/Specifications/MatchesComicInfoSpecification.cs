@@ -1,4 +1,3 @@
-using System.Linq;
 using NLog;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser.Model;
@@ -24,17 +23,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var fileNumbers = fileInfo.AbsoluteChapterNumbers.Concat(fileInfo.ChapterNumbers ?? []).ToList();
+            var fileNumbers = fileInfo.GetTagNumbers();
 
             if (fileNumbers.Count == 0)
             {
                 _logger.Debug("No chapter numbers in file name, skipping check");
                 return ImportSpecDecision.Accept();
-            }
-
-            if (fileInfo.IsSplitChapter && fileInfo.SplitPart is >= 1 and <= 9)
-            {
-                fileNumbers.AddRange(fileNumbers.Select(n => n + (fileInfo.SplitPart.Value / 10m)).ToList());
             }
 
             if (fileNumbers.Contains(tagNumber))

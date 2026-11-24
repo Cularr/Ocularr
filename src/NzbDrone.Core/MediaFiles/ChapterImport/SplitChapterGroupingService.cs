@@ -12,6 +12,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
     {
         List<SplitChapterGroup> GroupSplitChapters(List<LocalWork> localWorks);
         bool ValidateSplitGroup(SplitChapterGroup group, IReadOnlyCollection<int> existingParts = null);
+        List<ImportDecision> AllowCompleteSets(List<ImportDecision> decisions);
     }
 
     public class SplitChapterGroup
@@ -112,6 +113,20 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             }
 
             return [.. groups.Values];
+        }
+
+        public List<ImportDecision> AllowCompleteSets(List<ImportDecision> decisions)
+        {
+            var completeParts = GroupSplitChapters(decisions.Where(d => d.LocalWork != null).Select(d => d.LocalWork).ToList())
+                                .Where(g => g.IsComplete)
+                                .SelectMany(g => g.Parts)
+                                .Select(p => p.Path)
+                                .ToHashSet();
+
+            return decisions.Select(d => d.LocalWork != null && completeParts.Contains(d.LocalWork.Path)
+                    ? new ImportDecision(d.LocalWork, d.Rejections.Where(r => r.Reason is not (ImportRejectionReason.SplitChapterDuplicate or ImportRejectionReason.SplitChapterReleaseGroupMismatch or ImportRejectionReason.SplitChapterIncompatible)).ToArray())
+                    : d)
+                .ToList();
         }
 
         public bool ValidateSplitGroup(SplitChapterGroup group, IReadOnlyCollection<int> existingParts = null)

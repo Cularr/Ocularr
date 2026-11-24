@@ -50,6 +50,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly ILinkedWorkFileService _linkedWorkFileService;
         private readonly IConfigService _configService;
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicPdfReader _comicPdfReader;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -64,6 +65,7 @@ namespace NzbDrone.Core.MediaFiles
                                   ILinkedWorkFileService linkedWorkFileService,
                                   IConfigService configService,
                                   IDiskProvider diskProvider,
+                                  IComicPdfReader comicPdfReader,
                                   IEventAggregator eventAggregator,
                                   Logger logger)
         {
@@ -78,6 +80,7 @@ namespace NzbDrone.Core.MediaFiles
             _linkedWorkFileService = linkedWorkFileService;
             _configService = configService;
             _diskProvider = diskProvider;
+            _comicPdfReader = comicPdfReader;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -422,14 +425,11 @@ namespace NzbDrone.Core.MediaFiles
 
         private int WritePdf(string path, ZipOutput output)
         {
-            using var stream = _diskProvider.OpenReadStream(path);
-            using var document = PdfDocument.Open(stream);
+            return _comicPdfReader.Open(path, (document, safe) => safe ? WritePdfPages(document, output) : 0);
+        }
 
-            if (document.NumberOfPages > ArchiveLimits.MaxEntries || !ComicPdfLayout.IsDocumentSafe(document))
-            {
-                return 0;
-            }
-
+        private int WritePdfPages(PdfDocument document, ZipOutput output)
+        {
             var digits = GetPageNumberDigits(document.NumberOfPages);
 
             for (var number = 1; number <= document.NumberOfPages; number++)

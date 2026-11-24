@@ -130,6 +130,7 @@ export interface SeriesAddOptions {
   monitor: SeriesMonitor;
   searchForMissingChapters: boolean;
   searchForCutoffUnmetChapters: boolean;
+  unsortedFiles?: string[];
 }
 
 export interface Translation {

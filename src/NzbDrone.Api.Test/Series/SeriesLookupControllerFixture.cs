@@ -7,6 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.RootFolders;
@@ -40,14 +41,20 @@ namespace NzbDrone.Api.Test.Series
                   .Returns(new List<RootFolder> { new RootFolder { Path = _root } });
         }
 
-        private void GivenLinks(params ExternalLink[] links)
+        private void GivenGuess(NzbDrone.Core.Comic.Series series, IdentificationDecision decision, bool mixed = false)
         {
-            Mocker.GetMock<ILibraryIdReader>().Setup(s => s.Read(_folder)).Returns(links.ToList());
-        }
+            var group = new LocalSeriesGroup(_folder, new List<LocalWorkEvidence>())
+            {
+                Candidate = series == null ? null : new CandidateSeries(series),
+                Distance = new Distance(),
+                Decision = decision,
+                Mixed = mixed,
+                Reasons = new List<string> { "no second agreeing fact" }
+            };
 
-        private void GivenResolved(ExternalLink link, NzbDrone.Core.Comic.Series series)
-        {
-            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(link, It.IsAny<Language>())).Returns(series);
+            group.Distance.Add("title", 0.1);
+
+            Mocker.GetMock<IFolderPresampleService>().Setup(s => s.Presample(_folder, It.IsAny<Language>())).Returns(group);
         }
 
         private List<string> Lookup(string path = null)
@@ -56,31 +63,57 @@ namespace NzbDrone.Api.Test.Series
         }
 
         [Test]
-        public void should_put_series_matched_by_stored_id_first()
+        public void should_put_presampled_guess_first()
         {
-            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
-            GivenLinks(link);
-            GivenResolved(link, _byId);
+            GivenGuess(_byId, IdentificationDecision.NeedsReview);
 
-            Lookup(_folder).Should().Equal("Saga (2012)", "Saga", "Saga of Tanya");
+            var results = Subject.Search("Saga", Language.English.Id, _folder).Value.ToList();
+
+            results.Select(r => r.Title).Should().Equal("Saga (2012)", "Saga", "Saga of Tanya");
+            results[0].MatchDecision.Should().Be(IdentificationDecision.NeedsReview);
+            results[0].MatchDistance.Should().BeApproximately(0.1, 0.0001);
+            results[0].MatchReasons.Should().Equal("no second agreeing fact");
+            results[1].MatchDecision.Should().BeNull();
         }
 
         [Test]
-        public void should_use_title_results_when_stored_ids_disagree()
+        public void should_presample_unsorted_group_by_key()
         {
-            var first = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
-            var second = new ExternalLink { Name = "Metron", ExternalId = "2185" };
-            GivenLinks(first, second);
-            GivenResolved(first, _byId);
-            GivenResolved(second, _other);
+            var unsorted = @"C:\library\.unsorted".AsOsAgnostic();
+            var group = new LocalSeriesGroup("title:saga", new List<LocalWorkEvidence>()) { Candidate = new CandidateSeries(_byId), Distance = new Distance(), Decision = IdentificationDecision.NeedsReview };
 
-            Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+            Mocker.GetMock<IFolderPresampleService>().Setup(s => s.PresampleGroup(unsorted, "title:saga", It.IsAny<Language>())).Returns(group);
+
+            Subject.Search("Saga", Language.English.Id, unsorted, null, "title:saga").Value.First().Title.Should().Be("Saga (2012)");
+
+            Mocker.GetMock<IFolderPresampleService>().Verify(v => v.Presample(It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
-        public void should_use_title_results_when_stored_ids_are_unknown()
+        public void should_add_guess_missing_from_title_results()
         {
-            GivenLinks(new ExternalLink { Name = "ComicVine", ExternalId = "1" });
+            var unlisted = new NzbDrone.Core.Comic.Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000004"), Title = "Saga Deluxe" };
+            GivenGuess(unlisted, IdentificationDecision.Automatic);
+
+            Lookup(_folder).Should().Equal("Saga Deluxe", "Saga", "Saga of Tanya", "Saga (2012)");
+        }
+
+        [Test]
+        public void should_flag_mixed_folder_without_guess()
+        {
+            GivenGuess(null, IdentificationDecision.Unknown, true);
+
+            var results = Subject.Search("Saga", Language.English.Id, _folder).Value.ToList();
+
+            results.Select(r => r.Title).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
+            results[0].MatchDecision.Should().Be(IdentificationDecision.Unknown);
+            results[0].MatchReasons.Should().Equal("folder holds several series");
+        }
+
+        [Test]
+        public void should_use_title_results_without_guess()
+        {
+            GivenGuess(null, IdentificationDecision.Unknown);
 
             Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
         }
@@ -90,7 +123,7 @@ namespace NzbDrone.Api.Test.Series
         {
             Lookup(@"C:\etc".AsOsAgnostic()).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
 
-            Mocker.GetMock<ILibraryIdReader>().Verify(v => v.Read(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IFolderPresampleService>().Verify(v => v.Presample(It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
@@ -98,26 +131,15 @@ namespace NzbDrone.Api.Test.Series
         {
             Lookup(@"C:\library\..\etc".AsOsAgnostic()).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
 
-            Mocker.GetMock<ILibraryIdReader>().Verify(v => v.Read(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IFolderPresampleService>().Verify(v => v.Presample(It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
-        public void should_not_read_ids_without_path()
+        public void should_not_presample_without_path()
         {
             Lookup().Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
 
-            Mocker.GetMock<ILibraryIdReader>().Verify(v => v.Read(It.IsAny<string>()), Times.Never());
-        }
-
-        [Test]
-        public void should_add_id_match_missing_from_title_results()
-        {
-            var unlisted = new NzbDrone.Core.Comic.Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000004"), Title = "Saga Deluxe" };
-            var link = new ExternalLink { Url = "https://metron.cloud/series/saga-deluxe/" };
-            GivenLinks(link);
-            GivenResolved(link, unlisted);
-
-            Lookup(_folder).Should().Equal("Saga Deluxe", "Saga", "Saga of Tanya", "Saga (2012)");
+            Mocker.GetMock<IFolderPresampleService>().Verify(v => v.Presample(It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
@@ -151,17 +173,6 @@ namespace NzbDrone.Api.Test.Series
 
             resource.Translations.Should().ContainSingle().Which.Title.Should().Be("Saga (DE)");
             resource.ExternalLinks.Select(l => l.Url).Should().Equal("https://metron.cloud/series/saga");
-        }
-
-        [Test]
-        public void should_not_put_novel_matched_by_stored_id_first()
-        {
-            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
-            _byId.SeriesType = SeriesType.Novel;
-            GivenLinks(link);
-            GivenResolved(link, _byId);
-
-            Lookup(_folder).Should().Equal("Saga", "Saga of Tanya", "Saga (2012)");
         }
 
         [Test]

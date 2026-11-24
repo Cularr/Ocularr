@@ -13,6 +13,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.ChapterImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
@@ -30,6 +31,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IManualImportSeriesResolver>(Mocker.Resolve<ManualImportSeriesResolver>());
+
             _series = new Series { Id = 1, Path = @"C:\Test\Comic\Series Title".AsOsAgnostic() };
 
             Mocker.GetMock<ISeriesService>()
@@ -47,6 +50,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             Mocker.GetMock<IImportApprovedChapters>()
                   .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
                   .Returns(new List<ImportResult>());
+
+            Mocker.GetMock<ISeriesIdentificationService>()
+                  .Setup(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>()))
+                  .Returns(new List<LocalSeriesGroup>());
         }
 
         private ManualImportFile GivenFile(string name)
@@ -167,8 +174,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.IsPack(pack)).Returns(true);
             Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.ExtractForReview(pack)).Returns(new ArchivePackExtraction { PackPath = pack, StagingFolder = staging, Files = inner.ToList() });
             Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), _series, null, null, It.IsAny<ParsedWorkInfo>(), It.IsAny<bool>(), It.IsAny<bool>()))
-                  .Returns<List<string>, Series, DownloadClientItem, ParsedWorkInfo, ParsedWorkInfo, bool, bool>((files, series, _, _, _, _, _) => files.Select(f => new ImportDecision(new LocalWork { Path = f, Series = series })).ToList());
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), _series, null, null, It.IsAny<ParsedWorkInfo>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()))
+                  .Returns<List<string>, Series, DownloadClientItem, ParsedWorkInfo, ParsedWorkInfo, bool, bool, IReadOnlyDictionary<string, LocalWorkEvidence>>((files, series, _, _, _, _, _, _) => files.Select(f => new ImportDecision(new LocalWork { Path = f, Series = series })).ToList());
 
             var items = Subject.GetMediaFiles(downloads, null, _series.Id, false);
 

@@ -10,7 +10,6 @@ using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
-using UglyToad.PdfPig;
 using VersOne.Epub;
 
 namespace NzbDrone.Core.MediaFiles
@@ -26,11 +25,12 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IMetronInfoMapper _metronInfoMapper;
+        private readonly IComicReadCache _comicReadCache;
+        private readonly IComicPdfReader _comicPdfReader;
         private readonly Logger _logger;
 
         public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
-        private const double PDF_POINTS_TO_PIXELS = 150.0 / 72.0;
         private const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
         private const long MaxMobiFileSize = 10L * 1024 * 1024 * 1024;
 
@@ -58,11 +58,15 @@ namespace NzbDrone.Core.MediaFiles
             IDiskProvider diskProvider,
             IComicArchiveService comicArchiveService,
             IMetronInfoMapper metronInfoMapper,
+            IComicReadCache comicReadCache,
+            IComicPdfReader comicPdfReader,
             Logger logger)
         {
             _diskProvider = diskProvider;
             _comicArchiveService = comicArchiveService;
             _metronInfoMapper = metronInfoMapper;
+            _comicReadCache = comicReadCache;
+            _comicPdfReader = comicPdfReader;
             _logger = logger;
         }
 
@@ -85,12 +89,12 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (ArchiveExtensions.Contains(format))
                 {
-                    return GetComicInfoFromArchive(filename);
+                    return Cached(filename, () => GetComicInfoFromArchive(filename));
                 }
 
                 if (PdfExtensions.Contains(format))
                 {
-                    return GetComicInfoFromPdf(filename);
+                    return _comicPdfReader.Read(filename, true).MediaInfo.JsonClone();
                 }
 
                 if (EpubExtensions.Contains(format))
@@ -128,6 +132,23 @@ namespace NzbDrone.Core.MediaFiles
             return GetComicInfo(filename)?.PageCount;
         }
 
+        private ComicMediaInfoModel Cached(string filename, Func<ComicMediaInfoModel> read)
+        {
+            if (_comicReadCache.TryGet<ComicMediaInfoModel>(filename, "comicinfo", out var cached))
+            {
+                return cached.JsonClone();
+            }
+
+            var model = read();
+
+            if (model.PageCount == 0 || model.ImageWidth > 0)
+            {
+                _comicReadCache.Set(filename, "comicinfo", model);
+            }
+
+            return model.JsonClone();
+        }
+
         private ComicMediaInfoModel GetComicInfoFromArchive(string filename)
         {
             var model = new ComicMediaInfoModel
@@ -136,7 +157,7 @@ namespace NzbDrone.Core.MediaFiles
                 ContainerFormat = GetContainerFormat(filename)
             };
 
-            var metadata = _comicArchiveService.ExtractMetadata(filename);
+            var metadata = _comicReadCache.ExtractMetadata(_comicArchiveService, filename);
 
             if (metadata.HasMetronInfo)
             {
@@ -203,49 +224,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             ApplyBlackAndWhite(model, metadata.ComicInfo);
-
-            return model;
-        }
-
-        private ComicMediaInfoModel GetComicInfoFromPdf(string filename)
-        {
-            var model = new ComicMediaInfoModel
-            {
-                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
-                ContainerFormat = "pdf",
-                QualitySource = QualitySource.Scan
-            };
-
-            try
-            {
-                using var pdfStream = _diskProvider.OpenReadStream(filename);
-                using var document = PdfDocument.Open(pdfStream);
-                model.PageCount = document.NumberOfPages;
-
-                var info = document.Information;
-                if (info.Title.IsNotNullOrWhiteSpace())
-                {
-                    model.Title = info.Title;
-                }
-
-                if (info.Author.IsNotNullOrWhiteSpace())
-                {
-                    model.Writers = info.Author;
-                }
-
-                if (document.NumberOfPages > 0 && !ComicPdfLayout.IsDocumentSafe(document))
-                {
-                    _logger.Warn("PDF content is too complex to read safely: {0}", filename);
-                }
-                else if (document.NumberOfPages > 0)
-                {
-                    SamplePdfImages(document, model);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to read PDF info: {0}", filename);
-            }
 
             return model;
         }
@@ -353,45 +331,9 @@ namespace NzbDrone.Core.MediaFiles
             return model;
         }
 
-        private void SamplePdfImages(PdfDocument document, ComicMediaInfoModel model)
-        {
-            var vectorPages = 0;
-            var samples = ComicPageSampler.Collect("PDF", document.NumberOfPages, idx =>
-            {
-                var page = document.GetPage(idx + 1);
-                var sample = ComicPdfLayout.SamplePage(page, out var isVector);
-
-                if (isVector)
-                {
-                    vectorPages++;
-                }
-
-                return sample;
-            });
-
-            if (vectorPages > samples.Count)
-            {
-                model.IsVector = true;
-                model.ImageFormat = "PDF";
-                model.QualitySource = QualitySource.Digital;
-                _logger.Debug("PDF pages are mostly vector content");
-            }
-            else if (samples.Count > 0)
-            {
-                ComicPageSampler.ProcessSamples(samples, model);
-            }
-            else
-            {
-                var firstPage = document.GetPage(1);
-                model.ImageWidth = (int)(firstPage.Width * PDF_POINTS_TO_PIXELS);
-                model.ImageHeight = (int)(firstPage.Height * PDF_POINTS_TO_PIXELS);
-                _logger.Debug("No embedded images in PDF, using estimated dimensions");
-            }
-        }
-
         private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages)
         {
-            var entries = _comicArchiveService.GetImageEntries(archivePath);
+            var entries = _comicReadCache.GetImageEntries(_comicArchiveService, archivePath);
             model.PageCount = entries.Count;
             model.IsUpscaled |= entries.Any(UpscaleParser.IsUpscaledPage);
 

@@ -1,9 +1,11 @@
 using NLog;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.IndexerSearch;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Comic
@@ -17,6 +19,8 @@ namespace NzbDrone.Core.Comic
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IWorkRefreshedService _workRefreshedService;
         private readonly IEventAggregator _eventAggregator;
+        private readonly IUnsortedFolderScanner _unsortedFolderScanner;
+        private readonly IRootFolderService _rootFolderService;
 
         private readonly Logger _logger;
 
@@ -26,6 +30,8 @@ namespace NzbDrone.Core.Comic
                                     IManageCommandQueue commandQueueManager,
                                     IWorkRefreshedService workRefreshedService,
                                     IEventAggregator eventAggregator,
+                                    IUnsortedFolderScanner unsortedFolderScanner,
+                                    IRootFolderService rootFolderService,
                                     Logger logger)
         {
             _workMonitoredService = workMonitoredService;
@@ -34,6 +40,8 @@ namespace NzbDrone.Core.Comic
             _commandQueueManager = commandQueueManager;
             _workRefreshedService = workRefreshedService;
             _eventAggregator = eventAggregator;
+            _unsortedFolderScanner = unsortedFolderScanner;
+            _rootFolderService = rootFolderService;
             _logger = logger;
         }
 
@@ -48,6 +56,12 @@ namespace NzbDrone.Core.Comic
             }
 
             _logger.Info("[{0}] was recently added, performing post-add actions", series.Title);
+
+            if (addOptions.UnsortedFiles?.Count > 0)
+            {
+                _unsortedFolderScanner.ImportFiles(series, _rootFolderService.GetBestRootFolderPath(series.Path), addOptions.UnsortedFiles);
+            }
+
             _editionSelectionService.SelectFromFiles(series);
             _workMonitoredService.SetWorkMonitoredStatus(series, addOptions);
 

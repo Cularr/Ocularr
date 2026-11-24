@@ -11,5 +11,7 @@ namespace NzbDrone.Core.MetadataSource
         List<Series> SearchForNewSeries(string title, Language language, IReadOnlyCollection<string> contentRatings);
         List<Series> SearchForNewSeriesByExternalId(string source, string id, Language language);
         List<Series> SearchForNewSeriesByExternalLink(Uri uri, Language language);
+        List<Series> SearchForNewSeriesByWorkId(string source, string id, Language language);
+        List<Series> SearchForNewSeriesByWorkLink(Uri uri, Language language);
     }
 }

@@ -58,6 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(d => d.GetFileSize(It.IsAny<string>())).Returns((string p) => new FileInfo(p).Length);
             disk.Setup(d => d.GetParentFolder(It.IsAny<string>())).Returns((string p) => Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(p)));
 
+            GivenPdfReader();
             Mocker.SetConstant<IComicInfoXmlWriter>(new ComicInfoXmlWriter());
             Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(new ComicInfoXmlParser(TestLogger), new CoMetXmlParser(TestLogger), new ComicInfoXmlWriter(), new MetronInfoXmlParser(TestLogger), new MetronInfoXmlWriter(), disk.Object, Mocker.GetMock<IMediaFileAttributeService>().Object, TestLogger));
         }

@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
-using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.ChapterImport;
@@ -46,7 +45,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
         private void GivenSeriesWorks(params Work[] works)
         {
-            Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(It.IsAny<int>())).Returns(new SeriesWorks { Works = works.ToList() });
+            _localWork.SeriesWorks = new SeriesWorks { Works = works.ToList() };
         }
 
         private static Work Chapter(int volume, decimal number)

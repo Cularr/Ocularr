@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.MetadataSource
 {
@@ -30,14 +31,9 @@ namespace NzbDrone.Core.MetadataSource
             var hasId = link.Name.IsNotNullOrWhiteSpace() && link.ExternalId.IsNotNullOrWhiteSpace();
             var hasUrl = Uri.TryCreate(link.Url, UriKind.Absolute, out var uri);
 
-            if (hasId && FindLibrarySeries(link) is { } knownById)
+            if (_externalLinkService.FindSeriesByLink(link) is { } known)
             {
-                return knownById;
-            }
-
-            if (hasUrl && _externalLinkService.FindSeriesByUrl(link.Url) is { } knownByUrl)
-            {
-                return knownByUrl;
+                return known;
             }
 
             if (hasId && ExternalIdRegex.IsMatch(link.ExternalId))
@@ -46,15 +42,14 @@ namespace NzbDrone.Core.MetadataSource
                     .FirstOrDefault();
             }
 
-            return hasUrl ? _seriesSearchService.SearchForNewSeriesByExternalLink(uri, language).FirstOrDefault() : null;
-        }
+            if (!hasUrl)
+            {
+                return null;
+            }
 
-        private Series FindLibrarySeries(ExternalLink link)
-        {
-            var compactName = link.Name.Replace(" ", string.Empty);
-
-            return _externalLinkService.FindSeriesByExternalId(link.Name, link.ExternalId) ??
-                   (compactName != link.Name ? _externalLinkService.FindSeriesByExternalId(compactName, link.ExternalId) : null);
+            return ComicMetadataLinks.IsComicVineIssue(link)
+                ? _seriesSearchService.SearchForNewSeriesByWorkLink(uri, language).FirstOrDefault()
+                : _seriesSearchService.SearchForNewSeriesByExternalLink(uri, language).FirstOrDefault();
         }
     }
 }

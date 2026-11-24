@@ -17,6 +17,7 @@ namespace NzbDrone.Common.Disk
         long? GetTotalSize(string path);
         DateTime FolderGetCreationTime(string path);
         DateTime FolderGetLastWrite(string path);
+        DateTime FileGetCreationTime(string path);
         DateTime FileGetLastWrite(string path);
         void EnsureFolder(string path);
         bool FolderExists(string path);

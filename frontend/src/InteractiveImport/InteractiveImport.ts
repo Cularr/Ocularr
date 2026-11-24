@@ -5,6 +5,7 @@ import { QualityModel } from 'Quality/Quality';
 import Series from 'Series/Series';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
+import { SeriesMatch } from 'Utilities/Series/formatSeriesMatch';
 import Work from 'Work/Work';
 
 export interface InteractiveImportCommandOptions {
@@ -43,6 +44,7 @@ interface InteractiveImport extends ModelBase {
   splitPart?: number;
   splitTotal?: number;
   downloadId?: string;
+  seriesMatch?: SeriesMatch;
 }
 
 export default InteractiveImport;

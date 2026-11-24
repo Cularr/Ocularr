@@ -18,6 +18,7 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
@@ -33,7 +34,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
     public class ManualImportService : IExecute<ManualImportCommand>, IManualImportService
     {
         private readonly IDiskProvider _diskProvider;
-        private readonly IParsingService _parsingService;
         private readonly IDiskScanService _diskScanService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly ISeriesService _seriesService;
@@ -47,10 +47,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly ILocalWorkCustomFormatCalculationService _localWorkFormatCalculator;
         private readonly IEventAggregator _eventAggregator;
+        private readonly IManualImportSeriesResolver _manualImportSeriesResolver;
         private readonly Logger _logger;
 
         public ManualImportService(IDiskProvider diskProvider,
-                                   IParsingService parsingService,
                                    IDiskScanService diskScanService,
                                    IMakeImportDecision importDecisionMaker,
                                    ISeriesService seriesService,
@@ -64,10 +64,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                                    ILocalWorkCustomFormatCalculationService localWorkFormatCalculator,
                                    ICustomFormatCalculationService formatCalculator,
                                    IEventAggregator eventAggregator,
+                                   IManualImportSeriesResolver manualImportSeriesResolver,
                                    Logger logger)
         {
             _diskProvider = diskProvider;
-            _parsingService = parsingService;
             _diskScanService = diskScanService;
             _importDecisionMaker = importDecisionMaker;
             _seriesService = seriesService;
@@ -81,6 +81,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             _localWorkFormatCalculator = localWorkFormatCalculator;
             _formatCalculator = formatCalculator;
             _eventAggregator = eventAggregator;
+            _manualImportSeriesResolver = manualImportSeriesResolver;
             _logger = logger;
         }
 
@@ -141,6 +142,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 }
 
                 path = trackedDownload.ImportItem.OutputPath.FullPath;
+            }
+
+            if (ReservedFolders.IsInside(path, ReservedFolders.Ignore))
+            {
+                return new List<ManualImportItem>();
             }
 
             if (!_diskProvider.FolderExists(path) || _diskProvider.IsComicFolder(path))
@@ -263,6 +269,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         {
             DownloadClientItem downloadClientItem = null;
             Series series = null;
+            ManualSeriesIdentification identified = default;
 
             var directoryInfo = new DirectoryInfo(baseFolder);
 
@@ -272,14 +279,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             }
             else
             {
-                try
-                {
-                    series = _parsingService.GetSeries(directoryInfo.Name);
-                }
-                catch (MultipleSeriesFoundException e)
-                {
-                    _logger.Warn(e, "Unable to find series from title");
-                }
+                var mediaFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetMediaFiles(baseFolder)).ToList();
+
+                identified = _manualImportSeriesResolver.Identify(mediaFiles, directoryInfo.Name);
+                series = identified.Match?.Candidate.Series ?? (mediaFiles.Count > ManualImportSeriesResolver.MaxIdentifiedFiles ? _manualImportSeriesResolver.FindSeries(directoryInfo.Name) : null);
             }
 
             if (downloadId.IsNotNullOrWhiteSpace())
@@ -323,7 +326,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
             var seriesFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetMediaFiles(baseFolder).ToList());
             var seriesPacks = seriesFiles.Where(_archivePackExtractor.IsPack).ToList();
-            var decisions = _importDecisionMaker.GetImportDecisions(seriesFiles.Except(seriesPacks).ToList(), series, downloadClientItem, downloadClientItemInfo, folderInfo, SceneSource(series, baseFolder), filterExistingFiles);
+            var decisions = _importDecisionMaker.GetImportDecisions(seriesFiles.Except(seriesPacks).ToList(), series, downloadClientItem, downloadClientItemInfo, folderInfo, SceneSource(series, baseFolder), filterExistingFiles, identified.Evidence);
+            decisions = _manualImportSeriesResolver.ApplyMatch(decisions, identified.Match);
 
             return decisions.Select(decision => MapItem(decision, rootFolder, downloadId, directoryInfo.Name))
                             .Concat(seriesPacks.SelectMany(pack => ProcessPack(pack, downloadId, series.Id, filterExistingFiles)))
@@ -343,14 +347,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
             if (!seriesId.HasValue)
             {
-                try
-                {
-                    seriesId = _parsingService.GetSeries(Path.GetFileNameWithoutExtension(pack))?.Id;
-                }
-                catch (MultipleSeriesFoundException e)
-                {
-                    _logger.Warn(e, "Unable to find series from pack name");
-                }
+                seriesId = _manualImportSeriesResolver.FindSeries(Path.GetFileNameWithoutExtension(pack))?.Id;
             }
 
             return ProcessFolder(extraction.StagingFolder, extraction.StagingFolder, downloadId, seriesId, filterExistingFiles);
@@ -362,30 +359,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             {
                 var trackedDownload = GetTrackedDownload(downloadId);
                 var relativeFile = baseFolder.GetRelativePath(file);
+                ManualSeriesIdentification identified = default;
 
                 if (series == null)
                 {
-                    series = _parsingService.GetSeries(relativeFile.Split('\\', '/')[0]);
-                }
-
-                if (series == null)
-                {
-                    series = _parsingService.GetSeries(relativeFile);
+                    identified = _manualImportSeriesResolver.Identify(new List<string> { file }, relativeFile.Split('\\', '/')[0], relativeFile);
+                    series = identified.Match?.Candidate.Series;
                 }
 
                 if (trackedDownload != null && series == null)
                 {
                     series = trackedDownload?.RemoteWork?.Series;
-                }
-
-                if (series == null)
-                {
-                    var relativeParseInfo = Parser.Parser.ParsePath(relativeFile);
-
-                    if (relativeParseInfo != null)
-                    {
-                        series = _seriesService.FindByTitle(relativeParseInfo.SeriesTitle);
-                    }
                 }
 
                 if (series == null)
@@ -406,12 +390,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 var downloadClientItemInfo = trackedDownload?.DownloadItem == null ? null : Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-                var importDecisions = _importDecisionMaker.GetImportDecisions(new List<string> { file },
-                    series,
-                    trackedDownload?.DownloadItem,
-                    downloadClientItemInfo,
-                    null,
-                    SceneSource(series, baseFolder));
+                var importDecisions = _importDecisionMaker.GetImportDecisions(new List<string> { file }, series, trackedDownload?.DownloadItem, downloadClientItemInfo, null, SceneSource(series, baseFolder), true, identified.Evidence);
+                importDecisions = _manualImportSeriesResolver.ApplyMatch(importDecisions, identified.Match);
 
                 if (importDecisions.Any())
                 {
@@ -508,6 +488,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.Languages = decision.LocalWork.Languages;
             item.Size = _diskProvider.GetMediaSize(decision.LocalWork.Path);
             item.Rejections = decision.Rejections;
+            item.SeriesMatch = decision.LocalWork.SeriesMatch;
             item.IndexerFlags = (int)decision.LocalWork.IndexerFlags;
             item.ReleaseType = decision.LocalWork.ReleaseType;
 

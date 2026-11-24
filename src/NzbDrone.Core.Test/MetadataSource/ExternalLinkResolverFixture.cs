@@ -38,25 +38,29 @@ namespace NzbDrone.Core.Test.MetadataSource
         }
 
         [Test]
-        public void should_prefer_library_series_with_same_id()
+        public void should_resolve_comicvine_issue_url_through_work_route()
         {
-            Mocker.GetMock<IExternalLinkService>()
-                  .Setup(s => s.FindSeriesByExternalId("ComicVine", "49901"))
-                  .Returns(_series);
+            var url = "https://comicvine.gamespot.com/the-simpsons-1/4000-38957/";
 
-            Subject.Resolve(new ExternalLink { Name = "ComicVine", ExternalId = "49901" }, Language.English).Should().BeSameAs(_series);
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Setup(s => s.SearchForNewSeriesByWorkLink(new Uri(url), Language.English))
+                  .Returns(new List<Series> { _series });
 
-            Mocker.GetMock<ISearchForNewSeries>().VerifyNoOtherCalls();
+            Subject.Resolve(new ExternalLink { Url = url }, Language.English).Should().BeSameAs(_series);
+
+            Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeriesByExternalLink(It.IsAny<Uri>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]
-        public void should_find_library_series_stored_without_spaces_in_source()
+        public void should_prefer_library_series_with_same_id()
         {
+            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
+
             Mocker.GetMock<IExternalLinkService>()
-                  .Setup(s => s.FindSeriesByExternalId("ComicVine", "49901"))
+                  .Setup(s => s.FindSeriesByLink(link))
                   .Returns(_series);
 
-            Subject.Resolve(new ExternalLink { Name = "Comic Vine", ExternalId = "49901" }, Language.English).Should().BeSameAs(_series);
+            Subject.Resolve(link, Language.English).Should().BeSameAs(_series);
 
             Mocker.GetMock<ISearchForNewSeries>().VerifyNoOtherCalls();
         }
@@ -66,11 +70,13 @@ namespace NzbDrone.Core.Test.MetadataSource
         {
             var url = "https://comicvine.gamespot.com/saga/4050-49901/";
 
+            var link = new ExternalLink { Url = url };
+
             Mocker.GetMock<IExternalLinkService>()
-                  .Setup(s => s.FindSeriesByUrl(url))
+                  .Setup(s => s.FindSeriesByLink(link))
                   .Returns(_series);
 
-            Subject.Resolve(new ExternalLink { Url = url }, Language.English).Should().BeSameAs(_series);
+            Subject.Resolve(link, Language.English).Should().BeSameAs(_series);
 
             Mocker.GetMock<ISearchForNewSeries>().VerifyNoOtherCalls();
         }

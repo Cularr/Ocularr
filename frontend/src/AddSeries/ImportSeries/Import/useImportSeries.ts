@@ -1,11 +1,27 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
+import { invalidateRootFolders } from 'RootFolder/useRootFolders';
 import Series from 'Series/Series';
 import {
   getImportSeriesItems,
+  ImportSeriesItem,
   removeImportSeriesItemByPath,
 } from './importSeriesStore';
+
+function getSeriesPath(item: ImportSeriesItem, folder: string) {
+  if (!item.groupKey) {
+    return item.path;
+  }
+
+  const separator = item.path.includes('\\') ? '\\' : '/';
+  const rootFolderPath = item.path.substring(
+    0,
+    item.path.lastIndexOf(separator)
+  );
+
+  return `${rootFolderPath}${separator}${folder}`;
+}
 
 export const useImportSeries = () => {
   const queryClient = useQueryClient();
@@ -15,13 +31,18 @@ export const useImportSeries = () => {
     method: 'POST',
     mutationOptions: {
       onSuccess: (data, newSeries) => {
-        queryClient.invalidateQueries({ queryKey: ['/rootFolder'] });
+        invalidateRootFolders(queryClient);
         queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
           if (!oldSeries) {
             return data;
           }
 
-          return [...oldSeries, ...data];
+          const returnedIds = new Set(data.map((series) => series.id));
+
+          return [
+            ...oldSeries.filter((series) => !returnedIds.has(series.id)),
+            ...data,
+          ];
         });
 
         newSeries.forEach((series) => {
@@ -34,23 +55,33 @@ export const useImportSeries = () => {
   const importSeries = useCallback(
     (ids: string[]) => {
       const items = getImportSeriesItems(ids);
-      const addedIds: string[] = [];
 
       const allNewSeries = ids.reduce<Series[]>((acc, id) => {
         const item = items.find((i) => i.id === id);
         const selectedSeries = item?.selectedSeries;
 
-        // Make sure we have a selected series and the same series hasn't been added yet.
-        if (
-          selectedSeries &&
-          !acc.some((a) => a.foreignSeriesId === selectedSeries.foreignSeriesId)
-        ) {
+        if (!selectedSeries) {
+          return acc;
+        }
+
+        const added = acc.find(
+          (a) => a.foreignSeriesId === selectedSeries.foreignSeriesId
+        );
+
+        if (added) {
+          if (item.groupKey && added.addOptions) {
+            added.addOptions.unsortedFiles = [
+              ...(added.addOptions.unsortedFiles ?? []),
+              ...(item.files ?? []),
+            ];
+          }
+        } else {
           const newSeries: Series = {
             ...selectedSeries,
             monitored: true,
             monitorNewItems: 'all',
             qualityProfileId: item.qualityProfileId,
-            path: item.path,
+            path: getSeriesPath(item, selectedSeries.folder),
             ordering: item.ordering,
             language: item.language,
             volumeFolder: item.volumeFolder,
@@ -58,13 +89,11 @@ export const useImportSeries = () => {
               monitor: item.monitor,
               searchForMissingChapters: false,
               searchForCutoffUnmetChapters: false,
+              unsortedFiles: item.files,
             },
             tags: [],
           };
 
-          newSeries.path = item.path;
-
-          addedIds.push(id);
           acc.push(newSeries);
         }
 

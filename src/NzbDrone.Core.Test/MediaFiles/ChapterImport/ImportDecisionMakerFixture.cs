@@ -152,6 +152,30 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
+        public void should_load_series_works_once_for_all_files()
+        {
+            var seriesWorks = new SeriesWorks();
+            var snapshots = new List<SeriesWorks>();
+            GivenSpecifications(_pass1);
+            GivenVideoFiles(new List<string>
+            {
+                @"C:\Test\Unsorted\One Piece - Ch01.cbz".AsOsAgnostic(),
+                @"C:\Test\Unsorted\One Piece - Ch02.cbz".AsOsAgnostic(),
+                @"C:\Test\Unsorted\One Piece - Ch03.cbz".AsOsAgnostic()
+            });
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(_series.Id)).Returns(seriesWorks);
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                  .Callback<LocalWork, DownloadClientItem>((localWork, _) => snapshots.Add(localWork.SeriesWorks));
+
+            Subject.GetImportDecisions(_mediaFiles, _series);
+
+            snapshots.Should().HaveCount(3).And.OnlyContain(s => s == seriesWorks);
+            Mocker.GetMock<IWorkService>().Verify(s => s.GetSeriesWorks(_series.Id), Times.Once());
+        }
+
+        [Test]
         public void should_return_rejected_if_single_specs_fail()
         {
             GivenSpecifications(_fail1);

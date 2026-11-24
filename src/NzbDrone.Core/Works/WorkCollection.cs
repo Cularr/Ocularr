@@ -1,5 +1,8 @@
 using System;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.Works
 {
@@ -15,5 +18,15 @@ namespace NzbDrone.Core.Works
         public string EditionName { get; set; }
 
         public bool Synthetic => !ForeignCollectionId.HasValue;
+
+        public Language GetLanguage()
+        {
+            if (Language.IsNullOrWhiteSpace())
+            {
+                return Languages.Language.Unknown;
+            }
+
+            return IsoLanguages.Find(Language)?.Language ?? Languages.Language.Unknown;
+        }
     }
 }
