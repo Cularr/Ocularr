@@ -10,12 +10,15 @@ import MonitorWorksSelectInput from 'Components/Form/Select/MonitorWorksSelectIn
 import OrderSelectInput from 'Components/Form/Select/OrderSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Label from 'Components/Label';
+import Link from 'Components/Link/Link';
 import { kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
 import { CheckInputChanged, InputChanged } from 'typings/inputs';
+import formatSeriesMatch from 'Utilities/Series/formatSeriesMatch';
 import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import { ImportSeriesEligibility } from './importSeriesEligibility';
+import ImportSeriesFileListModal from './ImportSeriesFileListModal';
 import {
   ImportSeriesItem,
   UnamppedFolderItem,
@@ -61,6 +64,7 @@ function ImportSeriesCard({
   const item = useImportSeriesItem(unmappedFolder.id);
 
   const {
+    name,
     relativePath,
     language,
     monitor,
@@ -68,7 +72,21 @@ function ImportSeriesCard({
     volumeFolder,
     ordering,
     selectedSeries,
+    files,
+    fileCount,
+    reason,
+    matchDistance,
+    matchReasons,
   } = item ?? {};
+
+  const [isFileListOpen, setIsFileListOpen] = useState(false);
+  const matchText = matchReasons
+    ? formatSeriesMatch(matchDistance, matchReasons)
+    : reason;
+
+  const handleFileListPress = useCallback(() => {
+    setIsFileListOpen((isOpen) => !isOpen);
+  }, []);
 
   const { setItemStates, toggleSelected, useIsSelected } =
     useSelect<ImportSeriesItem>();
@@ -181,12 +199,31 @@ function ImportSeriesCard({
             </>
           ) : (
             <>
-              <div className={styles.folderName}>{relativePath}</div>
+              <div className={styles.folderName}>{name}</div>
               <div className={styles.source}>
                 <span className={styles.folder}>{unmappedFolder.path}</span>
               </div>
             </>
           )}
+
+          {fileCount ? (
+            <Link className={styles.fileCount} onPress={handleFileListPress}>
+              {translate('UnsortedFileCount', { count: fileCount })}
+            </Link>
+          ) : null}
+
+          {matchText ? (
+            <div className={styles.matchReason} title={matchText}>
+              {matchText}
+            </div>
+          ) : null}
+
+          <ImportSeriesFileListModal
+            isOpen={isFileListOpen && !!files}
+            title={name ?? ''}
+            files={files ?? []}
+            onModalClose={handleFileListPress}
+          />
         </div>
 
         {needsAttention && matchStatusLabel ? (

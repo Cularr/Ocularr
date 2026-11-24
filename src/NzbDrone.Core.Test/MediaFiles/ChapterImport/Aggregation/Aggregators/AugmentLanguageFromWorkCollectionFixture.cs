@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
@@ -44,6 +45,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             GivenCollection(5, "de");
 
             Subject.AugmentLanguage(_localWork, null).Languages.Should().Equal(Language.German);
+        }
+
+        [Test]
+        public void should_use_series_works_of_the_import()
+        {
+            GivenCollection(5, "de");
+            _localWork.SeriesWorks = _seriesWorks;
+
+            Subject.AugmentLanguage(_localWork, null).Languages.Should().Equal(Language.German);
+
+            Mocker.GetMock<IWorkService>().Verify(s => s.GetSeriesWorks(It.IsAny<int>()), Times.Never());
         }
 
         [Test]

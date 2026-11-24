@@ -15,7 +15,11 @@ namespace NzbDrone.Core.Datastore.Migration
 
             // RootFolders
             Create.TableForModel("RootFolders")
-                .WithColumn("Path").AsString().NotNullable().Unique();
+                .WithColumn("Path").AsString().NotNullable().Unique()
+                .WithColumn("DefaultQualityProfileId").AsInt32().WithDefaultValue(0)
+                .WithColumn("DefaultMonitorOption").AsInt32().WithDefaultValue(0)
+                .WithColumn("DefaultNewItemMonitorOption").AsInt32().WithDefaultValue(0)
+                .WithColumn("DefaultTags").AsString().WithDefaultValue("[]");
 
             // Tags
             Create.TableForModel("Tags")

@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using NLog;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Http;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.ImportLists.Exclusions;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
+using NzbDrone.Core.Parser;
+
+namespace NzbDrone.Core.MetadataSource
+{
+    public interface IRemoteSeriesCandidateService
+    {
+        void Identify(LocalSeriesGroup group, Language language, string folderName);
+    }
+
+    public class RemoteSeriesCandidateService : IRemoteSeriesCandidateService
+    {
+        private const int MaxCalls = 3;
+        private const int MaxIdCalls = MaxCalls - 1;
+        private const double MajorityShare = 0.6;
+
+        private readonly ISearchForNewSeries _searchForNewSeries;
+        private readonly IProvideSeriesInfo _seriesInfo;
+        private readonly IExternalLinkResolver _externalLinkResolver;
+        private readonly IExternalLinkService _externalLinkService;
+        private readonly IImportListExclusionService _importListExclusionService;
+        private readonly ISeriesIdentificationService _seriesIdentificationService;
+        private readonly ISeriesCandidateService _seriesCandidateService;
+        private readonly IConfigService _configService;
+        private readonly Logger _logger;
+
+        public RemoteSeriesCandidateService(ISearchForNewSeries searchForNewSeries,
+                                            IProvideSeriesInfo seriesInfo,
+                                            IExternalLinkResolver externalLinkResolver,
+                                            IExternalLinkService externalLinkService,
+                                            IImportListExclusionService importListExclusionService,
+                                            ISeriesIdentificationService seriesIdentificationService,
+                                            ISeriesCandidateService seriesCandidateService,
+                                            IConfigService configService,
+                                            Logger logger)
+        {
+            _searchForNewSeries = searchForNewSeries;
+            _seriesInfo = seriesInfo;
+            _externalLinkResolver = externalLinkResolver;
+            _externalLinkService = externalLinkService;
+            _importListExclusionService = importListExclusionService;
+            _seriesIdentificationService = seriesIdentificationService;
+            _seriesCandidateService = seriesCandidateService;
+            _configService = configService;
+            _logger = logger;
+        }
+
+        public void Identify(LocalSeriesGroup group, Language language, string folderName)
+        {
+            var calls = 0;
+            var candidates = FindByIds(group, language, ref calls);
+            var terms = group.Mixed ? null : SearchTerms(group, folderName);
+
+            if (!group.Mixed && terms == null)
+            {
+                group.Mixed = true;
+                candidates = new List<CandidateSeries>();
+            }
+            else if (!group.Mixed && candidates.Count == 0)
+            {
+                candidates = Search(terms, language, ref calls).Select(ToCandidate).ToList();
+            }
+
+            _seriesIdentificationService.Decide(group, candidates);
+
+            if (group.Decision != IdentificationDecision.Automatic && group.Candidate != null && group.Candidate.MappedWorks == null &&
+                group.Files.Any(f => SeriesDistanceCalculator.LocalPageCount(f) > 0) && calls < MaxCalls)
+            {
+                LoadWorks(group.Candidate, group.Files, language);
+                _seriesIdentificationService.Decide(group, candidates);
+            }
+
+            if (group.Mixed)
+            {
+                group.Reasons.Add("folder holds several series");
+            }
+        }
+
+        private List<CandidateSeries> FindByIds(LocalSeriesGroup group, Language language, ref int calls)
+        {
+            var links = group.Files.SelectMany(f => f.Links).ToList();
+            var found = FindByLinks(links.Where(l => !ComicMetadataLinks.IsComicVineIssue(l)), language, ref calls);
+
+            foreach (var isbn in group.Files.SelectMany(f => f.Isbns).Distinct())
+            {
+                if (calls >= MaxIdCalls || found.Any(f => f.Link == null))
+                {
+                    break;
+                }
+
+                calls++;
+
+                var series = Call(() => _searchForNewSeries.SearchForNewSeriesByWorkId("isbn", isbn, language))?.FirstOrDefault(s => s.SeriesType != SeriesType.Novel);
+
+                if (series != null)
+                {
+                    found.Add(new SeriesLink(series, null));
+                }
+            }
+
+            if (found.Count == 0)
+            {
+                found = FindByLinks(group.Files.SelectMany(f => f.FolderLinks).Concat(group.FolderLinks), language, ref calls);
+            }
+
+            if (found.Count == 0)
+            {
+                found = FindByLinks(links.Where(ComicMetadataLinks.IsComicVineIssue).Take(1), language, ref calls);
+            }
+
+            var distinct = found.GroupBy(f => f.Series.ForeignSeriesId).ToList();
+
+            if (distinct.Count > 1)
+            {
+                group.Mixed = true;
+                return new List<CandidateSeries>();
+            }
+
+            return distinct.Select(d =>
+            {
+                var candidate = ToCandidate(d.First().Series);
+                candidate.Links.AddRange(d.Select(f => f.Link).Where(l => l != null));
+                candidate.IsbnMatch = d.Any(f => f.Link == null);
+                return candidate;
+            }).ToList();
+        }
+
+        private List<SeriesLink> FindByLinks(IEnumerable<ExternalLink> links, Language language, ref int calls)
+        {
+            var found = new List<SeriesLink>();
+
+            foreach (var link in links.DistinctBy(l => (l.Name, l.ExternalId, l.Url)))
+            {
+                var series = _externalLinkService.FindSeriesByLink(link);
+
+                if (series == null && calls < MaxIdCalls)
+                {
+                    calls++;
+                    series = Call(() => _externalLinkResolver.Resolve(link, language));
+                }
+
+                if (series != null && series.SeriesType != SeriesType.Novel)
+                {
+                    found.Add(new SeriesLink(series, link));
+                }
+            }
+
+            return found;
+        }
+
+        private static List<string> SearchTerms(LocalSeriesGroup group, string folderName)
+        {
+            var tagged = group.Files.Where(f => f.HasTagSeries).ToList();
+
+            if (tagged.Count > 0)
+            {
+                var majority = tagged.GroupBy(f => f.SeriesTitle.CleanSeriesTitle()).OrderByDescending(g => g.Count()).First().ToList();
+
+                if (majority.Count < MajorityShare * tagged.Count)
+                {
+                    return null;
+                }
+
+                var title = Value(majority[0].SeriesTitle);
+                var creator = MostCommon(majority.SelectMany(f => f.Creators));
+                var publisher = MostCommon(majority.Select(f => f.Publisher));
+
+                return new[]
+                {
+                    Term(title, creator, publisher),
+                    Term(title, creator, null),
+                    title
+                }.Distinct().ToList();
+            }
+
+            var terms = new List<string>();
+            var parsed = group.Files.Where(f => f.ParsedTitle.IsNotNullOrWhiteSpace()).GroupBy(f => f.ParsedTitle.CleanSeriesTitle()).OrderByDescending(g => g.Count()).FirstOrDefault();
+
+            if (parsed != null && parsed.Count() >= MajorityShare * group.Files.Count)
+            {
+                terms.Add(Value(parsed.First().ParsedTitle));
+            }
+
+            terms.Add(Value(folderName));
+
+            return terms.Where(t => t.IsNotNullOrWhiteSpace()).Distinct().ToList();
+        }
+
+        private List<Series> Search(List<string> terms, Language language, ref int calls)
+        {
+            var ratings = ContentRatingLevels.UpTo(_configService.MaxContentRating);
+
+            foreach (var term in terms)
+            {
+                if (calls >= MaxCalls)
+                {
+                    break;
+                }
+
+                calls++;
+                var results = Call(() => _searchForNewSeries.SearchForNewSeries(term, language, ratings)) ?? new List<Series>();
+
+                if (results.Count > 0)
+                {
+                    return results;
+                }
+            }
+
+            return new List<Series>();
+        }
+
+        private void LoadWorks(CandidateSeries candidate, List<LocalWorkEvidence> files, Language language)
+        {
+            var info = Call(() => _seriesInfo.GetSeriesInfo(candidate.Series.ForeignSeriesId, language));
+
+            if (info != null)
+            {
+                _seriesCandidateService.MapWorks(candidate, files, info.ToTemporarySeriesWorks());
+            }
+        }
+
+        private CandidateSeries ToCandidate(Series series)
+        {
+            return new CandidateSeries(series)
+            {
+                Excluded = _importListExclusionService.FindByForeignSeriesId(series.ForeignSeriesId) != null
+            };
+        }
+
+        private T Call<T>(Func<T> call)
+            where T : class
+        {
+            try
+            {
+                return call();
+            }
+            catch (Exception ex) when (ex is NzbDroneClientException or SeriesNotFoundException or HttpException or HttpRequestException or WebException)
+            {
+                _logger.Debug(ex, "Gutter lookup failed during identification");
+                return null;
+            }
+        }
+
+        private static string Term(string title, string creator, string publisher)
+        {
+            var term = title;
+
+            if (creator != null)
+            {
+                term += $" creator:\"{creator}\"";
+            }
+
+            if (publisher != null)
+            {
+                term += $" publisher:\"{publisher}\"";
+            }
+
+            return term;
+        }
+
+        private static string MostCommon(IEnumerable<string> values)
+        {
+            return Value(values.Where(v => v.IsNotNullOrWhiteSpace()).GroupBy(v => v).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key);
+        }
+
+        private static string Value(string value)
+        {
+            return LocalWorkEvidence.Cap(value?.Replace("\"", string.Empty));
+        }
+
+        private sealed record SeriesLink(Series Series, ExternalLink Link);
+    }
+}

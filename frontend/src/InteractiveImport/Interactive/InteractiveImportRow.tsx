@@ -38,6 +38,7 @@ import IndexerFlags from 'Work/IndexerFlags';
 import Work from 'Work/Work';
 import WorkLanguages from 'Work/WorkLanguages';
 import WorkQuality from 'Work/WorkQuality';
+import getSeriesMatchCell from './getSeriesMatchCell';
 import InteractiveImportRowCellPlaceholder from './InteractiveImportRowCellPlaceholder';
 import styles from './InteractiveImportRow.module.css';
 
@@ -55,7 +56,8 @@ type SelectedChangeProps = SelectStateInputProps & {
   hasWorkFileId: boolean;
 };
 
-interface InteractiveImportRowProps {
+interface InteractiveImportRowProps
+  extends Pick<InteractiveImport, 'seriesMatch'> {
   id: number;
   allowSeriesChange: boolean;
   relativePath: string;
@@ -405,15 +407,13 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       {isSeriesColumnVisible ? (
         <TableRowCellButton
           isDisabled={!allowSeriesChange}
-          title={
-            allowSeriesChange ? translate('ClickToChangeSeries') : undefined
-          }
+          title={getSeriesMatchCell(props).title}
           onPress={onSelectSeriesPress}
         >
           {showSeriesPlaceholder ? (
             <InteractiveImportRowCellPlaceholder />
           ) : (
-            seriesTitle
+            `${seriesTitle}${getSeriesMatchCell(props).suffix}`
           )}
         </TableRowCellButton>
       ) : null}

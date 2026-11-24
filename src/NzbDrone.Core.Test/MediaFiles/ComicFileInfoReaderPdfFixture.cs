@@ -22,6 +22,12 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class ComicFileInfoReaderPdfFixture : CoreTest<ComicFileInfoReader>
     {
+        [SetUp]
+        public void SetupPdfReader()
+        {
+            GivenPdfReader();
+        }
+
         private static readonly PdfRectangle A4 = new(0, 0, 595, 842);
 
         private string _pdfPath;

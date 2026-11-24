@@ -13,6 +13,11 @@ namespace NzbDrone.Core.MediaFiles
             ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".tiff", ".tif", ".jxl"
         };
 
+        private static readonly HashSet<string> _archiveExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".cbz", ".zip", ".cbr", ".rar", ".cb7", ".7z", ".cbt", ".tar", ".cba"
+        };
+
         static MediaFileExtensions()
         {
             _fileExtensions = new Dictionary<string, Quality>(StringComparer.OrdinalIgnoreCase)
@@ -42,6 +47,8 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         public static HashSet<string> Extensions => new HashSet<string>(_fileExtensions.Keys, StringComparer.OrdinalIgnoreCase);
+
+        public static HashSet<string> ArchiveExtensions => new HashSet<string>(_archiveExtensions, StringComparer.OrdinalIgnoreCase);
 
         public static HashSet<string> ImageExtensions => new HashSet<string>(_imageExtensions, StringComparer.OrdinalIgnoreCase);
 

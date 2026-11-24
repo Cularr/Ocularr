@@ -7,6 +7,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Works;
@@ -24,6 +25,7 @@ namespace NzbDrone.Core.Parser.Model
         public ParsedWorkInfo FolderChapterInfo { get; set; }
         public Series Series { get; set; }
         public List<Work> Works { get; set; } = [];
+        public SeriesWorks SeriesWorks { get; set; }
         public List<DeletedWorkFile> OldFiles { get; set; }
         public List<WorkFile> ReplacedCopies { get; set; } = [];
         public QualityModel Quality { get; set; }
@@ -48,6 +50,8 @@ namespace NzbDrone.Core.Parser.Model
         public bool ShouldImportExtras { get; set; }
         public int? CompleteSplitSetTotal { get; set; }
         public List<string> PossibleExtraFiles { get; set; }
+        public LocalWorkEvidence Evidence { get; set; }
+        public LocalSeriesGroup SeriesMatch { get; set; }
 
         public int VolumeNumber
         {

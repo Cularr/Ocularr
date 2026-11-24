@@ -17,5 +17,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             LocalWork = localWork;
             Rejections = rejections.ToList();
         }
+
+        public ImportDecision WithRejection(ImportSpecDecision decision)
+        {
+            return decision.Accepted ? this : new ImportDecision(LocalWork, Rejections.Append(new ImportRejection(decision.Reason, decision.Message)).ToArray());
+        }
     }
 }

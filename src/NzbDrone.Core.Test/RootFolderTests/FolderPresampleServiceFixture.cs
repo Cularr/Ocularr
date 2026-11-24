@@ -1,0 +1,193 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Cache;
+using NzbDrone.Common.Disk;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
+using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.RootFolders;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.RootFolderTests
+{
+    [TestFixture]
+    public class FolderPresampleServiceFixture : CoreTest<FolderPresampleService>
+    {
+        private readonly string _folder = @"C:\library\Saga".AsOsAgnostic();
+        private List<string> _read;
+
+        [SetUp]
+        public void Setup()
+        {
+            _read = null;
+
+            Mocker.SetConstant<ICacheManager>(new CacheManager());
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(It.IsAny<string>())).Returns(new string[0]);
+            Mocker.GetMock<IDiskScanService>()
+                  .Setup(s => s.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+                  .Returns<string, IEnumerable<string>, bool>((_, f, _) => f.ToList());
+            Mocker.GetMock<ILibraryIdReader>().Setup(s => s.ReadSidecars(It.IsAny<string>())).Returns(new List<ExternalLink>());
+            Mocker.GetMock<IEvidenceReader>()
+                  .Setup(s => s.Read(It.IsAny<IEnumerable<string>>()))
+                  .Callback<IEnumerable<string>>(p => _read = p.ToList())
+                  .Returns<IEnumerable<string>>(p => p.Select(f => new LocalWorkEvidence { Path = f }).ToList());
+        }
+
+        private List<string> GivenFiles(string folder, int count)
+        {
+            var files = Enumerable.Range(1, count).Select(i => Path.Combine(folder, $"Saga {i:D3}.cbz")).ToList();
+
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(folder, false)).Returns(files.ToArray());
+
+            return files;
+        }
+
+        [Test]
+        public void should_read_small_folder_completely()
+        {
+            var files = GivenFiles(_folder, 4);
+
+            Subject.Presample(_folder, Language.English);
+
+            _read.Should().BeEquivalentTo(files);
+        }
+
+        [Test]
+        public void should_sample_first_last_and_three_between()
+        {
+            var files = GivenFiles(_folder, 100);
+
+            Subject.Presample(_folder, Language.English);
+
+            _read.Should().HaveCount(5);
+            _read.First().Should().Be(files.First());
+            _read.Last().Should().Be(files.Last());
+            _read.Should().OnlyHaveUniqueItems();
+        }
+
+        [Test]
+        public void should_sample_in_natural_order()
+        {
+            var files = new[] { "Saga 10.cbz", "Saga 2.cbz", "Saga 1.cbz" }.Select(f => Path.Combine(_folder, f)).ToArray();
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(_folder, false)).Returns(files);
+
+            Subject.Presample(_folder, Language.English);
+
+            _read.Select(Path.GetFileName).Should().Equal("Saga 1.cbz", "Saga 2.cbz", "Saga 10.cbz");
+        }
+
+        [Test]
+        public void should_list_nested_subfolders_like_the_scan()
+        {
+            var language = Path.Combine(_folder, "English");
+            var volume = Path.Combine(language, "Volume 01");
+            GivenFiles(_folder, 0);
+            GivenFiles(language, 0);
+            var files = GivenFiles(volume, 2);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_folder)).Returns(new[] { language });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(language)).Returns(new[] { volume });
+
+            Subject.Presample(_folder, Language.English);
+
+            _read.Should().BeEquivalentTo(files);
+        }
+
+        [Test]
+        public void should_sample_comic_folders_as_items()
+        {
+            var chapter = Path.Combine(_folder, "Chapter 001");
+            GivenFiles(_folder, 0);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_folder)).Returns(new[] { chapter });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(chapter)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(chapter, true)).Returns(new[] { Path.Combine(chapter, "001.jpg"), Path.Combine(chapter, "002.jpg"), Path.Combine(chapter, "ComicInfo.xml") });
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(chapter, false)).Returns(new string[0]);
+
+            Subject.Presample(_folder, Language.English);
+
+            _read.Should().Equal(chapter);
+        }
+
+        [Test]
+        public void should_keep_folder_sidecar_ids_without_samples()
+        {
+            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
+            GivenFiles(_folder, 0);
+            Mocker.GetMock<ILibraryIdReader>().Setup(s => s.ReadSidecars(_folder)).Returns(new List<ExternalLink> { link });
+
+            Subject.Presample(_folder, Language.English).FolderLinks.Should().Equal(link);
+        }
+
+        [Test]
+        public void should_skip_reserved_subfolders()
+        {
+            var ignored = Path.Combine(_folder, ".ignore");
+            GivenFiles(_folder, 1);
+            GivenFiles(ignored, 2);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_folder)).Returns(new[] { ignored });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(ignored)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(ignored, true)).Returns(new[] { Path.Combine(ignored, "001.jpg"), Path.Combine(ignored, "ComicInfo.xml") });
+
+            Subject.Presample(_folder, Language.English);
+
+            _read.Should().OnlyContain(p => !p.Contains(".ignore"));
+        }
+
+        [Test]
+        public void should_bound_listing()
+        {
+            GivenFiles(_folder, 2500);
+
+            Subject.Presample(_folder, Language.English);
+
+            _read.Last().Should().Be(Path.Combine(_folder, "Saga 2000.cbz"));
+        }
+
+        [Test]
+        public void should_add_folder_sidecar_ids_to_samples()
+        {
+            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
+            GivenFiles(_folder, 2);
+            Mocker.GetMock<ILibraryIdReader>().Setup(s => s.ReadSidecars(_folder)).Returns(new List<ExternalLink> { link });
+
+            LocalSeriesGroup identified = null;
+            Mocker.GetMock<IRemoteSeriesCandidateService>()
+                  .Setup(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Saga"))
+                  .Callback<LocalSeriesGroup, Language, string>((g, _, _) => identified = g);
+
+            Subject.Presample(_folder, Language.English);
+
+            identified.Files.Should().OnlyContain(f => f.FolderLinks.Contains(link));
+        }
+
+        [Test]
+        public void should_not_read_unsorted_folder_on_cache_miss()
+        {
+            var unsorted = @"C:\library\.unsorted".AsOsAgnostic();
+
+            Subject.PresampleGroup(unsorted, "title:saga", Language.English).Should().BeNull();
+
+            Mocker.GetMock<IEvidenceReader>().Verify(s => s.Read(It.IsAny<IEnumerable<string>>()), Times.Never());
+            Mocker.GetMock<IDiskScanService>().Verify(s => s.GetMediaFiles(unsorted, It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_read_only_samples_of_remembered_group()
+        {
+            var unsorted = @"C:\library\.unsorted".AsOsAgnostic();
+            var saga = Enumerable.Range(1, 8).Select(i => new LocalWorkEvidence { Path = Path.Combine(unsorted, $"Saga {i:D3}.cbz") }).ToList();
+
+            Subject.RememberGroups(unsorted, new[] { new LocalSeriesGroup("title:saga", saga) });
+            Subject.PresampleGroup(unsorted, "title:saga", Language.English);
+
+            _read.Should().HaveCount(5).And.OnlyContain(p => saga.Any(f => f.Path == p));
+        }
+    }
+}

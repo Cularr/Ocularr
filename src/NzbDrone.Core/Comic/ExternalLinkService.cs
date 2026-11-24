@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Cache;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Messaging.Events;
 
@@ -17,6 +18,7 @@ namespace NzbDrone.Core.Comic
 
         Series FindSeriesByExternalId(string name, string externalId);
         Series FindSeriesByUrl(string url);
+        Series FindSeriesByLink(ExternalLink link);
         void SyncExternalLinksForSeries(int seriesId, List<ExternalLink> externalLinks);
     }
 
@@ -92,6 +94,23 @@ namespace NzbDrone.Core.Comic
             }
 
             return _seriesService.Value.GetSeries(link.SeriesId);
+        }
+
+        public Series FindSeriesByLink(ExternalLink link)
+        {
+            if (link.Name.IsNotNullOrWhiteSpace() && link.ExternalId.IsNotNullOrWhiteSpace())
+            {
+                var compactName = link.Name.Replace(" ", string.Empty);
+                var series = FindSeriesByExternalId(link.Name, link.ExternalId) ??
+                             (compactName != link.Name ? FindSeriesByExternalId(compactName, link.ExternalId) : null);
+
+                if (series != null)
+                {
+                    return series;
+                }
+            }
+
+            return Uri.TryCreate(link.Url, UriKind.Absolute, out _) ? FindSeriesByUrl(link.Url) : null;
         }
 
         public void SyncExternalLinksForSeries(int seriesId, List<ExternalLink> externalLinks)

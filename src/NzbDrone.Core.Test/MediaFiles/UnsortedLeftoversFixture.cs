@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Disk;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
+using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.MediaFiles
+{
+    [TestFixture]
+    public class UnsortedLeftoversFixture : CoreTest<UnsortedFolderScanner>
+    {
+        private readonly string _root = @"C:\Comics".AsOsAgnostic();
+        private readonly string _unsorted = @"C:\Comics\.unsorted".AsOsAgnostic();
+        private List<LocalSeriesGroup> _groups;
+
+        [SetUp]
+        public void Setup()
+        {
+            _groups = new List<LocalSeriesGroup>();
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_root)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_root)).Returns(new[] { _unsorted });
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(_unsorted, true)).Returns(() => _groups.SelectMany(g => g.Files).Select(f => f.Path).ToArray());
+            Mocker.GetMock<IDiskScanService>()
+                  .Setup(s => s.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+                  .Returns<string, IEnumerable<string>, bool>((_, f, _) => f.ToList());
+            Mocker.GetMock<ISeriesIdentificationService>()
+                  .Setup(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>()))
+                  .Returns(() => _groups);
+        }
+
+        private LocalSeriesGroup GivenGroup(string key, IdentificationDecision decision, params LocalWorkEvidence[] files)
+        {
+            var group = new LocalSeriesGroup(key, files.ToList()) { Decision = decision, Reasons = new List<string> { "no second agreeing fact" } };
+            _groups.Add(group);
+
+            return group;
+        }
+
+        private LocalWorkEvidence File(string relative, string tagSeries = null)
+        {
+            var name = Path.GetFileName(relative);
+
+            return new LocalWorkEvidence { Path = Path.Combine(_unsorted, relative.AsOsAgnostic()), SeriesTitle = tagSeries, FileInfo = Parser.Parser.ParsePath(name) };
+        }
+
+        [Test]
+        public void should_list_one_row_per_group()
+        {
+            GivenGroup("title:saga", IdentificationDecision.NeedsReview, File(@"Saga\Saga 001.cbz", "Saga"), File(@"Saga\Saga 002.cbz"));
+            GivenGroup("title:monstress", IdentificationDecision.Unknown, File("Monstress 001.cbz"));
+
+            var items = Subject.GetLeftovers(_root);
+
+            items.Should().HaveCount(2);
+
+            var saga = items.Single(i => i.GroupKey == "title:saga");
+            saga.Name.Should().Be("Saga");
+            saga.Path.Should().Be(_unsorted);
+            saga.RelativePath.Should().Be(Path.Combine(".unsorted", "Saga"));
+            saga.FileCount.Should().Be(2);
+            saga.Files.Should().Equal(Path.Combine(".unsorted", "Saga", "Saga 001.cbz"), Path.Combine(".unsorted", "Saga", "Saga 002.cbz"));
+            saga.Reason.Should().Be("no second agreeing fact");
+
+            items.Single(i => i.GroupKey == "title:monstress").Name.Should().Be("Monstress");
+        }
+
+        [Test]
+        public void should_prefer_tag_title_over_file_title()
+        {
+            GivenGroup("id:metron:1", IdentificationDecision.NeedsReview, File("Saga Vol 1.cbz"), File("Saga Vol 2.cbz", "Saga (2012)"));
+
+            Subject.GetLeftovers(_root).Single().Name.Should().Be("Saga (2012)");
+        }
+
+        [Test]
+        public void should_not_ask_gutter_when_listing()
+        {
+            GivenGroup("title:saga", IdentificationDecision.Unknown, File("Saga 001.cbz"));
+
+            Subject.GetLeftovers(_root);
+
+            Mocker.GetMock<IRemoteSeriesCandidateService>().Verify(s => s.Identify(It.IsAny<LocalSeriesGroup>(), It.IsAny<Language>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IDownloadedChaptersImportService>().Verify(s => s.ProcessPath(It.IsAny<string>(), It.IsAny<NzbDrone.Core.MediaFiles.ChapterImport.ImportMode>(), It.IsAny<Series>(), null), Times.Never());
+            Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(It.IsAny<List<string>>(), It.IsAny<NzbDrone.Core.MediaFiles.ChapterImport.ImportMode>(), It.IsAny<Series>(), It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Never());
+        }
+
+        [Test]
+        public void should_list_nothing_without_unsorted_folder()
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_root)).Returns(new string[0]);
+
+            Subject.GetLeftovers(_root).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_import_listed_files_inside_unsorted_only()
+        {
+            var series = new Series { Id = 1, Title = "Saga" };
+
+            Subject.ImportFiles(series, _root, new List<string> { Path.Combine(".unsorted", "Saga 001.cbz"), Path.Combine("Saga", "Saga 002.cbz") });
+
+            Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(new List<string> { Path.Combine(_unsorted, "Saga 001.cbz") }, NzbDrone.Core.MediaFiles.ChapterImport.ImportMode.Move, series, It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Once());
+            ExceptionVerification.IgnoreWarns();
+        }
+    }
+}

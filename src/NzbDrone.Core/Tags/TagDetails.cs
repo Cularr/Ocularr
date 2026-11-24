@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Tags
         public List<int> IndexerIds { get; set; }
         public List<int> AutoTagIds { get; set; }
         public List<int> DownloadClientIds { get; set; }
+        public List<int> RootFolderIds { get; set; }
 
         public bool InUse => SeriesIds.Any() ||
                              NotificationIds.Any() ||
@@ -25,6 +26,7 @@ namespace NzbDrone.Core.Tags
                              ImportListIds.Any() ||
                              IndexerIds.Any() ||
                              AutoTagIds.Any() ||
-                             DownloadClientIds.Any();
+                             DownloadClientIds.Any() ||
+                             RootFolderIds.Any();
     }
 }

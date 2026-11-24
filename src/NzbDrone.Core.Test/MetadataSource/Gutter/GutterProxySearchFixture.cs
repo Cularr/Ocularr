@@ -42,6 +42,8 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("baka:725", "ONE-PUNCH MAN")]
         [TestCase("bakaid:725", "ONE-PUNCH MAN")]
         [TestCase("bakaid: 725 ", "ONE-PUNCH MAN")]
+        [TestCase("isbn:9784088725093", "ONE PIECE")]
+        [TestCase("https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/", "Cory Doctorow's Futuristic Tales of the Here and Now")]
         public void successful_search(string title, string expected)
         {
             var result = Subject.SearchForNewSeries(title, Language.English);
@@ -64,6 +66,36 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             result[0].Title.Should().Be(expected);
 
             ExceptionVerification.IgnoreWarns();
+        }
+
+        [TestCase("isbn", "9784088725093", "ONE PIECE")]
+        public void should_search_by_work_id(string source, string id, string expected)
+        {
+            var result = Subject.SearchForNewSeriesByWorkId(source, id, Language.English);
+
+            result.Should().NotBeEmpty();
+
+            result[0].Title.Should().Be(expected);
+
+            ExceptionVerification.IgnoreWarns();
+        }
+
+        [TestCase("https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/", "Cory Doctorow's Futuristic Tales of the Here and Now")]
+        public void should_search_by_work_link(string url, string expected)
+        {
+            var result = Subject.SearchForNewSeriesByWorkLink(new Uri(url), Language.English);
+
+            result.Should().NotBeEmpty();
+
+            result[0].Title.Should().Be(expected);
+
+            ExceptionVerification.IgnoreWarns();
+        }
+
+        [Test]
+        public void should_not_find_series_for_unknown_work_link()
+        {
+            Subject.SearchForNewSeriesByWorkLink(new Uri("https://comicvine.gamespot.com/unknown/4000-999999999/"), Language.English).Should().BeEmpty();
         }
 
         [TestCase("https://mangabaka.org/677", "HUNTER×HUNTER")]

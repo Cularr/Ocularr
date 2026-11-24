@@ -7,11 +7,11 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.ChapterImport;
-using NzbDrone.Core.Parser;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.RootFolders;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -27,40 +27,34 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskScanService _diskScanService;
         private readonly ISeriesService _seriesService;
-        private readonly IParsingService _parsingService;
-        private readonly IMakeImportDecision _importDecisionMaker;
-        private readonly IImportApprovedChapters _importApprovedChapters;
         private readonly IDetectSample _detectSample;
-        private readonly IArchivePackExtractor _archivePackExtractor;
         private readonly IRuntimeInfo _runtimeInfo;
-        private readonly IConfigService _configService;
         private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
+        private readonly IDownloadSeriesResolver _downloadSeriesResolver;
+        private readonly IImportFileCheck _importFileCheck;
+        private readonly IChapterBatchImporter _chapterBatchImporter;
         private readonly Logger _logger;
 
         public DownloadedChaptersImportService(IDiskProvider diskProvider,
                                                IDiskScanService diskScanService,
                                                ISeriesService seriesService,
-                                               IParsingService parsingService,
-                                               IMakeImportDecision importDecisionMaker,
-                                               IImportApprovedChapters importApprovedChapters,
                                                IDetectSample detectSample,
-                                               IArchivePackExtractor archivePackExtractor,
                                                IRuntimeInfo runtimeInfo,
-                                               IConfigService configService,
                                                IRejectedFileExtensionService rejectedFileExtensionService,
+                                               IDownloadSeriesResolver downloadSeriesResolver,
+                                               IImportFileCheck importFileCheck,
+                                               IChapterBatchImporter chapterBatchImporter,
                                                Logger logger)
         {
             _diskProvider = diskProvider;
             _diskScanService = diskScanService;
             _seriesService = seriesService;
-            _parsingService = parsingService;
-            _importDecisionMaker = importDecisionMaker;
-            _importApprovedChapters = importApprovedChapters;
             _detectSample = detectSample;
-            _archivePackExtractor = archivePackExtractor;
             _runtimeInfo = runtimeInfo;
-            _configService = configService;
             _rejectedFileExtensionService = rejectedFileExtensionService;
+            _downloadSeriesResolver = downloadSeriesResolver;
+            _importFileCheck = importFileCheck;
+            _chapterBatchImporter = chapterBatchImporter;
             _logger = logger;
         }
 
@@ -86,6 +80,18 @@ namespace NzbDrone.Core.MediaFiles
         public List<ImportResult> ProcessPath(string path, ImportMode importMode = ImportMode.Auto, Series series = null, DownloadClientItem downloadClientItem = null)
         {
             _logger.Debug("Processing path: {0}", path);
+
+            if (ReservedFolders.IsInside(path, ReservedFolders.Ignore))
+            {
+                _logger.Debug("Skipping {0}, it is inside an ignored folder", path);
+                return new List<ImportResult>();
+            }
+
+            if (series != null && downloadClientItem != null && !_downloadSeriesResolver.IsGrabbed(downloadClientItem))
+            {
+                _logger.Debug("{0} was not grabbed, identifying its series from the files", downloadClientItem.Title);
+                series = null;
+            }
 
             if (_diskProvider.FolderExists(path))
             {
@@ -170,8 +176,16 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<ImportResult> ProcessFolder(DirectoryInfo directoryInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
         {
+            if (IsSeriesFolder(directoryInfo, out var seriesFolderResults))
+            {
+                return seriesFolderResults;
+            }
+
             var cleanedUpName = GetCleanedUpFolderName(directoryInfo.Name);
-            var series = _parsingService.GetSeries(cleanedUpName);
+            var files = _diskProvider.IsComicFolder(directoryInfo.FullName)
+                ? new List<string> { directoryInfo.FullName }
+                : _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetMediaFiles(directoryInfo.FullName)).ToList();
+            var (series, match, evidence) = _downloadSeriesResolver.Resolve(files, cleanedUpName, downloadClientItem?.Title);
 
             if (series == null)
             {
@@ -183,25 +197,20 @@ namespace NzbDrone.Core.MediaFiles
                        };
             }
 
-            return ProcessFolder(directoryInfo, importMode, series, downloadClientItem);
+            return ProcessFolder(directoryInfo, importMode, series, downloadClientItem, match, evidence);
         }
 
-        private List<ImportResult> ProcessFolder(DirectoryInfo directoryInfo, ImportMode importMode, Series series, DownloadClientItem downloadClientItem)
+        private List<ImportResult> ProcessFolder(DirectoryInfo directoryInfo, ImportMode importMode, Series series, DownloadClientItem downloadClientItem, LocalSeriesGroup match = null, IReadOnlyDictionary<string, LocalWorkEvidence> evidence = null)
         {
-            if (_seriesService.SeriesPathExists(directoryInfo.FullName))
+            if (IsSeriesFolder(directoryInfo, out var seriesFolderResults))
             {
-                _logger.Warn("Unable to process folder that is mapped to an existing series");
-                return new List<ImportResult>
-                {
-                    RejectionResult(ImportRejectionReason.SeriesFolder, "Import path is mapped to a series folder")
-                };
+                return seriesFolderResults;
             }
 
             var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
             var mediaFiles = _diskProvider.IsComicFolder(directoryInfo.FullName)
                 ? new List<string> { directoryInfo.FullName }
                 : _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetMediaFiles(directoryInfo.FullName));
-            var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
 
             if (downloadClientItem == null)
             {
@@ -211,27 +220,13 @@ namespace NzbDrone.Core.MediaFiles
                     {
                         return new List<ImportResult>
                                {
-                                   FileIsLockedResult(mediaFile)
+                                   _importFileCheck.LockedResult(mediaFile)
                                };
                     }
                 }
             }
 
-            var extractions = new List<ArchivePackExtraction>();
-            List<ImportResult> importResults;
-
-            try
-            {
-                var unpacked = UnpackPacks(mediaFiles, extractions);
-                var decisions = _importDecisionMaker.GetImportDecisions(unpacked, series, downloadClientItem, downloadClientItemInfo, folderInfo, true);
-                importResults = _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
-                DeleteImportedPacks(extractions, importResults, importMode, downloadClientItem);
-                importResults.AddRange(extractions.Where(e => !e.Success).Select(UnpackFailedResult));
-            }
-            finally
-            {
-                extractions.ForEach(_archivePackExtractor.Cleanup);
-            }
+            var importResults = _chapterBatchImporter.Import(new[] { new ChapterImportBatch(folderInfo, mediaFiles) }, importMode, series, downloadClientItem, match, evidence);
 
             if (importMode == ImportMode.Auto)
             {
@@ -240,6 +235,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (importMode == ImportMode.Move &&
                 importResults.Any(i => i.Result == ImportResultType.Imported) &&
+                !ReservedFolders.IsInside(directoryInfo.FullName, ReservedFolders.Unsorted) &&
                 ShouldDeleteFolder(directoryInfo, series))
             {
                 _logger.Debug("Deleting folder after importing valid files");
@@ -263,7 +259,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<ImportResult> ProcessFile(FileInfo fileInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
         {
-            var series = _parsingService.GetSeries(Path.GetFileNameWithoutExtension(fileInfo.Name));
+            var (series, match, evidence) = _downloadSeriesResolver.Resolve(new List<string> { fileInfo.FullName }, Path.GetFileNameWithoutExtension(fileInfo.Name), downloadClientItem?.Title);
 
             if (series == null)
             {
@@ -275,150 +271,37 @@ namespace NzbDrone.Core.MediaFiles
                        };
             }
 
-            return ProcessFile(fileInfo, importMode, series, downloadClientItem);
+            return ProcessFile(fileInfo, importMode, series, downloadClientItem, match, evidence);
         }
 
-        private List<ImportResult> ProcessFile(FileInfo fileInfo, ImportMode importMode, Series series, DownloadClientItem downloadClientItem)
+        private List<ImportResult> ProcessFile(FileInfo fileInfo, ImportMode importMode, Series series, DownloadClientItem downloadClientItem, LocalSeriesGroup match = null, IReadOnlyDictionary<string, LocalWorkEvidence> evidence = null)
         {
-            if (Path.GetFileNameWithoutExtension(fileInfo.Name).StartsWith("._"))
-            {
-                _logger.Debug("[{0}] starts with '._', skipping", fileInfo.FullName);
+            var rejection = _importFileCheck.Check(fileInfo, downloadClientItem);
 
-                return new List<ImportResult>
-                       {
-                           new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid media file, filename starts with '._'")), "Invalid media file, filename starts with '._'")
-                       };
+            if (rejection != null)
+            {
+                return new List<ImportResult> { rejection };
             }
 
-            var extension = Path.GetExtension(fileInfo.Name);
-
-            if (FileExtensions.DangerousExtensions.Contains(extension))
-            {
-                return new List<ImportResult>
-                {
-                    new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName },
-                            new ImportRejection(ImportRejectionReason.DangerousFile, $"Caution: Found potentially dangerous file with extension: {extension}")),
-                        $"Caution: Found potentially dangerous file with extension: {extension}")
-                };
-            }
-
-            if (FileExtensions.ExecutableExtensions.Contains(extension))
-            {
-                return new List<ImportResult>
-                {
-                    new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName },
-                            new ImportRejection(ImportRejectionReason.ExecutableFile, $"Caution: Found executable file with extension: '{extension}'")),
-                        $"Caution: Found executable file with extension: '{extension}'")
-                };
-            }
-
-            if (FileExtensions.ParseUserRejectedExtensions(_configService.UserRejectedExtensions).Contains(extension))
-            {
-                return new List<ImportResult>
-                {
-                    new ImportResult(new ImportDecision(new LocalWork
-                            {
-                                Path = fileInfo.FullName
-                            },
-                            new ImportRejection(ImportRejectionReason.UserRejectedExtension, $"Caution: Found file with user defined rejected extension: '{extension}'")),
-                        $"Caution: Found executable file with user defined rejected extension: '{extension}'")
-                };
-            }
-
-            if (extension.IsNullOrWhiteSpace() || !MediaFileExtensions.Extensions.Contains(extension))
-            {
-                _logger.Debug("[{0}] has an unsupported extension: '{1}'", fileInfo.FullName, extension);
-
-                return new List<ImportResult>
-                       {
-                           new ImportResult(new ImportDecision(new LocalWork { Path = fileInfo.FullName },
-                               new ImportRejection(ImportRejectionReason.UnsupportedExtension, $"Invalid video file, unsupported extension: '{extension}'")),
-                               $"Invalid media file, unsupported extension: '{extension}'")
-                       };
-            }
-
-            if (downloadClientItem == null)
-            {
-                if (_diskProvider.IsFileLocked(fileInfo.FullName))
-                {
-                    return new List<ImportResult>
-                           {
-                               FileIsLockedResult(fileInfo.FullName)
-                           };
-                }
-            }
-
-            var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
-            var extractions = new List<ArchivePackExtraction>();
-
-            try
-            {
-                var unpacked = UnpackPacks(new[] { fileInfo.FullName }, extractions);
-                var decisions = _importDecisionMaker.GetImportDecisions(unpacked, series, downloadClientItem, downloadClientItemInfo, null, true);
-                var importResults = _importApprovedChapters.Import(decisions, true, downloadClientItem, importMode);
-                DeleteImportedPacks(extractions, importResults, importMode, downloadClientItem);
-                importResults.AddRange(extractions.Where(e => !e.Success).Select(UnpackFailedResult));
-
-                return importResults;
-            }
-            finally
-            {
-                extractions.ForEach(_archivePackExtractor.Cleanup);
-            }
+            return _chapterBatchImporter.Import(new[] { new ChapterImportBatch(null, new List<string> { fileInfo.FullName }) }, importMode, series, downloadClientItem, match, evidence);
         }
 
-        private List<string> UnpackPacks(IEnumerable<string> mediaFiles, List<ArchivePackExtraction> extractions)
+        private bool IsSeriesFolder(DirectoryInfo directoryInfo, out List<ImportResult> results)
         {
-            var files = new List<string>();
+            results = null;
 
-            foreach (var mediaFile in mediaFiles)
+            if (!_seriesService.SeriesPathExists(directoryInfo.FullName))
             {
-                if (!_archivePackExtractor.IsPack(mediaFile))
-                {
-                    files.Add(mediaFile);
-                    continue;
-                }
-
-                _logger.Debug("Unpacking archive pack {0}", mediaFile);
-
-                var extraction = _archivePackExtractor.Extract(mediaFile);
-                extraction.Files = _diskScanService.FilterPaths(extraction.StagingFolder, extraction.Files).ToList();
-                extractions.Add(extraction);
-                files.AddRange(extraction.Files);
+                return false;
             }
 
-            return files;
-        }
-
-        private void DeleteImportedPacks(List<ArchivePackExtraction> extractions, List<ImportResult> importResults, ImportMode importMode, DownloadClientItem downloadClientItem)
-        {
-            var move = importMode == ImportMode.Move || (importMode == ImportMode.Auto && (downloadClientItem == null || downloadClientItem.CanMoveFiles));
-
-            if (!move)
+            _logger.Warn("Unable to process folder that is mapped to an existing series");
+            results = new List<ImportResult>
             {
-                return;
-            }
+                RejectionResult(ImportRejectionReason.SeriesFolder, "Import path is mapped to a series folder")
+            };
 
-            var imported = importResults.Where(r => r.Result == ImportResultType.Imported)
-                                        .Select(r => r.ImportDecision.LocalWork.Path)
-                                        .ToHashSet();
-
-            foreach (var extraction in extractions.Where(e => e.Success && e.Files.Any() && e.Files.All(imported.Contains)))
-            {
-                try
-                {
-                    _diskProvider.DeleteFile(extraction.PackPath);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    _logger.Warn(ex, "Unable to delete imported pack {0}", extraction.PackPath);
-                }
-            }
-        }
-
-        private static ImportResult UnpackFailedResult(ArchivePackExtraction extraction)
-        {
-            return new ImportResult(new ImportDecision(new LocalWork { Path = extraction.PackPath }, new ImportRejection(ImportRejectionReason.UnpackFailed, extraction.Error)), extraction.Error);
+            return true;
         }
 
         private string GetCleanedUpFolderName(string folder)
@@ -427,12 +310,6 @@ namespace NzbDrone.Core.MediaFiles
                            .Replace("_FAILED_", "");
 
             return folder;
-        }
-
-        private ImportResult FileIsLockedResult(string mediaFile)
-        {
-            _logger.Debug("[{0}] is currently locked by another process, skipping", mediaFile);
-            return new ImportResult(new ImportDecision(new LocalWork { Path = mediaFile }, new ImportRejection(ImportRejectionReason.FileLocked, "Locked file, try again later")), "Locked file, try again later");
         }
 
         private ImportResult UnknownSeriesResult(string message, string mediaFile = null)

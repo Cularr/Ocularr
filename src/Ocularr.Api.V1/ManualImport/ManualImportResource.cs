@@ -2,6 +2,7 @@ using NzbDrone.Common.Crypto;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.ChapterImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
@@ -36,6 +37,14 @@ public class ManualImportResource : RestResource
     public int IndexerFlags { get; set; }
     public ReleaseType ReleaseType { get; set; }
     public IEnumerable<ImportRejectionResource> Rejections { get; set; } = [];
+    public SeriesMatchResource? SeriesMatch { get; set; }
+}
+
+public class SeriesMatchResource
+{
+    public IdentificationDecision Decision { get; set; }
+    public double Distance { get; set; }
+    public List<string> Reasons { get; set; } = [];
 }
 
 public static class ManualImportResourceMapper
@@ -70,7 +79,13 @@ public static class ManualImportResourceMapper
             DownloadId = model.DownloadId,
             IndexerFlags = model.IndexerFlags,
             ReleaseType = model.ReleaseType,
-            Rejections = model.Rejections.Select(r => r.ToResource())
+            Rejections = model.Rejections.Select(r => r.ToResource()),
+            SeriesMatch = model.SeriesMatch == null ? null : new SeriesMatchResource
+            {
+                Decision = model.SeriesMatch.Decision,
+                Distance = model.SeriesMatch.Distance?.NormalizedDistance() ?? 1.0,
+                Reasons = model.SeriesMatch.Reasons
+            }
         };
     }
 

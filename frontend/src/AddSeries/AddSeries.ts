@@ -1,5 +1,6 @@
 import Language from 'Language/Language';
 import Series from 'Series/Series';
+import { SeriesMatchDecision } from 'Utilities/Series/formatSeriesMatch';
 
 interface Folder {
   language: Language;
@@ -11,6 +12,9 @@ interface AddSeries extends Series {
   folders: Folder[];
   mainTitle?: string;
   isExcluded: boolean;
+  matchDecision?: SeriesMatchDecision;
+  matchDistance?: number;
+  matchReasons?: string[];
 }
 
 export default AddSeries;

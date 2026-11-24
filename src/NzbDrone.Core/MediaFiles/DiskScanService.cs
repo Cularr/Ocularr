@@ -42,6 +42,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IRootFolderService _rootFolderService;
         private readonly IUpdateComicInfo _updateComicInfoService;
         private readonly IEventAggregator _eventAggregator;
+        private readonly Lazy<IUnsortedFolderScanner> _unsortedFolderScanner;
         private readonly Logger _logger;
 
         public DiskScanService(IDiskProvider diskProvider,
@@ -54,6 +55,7 @@ namespace NzbDrone.Core.MediaFiles
                                IRootFolderService rootFolderService,
                                IUpdateComicInfo updateComicInfoService,
                                IEventAggregator eventAggregator,
+                               Lazy<IUnsortedFolderScanner> unsortedFolderScanner,
                                Logger logger)
         {
             _diskProvider = diskProvider;
@@ -66,6 +68,7 @@ namespace NzbDrone.Core.MediaFiles
             _rootFolderService = rootFolderService;
             _updateComicInfoService = updateComicInfoService;
             _eventAggregator = eventAggregator;
+            _unsortedFolderScanner = unsortedFolderScanner;
             _logger = logger;
         }
 
@@ -308,6 +311,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filteredPaths = paths.Where(path => !ExcludedSubFoldersRegex.IsMatch(basePath.GetRelativePath(path)))
                         .Where(path => !ExcludedFilesRegex.IsMatch(Path.GetFileName(path)))
+                        .Where(path => !ReservedFolders.IsInside(path, ReservedFolders.Ignore))
                         .ToList();
 
             if (filterExtras)
@@ -388,6 +392,8 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     Scan(series);
                 }
+
+                _unsortedFolderScanner.Value.ScanAll();
             }
         }
     }

@@ -189,6 +189,37 @@ namespace NzbDrone.Core.Works
             return works.SelectMany(GetVolumes).Select(v => v.Id).Distinct().ToList();
         }
 
+        public List<Work> ApplyLayout(int? selectedCollectionId)
+        {
+            var positions = selectedCollectionId.HasValue
+                ? Members.Where(m => m.CollectionId == selectedCollectionId.Value).ToDictionary(m => m.WorkId, m => m.Position)
+                : new Dictionary<int, int>();
+            var editionIds = GetEditionIds(selectedCollectionId);
+
+            var ordered = Works
+                .GroupBy(w => w.Kind)
+                .SelectMany(g => g.OrderBy(w => w.Number is null).ThenBy(w => w.Number).ThenBy(w => w.NumberLabel).ThenBy(w => w.Id)
+                                  .Select((w, i) => new WorkPosition(w, i + 1)))
+                .ToList();
+
+            return ordered.Where(o =>
+            {
+                var volumeNumber = (int?)GetVolumeNumber(o.Work, selectedCollectionId);
+                var absoluteNumber = positions.TryGetValue(o.Work.Id, out var position) ? position : o.Position;
+                var inEdition = editionIds.Contains(o.Work.Id);
+
+                if (o.Work.VolumeNumber == volumeNumber && o.Work.AbsoluteNumber == absoluteNumber && o.Work.InEdition == inEdition)
+                {
+                    return false;
+                }
+
+                o.Work.VolumeNumber = volumeNumber;
+                o.Work.AbsoluteNumber = absoluteNumber;
+                o.Work.InEdition = inEdition;
+                return true;
+            }).Select(o => o.Work).ToList();
+        }
+
         public decimal? GetVolumeNumber(Work work, int? selectedCollectionId)
         {
             if (work.Kind == WorkKind.Volume)
@@ -223,5 +254,7 @@ namespace NzbDrone.Core.Works
 
             return Works.Where(w => parentIds.Contains(w.Id)).ToList();
         }
+
+        private sealed record WorkPosition(Work Work, int Position);
     }
 }

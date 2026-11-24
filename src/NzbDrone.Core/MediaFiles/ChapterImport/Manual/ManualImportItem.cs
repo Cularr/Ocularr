@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Works;
@@ -30,6 +31,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         public int CustomFormatScore { get; set; }
         public int IndexerFlags { get; set; }
         public ReleaseType ReleaseType { get; set; }
+        public LocalSeriesGroup SeriesMatch { get; set; }
         public IEnumerable<ImportRejection> Rejections { get; set; } = new List<ImportRejection>();
     }
 }

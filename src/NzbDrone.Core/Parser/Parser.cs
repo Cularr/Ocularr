@@ -718,7 +718,8 @@ namespace NzbDrone.Core.Parser
                 SeriesTitleInfo = new SeriesTitleInfo
                 {
                     Title = seriesTitle,
-                    TitleWithoutYear = seriesTitle
+                    TitleWithoutYear = seriesTitle,
+                    Year = int.TryParse(VolumeTitleYearRegex().Match(releaseTitle).Groups["year"].Value, out var year) ? year : 0
                 },
                 ChapterNumbers = [],
                 AbsoluteChapterNumbers = [],
@@ -1565,6 +1566,9 @@ namespace NzbDrone.Core.Parser
         // Daily chapter with year in series title and release time after date (Plex DVR format)
         [GeneratedRegex(@"^^(?<title>.+?\((?<titleyear>\d{4})\))[-_. ]+(?<releaseyear>19[4-9]\d|20\d\d)(?<sep>[-_]?)(?<releasemonth>0\d|1[0-2])\k<sep>(?<releaseday>[0-2]\d|3[01])[-_. ]\d{2}[-_. ]\d{2}[-_. ]\d{2}", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex DailyChapterWithYearInTitleRegex();
+
+        [GeneratedRegex(@"\((?<year>(?:19|20)\d{2})\)", RegexOptions.Compiled)]
+        private static partial Regex VolumeTitleYearRegex();
 
         // Daily chapters without title (2018-10-12, 20181012)
         [GeneratedRegex(@"^(?<releaseyear>19[6-9]\d|20\d\d)(?<sep>[-_]?)(?<releasemonth>0\d|1[0-2])\k<sep>(?<releaseday>[0-2]\d|3[01])(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]

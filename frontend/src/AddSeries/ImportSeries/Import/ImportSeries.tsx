@@ -32,22 +32,29 @@ function ImportSeries() {
     data: rootFolders,
   } = useRootFolders();
 
-  useRootFolder(rootFolderId, false);
+  const { data: rootFolderDetails } = useRootFolder(rootFolderId, false);
 
   const { path, unmappedFolders } = useMemo(() => {
     const rootFolder = rootFolders.find((r) => r.id === rootFolderId);
 
     return {
       path: rootFolder?.path ?? '',
-      unmappedFolders:
-        rootFolder?.unmappedFolders.map((unmappedFolders) => {
+      unmappedFolders: [
+        ...(rootFolder?.unmappedFolders.map((unmappedFolder) => {
           return {
-            ...unmappedFolders,
-            id: unmappedFolders.name,
+            ...unmappedFolder,
+            id: unmappedFolder.name,
           };
-        }) ?? [],
+        }) ?? []),
+        ...(rootFolderDetails?.unsortedItems?.map((unsortedItem) => {
+          return {
+            ...unsortedItem,
+            id: `unsorted:${unsortedItem.groupKey}`,
+          };
+        }) ?? []),
+      ],
     };
-  }, [rootFolders, rootFolderId]);
+  }, [rootFolders, rootFolderDetails, rootFolderId]);
 
   const qualityProfiles = useQualityProfilesData();
 
@@ -56,12 +63,7 @@ function ImportSeries() {
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo(() => {
-    return unmappedFolders.map((unmappedFolder) => {
-      return {
-        ...unmappedFolder,
-        id: unmappedFolder.name,
-      };
-    });
+    return unmappedFolders;
   }, [unmappedFolders]);
 
   useEffect(() => {

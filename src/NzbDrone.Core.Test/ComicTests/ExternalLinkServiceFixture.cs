@@ -130,6 +130,44 @@ namespace NzbDrone.Core.Test.ComicTests
         }
 
         [Test]
+        public void should_find_series_by_link_id_stored_without_spaces()
+        {
+            var series = new Series { Id = 1, Title = "Saga" };
+
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Setup(r => r.FindByExternalId("ComicVine", "49901"))
+                .Returns(new ExternalLink { SeriesId = 1, Name = "ComicVine", ExternalId = "49901" });
+
+            Mocker.GetMock<ISeriesService>()
+                .Setup(s => s.GetSeries(1))
+                .Returns(series);
+
+            Subject.FindSeriesByLink(new ExternalLink { Name = "Comic Vine", ExternalId = "49901" }).Should().BeSameAs(series);
+        }
+
+        [Test]
+        public void should_find_series_by_link_url()
+        {
+            var series = new Series { Id = 1, Title = "Saga" };
+
+            Mocker.GetMock<IExternalLinkRepository>()
+                .Setup(r => r.FindByUrl("https://metron.cloud/series/saga/"))
+                .Returns(new ExternalLink { SeriesId = 1, Url = "https://metron.cloud/series/saga/" });
+
+            Mocker.GetMock<ISeriesService>()
+                .Setup(s => s.GetSeries(1))
+                .Returns(series);
+
+            Subject.FindSeriesByLink(new ExternalLink { Url = "https://metron.cloud/series/saga/" }).Should().BeSameAs(series);
+        }
+
+        [Test]
+        public void should_not_find_series_for_link_without_id_or_url()
+        {
+            Subject.FindSeriesByLink(new ExternalLink { Name = "Metron" }).Should().BeNull();
+        }
+
+        [Test]
         public void should_return_null_when_external_link_not_found()
         {
             Mocker.GetMock<IExternalLinkRepository>()

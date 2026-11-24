@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             .ToList();
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetWorks(parsedWorkInfo, It.IsAny<Series>()))
+                  .Setup(s => s.GetWorks(parsedWorkInfo, It.IsAny<Series>(), null))
                   .Returns(chapters);
 
             _seriesWorks.Works.AddRange(chapters);
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             var volume = new Work { Id = 100, Kind = WorkKind.Volume, Number = 1 };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetWorks(_localWork.FolderChapterInfo, It.IsAny<Series>()))
+                  .Setup(s => s.GetWorks(_localWork.FolderChapterInfo, It.IsAny<Series>(), null))
                   .Returns(new List<Work> { volume });
 
             GivenChapters(_localWork.FileChapterInfo, new decimal[] { 5 });
@@ -82,6 +82,26 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = 15 });
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_check_folder_with_series_works_of_the_import()
+        {
+            var folderChapter = new Work { Id = 11, VolumeNumber = 1, Number = 1 };
+            var fileChapter = new Work { Id = 15, VolumeNumber = 1, Number = 5 };
+            _localWork.SeriesWorks = new SeriesWorks { Works = new List<Work> { folderChapter, fileChapter } };
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(_localWork.FolderChapterInfo, It.IsAny<Series>(), _localWork.SeriesWorks))
+                  .Returns(new List<Work> { folderChapter });
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(_localWork.FileChapterInfo, It.IsAny<Series>(), _localWork.SeriesWorks))
+                  .Returns(new List<Work> { fileChapter });
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();
+
+            Mocker.GetMock<IWorkService>().Verify(s => s.GetSeriesWorks(It.IsAny<int>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>()), Times.Never());
         }
 
         [Test]
@@ -272,11 +292,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetWorks(fileInfo, It.IsAny<Series>()))
+                .Setup(s => s.GetWorks(fileInfo, It.IsAny<Series>(), null))
                 .Returns(chapters);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetWorks(folderInfo, It.IsAny<Series>()))
+                .Setup(s => s.GetWorks(folderInfo, It.IsAny<Series>(), null))
                 .Returns(chapters);
 
             Subject.IsSatisfiedBy(localWork, null).Accepted.Should().BeTrue();

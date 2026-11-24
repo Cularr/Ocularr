@@ -9,6 +9,7 @@ import ConfirmModal from 'Components/Modal/ConfirmModal';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
+import EditRootFolderModal from './EditRootFolderModal';
 import { RootFolder, useDeleteRootFolder } from './useRootFolders';
 import styles from './RootFolderRow.module.css';
 
@@ -56,7 +57,16 @@ function RootFolderRow(props: RootFolderRowProps) {
   const hasFreeSpace = freeSpace != null && !isNaN(freeSpace);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const { deleteRootFolder } = useDeleteRootFolder(id);
+
+  const handleEditPress = useCallback(() => {
+    setIsEditModalOpen(true);
+  }, []);
+
+  const handleEditModalClose = useCallback(() => {
+    setIsEditModalOpen(false);
+  }, []);
 
   const handleDeletePress = useCallback(() => {
     setIsDeleteModalOpen(true);
@@ -141,12 +151,25 @@ function RootFolderRow(props: RootFolderRowProps) {
         )}
 
         <IconButton
+          title={translate('EditRootFolder')}
+          aria-label={translate('EditRootFolder')}
+          name={icons.EDIT}
+          onPress={handleEditPress}
+        />
+
+        <IconButton
           title={translate('RemoveRootFolder')}
           aria-label={translate('RemoveRootFolder')}
           name={icons.REMOVE}
           onPress={handleDeletePress}
         />
       </div>
+
+      <EditRootFolderModal
+        isOpen={isEditModalOpen}
+        id={id}
+        onModalClose={handleEditModalClose}
+      />
 
       <ConfirmModal
         isOpen={isDeleteModalOpen}

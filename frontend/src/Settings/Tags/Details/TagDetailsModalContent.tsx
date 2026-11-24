@@ -10,6 +10,7 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import ModalSection from 'Components/ModalSection';
 import settingsCardStyles from 'Components/SettingsCard/SettingsCard.module.css';
 import { kinds } from 'Helpers/Props';
+import useRootFolders from 'RootFolder/useRootFolders';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
 import useSeries from 'Series/useSeries';
 import { useDownloadClientsWithIds } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
@@ -64,6 +65,7 @@ export interface TagDetailsModalContentProps {
   downloadClientIds: number[];
   autoTagIds: number[];
   seriesIds: number[];
+  rootFolderIds: number[];
   onModalClose: () => void;
   onDeleteTagPress: () => void;
 }
@@ -79,6 +81,7 @@ function TagDetailsModalContent({
   downloadClientIds = [],
   autoTagIds = [],
   seriesIds = [],
+  rootFolderIds = [],
   onModalClose,
   onDeleteTagPress,
 }: TagDetailsModalContentProps) {
@@ -94,6 +97,12 @@ function TagDetailsModalContent({
   const downloadClients = useDownloadClientsWithIds(downloadClientIds);
 
   const autoTags = useAutoTaggingsWithIds(autoTagIds);
+
+  const { data: allRootFolders } = useRootFolders();
+  const rootFolders = useMemo(
+    () => allRootFolders.filter((folder) => rootFolderIds.includes(folder.id)),
+    [allRootFolders, rootFolderIds]
+  );
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -142,6 +151,14 @@ function TagDetailsModalContent({
           <ModalSection title={translate('ImportLists')}>
             {importLists.map((item) => {
               return <div key={item.id}>{item.name}</div>;
+            })}
+          </ModalSection>
+        ) : null}
+
+        {rootFolders.length ? (
+          <ModalSection title={translate('RootFolders')}>
+            {rootFolders.map((item) => {
+              return <div key={item.id}>{item.path}</div>;
             })}
           </ModalSection>
         ) : null}

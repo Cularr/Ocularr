@@ -70,7 +70,8 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(r => r.Accessible)
                   .Ignore(r => r.IsEmpty)
                   .Ignore(r => r.FreeSpace)
-                  .Ignore(r => r.TotalSpace);
+                  .Ignore(r => r.TotalSpace)
+                  .Ignore(r => r.UnsortedItems);
 
             Mapper.Entity<ScheduledTask>("ScheduledTasks").RegisterModel()
                   .Ignore(i => i.Priority);

@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Parser
 
         public static bool ValidateForSeriesType(ParsedWorkInfo parsedWorkInfo, Series series, bool warnIfInvalid = true)
         {
-            if (parsedWorkInfo.IsDaily && series.Ordering == Order.Hierarchical)
+            if (parsedWorkInfo.IsChronological && series.Ordering == Order.Hierarchical)
             {
                 var message = $"Found chronological-style chapter for non-chronological series: {series}";
 

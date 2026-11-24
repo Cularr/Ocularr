@@ -25,7 +25,8 @@ export const useLookupSeries = (
   query: string,
   language: Language,
   isEnabled = true,
-  path?: string
+  path?: string,
+  groupKey?: string
 ) => {
   const { maxContentRating } = useMetadataSourceSettingsValues();
   const contentRatings = maxContentRating
@@ -39,6 +40,7 @@ export const useLookupSeries = (
       language: language.id,
       ...(contentRatings ? { contentRatings } : {}),
       ...(path ? { path } : {}),
+      ...(path && groupKey ? { groupKey } : {}),
     },
     queryOptions: {
       enabled: isEnabled && !!query,

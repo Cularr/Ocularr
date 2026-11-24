@@ -15,6 +15,7 @@ using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Works;
@@ -80,6 +81,18 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             }
 
             return WithoutNovels(SearchByPrefix($"uri/{Uri.EscapeDataString(uri.AbsoluteUri)}", language));
+        }
+
+        public List<Series> SearchForNewSeriesByWorkId(string source, string id, Language language) => WithoutNovels(SearchByPrefix($"work/{source}/{id}", language));
+
+        public List<Series> SearchForNewSeriesByWorkLink(Uri uri, Language language)
+        {
+            if (uri == null || !uri.IsAbsoluteUri)
+            {
+                return [];
+            }
+
+            return WithoutNovels(SearchByPrefix($"work/uri/{Uri.EscapeDataString(uri.AbsoluteUri)}", language));
         }
 
         public List<Series> SearchForNewSeries(string title, Language language) => SearchForNewSeries(title, language, null);
@@ -151,14 +164,16 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
                 if (Uri.TryCreate(title.Trim(), UriKind.Absolute, out var link) && (link.Scheme == Uri.UriSchemeHttp || link.Scheme == Uri.UriSchemeHttps))
                 {
-                    return LookupByPrefix($"uri/{Uri.EscapeDataString(link.AbsoluteUri)}", language);
+                    var linkRoute = ComicMetadataLinks.IsComicVineIssue(link.AbsoluteUri) ? "work/uri" : "uri";
+
+                    return LookupByPrefix($"{linkRoute}/{Uri.EscapeDataString(link.AbsoluteUri)}", language);
                 }
 
                 var idTerm = IdTermRegex.Match(title.Trim());
 
-                if (idTerm.Success && !GutterSearchTerm.IsMarker(idTerm.Groups["prefix"].Value))
+                if (idTerm.Success && GutterSearchTerm.IdRoute(idTerm.Groups["prefix"].Value, idTerm.Groups["id"].Value) is { } route)
                 {
-                    var found = LookupByPrefix($"{idTerm.Groups["prefix"].Value.ToLowerInvariant()}/{Uri.EscapeDataString(idTerm.Groups["id"].Value)}", language);
+                    var found = LookupByPrefix(route, language);
 
                     if (found.Any())
                     {

@@ -1,0 +1,267 @@
+using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.AlternativeTitles;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
+using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
+
+namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
+{
+    [TestFixture]
+    public class SeriesCandidateServiceFixture : CoreTest<SeriesCandidateService>
+    {
+        private Series _saga;
+
+        [SetUp]
+        public void Setup()
+        {
+            _saga = new Series { Id = 5, Title = "Saga", Year = 2012, OriginalLanguage = Language.English };
+
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
+                  .Returns(new List<int>());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.GetSeries(5))
+                  .Returns(_saga);
+        }
+
+        private static LocalSeriesGroup Group(params LocalWorkEvidence[] files)
+        {
+            return new LocalSeriesGroup("key", files.ToList());
+        }
+
+        private static LocalWorkEvidence File(string name, string tagSeries = null)
+        {
+            return new LocalWorkEvidence { Path = "/unsorted/" + name, SeriesTitle = tagSeries, FileInfo = Parser.Parser.ParsePath(name) };
+        }
+
+        [Test]
+        public void should_only_use_override_series()
+        {
+            var candidates = Subject.GetLibraryCandidates(Group(File("Monstress 001.cbz", "Monstress")), new IdentificationConfig { OverrideSeries = _saga });
+
+            candidates.Should().ContainSingle().Which.Series.Should().BeSameAs(_saga);
+            Mocker.GetMock<ISeriesService>().Verify(s => s.FindByTitle(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_find_series_by_link()
+        {
+            var file = File("Saga 001.cbz");
+            file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "123" });
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(file.Links[0]))
+                  .Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(file), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
+        }
+
+        [Test]
+        public void should_look_up_shared_link_once()
+        {
+            var files = Enumerable.Range(1, 3).Select(i => File($"Saga {i:000}.cbz")).ToArray();
+            files.ToList().ForEach(f => f.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "123" }));
+
+            Mocker.GetMock<IExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()))
+                  .Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(files), new IdentificationConfig());
+
+            Mocker.GetMock<IExternalLinkService>().Verify(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()), Times.Once());
+        }
+
+        [Test]
+        public void should_find_series_by_tag_title()
+        {
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindByTitle("Saga"))
+                  .Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(File("001.cbz", "Saga")), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
+        }
+
+        [Test]
+        public void should_find_series_by_alternative_title()
+        {
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.FindSeriesIdsByCleanTitles(It.Is<List<string>>(l => l.Contains("sagaalt"))))
+                  .Returns(new List<int> { 5 });
+
+            Subject.GetLibraryCandidates(Group(File("001.cbz", "Saga Alt")), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
+        }
+
+        [Test]
+        public void should_find_series_by_title_and_year()
+        {
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindByTitle("Saga", 2012))
+                  .Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(File("Saga (2012) 001.cbz")), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
+        }
+
+        [Test]
+        public void should_score_every_series_of_ambiguous_title()
+        {
+            var batman2011 = new Series { Id = 6, Title = "Batman", Year = 2011 };
+            var batman2016 = new Series { Id = 7, Title = "Batman", Year = 2016 };
+            var ambiguous = new MultipleSeriesFoundException(new List<Series> { batman2011, batman2016 }, "Multiple series");
+
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Batman")).Throws(ambiguous);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Batman", 2016)).Returns(batman2016);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitleInexact("Batman")).Throws(ambiguous);
+
+            Subject.GetLibraryCandidates(Group(File("Batman (2016) 001.cbz")), new IdentificationConfig())
+                   .Select(c => c.Series.Id).Should().BeEquivalentTo(new[] { batman2011.Id, batman2016.Id });
+        }
+
+        [Test]
+        public void should_map_each_candidate_from_original_parse()
+        {
+            var file = File("Saga v01 Ch49.2.cbz", "Saga");
+            var expected = file.FileInfo.JsonClone();
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>(), It.IsAny<SeriesWorks>()))
+                  .Callback<ParsedWorkInfo, Series, SeriesWorks>((info, _, _) =>
+                  {
+                      info.ChapterNumbers = [49.2m];
+                      info.IsSplitChapter = false;
+                      info.SplitPart = null;
+                  })
+                  .Returns(new List<Work>());
+
+            Subject.MapWorks(new CandidateSeries(_saga), new[] { file });
+
+            file.FileInfo.Should().BeEquivalentTo(expected);
+        }
+
+        [Test]
+        public void should_find_series_by_inexact_title()
+        {
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindByTitleInexact("Saga Comic"))
+                  .Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(File("001.cbz", "Saga Comic")), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
+        }
+
+        [Test]
+        public void should_keep_name_matching_as_lowest_tier()
+        {
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetSeries("Saga - Deluxe"))
+                  .Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(File("x.cbz")), new IdentificationConfig { Names = new List<string> { "Saga - Deluxe" } })
+                   .Should().ContainSingle(c => c.Series == _saga);
+        }
+
+        [Test]
+        public void should_return_each_series_once()
+        {
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.FindByTitle("Saga"))
+                  .Returns(_saga);
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetSeries("Saga"))
+                  .Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(File("Saga 001.cbz", "Saga")), new IdentificationConfig { Names = new List<string> { "Saga" } })
+                   .Should().ContainSingle();
+        }
+
+        [Test]
+        public void should_enrich_library_candidate()
+        {
+            var file = File("Saga 001.cbz", "Saga");
+            var work = new Work { Id = 1, Number = 1 };
+
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Saga")).Returns(_saga);
+            Mocker.GetMock<IExternalLinkService>().Setup(s => s.GetBySeriesId(5)).Returns(new List<ExternalLink> { new ExternalLink { Name = "Metron", ExternalId = "1" } });
+            Mocker.GetMock<IAlternativeTitleService>().Setup(s => s.GetAllTitlesForSeries(5)).Returns(new List<AlternativeTitle> { new AlternativeTitle { Title = "Saga Alt" } });
+            Mocker.GetMock<ISeriesTranslationService>().Setup(s => s.GetTranslations(5)).Returns(new List<SeriesTranslation> { new SeriesTranslation { Title = "Saga FR" } });
+            Mocker.GetMock<IWorkCollectionRepository>().Setup(s => s.GetBySeriesId(5)).Returns(new List<WorkCollection> { new WorkCollection { Language = "fr" } });
+            Mocker.GetMock<IParsingService>().Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _saga, It.IsAny<SeriesWorks>())).Returns(new List<Work> { work });
+
+            var candidate = Subject.GetLibraryCandidates(Group(file), new IdentificationConfig()).Single();
+
+            candidate.Links.Should().ContainSingle(l => l.ExternalId == "1");
+            candidate.Titles.Should().Contain(new[] { "Saga", "Saga Alt", "Saga FR" });
+            candidate.Languages.Should().Contain(new[] { Language.English, Language.French });
+            candidate.MappedWorks[file.Path].Should().Equal(work);
+        }
+
+        [Test]
+        public void should_score_every_series_sharing_inexact_title()
+        {
+            var amazing2014 = new Series { Id = 6, Title = "The Amazing Spider-Man", Year = 2014 };
+            var amazing2018 = new Series { Id = 7, Title = "The Amazing Spider-Man", Year = 2018 };
+
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitleInexact("The Amazing Spider-Man (2014)")).Returns(amazing2018);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("The Amazing Spider-Man")).Throws(new MultipleSeriesFoundException(new List<Series> { amazing2014, amazing2018 }, "Multiple series"));
+
+            Subject.GetLibraryCandidates(Group(File("001.cbz", "The Amazing Spider-Man (2014)")), new IdentificationConfig())
+                   .Select(c => c.Series.Id).Should().BeEquivalentTo(new[] { amazing2014.Id, amazing2018.Id });
+        }
+
+        [TestCase("Saga.cbz")]
+        [TestCase("Saga - The Will.cbz")]
+        public void should_map_works_from_tag_number_when_file_name_has_none(string name)
+        {
+            var file = File(name, "Saga");
+            file.Number = "1";
+            ParsedWorkInfo mapped = null;
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _saga, It.IsAny<SeriesWorks>()))
+                  .Callback<ParsedWorkInfo, Series, SeriesWorks>((info, _, _) => mapped = info)
+                  .Returns(new List<Work>());
+
+            Subject.MapWorks(new CandidateSeries(_saga), new[] { file });
+
+            mapped.GetTagNumbers().Should().Equal(1m);
+        }
+
+        [Test]
+        public void should_map_works_in_tagged_language()
+        {
+            var file = File("Saga v01.cbz", "Saga");
+            file.Language = "en";
+            file.Sources = EvidenceSources.Tags;
+            ParsedWorkInfo mapped = null;
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _saga, It.IsAny<SeriesWorks>()))
+                  .Callback<ParsedWorkInfo, Series, SeriesWorks>((info, _, _) => mapped = info)
+                  .Returns(new List<Work>());
+
+            Subject.MapWorks(new CandidateSeries(_saga), new[] { file });
+
+            mapped.Languages.Should().Equal(Language.English);
+        }
+
+        [Test]
+        public void should_not_map_files_without_parsed_info()
+        {
+            var file = new LocalWorkEvidence { Path = "/unsorted/x.cbz", SeriesTitle = "Saga" };
+
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle("Saga")).Returns(_saga);
+
+            Subject.GetLibraryCandidates(Group(file), new IdentificationConfig()).Single().MappedWorks.Should().NotContainKey(file.Path);
+            Mocker.GetMock<IParsingService>().Verify(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>(), It.IsAny<SeriesWorks>()), Times.Never());
+        }
+    }
+}

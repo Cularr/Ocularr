@@ -9,7 +9,9 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
@@ -19,6 +21,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, bool filterExistingFiles);
         List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource);
         List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource, bool filterExistingFiles);
+        List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource, bool filterExistingFiles, IReadOnlyDictionary<string, LocalWorkEvidence> evidence);
         ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem);
     }
 
@@ -32,6 +35,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly ILocalWorkCustomFormatCalculationService _formatCalculator;
         private readonly ISplitChapterGroupingService _splitChapterGroupingService;
+        private readonly IWorkService _workService;
+        private readonly IEvidenceReader _evidenceReader;
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification> specifications,
@@ -42,6 +47,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                    ITrackedDownloadService trackedDownloadService,
                                    ILocalWorkCustomFormatCalculationService formatCalculator,
                                    ISplitChapterGroupingService splitChapterGroupingService,
+                                   IWorkService workService,
+                                   IEvidenceReader evidenceReader,
                                    Logger logger)
         {
             _specifications = specifications;
@@ -52,6 +59,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _trackedDownloadService = trackedDownloadService;
             _formatCalculator = formatCalculator;
             _splitChapterGroupingService = splitChapterGroupingService;
+            _workService = workService;
+            _evidenceReader = evidenceReader;
             _logger = logger;
         }
 
@@ -72,6 +81,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
         public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource, bool filterExistingFiles)
         {
+            return GetImportDecisions(mediaFiles, series, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, filterExistingFiles, null);
+        }
+
+        public List<ImportDecision> GetImportDecisions(List<string> mediaFiles, Series series, DownloadClientItem downloadClientItem, ParsedWorkInfo downloadClientItemInfo, ParsedWorkInfo folderInfo, bool sceneSource, bool filterExistingFiles, IReadOnlyDictionary<string, LocalWorkEvidence> evidence)
+        {
             var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(mediaFiles.ToList(), series) : mediaFiles.ToList();
 
             _logger.Debug("Analyzing {0}/{1} files.", newFiles.Count, mediaFiles.Count);
@@ -81,39 +95,28 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             var nonSampleMediaFileCount = sceneSource ? GetNonSampleMediaFileCount(newFiles, series, downloadClientItemInfo, folderInfo) : mediaFiles.Count;
 
             var decisions = new List<ImportDecision>();
+            var seriesWorks = newFiles.Any() ? _workService.GetSeriesWorks(series.Id) : null;
 
             foreach (var file in newFiles)
             {
                 var localWork = new LocalWork
                 {
                     Series = series,
+                    SeriesWorks = seriesWorks,
                     DownloadClientChapterInfo = downloadClientItemInfo,
                     DownloadItem = downloadClientItem,
                     FolderChapterInfo = folderInfo,
                     Path = file,
                     SceneSource = sceneSource,
                     ExistingFile = series.Path.IsParentPath(file),
-                    OtherMediaFiles = nonSampleMediaFileCount > 1
+                    OtherMediaFiles = nonSampleMediaFileCount > 1,
+                    Evidence = evidence != null && evidence.TryGetValue(file, out var fileEvidence) && _evidenceReader.IsCurrent(fileEvidence) ? fileEvidence : null
                 };
 
                 decisions.AddIfNotNull(GetDecision(localWork, downloadClientItem, nonSampleMediaFileCount > 1));
             }
 
-            return AllowCompleteSplitSets(decisions);
-        }
-
-        private List<ImportDecision> AllowCompleteSplitSets(List<ImportDecision> decisions)
-        {
-            var completeParts = _splitChapterGroupingService.GroupSplitChapters(decisions.Select(d => d.LocalWork).ToList())
-                                                            .Where(g => g.IsComplete)
-                                                            .SelectMany(g => g.Parts)
-                                                            .Select(p => p.Path)
-                                                            .ToHashSet();
-
-            return decisions.Select(d => completeParts.Contains(d.LocalWork.Path)
-                    ? new ImportDecision(d.LocalWork, d.Rejections.Where(r => r.Reason is not (ImportRejectionReason.SplitChapterDuplicate or ImportRejectionReason.SplitChapterReleaseGroupMismatch or ImportRejectionReason.SplitChapterIncompatible)).ToArray())
-                    : d)
-                .ToList();
+            return _splitChapterGroupingService.AllowCompleteSets(decisions);
         }
 
         public ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem)

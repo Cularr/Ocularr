@@ -37,6 +37,7 @@ import getPublisher from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import {
   addToLookupQueue,
+  applyLookupResult,
   removeFromLookupQueue,
   updateImportSeriesItem,
   useImportSeriesItem,
@@ -77,6 +78,7 @@ function ImportSeriesSelectSeries({
     selectedSeries,
     name,
     path,
+    groupKey,
     language: itemLanguage,
   } = importSeriesItem ?? {};
   const language = usePreferredMetadataLanguage();
@@ -98,7 +100,8 @@ function ImportSeriesSelectSeries({
     query,
     language,
     isCurrentLookupQueueItem,
-    query === name ? path : undefined
+    query === name ? path : undefined,
+    groupKey
   );
 
   const errorMessage = getErrorMessage(error);
@@ -217,13 +220,7 @@ function ImportSeriesSelectSeries({
     }
 
     const canAutoMatch = !isEditing && !selectedSeries && query === name;
-    const match = canAutoMatch ? data[0] : undefined;
-
-    updateImportSeriesItem({
-      id,
-      hasSearched: true,
-      selectedSeries: match ?? selectedSeries,
-    });
+    const match = applyLookupResult(id, data, selectedSeries, canAutoMatch);
 
     if (match && match.ordering !== 'hierarchical') {
       onInputChange({ name: 'ordering', value: match.ordering });
@@ -269,14 +266,14 @@ function ImportSeriesSelectSeries({
 
   const hasWarning =
     !!error ||
-    (isFetched && !selectedSeries) ||
+    (isFetched && !selectedSeries && data.length === 0) ||
     (!!selectedSeries && !!existingSeries);
 
   let warningTitle = translate('Existing');
 
   if (error) {
     warningTitle = errorMessage;
-  } else if (isFetched && !selectedSeries) {
+  } else if (isFetched && !selectedSeries && data.length === 0) {
     warningTitle = translate('NoMatchFound');
   }
 

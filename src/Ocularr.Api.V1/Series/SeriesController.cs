@@ -69,7 +69,8 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         SystemFolderValidator systemFolderValidator,
                         QualityProfileExistsValidator qualityProfileExistsValidator,
                         RootFolderExistsValidator rootFolderExistsValidator,
-                        SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator)
+                        SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator,
+                        ReservedFolderValidator reservedFolderValidator)
         : base(signalRBroadcaster)
     {
         _seriesService = seriesService;
@@ -90,6 +91,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .SetValidator(seriesPathValidator)
             .SetValidator(seriesAncestorValidator)
             .SetValidator(systemFolderValidator)
+            .SetValidator(reservedFolderValidator)
             .When(s => s.Path.IsNotNullOrWhiteSpace());
 
         PostValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)

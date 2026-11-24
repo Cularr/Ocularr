@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Organizer
                 return validationFailure;
             }
 
-            if (parsedWorkInfo.IsDaily)
+            if (parsedWorkInfo.IsChronological)
             {
                 if (!parsedWorkInfo.ReleaseDate.Equals(sampleResult.Works.Single().ReleaseDate))
                 {

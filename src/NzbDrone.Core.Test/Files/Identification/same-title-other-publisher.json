@@ -1,0 +1,5 @@
+{
+  "files": [{ "path": "/unsorted/Batman 001.cbz", "seriesTitle": "Batman", "publisher": "DC Comics", "sources": "Tags" }],
+  "candidates": [{ "series": { "id": 1, "title": "Batman", "year": 1940, "publishers": [{ "name": "Image" }] }, "works": [] }],
+  "notAutomatic": true
+}

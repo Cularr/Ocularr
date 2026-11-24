@@ -62,6 +62,39 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             _requested[0].Should().Be(url);
         }
 
+        [TestCase("isbn:978-1-302-92899-5", "http://gutter.test/v1/series/work/isbn/9781302928995")]
+        [TestCase("ISBN:1937867528", "http://gutter.test/v1/series/work/isbn/9781937867522")]
+        public void should_look_up_isbn_as_isbn13(string term, string url)
+        {
+            Subject.SearchForNewSeries(term, Language.English);
+
+            _requested.Should().ContainSingle(r => r.Contains("/isbn/")).Which.Should().Be(url);
+        }
+
+        [Test]
+        public void should_not_send_invalid_isbn()
+        {
+            Subject.SearchForNewSeries("isbn:9781302928990", Language.English);
+
+            _requested.Should().NotContain(r => r.Contains("/isbn/"));
+        }
+
+        [Test]
+        public void should_look_up_isbn_by_work_id()
+        {
+            Subject.SearchForNewSeriesByWorkId("isbn", "9781302928995", Language.English).Should().BeEmpty();
+
+            _requested.Should().Equal("http://gutter.test/v1/series/work/isbn/9781302928995");
+        }
+
+        [Test]
+        public void should_look_up_issue_link_by_work_link()
+        {
+            Subject.SearchForNewSeriesByWorkLink(new System.Uri("https://comicvine.gamespot.com/the-simpsons-1/4000-38957/"), Language.English).Should().BeEmpty();
+
+            _requested.Should().Equal("http://gutter.test/v1/series/work/uri/https%3A%2F%2Fcomicvine.gamespot.com%2Fthe-simpsons-1%2F4000-38957%2F");
+        }
+
         [TestCase(HttpStatusCode.NotFound)]
         [TestCase(HttpStatusCode.BadRequest)]
         public void should_fall_back_to_name_search_when_id_is_not_found(HttpStatusCode statusCode)
@@ -137,6 +170,14 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             _requested.Should().Equal("http://gutter.test/v1/series/uri/https%3A%2F%2Fanilist.co%2Fmanga%2F30013");
         }
 
+        [Test]
+        public void should_look_up_pasted_issue_link_by_work_link()
+        {
+            Subject.SearchForNewSeries("https://comicvine.gamespot.com/the-simpsons-1/4000-38957/", Language.English);
+
+            _requested.Should().Equal("http://gutter.test/v1/series/work/uri/https%3A%2F%2Fcomicvine.gamespot.com%2Fthe-simpsons-1%2F4000-38957%2F");
+        }
+
         [TestCase("al:30013")]
         [TestCase("https://anilist.co/manga/30013")]
         public void should_report_invalid_lookup_response(string term)
@@ -146,6 +187,18 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, t) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), "{", HttpStatusCode.OK), t));
 
             Assert.Throws<GutterException>(() => Subject.SearchForNewSeries(term, Language.English));
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_report_invalid_response_of_work_id_lookup()
+        {
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, t) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), "{", HttpStatusCode.OK), t));
+
+            Assert.Throws<GutterException>(() => Subject.SearchForNewSeriesByWorkId("isbn", "9781302928995", Language.English));
 
             ExceptionVerification.ExpectedWarns(1);
         }

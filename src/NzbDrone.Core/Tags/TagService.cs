@@ -11,6 +11,7 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Releases;
+using NzbDrone.Core.RootFolders;
 
 namespace NzbDrone.Core.Tags
 {
@@ -39,6 +40,7 @@ namespace NzbDrone.Core.Tags
         private readonly IIndexerFactory _indexerService;
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly IDownloadClientFactory _downloadClientFactory;
+        private readonly IRootFolderRepository _rootFolderRepository;
 
         public TagService(ITagRepository repo,
                           IEventAggregator eventAggregator,
@@ -49,7 +51,8 @@ namespace NzbDrone.Core.Tags
                           ISeriesService seriesService,
                           IIndexerFactory indexerService,
                           IAutoTaggingService autoTaggingService,
-                          IDownloadClientFactory downloadClientFactory)
+                          IDownloadClientFactory downloadClientFactory,
+                          IRootFolderRepository rootFolderRepository)
         {
             _repo = repo;
             _eventAggregator = eventAggregator;
@@ -61,6 +64,7 @@ namespace NzbDrone.Core.Tags
             _indexerService = indexerService;
             _autoTaggingService = autoTaggingService;
             _downloadClientFactory = downloadClientFactory;
+            _rootFolderRepository = rootFolderRepository;
         }
 
         public Tag GetTag(int tagId)
@@ -97,6 +101,7 @@ namespace NzbDrone.Core.Tags
             var indexers = _indexerService.AllForTag(tagId);
             var autoTags = _autoTaggingService.AllForTag(tagId);
             var downloadClients = _downloadClientFactory.AllForTag(tagId);
+            var rootFolders = _rootFolderRepository.All().Where(r => r.DefaultTags.Contains(tagId));
 
             return new TagDetails
             {
@@ -110,7 +115,8 @@ namespace NzbDrone.Core.Tags
                 SeriesIds = series.Select(c => c.Id).ToList(),
                 IndexerIds = indexers.Select(c => c.Id).ToList(),
                 AutoTagIds = autoTags.Select(c => c.Id).ToList(),
-                DownloadClientIds = downloadClients.Select(c => c.Id).ToList()
+                DownloadClientIds = downloadClients.Select(c => c.Id).ToList(),
+                RootFolderIds = rootFolders.Select(c => c.Id).ToList()
             };
         }
 
@@ -126,6 +132,7 @@ namespace NzbDrone.Core.Tags
             var indexers = _indexerService.All();
             var autoTags = _autoTaggingService.All();
             var downloadClients = _downloadClientFactory.All();
+            var rootFolders = _rootFolderRepository.All();
 
             var details = new List<TagDetails>();
 
@@ -144,6 +151,7 @@ namespace NzbDrone.Core.Tags
                         IndexerIds = indexers.Where(c => c.Tags.Contains(tag.Id)).Select(c => c.Id).ToList(),
                         AutoTagIds = GetAutoTagIds(tag, autoTags),
                         DownloadClientIds = downloadClients.Where(c => c.Tags.Contains(tag.Id)).Select(c => c.Id).ToList(),
+                        RootFolderIds = rootFolders.Where(c => c.DefaultTags.Contains(tag.Id)).Select(c => c.Id).ToList(),
                     });
             }
 

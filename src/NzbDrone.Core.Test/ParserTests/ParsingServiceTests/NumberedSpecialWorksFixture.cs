@@ -48,6 +48,15 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_load_series_works_without_a_snapshot()
+        {
+            var special = GivenChapter(2, 0, 5);
+
+            Subject.GetWorks(Parser.Parser.ParseTitle("Choujin X - SP05 Digital HQ.cbz"), _series, null)
+                   .Should().ContainSingle().Which.Should().Be(special);
+        }
+
+        [Test]
         public void should_map_numbered_special_to_standalone_special_volume()
         {
             var volumes = new WorkCollection { Id = 2, SeriesId = 1, Kind = WorkKind.Volume, Language = "en", ForeignCollectionId = Guid.NewGuid() };

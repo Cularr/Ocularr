@@ -1,0 +1,7 @@
+{
+  "files": [{ "path": "/unsorted/A Centaur's Life v01 (Digital) (danke-Empire).cbz", "pageCount": 96 }],
+  "candidates": [{ "series": { "id": 1, "title": "A Centaur's Life", "year": 2011 }, "works": [{ "volumeNumber": 1, "pageCount": 180 }] }],
+  "decision": "NeedsReview",
+  "series": "A Centaur's Life",
+  "reason": "page count 96 vs 180"
+}

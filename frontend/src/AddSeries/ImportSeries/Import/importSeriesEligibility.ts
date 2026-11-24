@@ -3,7 +3,7 @@ import type { ImportSeriesItem } from './importSeriesStore';
 
 type ImportSeriesEligibilityItem = Pick<
   ImportSeriesItem,
-  'id' | 'selectedSeries'
+  'id' | 'selectedSeries' | 'groupKey'
 >;
 
 export type ImportSeriesEligibility =
@@ -67,7 +67,7 @@ export function getImportSeriesEligibility(
     (ids, item) => {
       const foreignSeriesId = item.selectedSeries?.foreignSeriesId;
 
-      if (foreignSeriesId != null) {
+      if (foreignSeriesId != null && !item.groupKey) {
         const existingIds = ids.get(foreignSeriesId);
 
         if (existingIds) {
@@ -91,9 +91,10 @@ export function getImportSeriesEligibility(
         foreignSeriesId != null &&
         existingForeignSeriesIds.has(foreignSeriesId)
       ) {
-        status = 'existing';
+        status = item.groupKey ? 'ready' : 'existing';
       } else if (
         foreignSeriesId != null &&
+        !item.groupKey &&
         (idsByForeignSeriesId.get(foreignSeriesId)?.length ?? 0) > 1
       ) {
         status = 'duplicate';

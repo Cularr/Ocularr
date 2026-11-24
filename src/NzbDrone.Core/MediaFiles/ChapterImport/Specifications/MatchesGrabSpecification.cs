@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var seriesWorks = _workService.GetSeriesWorks(localWork.Series.Id);
+            var seriesWorks = localWork.SeriesWorks ?? _workService.GetSeriesWorks(localWork.Series.Id);
             var expected = seriesWorks.GetCoveredIds(seriesWorks.Works.Where(w => releaseInfo.WorkIds.Contains(w.Id)));
             expected.UnionWith(releaseInfo.WorkIds);
 

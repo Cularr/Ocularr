@@ -6,11 +6,14 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.IndexerSearch;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.ComicTests
 {
@@ -71,6 +74,29 @@ namespace NzbDrone.Core.Test.ComicTests
             Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
 
             Mocker.GetMock<IEditionSelectionService>().Verify(s => s.SelectFromFiles(It.IsAny<Series>()), Times.Never());
+        }
+
+        [Test]
+        public void should_import_listed_unsorted_files_before_clearing_add_options()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.Path = "/comics/Saga".AsOsAgnostic())
+                                        .With(s => s.AddOptions = new AddSeriesOptions { UnsortedFiles = new List<string> { ".unsorted/Saga 001.cbz".AsOsAgnostic(), "Other/Saga 002.cbz".AsOsAgnostic() } })
+                                        .Build();
+
+            var calls = new List<string>();
+
+            Mocker.GetMock<IRootFolderService>().Setup(s => s.GetBestRootFolderPath(series.Path)).Returns("/comics".AsOsAgnostic());
+            Mocker.GetMock<IUnsortedFolderScanner>()
+                  .Setup(s => s.ImportFiles(series, "/comics".AsOsAgnostic(), series.AddOptions.UnsortedFiles))
+                  .Callback(() => calls.Add("imported"));
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.RemoveAddOptions(series))
+                  .Callback(() => calls.Add("cleared"));
+
+            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+
+            calls.Should().Equal("imported", "cleared");
         }
     }
 }

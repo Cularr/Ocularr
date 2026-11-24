@@ -12,6 +12,7 @@ using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Profiles
@@ -111,6 +112,18 @@ namespace NzbDrone.Core.Test.Profiles
             Subject.Delete(1);
 
             Mocker.GetMock<IQualityProfileRepository>().Verify(c => c.Delete(1), Times.Once());
+        }
+
+        [Test]
+        public void should_not_be_able_to_delete_profile_if_root_folder_default()
+        {
+            Mocker.GetMock<IQualityProfileRepository>().Setup(c => c.Get(1)).Returns(new QualityProfile { Id = 1, Name = "Comics" });
+            Mocker.GetMock<ISeriesService>().Setup(c => c.GetAllSeries()).Returns(new List<Series>());
+            Mocker.GetMock<IRootFolderRepository>().Setup(c => c.All()).Returns(new List<RootFolder> { new RootFolder { DefaultQualityProfileId = 1 } });
+
+            Assert.Throws<QualityProfileInUseException>(() => Subject.Delete(1));
+
+            Mocker.GetMock<IQualityProfileRepository>().Verify(c => c.Delete(It.IsAny<int>()), Times.Never());
         }
 
         [Test]

@@ -22,6 +22,7 @@ namespace NzbDrone.Core.Parser
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, Series series);
         RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int seriesId, IEnumerable<int> workIds);
         List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series);
+        List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks);
         ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Guid foreignSeriesId, SearchCriteriaBase searchCriteria = null, Dictionary<string, string> externalIds = null);
         ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Series series);
     }
@@ -53,7 +54,12 @@ namespace NzbDrone.Core.Parser
             return GetWorks(parsedWorkInfo, series, _workService.GetSeriesWorks(series.Id));
         }
 
-        private List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks, List<Work> searchWorks = null)
+        public List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks)
+        {
+            return GetWorks(parsedWorkInfo, series, seriesWorks ?? _workService.GetSeriesWorks(series.Id), null);
+        }
+
+        private List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Series series, SeriesWorks seriesWorks, List<Work> searchWorks)
         {
             if (parsedWorkInfo.WorkId.HasValue)
             {
@@ -87,7 +93,7 @@ namespace NzbDrone.Core.Parser
                 return chapterWorks.Empty() && parsedWorkInfo.NumberedSpecial ? GetSpecialVolumes(seriesWorks, series, parsedWorkInfo) : chapterWorks;
             }
 
-            if (parsedWorkInfo.IsDaily)
+            if (parsedWorkInfo.IsChronological)
             {
                 return GetDailyWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
             }
@@ -220,7 +226,7 @@ namespace NzbDrone.Core.Parser
             if (parsedWorkInfo.ColoredEdition && colored.Any())
             {
                 var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
-                bool InReleaseLanguage(Work work) => seriesWorks.GetCollections(work).Any(c => releaseLanguages.Contains(GetLanguage(c)));
+                bool InReleaseLanguage(Work work) => seriesWorks.GetCollections(work).Any(c => releaseLanguages.Contains(c.GetLanguage()));
 
                 if (releaseLanguages.Empty() || colored.Any(InReleaseLanguage) || !regular.Any(InReleaseLanguage))
                 {
@@ -288,7 +294,7 @@ namespace NzbDrone.Core.Parser
             var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
 
             var inReleaseLanguage = candidates
-                .Where(w => releaseLanguages.Any() && seriesWorks.GetCollections(w).Any(col => releaseLanguages.Contains(GetLanguage(col))))
+                .Where(w => releaseLanguages.Any() && seriesWorks.GetCollections(w).Any(col => releaseLanguages.Contains(col.GetLanguage())))
                 .ToList();
 
             var scoped = inReleaseLanguage.Any() ? inReleaseLanguage : candidates;
@@ -409,7 +415,7 @@ namespace NzbDrone.Core.Parser
             return list
                 .Select(w => new { Work = w, Collections = seriesWorks.GetCollections(w) })
                 .OrderBy(c => named.Contains(c.Work.Id) ? 0 : 1)
-                .ThenBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(GetLanguage(col))) ? 0 : 1)
+                .ThenBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(col.GetLanguage())) ? 0 : 1)
                 .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
                 .ThenBy(c => parsedWorkInfo.VolumeNumbers.FirstOrDefault() > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumbers.First() ? 0 : 1)
                 .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
@@ -482,16 +488,6 @@ namespace NzbDrone.Core.Parser
             {
                 return null;
             }
-        }
-
-        private static Language GetLanguage(WorkCollection collection)
-        {
-            if (collection.Language.IsNullOrWhiteSpace())
-            {
-                return Language.Unknown;
-            }
-
-            return IsoLanguages.Find(collection.Language)?.Language ?? Language.Unknown;
         }
 
         public Series GetSeries(string title)
