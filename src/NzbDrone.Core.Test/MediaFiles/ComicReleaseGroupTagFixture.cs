@@ -19,6 +19,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicInfoReaders();
+
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(ArchivePath)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FolderExists(ArchivePath)).Returns(false);
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(ArchivePath)).Returns([]);
@@ -26,7 +28,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenMetadata(ComicMetadata metadata)
         {
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetadata(ArchivePath)).Returns(metadata);
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(ArchivePath)).Returns(metadata);
         }
 
         [Test]

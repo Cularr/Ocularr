@@ -28,6 +28,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         private readonly IDiskProvider _diskProvider;
         private readonly IComicArchiveService _comicArchiveService;
+        private readonly IComicArchiveMetadataReader _comicArchiveMetadataReader;
         private readonly IEpubMetadataReader _epubMetadataReader;
         private readonly IMobiMetadataReader _mobiMetadataReader;
         private readonly IComicPdfReader _comicPdfReader;
@@ -37,6 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         public EvidenceReader(IDiskProvider diskProvider,
                               IComicArchiveService comicArchiveService,
+                              IComicArchiveMetadataReader comicArchiveMetadataReader,
                               IEpubMetadataReader epubMetadataReader,
                               IMobiMetadataReader mobiMetadataReader,
                               IComicPdfReader comicPdfReader,
@@ -46,6 +48,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         {
             _diskProvider = diskProvider;
             _comicArchiveService = comicArchiveService;
+            _comicArchiveMetadataReader = comicArchiveMetadataReader;
             _epubMetadataReader = epubMetadataReader;
             _mobiMetadataReader = mobiMetadataReader;
             _comicPdfReader = comicPdfReader;
@@ -154,7 +157,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         private void ReadComic(LocalWorkEvidence evidence, string path, bool isFolder)
         {
-            var metadata = _comicReadCache.ExtractMetadata(_comicArchiveService, path);
+            var metadata = _comicReadCache.ExtractMetadata(_comicArchiveMetadataReader, path);
 
             if (metadata?.ComicInfo != null)
             {

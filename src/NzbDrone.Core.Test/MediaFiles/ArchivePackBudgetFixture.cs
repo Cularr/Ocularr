@@ -8,7 +8,8 @@ using NzbDrone.Core.Configuration;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
-    public partial class ArchivePackExtractorFixture
+    [TestFixture]
+    public class ArchivePackBudgetFixture : ArchivePackExtractorTestBase
     {
         [Test]
         public void should_reject_pack_that_expands_far_beyond_its_size()

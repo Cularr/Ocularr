@@ -22,6 +22,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicInfoReaders();
+
             Mocker.SetConstant<ICacheManager>(new CacheManager());
             Mocker.SetConstant<IComicReadCache>(Mocker.Resolve<ComicReadCache>());
             GivenPdfReader();
@@ -42,13 +44,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var path = @"C:\Downloads\Saga 001.cbz".AsOsAgnostic();
 
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga" } });
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga" } });
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(path)).Returns(new List<string> { "001.jpg" });
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.ReadEntries(path, It.IsAny<IReadOnlyCollection<string>>())).Returns(new List<ComicArchiveData>());
 
             ImportFile(path);
 
-            Mocker.GetMock<IComicArchiveService>().Verify(s => s.ExtractMetadata(path), Times.Once());
+            Mocker.GetMock<IComicArchiveMetadataReader>().Verify(s => s.ExtractMetadata(path), Times.Once());
             Mocker.GetMock<IComicArchiveService>().Verify(s => s.GetImageEntries(path), Times.Once());
         }
 
@@ -66,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var path = @"C:\Downloads\Saga 001.cbz".AsOsAgnostic();
             var page = Jpeg();
 
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga" } });
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga" } });
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(path)).Returns(new List<string> { "001.jpg" });
             Mocker.GetMock<IComicArchiveService>()
                   .Setup(s => s.ReadEntries(path, It.IsAny<IReadOnlyCollection<string>>()))

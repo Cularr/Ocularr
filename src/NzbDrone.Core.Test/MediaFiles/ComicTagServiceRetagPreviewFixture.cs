@@ -23,6 +23,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicTagServices();
+
             var series = new Series { Id = 1, Title = "Test Manga", Path = @"C:\library\Test Manga".AsOsAgnostic() };
             var otherSeries = new Series { Id = 2, Title = "Test Magazine", Path = @"C:\library\Test Magazine".AsOsAgnostic() };
 
@@ -40,7 +42,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(It.IsAny<string>())).Returns(true);
+            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(It.IsAny<string>())).Returns(true);
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesBySeries(1))

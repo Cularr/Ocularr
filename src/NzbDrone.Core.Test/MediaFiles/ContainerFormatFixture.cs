@@ -13,6 +13,12 @@ namespace NzbDrone.Core.Test.MediaFiles
     [NonParallelizable]
     public class ContainerFormatFixture : CoreTest<ComicFileInfoReader>
     {
+        [SetUp]
+        public void GivenReaders()
+        {
+            GivenComicInfoReaders();
+        }
+
         private string _media;
 
         [OneTimeSetUp]

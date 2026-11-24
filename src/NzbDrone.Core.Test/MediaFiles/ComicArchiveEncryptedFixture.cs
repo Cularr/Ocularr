@@ -9,13 +9,14 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ComicArchiveEncryptedFixture : CoreTest<ComicArchiveService>
+    public class ComicArchiveEncryptedFixture : CoreTest<ComicArchiveMetadataReader>
     {
         private static string Archive(string name) => Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Archives", name);
 
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(TestLogger));
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FileExists(It.IsAny<string>()))
                   .Returns((string path) => File.Exists(path));

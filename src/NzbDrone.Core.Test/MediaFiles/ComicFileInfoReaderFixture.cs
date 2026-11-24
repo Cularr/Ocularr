@@ -15,6 +15,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Quality;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Parser.Model;
 
@@ -30,6 +31,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         private LogFactory _logs;
         private Logger _logger;
         private ComicArchiveService _archive;
+        private ComicArchiveMetadataReader _metadata;
+        private ComicArchiveWriter _writer;
         private ComicFileInfoReader _reader;
         private string _root;
 
@@ -52,9 +55,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(x => x.GetFiles(It.IsAny<string>(), It.IsAny<bool>())).Returns((string p, bool recursive) => Directory.GetFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly));
             var comic = new ComicInfoXmlParser(_logger);
             var metron = new MetronInfoXmlParser(_logger);
-            _archive = new ComicArchiveService(comic, new CoMetXmlParser(_logger), new ComicInfoXmlWriter(), metron, new MetronInfoXmlWriter(), disk.Object, new Mock<IMediaFileAttributeService>().Object, _logger);
+            _archive = new ComicArchiveService(_logger);
+            _metadata = new ComicArchiveMetadataReader(_archive, comic, new CoMetXmlParser(_logger), metron, disk.Object, _logger);
+            _writer = new ComicArchiveWriter(new ComicInfoXmlWriter(), new MetronInfoXmlWriter(), disk.Object, new Mock<IMediaFileAttributeService>().Object, _logger);
             var traced = new Mock<IComicArchiveService>(MockBehavior.Strict);
-            traced.Setup(x => x.ExtractMetadata(It.IsAny<string>())).Returns((string p) => _archive.ExtractMetadata(p));
             traced.Setup(x => x.GetImageEntries(It.IsAny<string>())).Returns((string p) => _archive.GetImageEntries(p));
             traced.Setup(x => x.ReadEntries(It.IsAny<string>(), It.IsAny<IReadOnlyCollection<string>>())).Returns((string p, IReadOnlyCollection<string> entries) =>
                 _archive.ReadEntries(p, entries).Select(e =>
@@ -63,7 +67,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                     return e;
                 }));
             var cache = new Mock<IComicReadCache>().Object;
-            _reader = new ComicFileInfoReader(disk.Object, traced.Object, new MetronInfoMapper(), cache, new ComicPdfReader(disk.Object, cache, new PdfMetadataReader(_logger), _logger), _logger);
+            _reader = new ComicFileInfoReader(disk.Object, traced.Object, _metadata, new ComicTagReader(), new ComicEbookInfoReader(disk.Object, _logger), cache, new ComicPdfReader(disk.Object, cache, new PdfMetadataReader(_logger), new ComicPdfSafety(new ComicPdfStreamDecoder(), new ComicPdfTokenizer()), new ComicPdfPageSampler(new ComicPdfColor(new ComicPdfImageInspector(new ComicPdfStreamDecoder()))), _logger), _logger);
         }
 
         [OneTimeTearDown]
@@ -125,11 +129,11 @@ namespace NzbDrone.Core.Test.MediaFiles
 
                 if (metron)
                 {
-                    _archive.WriteMetronInfo(copy, new MetronInfoModel { Series = new MetronInfoSeries { Name = "Round trip" }, PageCount = 3 });
+                    _writer.WriteMetadata(copy, null, new MetronInfoModel { Series = new MetronInfoSeries { Name = "Round trip" }, PageCount = 3 });
                 }
                 else
                 {
-                    _archive.WriteComicInfo(copy, new ComicInfoModel { Series = "Round trip", PageCount = 3 });
+                    _writer.WriteMetadata(copy, new ComicInfoModel { Series = "Round trip", PageCount = 3 }, null);
                 }
 
                 var after = PageHashes(copy);
@@ -140,13 +144,13 @@ namespace NzbDrone.Core.Test.MediaFiles
 
                     if (metron)
                     {
-                        var metadata = _archive.ExtractMetronInfo(copy);
+                        var metadata = _metadata.ExtractMetronInfo(copy);
                         (metadata?.Series?.Name).Should().Be("Round trip");
                         (metadata?.PageCount).Should().Be(3);
                     }
                     else
                     {
-                        var metadata = _archive.ExtractComicInfo(copy);
+                        var metadata = _metadata.ExtractComicInfo(copy);
                         (metadata?.Series).Should().Be("Round trip");
                         (metadata?.PageCount).Should().Be(3);
                     }
@@ -166,7 +170,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var path = Path.Combine(_root, "ArchiveFormats", name);
 
-            var result = _archive.CanWrite(path);
+            var result = _writer.CanWrite(path);
 
             result.Should().Be(writable);
         }

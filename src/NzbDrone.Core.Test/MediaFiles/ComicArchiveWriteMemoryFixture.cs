@@ -13,7 +13,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ComicArchiveWriteMemoryFixture : CoreTest<ComicArchiveService>
+    public class ComicArchiveWriteMemoryFixture : CoreTest<ComicArchiveWriter>
     {
         private const int PageBytes = 1024 * 1024;
         private const int Pages = 40;
@@ -56,14 +56,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_buffer_pages_when_replacing_leading_comic_info()
         {
             var path = GivenArchiveWithComicInfoFirst();
-            Subject.WriteComicInfo(TestArchives.CreateZip(GetTempFilePath() + ".cbz", ("001.jpg", "page")), new ComicInfoModel { Series = "Warm" });
+            Subject.WriteMetadata(TestArchives.CreateZip(GetTempFilePath() + ".cbz", ("001.jpg", "page")), new ComicInfoModel { Series = "Warm" }, null);
 
             var before = GC.GetAllocatedBytesForCurrentThread();
-            Subject.WriteComicInfo(path, new ComicInfoModel { Series = "Fresh" });
+            Subject.WriteMetadata(path, new ComicInfoModel { Series = "Fresh" }, null);
             var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
             allocated.Should().BeLessThan(PageBytes * Pages / 4);
-            Subject.IsIntact(path).Should().BeTrue();
+            Mocker.Resolve<ComicArchiveService>().IsIntact(path).Should().BeTrue();
 
             using var archive = ZipFile.OpenRead(path);
             archive.Entries.Count(e => e.Name.EndsWith(".jpg")).Should().Be(Pages);

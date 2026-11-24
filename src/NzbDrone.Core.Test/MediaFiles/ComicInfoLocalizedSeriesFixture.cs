@@ -24,6 +24,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            GivenComicTagServices();
+
             _file = new WorkFile
             {
                 Series = new Series { Title = "Choujin X", OriginalTitle = "超人X", MainTitle = "Choujin X", OriginalLanguage = Language.Japanese },
@@ -76,15 +78,17 @@ namespace NzbDrone.Core.Test.MediaFiles
             existing.LocalizedSeries = "超人エックス";
 
             Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
+
+            GivenComicTagServices();
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTags).Returns(WriteComicTagsType.AllFiles);
             Mocker.GetMock<IConfigService>().SetupGet(s => s.WriteComicTagsFormat).Returns(WriteComicTagsFormat.ComicInfo);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.CanWrite(_file.Path)).Returns(true);
-            Mocker.GetMock<IComicArchiveService>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
+            Mocker.GetMock<IComicArchiveWriter>().Setup(s => s.CanWrite(_file.Path)).Returns(true);
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns(existing);
 
             Subject.WriteTags(_file, false, true);
 
-            Mocker.GetMock<IComicArchiveService>()
+            Mocker.GetMock<IComicArchiveWriter>()
                   .Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.LocalizedSeries == "超人エックス"), It.IsAny<MetronInfoModel>()), Times.Once());
         }
     }

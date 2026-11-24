@@ -6,11 +6,7 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MediaInfo;
-using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Parser;
-using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
-using VersOne.Epub;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -21,18 +17,20 @@ namespace NzbDrone.Core.MediaFiles
         int? GetPageCount(string filename);
     }
 
-    public partial class ComicFileInfoReader : IComicFileInfoReader
+    public class ComicFileInfoReader : IComicFileInfoReader
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IComicArchiveService _comicArchiveService;
-        private readonly IMetronInfoMapper _metronInfoMapper;
+        private readonly IComicArchiveMetadataReader _comicArchiveMetadataReader;
+        private readonly IComicTagReader _comicTagReader;
+        private readonly IComicEbookInfoReader _comicEbookInfoReader;
         private readonly IComicReadCache _comicReadCache;
         private readonly IComicPdfReader _comicPdfReader;
         private readonly Logger _logger;
 
         public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
-        private const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
+        internal const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
         private const long MaxMobiFileSize = 10L * 1024 * 1024 * 1024;
 
         private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -58,14 +56,18 @@ namespace NzbDrone.Core.MediaFiles
         public ComicFileInfoReader(
             IDiskProvider diskProvider,
             IComicArchiveService comicArchiveService,
-            IMetronInfoMapper metronInfoMapper,
+            IComicArchiveMetadataReader comicArchiveMetadataReader,
+            IComicTagReader comicTagReader,
+            IComicEbookInfoReader comicEbookInfoReader,
             IComicReadCache comicReadCache,
             IComicPdfReader comicPdfReader,
             Logger logger)
         {
             _diskProvider = diskProvider;
             _comicArchiveService = comicArchiveService;
-            _metronInfoMapper = metronInfoMapper;
+            _comicArchiveMetadataReader = comicArchiveMetadataReader;
+            _comicTagReader = comicTagReader;
+            _comicEbookInfoReader = comicEbookInfoReader;
             _comicReadCache = comicReadCache;
             _comicPdfReader = comicPdfReader;
             _logger = logger;
@@ -110,7 +112,7 @@ namespace NzbDrone.Core.MediaFiles
                         return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
                     }
 
-                    return GetComicInfoFromEpub(filename);
+                    return _comicEbookInfoReader.ReadEpub(filename);
                 }
 
                 if (MobiExtensions.Contains(format))
@@ -120,7 +122,7 @@ namespace NzbDrone.Core.MediaFiles
                         return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
                     }
 
-                    return GetComicInfoFromMobi(filename);
+                    return _comicEbookInfoReader.ReadMobi(filename);
                 }
 
                 _logger.Debug("Unsupported comic format: {0}", format);
@@ -163,7 +165,7 @@ namespace NzbDrone.Core.MediaFiles
                 ContainerFormat = GetContainerFormat(filename)
             };
 
-            var metadata = _comicReadCache.ExtractMetadata(_comicArchiveService, filename);
+            var metadata = _comicReadCache.ExtractMetadata(_comicArchiveMetadataReader, filename);
 
             if (metadata.IsEncrypted)
             {
@@ -171,26 +173,10 @@ namespace NzbDrone.Core.MediaFiles
                 return model;
             }
 
-            if (metadata.HasMetronInfo)
-            {
-                PopulateFromMetronInfo(model, metadata.MetronInfo);
-                _logger.Debug("Populated comic info from MetronInfo.xml: {0}", filename);
-            }
-            else if (metadata.HasComicInfo)
-            {
-                PopulateFromComicInfo(model, metadata.ComicInfo);
-                _logger.Debug("Populated comic info from ComicInfo.xml: {0}", filename);
-            }
-
-            model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
-            model.Translators ??= metadata.ComicInfo?.Translator;
-            model.ReleaseGroup = ComicMarkers.ParseReleaseGroup(model.ScanInformation) ?? ComicMarkers.ParseReleaseGroup(metadata.MetronInfo?.Notes);
-            model.TranslationType = ReadTranslationType(metadata, model.ScanInformation);
-            model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
-            model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
+            _comicTagReader.Apply(model, metadata);
 
             ComicPageSampler.SampleArchive(_comicReadCache, _comicArchiveService, filename, model, metadata.ComicInfo?.Pages, previous);
-            ApplyBlackAndWhite(model, metadata.ComicInfo);
+            _comicTagReader.ApplyBlackAndWhite(model, metadata.ComicInfo);
 
             return model;
         }
@@ -203,25 +189,9 @@ namespace NzbDrone.Core.MediaFiles
                 ContainerFormat = "folder"
             };
 
-            var metadata = _comicArchiveService.ExtractMetadata(folderPath);
+            var metadata = _comicArchiveMetadataReader.ExtractMetadata(folderPath);
 
-            if (metadata.MetronInfo != null)
-            {
-                PopulateFromMetronInfo(model, metadata.MetronInfo);
-                _logger.Debug("Populated comic info from MetronInfo.xml in folder: {0}", folderPath);
-            }
-            else if (metadata.ComicInfo != null)
-            {
-                PopulateFromComicInfo(model, metadata.ComicInfo);
-                _logger.Debug("Populated comic info from ComicInfo.xml in folder: {0}", folderPath);
-            }
-
-            model.ScanInformation ??= metadata.ComicInfo?.ScanInformation;
-            model.Translators ??= metadata.ComicInfo?.Translator;
-            model.ReleaseGroup = ComicMarkers.ParseReleaseGroup(model.ScanInformation) ?? ComicMarkers.ParseReleaseGroup(metadata.MetronInfo?.Notes);
-            model.TranslationType = ReadTranslationType(metadata, model.ScanInformation);
-            model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
-            model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
+            _comicTagReader.Apply(model, metadata);
 
             var imageFiles = _diskProvider.GetFiles(folderPath, true)
                 .Where(ComicFolder.IsPage)
@@ -235,110 +205,7 @@ namespace NzbDrone.Core.MediaFiles
                 SampleFolderImages(imageFiles, model);
             }
 
-            ApplyBlackAndWhite(model, metadata.ComicInfo);
-
-            return model;
-        }
-
-        private ComicMediaInfoModel GetComicInfoFromEpub(string filename)
-        {
-            var model = new ComicMediaInfoModel
-            {
-                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
-                ContainerFormat = "epub",
-                QualitySource = QualitySource.Digital
-            };
-
-            try
-            {
-                if (!ComicEpubLayout.IsWithinLimits(filename, MaxEpubFileSize))
-                {
-                    _logger.Warn("EPUB has entries that are too large to read safely: {0}", filename);
-                    return model;
-                }
-
-                using var epub = EpubReader.OpenBook(filename);
-                model.Title = epub.Title;
-
-                if (epub.AuthorList?.Count > 0)
-                {
-                    model.Writers = string.Join(", ", epub.AuthorList);
-                }
-
-                var languages = epub.Schema?.Package?.Metadata?.Languages;
-
-                if (languages?.Count > 0)
-                {
-                    model.LanguageISO = languages[0].Language;
-                }
-
-                var readingOrder = epub.GetReadingOrder();
-
-                var imageRefs = ComicEpubLayout.GetImagesInReadingOrder(epub.Content?.Images?.Local, readingOrder, out var pageImages);
-                model.PageCount = pageImages > 0 ? pageImages : readingOrder?.Count ?? 0;
-
-                if (imageRefs.Count > 0)
-                {
-                    SampleEpubImages(imageRefs, model);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to read EPUB info: {0}", filename);
-            }
-
-            return model;
-        }
-
-        private ComicMediaInfoModel GetComicInfoFromMobi(string filename)
-        {
-            var model = new ComicMediaInfoModel
-            {
-                SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION,
-                ContainerFormat = "MOBI",
-                QualitySource = QualitySource.Digital
-            };
-
-            try
-            {
-                using var stream = _diskProvider.OpenReadStream(filename);
-                var metadata = new MobiMetadata.MobiMetadata();
-                metadata.ReadMetadataAsync(stream).GetAwaiter().GetResult();
-
-                var mobiHeader = metadata.MobiHeader;
-                var exthHeader = mobiHeader?.ExthHeader;
-
-                // Basic metadata
-                model.Title = mobiHeader?.FullName;
-                model.LanguageISO = exthHeader?.Language;
-                model.Publisher = exthHeader?.Publisher;
-
-                // Authors
-                if ((exthHeader?.Author).IsNotNullOrWhiteSpace())
-                {
-                    model.Writers = exthHeader.Author;
-                }
-
-                // Page count (from KF8 navigation if available)
-                if (metadata.IsKf8 || metadata.IsDualMobi)
-                {
-                    metadata.ParseKf8Async().GetAwaiter().GetResult();
-                    model.PageCount = metadata.Navigation?.Entries?.Count ?? 0;
-                }
-
-                // Sample images for dimensions with majority voting
-                SampleMobiImages(filename, metadata, model);
-
-                // DRM status
-                if (mobiHeader?.HasDrm == true)
-                {
-                    model.QualitySource = QualitySource.Digital;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to read MOBI metadata from {0}", filename);
-            }
+            _comicTagReader.ApplyBlackAndWhite(model, metadata.ComicInfo);
 
             return model;
         }
@@ -349,158 +216,6 @@ namespace NzbDrone.Core.MediaFiles
             var samples = ComicPageSampler.Decode("folder", ComicPageSampler.ReadPages("folder", ComicPageSampler.GetSampleIndices(imageFiles.Count), idx => _diskProvider.OpenReadStream(imageFiles[idx])));
 
             ComicPageSampler.ProcessSamples(samples, model);
-        }
-
-        private static void ApplyBlackAndWhite(ComicMediaInfoModel model, ComicInfoModel info)
-        {
-            if (model.ColorProfile == ComicColorProfile.Unknown && info?.BlackAndWhite?.Equals("Yes", StringComparison.OrdinalIgnoreCase) == true)
-            {
-                model.ColorProfile = ComicColorProfile.Grayscale;
-            }
-        }
-
-        private static TranslationType ReadTranslationType(ComicMetadata metadata, string scanInformation)
-        {
-            var translationType = TranslationParser.ParseTranslationType(scanInformation);
-
-            return translationType != TranslationType.Unknown ? translationType : TranslationParser.ParseTranslationType(metadata.MetronInfo?.Notes);
-        }
-
-        private static bool IsCoverToCover(ComicMetadata metadata, string scanInformation)
-        {
-            return metadata.ComicInfo?.Pages?.Any(p => p.Type == ComicPageType.Advertisement) == true ||
-                   CoverToCoverParser.IsCoverToCover(scanInformation) ||
-                   CoverToCoverParser.IsCoverToCover(metadata.MetronInfo?.Notes);
-        }
-
-        private void PopulateFromComicInfo(ComicMediaInfoModel model, ComicInfoModel info)
-        {
-            model.Title = info.Title;
-            model.LanguageISO = info.LanguageISO;
-            model.Publisher = info.Publisher;
-            model.ContentRating = info.AgeRating;
-            model.StoryArc = info.StoryArc;
-            model.ScanInformation = info.ScanInformation;
-            model.Writers = info.Writer;
-            model.Pencillers = info.Penciller;
-            model.Inkers = info.Inker;
-            model.Colorists = info.Colorist;
-            model.Letterers = info.Letterer;
-            model.CoverArtists = info.CoverArtist;
-            model.Translators = info.Translator;
-            model.IsRightToLeft = info.Manga?.Equals("YesAndRightToLeft", StringComparison.OrdinalIgnoreCase) == true;
-
-            model.Series = info.Series;
-            model.Volume = info.Volume;
-            model.Number = info.Number;
-
-            model.QualitySource = DetermineQualitySource(info.Format, info.ScanInformation);
-        }
-
-        private void PopulateFromMetronInfo(ComicMediaInfoModel model, MetronInfoModel info)
-        {
-            model.LanguageISO = info.Series?.Language;
-            model.Publisher = info.Publisher?.Name;
-
-            if (info.Series != null)
-            {
-                model.Series = info.Series.Name;
-
-                if (info.Series.Format.IsNotNullOrWhiteSpace())
-                {
-                    model.QualitySource = DetermineQualitySourceFromMetronFormat(info.Series.Format);
-                }
-            }
-
-            model.Volume = info.MangaVolumeNumber ?? info.Series?.Volume;
-            model.Number = info.Number;
-
-            if (info.Stories?.Count > 0)
-            {
-                model.Title = info.Stories[0].Title;
-            }
-
-            if (info.Arcs?.Count > 0)
-            {
-                model.StoryArc = string.Join(", ", info.Arcs.Select(a => a.Name));
-            }
-
-            model.ContentRating = FormatMetronAgeRating(info.AgeRating);
-
-            if (info.Credits?.Count > 0)
-            {
-                var credits = new ComicInfoModel();
-                MetronInfoMapper.MapMetronCreditsToComicInfo(info, credits);
-
-                model.Writers = credits.Writer;
-                model.Pencillers = credits.Penciller;
-                model.Inkers = credits.Inker;
-                model.Colorists = credits.Colorist;
-                model.Letterers = credits.Letterer;
-                model.CoverArtists = credits.CoverArtist;
-                model.Translators = credits.Translator;
-            }
-
-            if (info.MangaVolume.IsNotNullOrWhiteSpace())
-            {
-                model.IsRightToLeft = true;
-            }
-        }
-
-        private static QualitySource DetermineQualitySourceFromMetronFormat(string format) => format switch
-        {
-            MetronSeriesFormat.DigitalChapter => QualitySource.Digital,
-            MetronSeriesFormat.GraphicNovel => QualitySource.Retail,
-            MetronSeriesFormat.Hardcover => QualitySource.Retail,
-            MetronSeriesFormat.Omnibus => QualitySource.Retail,
-            MetronSeriesFormat.TradePaperback => QualitySource.Retail,
-            _ => QualitySource.Unknown
-        };
-
-        private static string FormatMetronAgeRating(MetronAgeRating rating) => rating switch
-        {
-            MetronAgeRating.Everyone => "Everyone",
-            MetronAgeRating.Teen => "Teen",
-            MetronAgeRating.TeenPlus => "Teen Plus",
-            MetronAgeRating.Mature => "Mature 17+",
-            MetronAgeRating.Explicit => "Explicit",
-            MetronAgeRating.Adult => "Adults Only 18+",
-            _ => null
-        };
-
-        private static QualitySource DetermineQualitySource(string format, string scanInfo)
-        {
-            if (format.IsNotNullOrWhiteSpace())
-            {
-                var f = format.ToLowerInvariant();
-
-                if (f.Contains("digital"))
-                {
-                    return QualitySource.Digital;
-                }
-
-                if (f.Contains("webrip") || f.Contains("web"))
-                {
-                    return QualitySource.WebRip;
-                }
-
-                if (f.Contains("retail"))
-                {
-                    return QualitySource.Retail;
-                }
-
-                if (f.Contains("master"))
-                {
-                    return QualitySource.Master;
-                }
-
-                if (f.Contains("hybrid"))
-                {
-                    return QualitySource.Hybrid;
-                }
-            }
-
-            return ComicMarkers.RemoveFrom(scanInfo).Any(char.IsLetterOrDigit) ? QualitySource.Scan : QualitySource.Unknown;
         }
 
         internal string GetContainerFormat(string filename)
@@ -539,63 +254,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return ext;
-        }
-
-        private string FindHdCompanion(string filename)
-        {
-            // Check for .azw.res companion (common HD format)
-            var azwResPath = Path.ChangeExtension(filename, ".azw.res");
-
-            if (_diskProvider.FileExists(azwResPath))
-            {
-                return azwResPath;
-            }
-
-            // Check for .azw6 companion
-            var azw6Path = Path.ChangeExtension(filename, ".azw6");
-
-            if (_diskProvider.FileExists(azw6Path))
-            {
-                return azw6Path;
-            }
-
-            return null;
-        }
-
-        private void SampleMobiImages(string filename, MobiMetadata.MobiMetadata metadata, ComicMediaInfoModel model)
-        {
-            // Try HD companion file first for accurate quality measurement
-            var hdPath = FindHdCompanion(filename);
-
-            if (hdPath != null)
-            {
-                using var hdStream = _diskProvider.OpenReadStream(hdPath);
-                metadata.LoadImagesAsync(hdStream).GetAwaiter().GetResult();
-            }
-            else
-            {
-                metadata.LoadImagesAsync().GetAwaiter().GetResult();
-            }
-
-            var images = metadata.Images;
-
-            if (images.Count == 0)
-            {
-                return;
-            }
-
-            model.PageCount = images.Count;
-
-            var samples = ComicPageSampler.Decode("MOBI", ComicPageSampler.ReadPages("MOBI", ComicPageSampler.GetSampleIndices(images.Count), metadata.OpenImageStream));
-
-            ComicPageSampler.ProcessSamples(samples, model);
-        }
-
-        private void SampleEpubImages(IReadOnlyList<EpubLocalByteContentFileRef> imageRefs, ComicMediaInfoModel model)
-        {
-            var samples = ComicPageSampler.Decode("EPUB", ComicPageSampler.ReadPages("EPUB", ComicPageSampler.GetSampleIndices(imageRefs.Count), idx => imageRefs[idx].GetContentStream()));
-
-            ComicPageSampler.ProcessSamples(samples, model);
         }
 
         private bool ValidateFileSize(string path, long maxBytes, string formatName)

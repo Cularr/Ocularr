@@ -7,9 +7,21 @@ using UglyToad.PdfPig.Tokens;
 
 namespace NzbDrone.Core.MediaFiles.MediaInfo
 {
-    public static class ComicPdfColor
+    public interface IComicPdfColor
     {
-        public static ComicColorProfile Classify(IPdfImage image)
+        ComicColorProfile Classify(IPdfImage image);
+    }
+
+    public class ComicPdfColor : IComicPdfColor
+    {
+        private readonly IComicPdfImageInspector _imageInspector;
+
+        public ComicPdfColor(IComicPdfImageInspector imageInspector)
+        {
+            _imageInspector = imageInspector;
+        }
+
+        public ComicColorProfile Classify(IPdfImage image)
         {
             if (IsGray(image))
             {
@@ -51,12 +63,12 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                    image.ColorSpaceDetails is ICCBasedColorSpaceDetails { NumberOfColorComponents: 1 };
         }
 
-        private static byte[] GetDecodableImage(IPdfImage image)
+        private byte[] GetDecodableImage(IPdfImage image)
         {
             if (image.WidthInSamples <= 0 ||
                 image.HeightInSamples <= 0 ||
-                image.WidthInSamples > ComicPdfLayout.MaxImageSide ||
-                image.HeightInSamples > ComicPdfLayout.MaxImageSide ||
+                image.WidthInSamples > ComicPdfImageInspector.MaxImageSide ||
+                image.HeightInSamples > ComicPdfImageInspector.MaxImageSide ||
                 (long)image.WidthInSamples * image.HeightInSamples > ComicImageReader.MaxImagePixels ||
                 image.RawMemory.Length > ComicImageReader.MaxImageBytes ||
                 image.MaskImage != null ||
@@ -67,14 +79,14 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 return null;
             }
 
-            if (ComicPdfLayout.IsJpeg(image))
+            if (_imageInspector.IsJpeg(image))
             {
                 var data = image.RawMemory.ToArray();
 
-                return image.ColorSpaceDetails?.Type == ColorSpace.DeviceRGB && ComicPdfLayout.IsPlainJpegColorSpace(image) && data.Length > 2 && data[0] == 0xFF && data[1] == 0xD8 ? data : null;
+                return image.ColorSpaceDetails?.Type == ColorSpace.DeviceRGB && _imageInspector.IsPlainJpegColorSpace(image) && data.Length > 2 && data[0] == 0xFF && data[1] == 0xD8 ? data : null;
             }
 
-            return ComicPdfLayout.IsPlainPngColorSpace(image) && ComicPdfLayout.IsImageDataBounded(image) && image.TryGetPng(out var png) ? png : null;
+            return _imageInspector.IsPlainPngColorSpace(image) && _imageInspector.IsImageDataBounded(image) && image.TryGetPng(out var png) ? png : null;
         }
     }
 }

@@ -25,6 +25,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void SetupPdfReader()
         {
+            GivenComicInfoReaders();
+
             GivenPdfReader();
         }
 
@@ -298,7 +300,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             string Image(int width, int height, string extra) => $"<</Type/XObject/Subtype/Image/Width {width}/Height {height}{extra}/Length 4>>\nstream\njunk\nendstream";
 
-            GivenPdfFile(ComicPdfLayoutFixture.BuildPdf(
+            GivenPdfFile(ComicPdfSafetyFixture.BuildPdf(
                 "q 595 0 0 842 0 0 cm /Bg Do Q q 595 0 0 842 0 0 cm /Fg Do Q",
                 "<</XObject<</Bg 5 0 R/Fg 6 0 R>>>>",
                 new[]
