@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NzbDrone.Common.Extensions;
+using SharpCompress.Archives;
 using SharpCompress.Common;
 
 namespace NzbDrone.Core.MediaFiles
@@ -37,6 +39,26 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return written;
+        }
+
+        public static IEnumerable<ArchiveEntrySource> InOrder(IArchive archive)
+        {
+            if (archive.IsSolid || archive.Type == ArchiveType.SevenZip)
+            {
+                using var reader = archive.ExtractAllEntries();
+
+                while (reader.MoveToNextEntry())
+                {
+                    yield return new ArchiveEntrySource(reader.Entry, reader.OpenEntryStream);
+                }
+
+                yield break;
+            }
+
+            foreach (var entry in archive.Entries)
+            {
+                yield return new ArchiveEntrySource(entry, entry.OpenEntryStream);
+            }
         }
 
         public static bool IsLink(IEntry entry)

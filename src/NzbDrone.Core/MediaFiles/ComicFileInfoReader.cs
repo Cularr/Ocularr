@@ -17,6 +17,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IComicFileInfoReader
     {
         ComicMediaInfoModel GetComicInfo(string filename);
+        ComicMediaInfoModel RefreshComicInfo(string filename, ComicMediaInfoModel previous);
         int? GetPageCount(string filename);
     }
 
@@ -72,6 +73,11 @@ namespace NzbDrone.Core.MediaFiles
 
         public ComicMediaInfoModel GetComicInfo(string filename)
         {
+            return RefreshComicInfo(filename, null);
+        }
+
+        public ComicMediaInfoModel RefreshComicInfo(string filename, ComicMediaInfoModel previous)
+        {
             if (!_diskProvider.FileExists(filename) && !_diskProvider.FolderExists(filename))
             {
                 throw new FileNotFoundException("Media file does not exist: " + filename);
@@ -84,12 +90,12 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (_diskProvider.FolderExists(filename))
                 {
-                    return GetComicInfoFromFolder(filename);
+                    return GetComicInfoFromFolder(filename, previous);
                 }
 
                 if (ArchiveExtensions.Contains(format))
                 {
-                    return Cached(filename, () => GetComicInfoFromArchive(filename));
+                    return previous == null ? Cached(filename, () => GetComicInfoFromArchive(filename, null)) : GetComicInfoFromArchive(filename, previous);
                 }
 
                 if (PdfExtensions.Contains(format))
@@ -149,7 +155,7 @@ namespace NzbDrone.Core.MediaFiles
             return model.JsonClone();
         }
 
-        private ComicMediaInfoModel GetComicInfoFromArchive(string filename)
+        private ComicMediaInfoModel GetComicInfoFromArchive(string filename, ComicMediaInfoModel previous)
         {
             var model = new ComicMediaInfoModel
             {
@@ -177,13 +183,13 @@ namespace NzbDrone.Core.MediaFiles
             model.IsUpscaled = UpscaleParser.IsUpscaled(model.ScanInformation) || UpscaleParser.IsUpscaled(metadata.MetronInfo?.Notes);
             model.IsCoverToCover = IsCoverToCover(metadata, model.ScanInformation);
 
-            SampleArchiveImages(filename, model, metadata.ComicInfo?.Pages);
+            ComicPageSampler.SampleArchive(_comicReadCache, _comicArchiveService, filename, model, metadata.ComicInfo?.Pages, previous);
             ApplyBlackAndWhite(model, metadata.ComicInfo);
 
             return model;
         }
 
-        private ComicMediaInfoModel GetComicInfoFromFolder(string folderPath)
+        private ComicMediaInfoModel GetComicInfoFromFolder(string folderPath, ComicMediaInfoModel previous)
         {
             var model = new ComicMediaInfoModel
             {
@@ -218,7 +224,7 @@ namespace NzbDrone.Core.MediaFiles
             model.PageCount = imageFiles.Count;
             model.IsUpscaled |= imageFiles.Any(UpscaleParser.IsUpscaledPage);
 
-            if (imageFiles.Count > 0)
+            if (imageFiles.Count > 0 && !ComicPageSampler.Reuse(previous, model))
             {
                 SampleFolderImages(imageFiles, model);
             }
@@ -329,25 +335,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return model;
-        }
-
-        private void SampleArchiveImages(string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages)
-        {
-            var entries = _comicReadCache.GetImageEntries(_comicArchiveService, archivePath);
-            model.PageCount = entries.Count;
-            model.IsUpscaled |= entries.Any(UpscaleParser.IsUpscaledPage);
-
-            var positions = ComicPageSampler.GetSampleIndices(entries.Count).DistinctBy(i => entries[i]).ToDictionary(i => entries[i], StringComparer.Ordinal);
-            var samples = ComicPageSampler.Decode("archive", _comicArchiveService.ReadEntries(archivePath, positions.Keys)
-                .Where(e => positions.ContainsKey(e.Entry))
-                .Select(e => new ComicPageData(positions[e.Entry], e.Data)));
-
-            foreach (var sample in samples)
-            {
-                sample.IsCover = pages?.Any(p => p.Image == sample.PageIndex && p.Type is ComicPageType.FrontCover or ComicPageType.BackCover or ComicPageType.InnerCover) == true;
-            }
-
-            ComicPageSampler.ProcessSamples(samples, model);
         }
 
         private void SampleFolderImages(List<string> imageFiles, ComicMediaInfoModel model)

@@ -212,7 +212,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (_configService.EnableMediaInfo)
                 {
-                    workFile.MediaInfo = _comicFileInfoReader.GetComicInfo(path) ?? workFile.MediaInfo;
+                    workFile.MediaInfo = _comicFileInfoReader.RefreshComicInfo(path, workFile.MediaInfo) ?? workFile.MediaInfo;
                 }
 
                 var relinked = new List<WorkFile>();

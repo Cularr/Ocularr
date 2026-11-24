@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static Dictionary<string, string> ArchiveHashes(string path)
         {
-            using var archive = ArchiveFactory.Open(path);
+            using var archive = ArchiveFactory.OpenArchive(path);
 
             return archive.Entries.Where(e => !e.IsDirectory && ComicArchiveService.IsImageEntry(e.Key))
                 .ToDictionary(e => e.Key.Replace('\\', '/'), e =>
@@ -304,14 +304,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var path = Path.Combine(_work, name);
 
-            using (var archive = SharpCompress.Archives.Tar.TarArchive.Create())
+            using (var archive = SharpCompress.Archives.Tar.TarArchive.CreateArchive())
             {
                 foreach (var (key, data) in entries)
                 {
                     archive.AddEntry(key, new MemoryStream(data), true, data.Length);
                 }
 
-                archive.SaveTo(path, new SharpCompress.Writers.WriterOptions(SharpCompress.Common.CompressionType.None));
+                archive.SaveTo(path, new SharpCompress.Writers.Tar.TarWriterOptions(SharpCompress.Common.CompressionType.None, true));
             }
 
             return path;

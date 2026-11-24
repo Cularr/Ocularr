@@ -77,9 +77,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             image.SaveAsJpeg(jpeg);
             var data = jpeg.ToArray();
 
-            using var archive = SharpCompress.Archives.Tar.TarArchive.Create();
+            using var archive = SharpCompress.Archives.Tar.TarArchive.CreateArchive();
             archive.AddEntry("001.jpg", new MemoryStream(data), true, data.Length);
-            archive.SaveTo(path, new SharpCompress.Writers.WriterOptions(SharpCompress.Common.CompressionType.None));
+            archive.SaveTo(path, new SharpCompress.Writers.Tar.TarWriterOptions(SharpCompress.Common.CompressionType.None, true));
         }
 
         private void Execute()

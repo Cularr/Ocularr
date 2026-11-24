@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -114,6 +115,46 @@ namespace NzbDrone.Core.MediaFiles
             return samples.OrderBy(s => s.PageIndex).ToList();
         }
 
+        public static void SampleArchive(IComicReadCache cache, IComicArchiveService archiveService, string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages, ComicMediaInfoModel previous)
+        {
+            var entries = cache.GetImageEntries(archiveService, archivePath);
+            model.PageCount = entries.Count;
+            model.IsUpscaled |= entries.Any(UpscaleParser.IsUpscaledPage);
+
+            if (Reuse(previous, model))
+            {
+                return;
+            }
+
+            var positions = GetSampleIndices(entries.Count).DistinctBy(i => entries[i]).ToDictionary(i => entries[i], StringComparer.Ordinal);
+            var samples = Decode("archive", archiveService.ReadEntries(archivePath, positions.Keys)
+                .Where(e => positions.ContainsKey(e.Entry))
+                .Select(e => new ComicPageData(positions[e.Entry], e.Data)));
+
+            foreach (var sample in samples)
+            {
+                sample.IsCover = pages?.Any(p => p.Image == sample.PageIndex && p.Type is ComicPageType.FrontCover or ComicPageType.BackCover or ComicPageType.InnerCover) == true;
+            }
+
+            ProcessSamples(samples, model);
+        }
+
+        public static bool Reuse(ComicMediaInfoModel previous, ComicMediaInfoModel model)
+        {
+            if (previous == null || previous.SchemaRevision != model.SchemaRevision || previous.PageCount == 0 || previous.PageCount != model.PageCount)
+            {
+                return false;
+            }
+
+            model.ImageFormat = previous.ImageFormat;
+            model.ImageWidth = previous.ImageWidth;
+            model.ImageHeight = previous.ImageHeight;
+            model.ColorProfile = previous.ColorProfile;
+            model.IsWebtoon = previous.IsWebtoon;
+
+            return true;
+        }
+
         public static void ProcessSamples(List<ComicPageSampleModel> samples, ComicMediaInfoModel model)
         {
             if (samples.Count == 0)
@@ -145,7 +186,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 using var stream = open(index);
 
-                return stream == null ? null : LimitedRead.ToMemory(stream, ComicImageReader.MaxImageBytes, $"{source} image {index}");
+                return stream == null ? null : LimitedRead.ToImage(stream, stream.CanSeek ? stream.Length - stream.Position : 0, ComicImageReader.MaxSampleBytes, $"{source} image {index}");
             }
             catch (Exception ex)
             {

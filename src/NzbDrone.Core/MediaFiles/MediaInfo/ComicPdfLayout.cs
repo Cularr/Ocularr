@@ -647,7 +647,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 !IsPlainPlacement(page, resolve) ||
                 HasAnnotations(page, resolve) ||
                 page.Paths.Any(p => !p.IsClipping && (p.IsFilled || p.IsStroked)) ||
-                page.Paths.Any(p => p.IsClipping && !IsRectangleCovering(p, images[0].Bounds)) ||
+                page.Paths.Any(p => p.IsClipping && !IsRectangleCovering(p, images[0].BoundingBox)) ||
                 page.Letters.Any(l => l.RenderingMode != TextRenderingMode.Neither))
             {
                 return null;
@@ -667,7 +667,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 image.Decode?.Count > 0 ||
                 image.ImageDictionary.ContainsKey(NameToken.Mask) ||
                 image.ImageDictionary.ContainsKey(NameToken.Smask) ||
-                !FillsPage(image.Bounds, page.Width, page.Height))
+                !FillsPage(image.BoundingBox, page.Width, page.Height))
             {
                 return null;
             }
@@ -933,17 +933,17 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
             foreach (var image in page.GetImages().Take(MaxPlacedImages))
             {
-                var bounds = ClampToPage(image.Bounds, pageWidth, pageHeight);
+                var bounds = ClampToPage(image.BoundingBox, pageWidth, pageHeight);
                 var area = bounds.Width * bounds.Height;
 
-                if (area <= 0 || image.Bounds.Area <= 0 || image.WidthInSamples <= 1 || image.HeightInSamples <= 1)
+                if (area <= 0 || image.BoundingBox.Area <= 0 || image.WidthInSamples <= 1 || image.HeightInSamples <= 1)
                 {
                     continue;
                 }
 
-                var swapsAxis = Math.Abs(Math.Sin(image.Bounds.Rotation * Math.PI / 180)) > Math.Abs(Math.Cos(image.Bounds.Rotation * Math.PI / 180));
-                var densityX = image.WidthInSamples / Math.Abs(image.Bounds.Width);
-                var densityY = image.HeightInSamples / Math.Abs(image.Bounds.Height);
+                var swapsAxis = Math.Abs(Math.Sin(image.BoundingBox.Rotation * Math.PI / 180)) > Math.Abs(Math.Cos(image.BoundingBox.Rotation * Math.PI / 180));
+                var densityX = image.WidthInSamples / Math.Abs(image.BoundingBox.Width);
+                var densityY = image.HeightInSamples / Math.Abs(image.BoundingBox.Height);
                 placed.Add(swapsAxis ? new PdfPlacedImage(image, bounds, area, densityY, densityX) : new PdfPlacedImage(image, bounds, area, densityX, densityY));
             }
 

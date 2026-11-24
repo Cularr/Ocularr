@@ -29,6 +29,7 @@ namespace NzbDrone.Core.MediaFiles
     public class ComicPdfReader : IComicPdfReader
     {
         private const double PdfPointsToPixels = 150.0 / 72.0;
+        private const int TrailerBytes = 1024;
 
         private static readonly AsyncLocal<ConcurrentDictionary<string, OpenPdf>> Session = new();
 
@@ -146,6 +147,11 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
+                if (!HasTrailer(pdf.Stream))
+                {
+                    throw new InvalidDataException("PDF has no trailer, the file is incomplete");
+                }
+
                 pdf.Document = PdfDocument.Open(pdf.Stream);
                 pdf.Safe = pdf.Document.NumberOfPages <= ArchiveLimits.MaxEntries && ComicPdfLayout.IsDocumentSafe(pdf.Document);
 
@@ -156,6 +162,16 @@ namespace NzbDrone.Core.MediaFiles
                 pdf.Dispose();
                 throw;
             }
+        }
+
+        private static bool HasTrailer(Stream stream)
+        {
+            var tail = new byte[(int)Math.Min(stream.Length, TrailerBytes)];
+            stream.Seek(-tail.Length, SeekOrigin.End);
+            stream.ReadExactly(tail);
+            stream.Position = 0;
+
+            return tail.AsSpan().IndexOf("startxref"u8) >= 0 && tail.AsSpan().IndexOf("%%EOF"u8) >= 0;
         }
 
         private void ReadMediaInfo(string path, PdfDocument document, bool safe, ComicMediaInfoModel model)

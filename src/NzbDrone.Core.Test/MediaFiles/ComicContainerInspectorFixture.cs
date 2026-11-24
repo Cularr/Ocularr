@@ -30,6 +30,23 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_sniff_only_the_start_of_a_large_file()
+        {
+            var path = TestArchives.CreateZip(GetTempFilePath() + ".cbz", ("001.jpg", "page"));
+
+            using (var stream = System.IO.File.OpenWrite(path))
+            {
+                stream.SetLength(32 * 1024 * 1024);
+            }
+
+            ComicContainerInspector.IsZip(path);
+            var before = System.GC.GetAllocatedBytesForCurrentThread();
+            ComicContainerInspector.IsZip(path).Should().BeTrue();
+
+            (System.GC.GetAllocatedBytesForCurrentThread() - before).Should().BeLessThan(1024 * 1024);
+        }
+
+        [Test]
         public void should_name_7z_content_as_7z()
         {
             var path = TestArchives.CreateWithHeader(GetTempFilePath() + ".cbz", TestArchives.SevenZipHeader);
