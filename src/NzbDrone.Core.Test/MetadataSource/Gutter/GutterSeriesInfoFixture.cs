@@ -268,5 +268,29 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
             info.Works.Single().Isbn.Should().Be(expected);
         }
+
+        [TestCase(@"[ { ""language"": ""ja"", ""title"": ""Japanese"" }, { ""language"": ""en"", ""title"": ""English"" }, { ""language"": ""de"", ""title"": ""German"" } ]", "German")]
+        [TestCase(@"[ { ""language"": ""ja"", ""title"": ""Japanese"" }, { ""language"": ""en"", ""title"": ""English"" } ]", "English")]
+        [TestCase(@"[ { ""language"": ""de"", ""title"": "" "" }, { ""language"": ""ja"", ""title"": ""Japanese"" } ]", "Japanese")]
+        [TestCase(@"[ { ""language"": ""fr"", ""title"": ""French"" } ]", "Plain")]
+        [TestCase("null", "Plain")]
+        public void should_pick_work_title_by_selected_then_english_then_native_language(string titles, string expected)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""originalLanguage"": ""ja"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": {titles}, ""countType"": ""main"" }} ] }}");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.German);
+
+            info.Works.Single().Title.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_pick_work_title_by_region_language()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""originalLanguage"": ""ja"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": [ { ""language"": ""en"", ""title"": ""English"" }, { ""language"": ""pt-BR"", ""title"": ""Brazilian"" } ], ""countType"": ""main"" } ] }");
+
+            var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.PortugueseBrazil);
+
+            info.Works.Single().Title.Should().Be("Brazilian");
+        }
     }
 }

@@ -409,15 +409,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
         internal static Language MapAlternativeTitleLanguage(AlternativeTitleResource title, Language originalLanguage)
         {
-            if (title.Language.IsNotNullOrWhiteSpace())
-            {
-                var code = title.Language.ToLowerInvariant();
-                var language = (IsoLanguages.Find(code) ?? IsoLanguages.Find(code.Split('-')[0]))?.Language;
+            var language = FindLanguage(title.Language);
 
-                if (language != null)
-                {
-                    return language;
-                }
+            if (language != null)
+            {
+                return language;
             }
 
             if (title.Comment == "Romanized")
@@ -426,6 +422,18 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             }
 
             return FindCommentLanguage(title.Comment).Language ?? Language.Unknown;
+        }
+
+        private static Language FindLanguage(string code)
+        {
+            if (code.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            code = code.ToLowerInvariant();
+
+            return (IsoLanguages.Find(code) ?? IsoLanguages.Find(code.Split('-')[0]))?.Language;
         }
 
         private static CommentLanguage FindCommentLanguage(string comment)
@@ -625,7 +633,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             foreach (var work in resource.Works ?? new List<WorkResource>())
             {
-                info.Works.Add(MapWork(work));
+                info.Works.Add(MapWork(work, series.Language, series.OriginalLanguage));
             }
 
             info.Bindings = resource.Bindings?.Select(b => new ForeignWorkBinding(b.ParentWorkId, b.ChildWorkId)).ToList() ?? new List<ForeignWorkBinding>();
@@ -636,7 +644,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return info;
         }
 
-        private static Work MapWork(WorkResource resource)
+        private static Work MapWork(WorkResource resource, Language language, Language originalLanguage)
         {
             var work = new Work
             {
@@ -645,7 +653,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 CountType = resource.CountType.EqualsIgnoreCase("extra") ? WorkCountType.Extra : WorkCountType.Main,
                 Number = resource.Number,
                 NumberLabel = string.Equals(resource.NumberLabel, "[nn]", StringComparison.OrdinalIgnoreCase) ? null : resource.NumberLabel,
-                Title = resource.Title,
+                Title = MapWorkTitle(resource, language, originalLanguage),
                 Overview = resource.Overview,
                 ReleaseDate = resource.ReleaseDate,
                 PageCount = resource.PageCount,
@@ -660,6 +668,18 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             }
 
             return work;
+        }
+
+        private static string MapWorkTitle(WorkResource resource, Language language, Language originalLanguage)
+        {
+            var titles = (resource.Titles ?? new List<WorkTitleResource>())
+                .Where(t => t.Title.IsNotNullOrWhiteSpace() && t.Language?.EndsWith("-Hant", StringComparison.OrdinalIgnoreCase) != true)
+                .Select(t => (t.Title, Language: FindLanguage(t.Language)))
+                .ToList();
+
+            return new[] { language, Language.English, originalLanguage }
+                .Select(l => titles.FirstOrDefault(t => t.Language != null && t.Language == l).Title)
+                .FirstOrDefault(t => t != null)?.Trim() ?? resource.Title;
         }
 
         private static ForeignWorkCollection MapCollection(WorkCollectionResource resource)
