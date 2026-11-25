@@ -292,5 +292,52 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
             info.Works.Single().Title.Should().Be("Brazilian");
         }
+
+        [Test]
+        public void should_keep_main_title_and_first_title_per_language()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""originalLanguage"": ""ja"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": [ { ""language"": ""en"", ""title"": "" English "" }, { ""language"": ""en-US"", ""title"": ""American"" }, { ""language"": ""xx"", ""title"": ""Unknown"" }, { ""language"": ""de"", ""title"": "" "" }, { ""language"": ""zh-Hant"", ""title"": ""Traditional"" }, { ""language"": ""ja"", ""title"": ""Japanese"" } ], ""countType"": ""main"" } ] }");
+
+            var work = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.German).Works.Single();
+
+            work.MainTitle.Should().Be("Plain");
+            work.Title.Should().Be("English");
+            work.Titles.Select(t => (t.Language, t.Title)).Should().Equal((Language.English, "English"), (Language.Japanese, "Japanese"));
+        }
+
+        [Test]
+        public void should_keep_main_series_title_and_overview()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""overview"": ""Plain overview"", ""originalLanguage"": ""ja"", ""alternativeTitles"": [ { ""title"": ""Serie"", ""language"": ""de"", ""titleType"": 3, ""overview"": ""Deutsch"" } ] }");
+
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.German).Series;
+
+            series.Title.Should().Be("Serie");
+            series.Overview.Should().Be("Deutsch");
+            series.MainTitle.Should().Be("Series");
+            series.MainOverview.Should().Be("Plain overview");
+        }
+
+        [TestCase(@"""manga""", SeriesType.Manga)]
+        [TestCase(@"""manhwa""", SeriesType.Manhwa)]
+        [TestCase(@"""manhua""", SeriesType.Manhua)]
+        [TestCase(@"""comic""", SeriesType.Comic)]
+        [TestCase(@"""doujinshi""", SeriesType.Doujinshi)]
+        [TestCase(@"""oneshot""", SeriesType.OneShot)]
+        [TestCase(@"""one-shot""", SeriesType.OneShot)]
+        [TestCase(@"""MaNgA""", SeriesType.Manga)]
+        [TestCase(@"""  manga  """, SeriesType.Manga)]
+        [TestCase(@"""novel""", SeriesType.Novel)]
+        [TestCase(@"""""", SeriesType.Unknown)]
+        [TestCase("null", SeriesType.Unknown)]
+        [TestCase(@"""unknown-type""", SeriesType.Unknown)]
+        public void should_map_series_type(string type, SeriesType expected)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""type"": {type} }}");
+
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
+
+            series.SeriesType.Should().Be(expected);
+        }
     }
 }

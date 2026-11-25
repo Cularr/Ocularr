@@ -64,16 +64,6 @@ namespace NzbDrone.Core.Test.Framework
                   .Returns(grabbed ? new List<WorkHistory> { new WorkHistory { EventType = WorkHistoryEventType.Grabbed } } : new List<WorkHistory>());
         }
 
-        protected void GivenPdfLayout()
-        {
-            var decoder = new ComicPdfStreamDecoder();
-            var inspector = new ComicPdfImageInspector(decoder);
-
-            Mocker.SetConstant<IComicPdfSafety>(new ComicPdfSafety(decoder, new ComicPdfTokenizer()));
-            Mocker.SetConstant<IComicPdfPageSampler>(new ComicPdfPageSampler(new ComicPdfColor(inspector)));
-            Mocker.SetConstant<IComicPdfPageImages>(new ComicPdfPageImages(inspector));
-        }
-
         protected void GivenCbzPageWriter()
         {
             Mocker.SetConstant<IComicCbzPageWriter>(new ComicCbzPageWriter(Mocker.Resolve<IComicArchiveService>(), Mocker.Resolve<IComicInfoXmlWriter>(), Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IComicPdfReader>(), Mocker.Resolve<IComicPdfPageImages>(), TestLogger));
@@ -81,7 +71,12 @@ namespace NzbDrone.Core.Test.Framework
 
         protected void GivenPdfReader()
         {
-            GivenPdfLayout();
+            var decoder = new ComicPdfStreamDecoder();
+            var inspector = new ComicPdfImageInspector(decoder);
+
+            Mocker.SetConstant<IComicPdfSafety>(new ComicPdfSafety(decoder, new ComicPdfTokenizer()));
+            Mocker.SetConstant<IComicPdfPageSampler>(new ComicPdfPageSampler(new ComicPdfColor(inspector)));
+            Mocker.SetConstant<IComicPdfPageImages>(new ComicPdfPageImages(inspector));
             Mocker.SetConstant<IPdfMetadataReader>(Mocker.Resolve<PdfMetadataReader>());
             Mocker.SetConstant<IComicPdfReader>(Mocker.Resolve<ComicPdfReader>());
         }

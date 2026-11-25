@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Comic.AlternativeTitles
         {
             titles.ForEach(t => t.SeriesId = series.Id);
 
-            titles = titles.Where(t => t.CleanTitle.IsNotNullOrWhiteSpace() && t.CleanTitle != series.CleanTitle).ToList();
+            titles = titles.Where(t => t.CleanTitle.IsNotNullOrWhiteSpace()).ToList();
 
             titles = titles.DistinctBy(t => t.CleanTitle).ToList();
 

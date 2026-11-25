@@ -31,6 +31,8 @@ namespace NzbDrone.Core.Test.ComicTests
                                      .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"))
                                      .With(s => s.Status = SeriesStatusType.Ongoing)
                                      .With(s => s.Language = Language.English)
+                                     .With(s => s.MainTitle = "Title1")
+                                     .With(s => s.MainOverview = "Overview1")
                                      .Build();
 
             _works = new List<Work> { new() { Id = 1 }, new() { Id = 2 } };
@@ -103,6 +105,20 @@ namespace NzbDrone.Core.Test.ComicTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             VerifyAllWorksSynced(Times.Once());
+        }
+
+        [Test]
+        public void should_localize_series_before_refreshing_works()
+        {
+            var info = new SeriesInfo { Series = _series.JsonClone(), ExternalLinks = _storedLinks, Translations = new List<SeriesTranslation> { new() { Language = Language.English, Title = "New Title" } } };
+            Mocker.GetMock<IProvideSeriesInfo>().Setup(s => s.GetSeriesInfo(_series.ForeignSeriesId, Language.English)).Returns(info);
+
+            string title = null;
+            Mocker.GetMock<IRefreshWorkService>().Setup(s => s.RefreshWorks(It.IsAny<Series>(), It.IsAny<SeriesInfo>())).Callback<Series, SeriesInfo>((s, _) => title = s.Title).Returns(new List<Work>());
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            title.Should().Be("New Title");
         }
     }
 }

@@ -353,7 +353,9 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
     private void PopulateAlternateTitles(SeriesResource resource)
     {
-        resource.AlternateTitles = _alternativeTitleService.GetAllTitlesForSeries(resource.Id).ConvertAll(AlternateTitleResourceMapper.ToResource);
+        var cleanTitle = resource.Title.CleanSeriesTitle();
+
+        resource.AlternateTitles = _alternativeTitleService.GetAllTitlesForSeries(resource.Id).Where(t => t.CleanTitle != cleanTitle).Select(AlternateTitleResourceMapper.ToResource).ToList();
     }
 
     private void LinkRootFolderPath(SeriesResource resource)

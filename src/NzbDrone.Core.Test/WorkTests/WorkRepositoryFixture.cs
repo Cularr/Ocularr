@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Dapper;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -34,6 +38,26 @@ namespace NzbDrone.Core.Test.WorkTests
             stored.Number.Should().Be(7.5m);
             stored.ForeignWorkId.Should().Be(work.ForeignWorkId);
             stored.Kind.Should().Be(WorkKind.Chapter);
+        }
+
+        [Test]
+        public void should_store_titles_with_language_ids()
+        {
+            var work = GivenWork(1, 1m);
+            work.MainTitle = "Plain";
+            work.Titles = new List<WorkTitle> { new() { Language = Language.German, Title = "Deutsch" } };
+
+            Subject.Insert(work);
+
+            using (var connection = Mocker.Resolve<IMainDatabase>().OpenConnection())
+            {
+                connection.QuerySingle<string>("SELECT \"Titles\" FROM \"Works\"").Should().Contain($"\"language\": {Language.German.Id}");
+            }
+
+            var stored = Subject.Get(work.Id);
+
+            stored.MainTitle.Should().Be("Plain");
+            stored.Titles.Should().ContainSingle(t => t.Language == Language.German && t.Title == "Deutsch");
         }
 
         [Test]

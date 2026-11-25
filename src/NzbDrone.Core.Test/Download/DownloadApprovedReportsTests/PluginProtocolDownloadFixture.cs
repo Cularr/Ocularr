@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -63,7 +64,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
 
             Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteWork>(r => r.Release.DownloadProtocol == SuwayomiTestProtocol.Suwayomi), null), Times.Once());
             Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteWork>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null), Times.Once());
-            Assert.That(result.Pending.Count(d => d.RemoteWork.Release.DownloadProtocol == SuwayomiTestProtocol.Suwayomi), Is.EqualTo(2));
+            result.Pending.Where(d => d.RemoteWork.Release.DownloadProtocol == SuwayomiTestProtocol.Suwayomi).Should().HaveCount(2);
         }
     }
 }

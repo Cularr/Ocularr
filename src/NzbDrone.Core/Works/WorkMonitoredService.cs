@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Works
         {
             if (monitoringOptions == null)
             {
-                _seriesService.UpdateSeries(series, false);
+                _seriesService.UpdateSeries(series);
                 return;
             }
 
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Works
 
             _workService.SetMonitored(series.Id, works.Where(w => w.Monitored).Select(w => w.Id), true);
             _workService.SetMonitored(series.Id, works.Where(w => !w.Monitored).Select(w => w.Id), false);
-            _seriesService.UpdateSeries(series, false);
+            _seriesService.UpdateSeries(series);
         }
 
         private static HashSet<Work> GetMonitoredWorks(SeriesWorks seriesWorks, MonitorTypes monitor)

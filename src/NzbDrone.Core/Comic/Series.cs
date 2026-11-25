@@ -4,6 +4,7 @@ using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Profiles.Qualities;
 
 namespace NzbDrone.Core.Comic
@@ -78,11 +79,22 @@ namespace NzbDrone.Core.Comic
         public string CleanOriginalTitle { get; set; }
         public List<SeriesTranslation> Translations { get; set; }
         public string MainTitle { get; set; }
+        public string MainOverview { get; set; }
         public List<ExternalLink> ExternalLinks { get; set; }
         public string OriginalCountry { get; set; }
         public int? SelectedCollectionId { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddSeriesOptions AddOptions { get; set; }
+
+        public void Localize(IEnumerable<SeriesTranslation> translations)
+        {
+            var localised = translations?.FirstOrDefault(t => t.Language == Language);
+
+            Title = localised?.Title ?? MainTitle;
+            CleanTitle = Title.CleanSeriesTitle();
+            SortTitle = SeriesTitleNormalizer.Normalize(Title, ForeignSeriesId);
+            Overview = localised?.Overview.IsNotNullOrWhiteSpace() == true ? localised.Overview : MainOverview;
+        }
 
         public override string ToString()
         {

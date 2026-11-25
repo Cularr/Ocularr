@@ -34,7 +34,7 @@ public class SeriesEditorController : Controller
     public Results<Ok<List<SeriesResource>>, BadRequest> SaveAll([FromBody] SeriesEditorResource resource)
     {
         var seriesToUpdate = _seriesService.GetSeries(resource.SeriesIds);
-        var seriesToRefresh = new List<int>();
+        var seriesToLocalize = new List<int>();
 
         foreach (var series in seriesToUpdate)
         {
@@ -55,11 +55,6 @@ public class SeriesEditorController : Controller
 
             if (resource.Ordering.HasValue)
             {
-                if (series.Ordering != resource.Ordering.Value)
-                {
-                    seriesToRefresh.Add(series.Id);
-                }
-
                 series.Ordering = resource.Ordering.Value;
             }
 
@@ -77,7 +72,7 @@ public class SeriesEditorController : Controller
             {
                 if (series.Language != resource.Language)
                 {
-                    seriesToRefresh.Add(series.Id);
+                    seriesToLocalize.Add(series.Id);
                 }
 
                 series.Language = resource.Language;
@@ -114,9 +109,9 @@ public class SeriesEditorController : Controller
 
         var updatedSeries = updated.ToResource();
 
-        if (seriesToRefresh.Any())
+        if (seriesToLocalize.Any())
         {
-            _commandQueueManager.Push(new RefreshSeriesCommand(seriesToRefresh.Distinct().ToList(), false));
+            _commandQueueManager.Push(new ApplySeriesLanguageCommand(seriesToLocalize));
         }
 
         updatedSeries.PopulateTranslations(_seriesTranslationService.GetTranslations());

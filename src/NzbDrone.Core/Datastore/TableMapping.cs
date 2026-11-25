@@ -132,7 +132,6 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<Series>("Series").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Translations)
-                  .Ignore(s => s.MainTitle)
                   .Ignore(s => s.ExternalLinks)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
 
@@ -207,6 +206,7 @@ namespace NzbDrone.Core.Datastore
                   .MapToTable(w => w.InEdition, "WorkLinks")
                   .MapToTable(w => w.LastSearchTime, "WorkLinks")
                   .MapToTable(w => w.Added, "WorkLinks")
+                  .Ignore(w => w.AllTitles)
                   .Ignore(w => w.HasFile)
                   .Ignore(w => w.HasExactReleaseDate)
                   .Ignore(w => w.HasPartialReleaseDate)
@@ -246,6 +246,7 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<KeyValuePair<string, int>>());
             SqlMapper.AddTypeHandler(new DapperLanguageIntConverter());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<Language>>(new LanguageIntConverter()));
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<WorkTitle>>(new LanguageIntConverter()));
             SqlMapper.AddTypeHandler(new StringListConverter<List<string>>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedWorkInfo>(new QualityIntConverter(), new LanguageIntConverter()));
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ReleaseInfo>());

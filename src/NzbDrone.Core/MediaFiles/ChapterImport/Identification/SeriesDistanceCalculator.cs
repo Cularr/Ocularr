@@ -104,9 +104,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 dist.AddRatio("page_count", Math.Abs(local.Value - stored) - Math.Max(4, stored * 0.03), Math.Max(20, stored * 0.15));
             }
 
-            var workTitle = works.Count == 1 ? works[0].Title : null;
+            var workTitle = MatchedWorkTitle(file, works);
 
-            if (IsRealTitle(file.WorkTitle) && IsRealTitle(workTitle))
+            if (workTitle != null)
             {
                 dist.AddString("work_title", file.WorkTitle, workTitle);
             }
@@ -120,6 +120,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             }
 
             return dist;
+        }
+
+        public static string MatchedWorkTitle(LocalWorkEvidence file, List<Work> works)
+        {
+            if (!IsRealTitle(file.WorkTitle) || works.Count != 1)
+            {
+                return null;
+            }
+
+            return works[0].AllTitles.Where(IsRealTitle).MinBy(t => Distance.StringDistance(file.WorkTitle, t));
         }
 
         public static int? LocalPageCount(LocalWorkEvidence file)

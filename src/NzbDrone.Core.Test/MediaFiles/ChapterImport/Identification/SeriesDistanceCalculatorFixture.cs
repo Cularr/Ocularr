@@ -360,6 +360,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             SeriesDistanceCalculator.WorkDistance(file, new List<Work> { new Work { Title = "The Beginning" } }).Penalties["work_title"].Should().Equal(0.0);
         }
 
+        [Test]
+        public void should_compare_work_title_in_any_stored_language()
+        {
+            var file = File("One Piece 001.cbz");
+            file.WorkTitle = "Romance Dawn";
+            var work = new Work { Title = "Romance Dawn - Der Beginn", MainTitle = "Romance Dawn", Titles = new List<WorkTitle> { new() { Language = Language.German, Title = "Romance Dawn - Der Beginn" } } };
+
+            SeriesDistanceCalculator.WorkDistance(file, new List<Work> { work }).Penalties["work_title"].Should().Equal(0.0);
+        }
+
         [TestCase(2015, 0.0)]
         [TestCase(2016, 0.5)]
         [TestCase(2019, 1.0)]

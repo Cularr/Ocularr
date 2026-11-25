@@ -4,6 +4,7 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -46,6 +47,17 @@ namespace NzbDrone.Core.Test.WorkTests
                    .Title
                    .Should()
                    .Be(expectedTitle);
+        }
+
+        [Test]
+        public void should_find_work_by_title_in_another_language()
+        {
+            GivenWorksWithTitles("Die Suche nach Minerva");
+            _works[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Search for Minerva" } };
+
+            Subject.FindWorkByTitle(1, "[ScanTeam] The Promised Neverland Ch.037 - Search for Minerva (2020) (Digital)")
+                   .Should()
+                   .BeSameAs(_works[0]);
         }
 
         [Test]

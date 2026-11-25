@@ -482,7 +482,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             var originalLanguage = gutterSeries.OriginalLanguage.IsNotNullOrWhiteSpace() ? IsoLanguages.Find(gutterSeries.OriginalLanguage.ToLower())?.Language : null;
             var translations = MapTranslations(gutterSeries, originalLanguage ?? Language.English);
-            var localised = translations.FirstOrDefault(t => t.Language == language);
             var originalTitle = originalLanguage == null ? null : translations.FirstOrDefault(t => t.Language == originalLanguage)?.Title;
             var cleanOriginalTitle = originalTitle.IsNotNullOrWhiteSpace() ? originalTitle.CleanSeriesTitle() : null;
 
@@ -491,12 +490,10 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 cleanOriginalTitle = null;
             }
 
-            series.Title = localised?.Title ?? gutterSeries.Title;
             series.MainTitle = gutterSeries.Title;
-            series.CleanTitle = series.Title.CleanSeriesTitle();
+            series.MainOverview = gutterSeries.Overview;
             series.OriginalTitle = originalTitle;
             series.CleanOriginalTitle = cleanOriginalTitle;
-            series.SortTitle = SeriesTitleNormalizer.Normalize(series.Title, gutterSeries.SeriesId);
 
             series.OriginalLanguage = originalLanguage ?? Language.English;
 
@@ -508,7 +505,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 series.Year = series.FirstReleased.Value.Year;
             }
 
-            series.Overview = localised?.Overview.IsNotNullOrWhiteSpace() == true ? localised.Overview : gutterSeries.Overview;
             series.TitleSlug = gutterSeries.Slug;
             series.Status = MapSeriesStatus(gutterSeries.Status);
             series.SeriesType = MapSeriesType(gutterSeries.Type);
@@ -534,6 +530,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.Monitored = true;
 
             series.Translations = translations;
+            series.Localize(translations);
 
             return series;
         }
@@ -653,13 +650,15 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 CountType = resource.CountType.EqualsIgnoreCase("extra") ? WorkCountType.Extra : WorkCountType.Main,
                 Number = resource.Number,
                 NumberLabel = string.Equals(resource.NumberLabel, "[nn]", StringComparison.OrdinalIgnoreCase) ? null : resource.NumberLabel,
-                Title = MapWorkTitle(resource, language, originalLanguage),
+                MainTitle = resource.Title,
+                Titles = MapWorkTitles(resource.Titles),
                 Overview = resource.Overview,
                 ReleaseDate = resource.ReleaseDate,
                 PageCount = resource.PageCount,
                 Isbn = IsbnValidator.ToIsbn13(resource.Isbn)
             };
 
+            work.Title = work.PickTitle(language, originalLanguage);
             work.ReleaseDateUtc = ParseReleaseDate(resource.ReleaseDate);
 
             if (resource.ImageUrl.IsNotNullOrWhiteSpace())
@@ -670,16 +669,14 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return work;
         }
 
-        private static string MapWorkTitle(WorkResource resource, Language language, Language originalLanguage)
+        private static List<WorkTitle> MapWorkTitles(List<WorkTitleResource> titles)
         {
-            var titles = (resource.Titles ?? new List<WorkTitleResource>())
+            return (titles ?? new List<WorkTitleResource>())
                 .Where(t => t.Title.IsNotNullOrWhiteSpace() && t.Language?.EndsWith("-Hant", StringComparison.OrdinalIgnoreCase) != true)
-                .Select(t => (t.Title, Language: FindLanguage(t.Language)))
+                .Select(t => new WorkTitle { Language = FindLanguage(t.Language), Title = t.Title.Trim() })
+                .Where(t => t.Language != null && t.Language != Language.Unknown)
+                .DistinctBy(t => t.Language)
                 .ToList();
-
-            return new[] { language, Language.English, originalLanguage }
-                .Select(l => titles.FirstOrDefault(t => t.Language != null && t.Language == l).Title)
-                .FirstOrDefault(t => t != null)?.Trim() ?? resource.Title;
         }
 
         private static ForeignWorkCollection MapCollection(WorkCollectionResource resource)

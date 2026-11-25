@@ -24,7 +24,6 @@ namespace NzbDrone.Common.EnvironmentInfo
         private readonly Logger _logger;
 
         public AppFolderFactory(IAppFolderInfo appFolderInfo,
-                                IStartupContext startupContext,
                                 IDiskProvider diskProvider,
                                 IDiskTransferService diskTransferService)
         {

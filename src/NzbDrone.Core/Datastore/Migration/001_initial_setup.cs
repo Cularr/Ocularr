@@ -144,7 +144,9 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SelectedCollectionId").AsInt32().Nullable()
                 .WithColumn("Language").AsInt32().Nullable().WithDefaultValue(1)
                 .WithColumn("OriginalTitle").AsString().Nullable()
-                .WithColumn("CleanOriginalTitle").AsString().Nullable();
+                .WithColumn("CleanOriginalTitle").AsString().Nullable()
+                .WithColumn("MainTitle").AsString().Nullable()
+                .WithColumn("MainOverview").AsString().Nullable();
 
             // Works
             Create.TableForModel("Works")
@@ -158,6 +160,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("AbsoluteNumber").AsInt32().Nullable()
                 .WithColumn("InEdition").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("Title").AsString().Nullable()
+                .WithColumn("MainTitle").AsString().Nullable()
+                .WithColumn("Titles").AsString().NotNullable().WithDefaultValue("[]")
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("ReleaseDate").AsString().Nullable()
                 .WithColumn("ReleaseDateUtc").AsDateTimeOffset().Nullable()
