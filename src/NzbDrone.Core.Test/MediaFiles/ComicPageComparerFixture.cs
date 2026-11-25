@@ -50,6 +50,21 @@ namespace NzbDrone.Core.Test.MediaFiles
             ComicPageComparer.Instance.Compare("p01.jpg", "p1.jpg").Should().NotBe(0);
         }
 
+        [TestCase("Domestic na Kanojo - c058 (v07) - p043 [mag].png", "Domestic na Kanojo - c058 (v07) - p044 [mag].png", "Domestic na Kanojo - c059 (v07) - p062 [mag].png")]
+        [TestCase("inumimi_v02_c007_p001.png", "inumimi_v02_c007_p002.png", "inumimi_v02_c10_p083.png")]
+        [TestCase("DEVILMAN_v02c01a_p009.png", "DEVILMAN_v02c01b_p056.png", "DEVILMAN_v02c01c_p099.png")]
+        [TestCase("Need A Girl v02 - 01.jpg", "Need A Girl v02 - 02.jpg", "Need A Girl v02 - 003.jpg")]
+        [TestCase("Soul_Eater_v02_c03_059.png", "Soul_Eater_v02_c03_060-61.png", "Soul_Eater_v02_c03_0100.png")]
+        [TestCase("Soul Eater v15 c58/Soul Eater v15 c58 - 00.jpg", "Soul Eater v15 c58/Soul Eater v15 c58 - 01.jpg", "Soul Eater v15 c59/Soul Eater v15 c59 - 00.jpg")]
+        [TestCase("001 - 1429089055441101465.jpg", "002 - 98765.jpg", "010 - 12.jpg")]
+        [TestCase("Nephilim Joh v01 c01 [WTF_Nibo]/Nephilim John v01 c01 - 000.png", "Nephilim John v01 c02 [Meep-Scans]/Nephilim John v01 c02 - 059.png")]
+        [TestCase("Franken_Fran v06coverjacket.jpg", "Franken_Fran_c39_01.png", "Franken_Fran_c39_02.png")]
+        public void should_keep_real_page_names_in_reading_order(params string[] pages)
+        {
+            pages.Reverse().OrderBy(p => p, ComicPageComparer.Instance)
+                 .Should().Equal(pages);
+        }
+
         [TestCase("2", "10", -1)]
         [TestCase("01", "1", 1)]
         [TestCase("a01", "a1", 1)]
