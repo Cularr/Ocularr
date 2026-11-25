@@ -111,16 +111,14 @@ namespace NzbDrone.Core.Comic
                 series.ForeignSeriesId = seriesInfo.ForeignSeriesId;
             }
 
-            series.Title = seriesInfo.Title;
+            series.MainTitle = seriesInfo.MainTitle;
+            series.MainOverview = seriesInfo.MainOverview;
             series.Year = seriesInfo.Year;
             series.TitleSlug = seriesInfo.TitleSlug;
             series.ReleaseSchedule = seriesInfo.ReleaseSchedule;
-            series.Overview = seriesInfo.Overview;
             series.OriginalLanguage = seriesInfo.OriginalLanguage;
             series.Status = seriesInfo.Status;
             series.SeriesType = seriesInfo.SeriesType;
-            series.CleanTitle = seriesInfo.CleanTitle;
-            series.SortTitle = seriesInfo.SortTitle;
             series.LastInfoSync = DateTime.UtcNow;
             series.PagesPerChapter = seriesInfo.PagesPerChapter;
             series.Images = seriesInfo.Images;
@@ -143,6 +141,8 @@ namespace NzbDrone.Core.Comic
             {
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
+
+            series.Localize(info.Translations ?? _seriesTranslationService.GetTranslations(series.Id));
 
             var changedWorks = _refreshWorkService.RefreshWorks(series, info);
             _alternativeTitleService.UpdateTitles(info.AlternativeTitles, series);
@@ -176,6 +176,7 @@ namespace NzbDrone.Core.Comic
             return new
             {
                 series.Title,
+                series.MainTitle,
                 series.Year,
                 series.Status,
                 series.SeriesType,

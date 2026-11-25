@@ -32,24 +32,44 @@ namespace NzbDrone.Core.Test.WorkTests
                   .Returns(new List<Language>());
 
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
             Mocker.SetConstant<IWorkMergeRepository>(Mocker.Resolve<WorkMergeRepository>());
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
             Mocker.SetConstant<IWorkCollectionMemberRepository>(Mocker.Resolve<WorkCollectionMemberRepository>());
+            Mocker.SetConstant<ISeriesRepository>(Mocker.Resolve<SeriesRepository>());
+            Mocker.SetConstant<IWorkTitleService>(Mocker.Resolve<WorkTitleService>());
 
             _series = Builder<Series>.CreateNew()
-                .With(s => s.Id = 1)
+                .With(s => s.Id = 0)
+                .With(s => s.ForeignSeriesId = Guid.NewGuid())
+                .With(s => s.TitleSlug = "one-piece")
+                .With(s => s.Path = "/comics/one-piece")
+                .With(s => s.Tags = new HashSet<int>())
+                .With(s => s.SeriesType = SeriesType.Manga)
+                .With(s => s.Language = Language.German)
+                .With(s => s.OriginalLanguage = Language.Japanese)
                 .With(s => s.Monitored = true)
                 .With(s => s.MonitorNewItems = NewItemMonitorTypes.None)
                 .With(s => s.SelectedCollectionId = null)
                 .Build();
 
             _magazine = Builder<Series>.CreateNew()
-                .With(s => s.Id = 2)
+                .With(s => s.Id = 0)
+                .With(s => s.ForeignSeriesId = Guid.NewGuid())
+                .With(s => s.TitleSlug = "weekly-shonen-jump")
+                .With(s => s.Path = "/comics/weekly-shonen-jump")
+                .With(s => s.Tags = new HashSet<int>())
+                .With(s => s.SeriesType = SeriesType.Magazine)
+                .With(s => s.Language = Language.Japanese)
+                .With(s => s.OriginalLanguage = Language.Japanese)
                 .With(s => s.Monitored = false)
                 .With(s => s.MonitorNewItems = NewItemMonitorTypes.None)
                 .With(s => s.SelectedCollectionId = null)
                 .Build();
+
+            Db.Insert(_series);
+            Db.Insert(_magazine);
 
             _shared = Guid.NewGuid();
             _chapter = Guid.NewGuid();
@@ -205,7 +225,9 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.RefreshWorks(_magazine, MagazineInfo());
 
             var info = MagazineInfo();
-            info.Works.Single(w => w.ForeignWorkId == _shared).Title = "Romance Dawn";
+            var shared = info.Works.Single(w => w.ForeignWorkId == _shared);
+            shared.Title = "Romance Dawn";
+            shared.MainTitle = "Romance Dawn";
             Subject.RefreshWorks(_magazine, info);
 
             SeriesWorks(_series.Id).Single().Title.Should().Be("Romance Dawn");
@@ -259,6 +281,55 @@ namespace NzbDrone.Core.Test.WorkTests
             var shared = SeriesWorks(_series.Id).Single();
             shared.ForeignWorkId.Should().Be(_shared);
             Db.All<WorkFileWork>().Should().ContainSingle(l => l.WorkId == shared.Id);
+        }
+
+        [Test]
+        public void should_keep_the_owner_language_title_when_a_magazine_refreshes()
+        {
+            var info = SeriesInfo(_shared);
+            info.Works.Single().Titles = new List<WorkTitle> { new() { Language = Language.Japanese, Title = "Japanese" }, new() { Language = Language.German, Title = "German" } };
+            info.Works.Single().Title = "German";
+            Subject.RefreshWorks(_series, info);
+
+            var magazine = MagazineInfo();
+            var shared = magazine.Works.Single(w => w.ForeignWorkId == _shared);
+            shared.Titles = info.Works.Single().Titles;
+            shared.Title = "Japanese";
+
+            var changed = Subject.RefreshWorks(_magazine, magazine);
+            Subject.RefreshWorks(_magazine, magazine);
+
+            SeriesWorks(_magazine.Id).Single(w => w.ForeignWorkId == _shared).Title.Should().Be("German");
+            changed.Should().Contain(w => w.ForeignWorkId == _shared);
+            Subject.RefreshWorks(_magazine, magazine).Should().NotContain(w => w.ForeignWorkId == _shared);
+        }
+
+        [Test]
+        public void should_report_work_with_new_titles_as_changed()
+        {
+            Subject.RefreshWorks(_series, SeriesInfo(_chapter));
+
+            var info = SeriesInfo(_chapter);
+            info.Works.Single().Titles = new List<WorkTitle> { new() { Language = Language.German, Title = "Kapitel" } };
+
+            Subject.RefreshWorks(_series, info).Should().ContainSingle(w => w.ForeignWorkId == _chapter);
+        }
+
+        [Test]
+        public void should_pick_magazine_language_title_when_owner_drops_the_work()
+        {
+            var info = SeriesInfo(_shared, _chapter);
+            info.Works.First().Titles = new List<WorkTitle> { new() { Language = Language.Japanese, Title = "Japanese" }, new() { Language = Language.German, Title = "German" } };
+            info.Works.First().Title = "German";
+            Subject.RefreshWorks(_series, info);
+
+            var magazine = MagazineInfo();
+            magazine.Works.Single(w => w.ForeignWorkId == _shared).Titles = info.Works.First().Titles;
+            Subject.RefreshWorks(_magazine, magazine);
+
+            Subject.RefreshWorks(_series, SeriesInfo(_chapter));
+
+            SeriesWorks(_magazine.Id).Single(w => w.ForeignWorkId == _shared).Title.Should().Be("Japanese");
         }
     }
 }

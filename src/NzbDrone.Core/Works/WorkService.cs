@@ -3,14 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Cache;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Works
 {
@@ -39,7 +37,6 @@ namespace NzbDrone.Core.Works
         WorkCoverage GetCoverage(List<Work> works);
         WorkCoverage GetCoverage(RemoteWork subject);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
-        PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
         void UpdateWork(Work work);
         void UpdateWorks(List<Work> works);
@@ -239,27 +236,27 @@ namespace NzbDrone.Core.Works
         {
             var normalizedReleaseTitle = Parser.Parser.NormalizeChapterTitle(releaseTitle);
             var cleanNormalizedReleaseTitle = Parser.Parser.CleanSeriesTitle(normalizedReleaseTitle);
-            var works = _workRepository.GetBySeriesId(seriesId).Where(w => w.CountType == WorkCountType.Extra && w.Title.IsNotNullOrWhiteSpace());
+            var works = _workRepository.GetBySeriesId(seriesId).Where(w => w.CountType == WorkCountType.Extra);
 
             var possibleMatches = works.SelectMany(
-                work => new[]
+                work => work.AllTitles.Select(Parser.Parser.NormalizeChapterTitle).SelectMany(title => new[]
                 {
                     new
                     {
-                        Position = normalizedReleaseTitle.IndexOf(Parser.Parser.NormalizeChapterTitle(work.Title), StringComparison.CurrentCultureIgnoreCase),
-                        Length = Parser.Parser.NormalizeChapterTitle(work.Title).Length,
+                        Position = normalizedReleaseTitle.IndexOf(title, StringComparison.CurrentCultureIgnoreCase),
+                        Length = title.Length,
                         Work = work
                     },
                     new
                     {
-                        Position = cleanNormalizedReleaseTitle.IndexOf(Parser.Parser.CleanSeriesTitle(Parser.Parser.NormalizeChapterTitle(work.Title)), StringComparison.CurrentCultureIgnoreCase),
-                        Length = Parser.Parser.NormalizeChapterTitle(work.Title).Length,
+                        Position = cleanNormalizedReleaseTitle.IndexOf(Parser.Parser.CleanSeriesTitle(title), StringComparison.CurrentCultureIgnoreCase),
+                        Length = title.Length,
                         Work = work
                     }
-                });
+                }));
 
             var matches = possibleMatches
-                                .Where(e => e.Work.Title.Length > 0 && e.Position >= 0)
+                                .Where(e => e.Length > 0 && e.Position >= 0)
                                 .OrderBy(e => e.Position)
                                 .ThenByDescending(e => e.Length)
                                 .ToList();
@@ -275,11 +272,6 @@ namespace NzbDrone.Core.Works
         public PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
         {
             return _workRepository.WorksWithoutFiles(pagingSpec, includeSpecials, seriesTags);
-        }
-
-        public PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null)
-        {
-            return _workRepository.WorksWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, includeSpecials, seriesTags, quality);
         }
 
         public List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials)

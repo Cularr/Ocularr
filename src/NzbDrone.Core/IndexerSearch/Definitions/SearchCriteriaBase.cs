@@ -16,6 +16,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 
         public Series Series { get; set; }
         public List<string> SceneTitles { get; set; }
+        public List<SceneTitle> SceneTitleLanguages { get; set; } = new();
         public List<Work> Works { get; set; }
         public SeriesWorks SeriesWorks { get; set; }
         public virtual bool MonitoredChaptersOnly { get; set; }

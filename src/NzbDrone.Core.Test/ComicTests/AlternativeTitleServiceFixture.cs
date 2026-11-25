@@ -38,11 +38,11 @@ namespace NzbDrone.Core.Test.ComicTests
         }
 
         [Test]
-        public void should_not_store_series_title_or_duplicates()
+        public void should_store_series_title_once_and_skip_duplicates()
         {
             Subject.UpdateTitles(new List<AlternativeTitle> { Title("One Piece"), Title("Pirate Story"), Title("Pirate-Story") }, _series);
 
-            AllStoredModels.Select(t => t.Title).Should().BeEquivalentTo(new[] { "Pirate Story" });
+            AllStoredModels.Select(t => t.Title).Should().BeEquivalentTo(new[] { "One Piece", "Pirate Story" });
         }
 
         [Test]

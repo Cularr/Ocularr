@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SelectFromFiles(_series);
 
             _series.SelectedCollectionId.Should().Be(2);
-            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(_series, It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(_series, It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SelectFromFiles(_series);
 
             _series.SelectedCollectionId.Should().Be(3);
-            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(_series, It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(_series, It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SelectFromFiles(_series);
 
             _series.SelectedCollectionId.Should().Be(1);
-            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SelectFromFiles(_series);
 
             _series.SelectedCollectionId.Should().Be(1);
-            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
         }
     }
 }

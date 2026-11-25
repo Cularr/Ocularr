@@ -24,6 +24,7 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly IWorkFileStateService _fileStateService;
         private readonly IWorkLayoutService _layoutService;
+        private readonly IWorkTitleService _titleService;
         private readonly IQualityProfileService _qualityProfileService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
@@ -35,6 +36,7 @@ namespace NzbDrone.Core.Works
                                   IWorkCollectionMemberRepository memberRepository,
                                   IWorkFileStateService fileStateService,
                                   IWorkLayoutService layoutService,
+                                  IWorkTitleService titleService,
                                   IQualityProfileService qualityProfileService,
                                   IEventAggregator eventAggregator,
                                   Logger logger)
@@ -46,6 +48,7 @@ namespace NzbDrone.Core.Works
             _memberRepository = memberRepository;
             _fileStateService = fileStateService;
             _layoutService = layoutService;
+            _titleService = titleService;
             _qualityProfileService = qualityProfileService;
             _eventAggregator = eventAggregator;
             _logger = logger;
@@ -115,6 +118,7 @@ namespace NzbDrone.Core.Works
             var remotes = seriesInfo.Works.DistinctBy(w => w.ForeignWorkId).ToList();
             var shared = _workRepository.FindByForeignWorkIds(remotes.Select(w => w.ForeignWorkId).Where(id => !existing.ContainsKey(id)))
                 .ToDictionary(w => w.ForeignWorkId);
+            _titleService.PickOwnerTitles(series, remotes, existing.Values.Concat(shared.Values));
 
             foreach (var remote in remotes)
             {
@@ -152,6 +156,8 @@ namespace NzbDrone.Core.Works
                 work.Number = remote.Number;
                 work.NumberLabel = remote.NumberLabel;
                 work.Title = remote.Title;
+                work.MainTitle = remote.MainTitle;
+                work.Titles = remote.Titles;
                 work.Overview = remote.Overview;
                 work.ReleaseDate = remote.ReleaseDate;
                 work.ReleaseDateUtc = remote.ReleaseDateUtc;
@@ -183,8 +189,11 @@ namespace NzbDrone.Core.Works
             inserted = toInsert;
             updated = toUpdate;
             removed = existing.Values.ToList();
+            var unlinked = _workRepository.FindByForeignWorkIds(existing.Keys);
+            _titleService.UpdateTitles(unlinked.Select(w => w.Id));
+
             changed = toChange.Concat(toLink)
-                              .Concat(_workRepository.FindByForeignWorkIds(existing.Keys))
+                              .Concat(unlinked)
                               .ToList();
 
             return result;
@@ -196,6 +205,7 @@ namespace NzbDrone.Core.Works
                    work.Number != remote.Number ||
                    work.NumberLabel != remote.NumberLabel ||
                    work.Title != remote.Title ||
+                   !work.Titles.Select(t => new { t.Language, t.Title }).SequenceEqual(remote.Titles.Select(t => new { t.Language, t.Title })) ||
                    work.Overview != remote.Overview ||
                    work.ReleaseDate != remote.ReleaseDate ||
                    work.Isbn != remote.Isbn;

@@ -86,5 +86,16 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Mocker.GetMock<IComicTagService>().Verify(v => v.SyncTags(It.Is<List<Work>>(l => l.Single().Id == shared.Id)), Times.Once());
         }
+
+        [Test]
+        public void should_pick_titles_of_works_shared_with_deleted_series()
+        {
+            var shared = Db.Insert(new Work { SeriesId = 1, ForeignWorkId = Guid.NewGuid(), Kind = WorkKind.Chapter });
+            Mocker.Resolve<IWorkRepository>().InsertLinks(new[] { new Work { Id = shared.Id, SeriesId = 2 } });
+
+            Subject.HandleAsync(new SeriesDeletedEvent(new List<Series> { new Series { Id = 1 } }, false, false));
+
+            Mocker.GetMock<IWorkTitleService>().Verify(v => v.UpdateTitles(It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { shared.Id }))), Times.Once());
+        }
     }
 }

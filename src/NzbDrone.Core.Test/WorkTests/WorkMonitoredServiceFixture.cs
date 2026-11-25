@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitoredStatus(_series, null);
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(_series, false, It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateSeries(_series, It.IsAny<bool>()), Times.Once());
 
             Mocker.GetMock<IWorkService>()
                   .Verify(v => v.UpdateWorks(It.IsAny<List<Work>>()), Times.Never());
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Skip });
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
 
             Mocker.GetMock<IWorkService>()
                   .Verify(v => v.UpdateWorks(It.IsAny<List<Work>>()), Times.Never());

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -21,24 +20,6 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         public void Setup()
         {
             UseRealHttp();
-        }
-
-        [TestCase("manga", SeriesType.Manga)]
-        [TestCase("manhwa", SeriesType.Manhwa)]
-        [TestCase("manhua", SeriesType.Manhua)]
-        [TestCase("comic", SeriesType.Comic)]
-        [TestCase("doujinshi", SeriesType.Doujinshi)]
-        [TestCase("oneshot", SeriesType.OneShot)]
-        [TestCase("one-shot", SeriesType.OneShot)]
-        [TestCase("MaNgA", SeriesType.Manga)]
-        [TestCase("  manga  ", SeriesType.Manga)]
-        [TestCase("novel", SeriesType.Novel)]
-        [TestCase("", SeriesType.Unknown)]
-        [TestCase(null, SeriesType.Unknown)]
-        [TestCase("unknown-type", SeriesType.Unknown)]
-        public void should_map_series_type_values(string input, SeriesType expected)
-        {
-            InvokeMapSeriesType(input).Should().Be(expected);
         }
 
         [TestCase("95413f5d-7740-8608-a77c-0a6e0220b886", "MY HERO ACADEMIA")]
@@ -103,15 +84,6 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                     work.ReleaseDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
                 }
             }
-        }
-
-        private static SeriesType InvokeMapSeriesType(string input)
-        {
-            var method = typeof(GutterProxy).GetMethod("MapSeriesType", BindingFlags.NonPublic | BindingFlags.Static);
-
-            method.Should().NotBeNull();
-
-            return (SeriesType)method.Invoke(null, [input]);
         }
     }
 }

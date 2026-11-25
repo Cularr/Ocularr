@@ -53,21 +53,33 @@ namespace NzbDrone.Api.Test.Series
         }
 
         [Test]
-        public void should_refresh_only_series_whose_language_changed()
+        public void should_apply_language_only_to_series_whose_language_changed()
         {
             Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Language = Language.German });
 
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.Is<RefreshSeriesCommand>(c => c.SeriesIds.SequenceEqual(new[] { 1 })), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(v => v.Push(It.Is<ApplySeriesLanguageCommand>(c => c.SeriesIds.SequenceEqual(new[] { 1 })), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(v => v.Push(It.IsAny<RefreshSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]
-        public void should_not_refresh_when_language_is_unchanged()
+        public void should_not_queue_anything_when_ordering_changes()
+        {
+            Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Ordering = Order.Sequential });
+
+            _series.Should().OnlyContain(s => s.Ordering == Order.Sequential);
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(v => v.Push(It.IsAny<Command>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_queue_anything_when_language_is_unchanged()
         {
             Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Monitored = true });
 
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.IsAny<RefreshSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                  .Verify(v => v.Push(It.IsAny<Command>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]

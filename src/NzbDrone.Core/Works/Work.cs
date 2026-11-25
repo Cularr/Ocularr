@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser;
 
@@ -20,6 +22,7 @@ namespace NzbDrone.Core.Works
         public Work()
         {
             Images = new List<MediaCover.MediaCover>();
+            Titles = new List<WorkTitle>();
         }
 
         public int SeriesId { get; set; }
@@ -32,6 +35,8 @@ namespace NzbDrone.Core.Works
         public int? AbsoluteNumber { get; set; }
         public bool InEdition { get; set; } = true;
         public string Title { get; set; }
+        public string MainTitle { get; set; }
+        public List<WorkTitle> Titles { get; set; }
         public string Overview { get; set; }
         public string ReleaseDate { get; set; }
         public DateTime? ReleaseDateUtc { get; set; }
@@ -45,6 +50,14 @@ namespace NzbDrone.Core.Works
         public LazyLoaded<List<WorkFile>> WorkFiles { get; set; }
         public Series Series { get; set; }
         public string SeriesTitle => Series?.Title;
+
+        public IEnumerable<string> AllTitles => new[] { Title, MainTitle }.Concat(Titles?.Select(t => t.Title) ?? []).Where(t => t.IsNotNullOrWhiteSpace()).Distinct();
+
+        public string TitleIn(Language language) => Titles?.FirstOrDefault(t => t.Language == language)?.Title;
+
+        public string PickTitle(Language language, Language originalLanguage) => TitleIn(language) ?? TitleIn(Language.English) ?? TitleIn(originalLanguage) ?? MainTitle;
+
+        public string TitleFor(Language fileLanguage) => fileLanguage != null ? TitleIn(fileLanguage) : Title;
 
         public bool HasFile => FileState is WorkFileState.Direct or WorkFileState.Indirect;
 

@@ -50,7 +50,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             {
                 "page_count" => $"page count {SeriesDistanceCalculator.LocalPageCount(file)} vs {SeriesDistanceCalculator.StoredPageCount(works)}",
                 "work_number" => $"number {file.Number ?? file.Volume?.ToString()} in tags vs file name",
-                "work_title" => $"work title {file.WorkTitle} vs {works.FirstOrDefault()?.Title}",
+                "work_title" => $"work title {file.WorkTitle} vs {SeriesDistanceCalculator.MatchedWorkTitle(file, works)}",
                 "work_date" => $"release year {file.Year} vs {SeriesDistanceCalculator.WorkYear(works)}",
                 _ => key.Replace('_', ' ')
             };

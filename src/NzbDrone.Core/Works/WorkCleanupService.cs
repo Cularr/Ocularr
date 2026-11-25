@@ -13,6 +13,7 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly IWorkLinkRepository _linkRepository;
         private readonly IWorkFileStateService _fileStateService;
+        private readonly IWorkTitleService _titleService;
         private readonly IComicTagService _comicTagService;
 
         public WorkCleanupService(IWorkRepository workRepository,
@@ -21,6 +22,7 @@ namespace NzbDrone.Core.Works
                                   IWorkCollectionMemberRepository memberRepository,
                                   IWorkLinkRepository linkRepository,
                                   IWorkFileStateService fileStateService,
+                                  IWorkTitleService titleService,
                                   IComicTagService comicTagService)
         {
             _workRepository = workRepository;
@@ -29,6 +31,7 @@ namespace NzbDrone.Core.Works
             _memberRepository = memberRepository;
             _linkRepository = linkRepository;
             _fileStateService = fileStateService;
+            _titleService = titleService;
             _comicTagService = comicTagService;
         }
 
@@ -55,7 +58,10 @@ namespace NzbDrone.Core.Works
             if (survivors.Any())
             {
                 _fileStateService.Recalculate(survivors.First(), survivors.Skip(1));
-                _comicTagService.SyncTags(_workRepository.FindByForeignWorkIds(linkedWorks));
+
+                var works = _workRepository.FindByForeignWorkIds(linkedWorks);
+                _titleService.UpdateTitles(works.Select(w => w.Id));
+                _comicTagService.SyncTags(works);
             }
         }
     }

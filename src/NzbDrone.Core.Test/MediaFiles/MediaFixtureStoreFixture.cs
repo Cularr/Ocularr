@@ -5,11 +5,12 @@ using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class MediaFixtureStoreFixture
+    public class MediaFixtureStoreFixture : TestBase
     {
         private string _root;
         private static readonly byte[] Content = Encoding.UTF8.GetBytes("fixture bytes");
@@ -18,14 +19,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _root = Path.Combine(Path.GetTempPath(), "ocularr-store-test-" + Guid.NewGuid());
+            _root = TempFolder;
             Directory.CreateDirectory(Path.Combine(_root, "Webtoon"));
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            Directory.Delete(_root, true);
         }
 
         [TestCase("fixture bytes")]

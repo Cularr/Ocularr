@@ -267,7 +267,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             searchSpec.ChapterQueryTitles = chapters.Where(e => !string.IsNullOrWhiteSpace(e.Title))
                                                     .Where(e => interactiveSearch || !monitoredOnly || e.Monitored)
-                                                    .SelectMany(e => searchSpec.CleanSceneTitles.Select(title => title + " " + SearchCriteriaBase.GetCleanSceneTitle(e.Title)))
+                                                    .SelectMany(e => searchSpec.SceneTitleLanguages.SelectMany(t => new[] { e.Title, e.TitleIn(t.Language) }.Where(w => w.IsNotNullOrWhiteSpace()).Select(w => SearchCriteriaBase.GetCleanSceneTitle(t.Title) + " " + SearchCriteriaBase.GetCleanSceneTitle(w))))
                                                     .Distinct(StringComparer.InvariantCultureIgnoreCase)
                                                     .ToArray();
 
@@ -402,20 +402,23 @@ namespace NzbDrone.Core.IndexerSearch
             var wantedLanguages = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
             var alternativeTitles = _alternativeTitleService.GetAllTitlesForSeries(series.Id);
 
-            var queryTitles = new List<string>
+            var queryTitles = new List<SceneTitle>
             {
-                series.Title,
-                alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage)?.Title,
-                (alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Native && t.Language == series.OriginalLanguage) ??
-                 alternativeTitles.FirstOrDefault(t => t.TitleType != AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage))?.Title
+                new SceneTitle(series.Title, series.Language),
+                new SceneTitle(alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage)?.Title, series.OriginalLanguage),
+                new SceneTitle(
+                    (alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Native && t.Language == series.OriginalLanguage) ??
+                     alternativeTitles.FirstOrDefault(t => t.TitleType != AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage))?.Title,
+                    series.OriginalLanguage)
             };
 
             foreach (var language in wantedLanguages.Prepend(Language.English).Distinct())
             {
-                queryTitles.Add(alternativeTitles.FirstOrDefault(t => t.Language == language && t.TitleType != AlternativeTitleType.Romanized)?.Title);
+                queryTitles.Add(new SceneTitle(alternativeTitles.FirstOrDefault(t => t.Language == language && t.TitleType != AlternativeTitleType.Romanized)?.Title, language));
             }
 
-            spec.SceneTitles = queryTitles.Where(t => t.IsNotNullOrWhiteSpace()).Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
+            spec.SceneTitleLanguages = queryTitles.Where(t => t.Title.IsNotNullOrWhiteSpace()).Distinct().ToList();
+            spec.SceneTitles = spec.SceneTitleLanguages.Select(t => t.Title).Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
 
             return spec;
         }

@@ -32,6 +32,8 @@ namespace NzbDrone.Core.Test.TvTests
                                      .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"))
                                      .With(s => s.Status = SeriesStatusType.Ongoing)
                                      .With(s => s.Language = Language.English)
+                                     .With(s => s.MainTitle = "Title1")
+                                     .With(s => s.MainOverview = "Overview1")
                                      .Build();
 
             Mocker.GetMock<ISeriesService>()
@@ -65,9 +67,9 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Ordering == Order.Hierarchical), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Ordering == Order.Hierarchical), It.IsAny<bool>()));
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Ordering != Order.Hierarchical), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Ordering != Order.Hierarchical), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -164,7 +166,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Status == SeriesStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Status == SeriesStatusType.Deleted), It.IsAny<bool>()), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -175,7 +177,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Status == SeriesStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Status == SeriesStatusType.Deleted), It.IsAny<bool>()), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -188,7 +190,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -204,7 +206,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.ForeignSeriesId == newSeriesInfo.ForeignSeriesId), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.ForeignSeriesId == newSeriesInfo.ForeignSeriesId), It.IsAny<bool>()));
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -244,7 +246,7 @@ namespace NzbDrone.Core.Test.TvTests
                 .Verify(v => v.UpdateTranslations(It.IsAny<int>(), It.IsAny<List<SeriesTranslation>>()), Times.Never());
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -269,7 +271,7 @@ namespace NzbDrone.Core.Test.TvTests
                 .Verify(v => v.UpdateTranslations(_series.Id, translations), Times.Once());
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -332,7 +334,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Verify(v => v.UpdateAutoTaggingTags(staleSeries), Times.Never());
 
             Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(staleSeries, It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.UpdateSeries(staleSeries, It.IsAny<bool>()), Times.Never());
         }
     }
 }

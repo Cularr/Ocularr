@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Comic
         Dictionary<int, List<int>> GetAllSeriesTags();
         List<Series> AllForTag(int tagId);
         Dictionary<int, int> GetAllSeriesQualityProfiles();
-        Series UpdateSeries(Series series, bool updateChaptersToMatchVolume = true, bool publishUpdatedEvent = true);
+        Series UpdateSeries(Series series, bool publishUpdatedEvent = true);
         List<Series> UpdateSeries(List<Series> series, bool moveFiles);
         Series UpdateSeries(Series series, string sourcePath, string destinationPath, bool moveFiles);
         bool SeriesPathExists(string folder);
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Comic
                                  .ToList();
         }
 
-        public Series UpdateSeries(Series series, bool updateChaptersToMatchVolume = true, bool publishUpdatedEvent = true)
+        public Series UpdateSeries(Series series, bool publishUpdatedEvent = true)
         {
             var storedSeries = GetSeries(series.Id);
             UpdateOrderingFromEdition(series, storedSeries);
@@ -311,7 +311,7 @@ namespace NzbDrone.Core.Comic
                 _logger.Trace("Changing path for {0} to {1}", series.Title, series.Path);
             }
 
-            var updatedSeries = UpdateSeries(series, true, true);
+            var updatedSeries = UpdateSeries(series);
 
             if (queueMove)
             {

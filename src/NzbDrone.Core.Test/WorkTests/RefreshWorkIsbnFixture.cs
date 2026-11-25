@@ -28,6 +28,8 @@ namespace NzbDrone.Core.Test.WorkTests
                   .Returns(new List<Language>());
 
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+            Mocker.SetConstant<IWorkTitleService>(Mocker.Resolve<WorkTitleService>());
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
             Mocker.SetConstant<IWorkCollectionMemberRepository>(Mocker.Resolve<WorkCollectionMemberRepository>());
