@@ -18,6 +18,24 @@
     }
   },
   {
+    "Path": "ArchiveFormats/format_rar_as_cbz.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormats/format_zip_as_cbr.cbr",
+    "Expected": {
+      "PageCount": 3,
+      "Series": "Ocularr Diagnostic Series",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
     "Path": "ArchiveFormats/format_cb7.cb7",
     "Expected": {
       "PageCount": 3,
@@ -1048,6 +1066,14 @@
     }
   },
   {
+    "Path": "SubfolderStructure/subfolder_shift_jis.cbz",
+    "Expected": {
+      "PageCount": 3,
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
     "Path": "QualityFormats/Dimensions/height_533x600.cbz",
     "Expected": {
       "ImageWidth": 533,
@@ -1375,6 +1401,15 @@
     }
   },
   {
+    "Path": "ArchiveFormatSpecific/PDF/pdf_jpx_images.pdf",
+    "Expected": {
+      "PageCount": 3,
+      "ContainerFormat": "pdf",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
     "Path": "ArchiveFormatSpecific/PDF/pdf_no_images.pdf",
     "Expected": {
       "PageCount": 3,
@@ -1414,6 +1449,16 @@
       "PageCount": 3,
       "Title": "Ocularr Diagnostic EPUB",
       "LanguageISO": "en",
+      "ImageWidth": 320,
+      "ImageHeight": 480
+    }
+  },
+  {
+    "Path": "ArchiveFormatSpecific/EPUB/epub_fixed_layout.epub",
+    "Expected": {
+      "PageCount": 3,
+      "Title": "Ocularr Diagnostic EPUB",
+      "LanguageISO": "ja",
       "ImageWidth": 320,
       "ImageHeight": 480
     }

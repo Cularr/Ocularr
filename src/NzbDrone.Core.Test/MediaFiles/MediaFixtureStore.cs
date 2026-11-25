@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     internal static class MediaFixtureStore
     {
         // Replace when a public fixture release exists. A complete local set never downloads.
-        public const string ReleaseUrl = "https://github.com/Cularr/OcularrMediaFileFixtures/releases/download/v0.0.1/Ocularr-Media-Files.7z";
+        public const string ReleaseUrl = "https://github.com/Cularr/OcularrMediaFileFixtures/releases/download/v0.0.2/Ocularr-Media-Files.7z";
 
         public static async Task EnsureAvailable(string root, IReadOnlyCollection<string> files, Func<Task<Stream>> download)
         {
