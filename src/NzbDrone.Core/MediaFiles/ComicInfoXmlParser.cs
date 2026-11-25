@@ -87,12 +87,12 @@ namespace NzbDrone.Core.MediaFiles
             {
                 Series = MetadataXml.GetString(root, "Series"),
                 Number = MetadataXml.GetString(root, "Number"),
-                Volume = MetadataXml.GetInt(root, "Volume"),
+                Volume = GetSetInt(root, "Volume"),
                 Title = MetadataXml.GetString(root, "Title"),
                 Summary = MetadataXml.GetString(root, "Summary"),
-                Year = MetadataXml.GetInt(root, "Year"),
-                Month = MetadataXml.GetInt(root, "Month"),
-                Day = MetadataXml.GetInt(root, "Day"),
+                Year = GetSetInt(root, "Year"),
+                Month = GetSetInt(root, "Month"),
+                Day = GetSetInt(root, "Day"),
                 Writer = MetadataXml.GetString(root, "Writer"),
                 Penciller = MetadataXml.GetString(root, "Penciller"),
                 Inker = MetadataXml.GetString(root, "Inker"),
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.MediaFiles
                 Translator = MetadataXml.GetString(root, "Translator"),
                 Publisher = MetadataXml.GetString(root, "Publisher"),
                 Genre = MetadataXml.GetString(root, "Genre"),
-                PageCount = MetadataXml.GetInt(root, "PageCount") ?? 0,
+                PageCount = GetSetInt(root, "PageCount") ?? 0,
                 LanguageISO = MetadataXml.GetString(root, "LanguageISO"),
                 Format = MetadataXml.GetString(root, "Format"),
                 BlackAndWhite = MetadataXml.GetString(root, "BlackAndWhite"),
@@ -121,8 +121,8 @@ namespace NzbDrone.Core.MediaFiles
                 AlternateSeries = MetadataXml.GetString(root, "AlternateSeries"),
                 LocalizedSeries = MetadataXml.GetString(root, "LocalizedSeries"),
                 AlternateNumber = MetadataXml.GetInt(root, "AlternateNumber"),
-                AlternateCount = MetadataXml.GetInt(root, "AlternateCount"),
-                Count = MetadataXml.GetInt(root, "Count"),
+                AlternateCount = GetSetInt(root, "AlternateCount"),
+                Count = GetSetInt(root, "Count"),
                 Imprint = MetadataXml.GetString(root, "Imprint"),
                 SeriesGroup = MetadataXml.GetString(root, "SeriesGroup"),
                 Tags = MetadataXml.GetString(root, "Tags"),
@@ -169,6 +169,13 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return pages.Count > 0 ? pages : null;
+        }
+
+        private static int? GetSetInt(XElement root, string elementName)
+        {
+            var value = MetadataXml.GetInt(root, elementName);
+
+            return value < 0 ? null : value;
         }
 
         private static decimal? GetDecimalValue(XElement root, string elementName)

@@ -20,12 +20,43 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.PageCount.Should().Be(0);
         }
 
-        [TestCase("2147483647.5", 2147483647)]
-        [TestCase("-2147483648.5", -2147483648)]
-        [TestCase("12.9", 12)]
-        public void should_truncate_fractional_numbers_before_range_check(string value, int expected)
+        [TestCase("2147483647.5")]
+        [TestCase("-2147483648.5")]
+        [TestCase("12.9")]
+        public void should_treat_fractional_numbers_as_unknown(string value)
         {
-            Subject.Parse($"<?xml version=\"1.0\"?><ComicInfo><Count>{value}</Count></ComicInfo>").Count.Should().Be(expected);
+            Subject.Parse($"<?xml version=\"1.0\"?><ComicInfo><AlternateNumber>{value}</AlternateNumber></ComicInfo>").AlternateNumber.Should().BeNull();
+        }
+
+        [Test]
+        public void should_read_unset_numbers_as_null()
+        {
+            var result = Subject.Parse("<?xml version=\"1.0\"?><ComicInfo><Number>-1</Number><Volume>-1</Volume><Year>-1</Year><Month>-1</Month><Day>-1</Day>" +
+                                       "<Count>-1</Count><AlternateCount>-1</AlternateCount><PageCount>-1</PageCount>" +
+                                       "<AlternateNumber>-1</AlternateNumber><StoryArcNumber>-1</StoryArcNumber></ComicInfo>");
+
+            result.Volume.Should().BeNull();
+            result.Year.Should().BeNull();
+            result.Month.Should().BeNull();
+            result.Day.Should().BeNull();
+            result.Count.Should().BeNull();
+            result.AlternateCount.Should().BeNull();
+            result.PageCount.Should().Be(0);
+            result.Number.Should().Be("-1");
+            result.AlternateNumber.Should().Be(-1);
+            result.StoryArcNumber.Should().Be(-1);
+        }
+
+        [Test]
+        public void should_treat_fractional_volume_as_unknown()
+        {
+            Subject.Parse("<?xml version=\"1.0\"?><ComicInfo><Volume>10.5</Volume></ComicInfo>").Volume.Should().BeNull();
+        }
+
+        [Test]
+        public void should_keep_volume_zero()
+        {
+            Subject.Parse("<?xml version=\"1.0\"?><ComicInfo><Volume>0</Volume></ComicInfo>").Volume.Should().Be(0);
         }
 
         [Test]

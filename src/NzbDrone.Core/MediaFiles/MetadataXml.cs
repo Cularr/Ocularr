@@ -23,8 +23,21 @@ namespace NzbDrone.Core.MediaFiles
 
         public static XDocument Load(Stream stream)
         {
-            using var reader = XmlReader.Create(stream, ReaderSettings);
-            return XDocument.Load(reader);
+            var start = stream.CanSeek ? stream.Position : -1;
+
+            try
+            {
+                using var reader = XmlReader.Create(stream, ReaderSettings);
+                return XDocument.Load(reader);
+            }
+            catch (XmlException) when (start >= 0)
+            {
+                stream.Position = start;
+
+                using var text = new StreamReader(stream, new UTF8Encoding(false), true, -1, true);
+                using var reader = XmlReader.Create(text, ReaderSettings);
+                return XDocument.Load(reader);
+            }
         }
 
         public static XDocument Load(string xmlContent)
@@ -99,12 +112,10 @@ namespace NzbDrone.Core.MediaFiles
                 return int.TryParse(stringValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var intValue) ? intValue : null;
             }
 
-            if (!decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var decimalValue))
+            if (!decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var decimalValue) || decimalValue != decimal.Truncate(decimalValue))
             {
                 return null;
             }
-
-            decimalValue = decimal.Truncate(decimalValue);
 
             return decimalValue < int.MinValue || decimalValue > int.MaxValue ? null : (int)decimalValue;
         }
