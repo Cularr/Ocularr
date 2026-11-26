@@ -32,6 +32,32 @@ namespace NzbDrone.Core.Test.MediaFiles
             reader.ReadToEnd().Should().Contain("Fresh");
         }
 
+        [Test]
+        public void should_keep_archive_comment_when_writing_tags()
+        {
+            var path = TestArchives.SetComment(GivenZip(".cbz", ("001.jpg", "page")), "{\"ComicBookInfo/1.0\": {\"series\": \"Kept\"}}");
+
+            Subject.WriteMetadata(path, new ComicInfoModel { Series = "Fresh" }, null);
+
+            using var archive = ZipFile.OpenRead(path);
+            archive.Comment.Should().Be("{\"ComicBookInfo/1.0\": {\"series\": \"Kept\"}}");
+        }
+
+        [Test]
+        public void should_keep_archive_comment_when_rewriting_duplicate_entries()
+        {
+            var path = TestArchives.CreateZip(GetTempFilePath() + ".cbz",
+                ("ComicInfo.xml", "<ComicInfo><Series>Stale</Series></ComicInfo>"),
+                ("ComicInfo.xml", "<ComicInfo><Series>Stale</Series></ComicInfo>"),
+                ("001.jpg", "page"));
+            TestArchives.SetComment(path, "Scanned by Kept");
+
+            Subject.WriteMetadata(path, new ComicInfoModel { Series = "Fresh" }, null);
+
+            using var archive = ZipFile.OpenRead(path);
+            archive.Comment.Should().Be("Scanned by Kept");
+        }
+
         [TestCase(".cbz")]
         [TestCase(".cbr")]
         [TestCase(".zip")]

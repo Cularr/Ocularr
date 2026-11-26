@@ -172,6 +172,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             using var source = System.IO.Compression.ZipFile.OpenRead(archivePath);
             using var target = new System.IO.Compression.ZipArchive(new FileStream(partial, FileMode.Create, FileAccess.Write), System.IO.Compression.ZipArchiveMode.Create);
+            target.Comment = source.Comment;
 
             foreach (var entry in source.Entries.Where(e => !IsReplaced(e.FullName, entries)))
             {
