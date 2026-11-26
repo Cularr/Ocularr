@@ -56,7 +56,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
 
             if (width > 0 && height > 0)
             {
-                var tier = ComicPageLayout.GetTier(height, width, localWork.MediaInfo.IsWebtoon);
+                var tier = ComicPageLayout.CapTier(ComicPageLayout.GetTier(height, width, localWork.MediaInfo.IsWebtoon), localWork.MediaInfo.JpegQuality);
 
                 _logger.Trace("Resolution {0}x{1} considered {2}", width, height, tier);
                 return AugmentQualityResult.SourceAndResolutionOnly(source, sourceConfidence, tier, Confidence.MediaInfo);

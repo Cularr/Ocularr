@@ -43,6 +43,32 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.ColorProfile.Should().Be(color);
         }
 
+        [TestCase(40)]
+        [TestCase(75)]
+        [TestCase(95)]
+        public void should_read_jpeg_quality(int quality)
+        {
+            using var image = new Image<Rgb24>(64, 96, new Rgb24(120, 80, 40));
+            using var stream = new MemoryStream();
+            image.SaveAsJpeg(stream, new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder { Quality = quality });
+            stream.Position = 0;
+
+            var result = ComicImageReader.Read(stream);
+
+            result.JpegQuality.Should().Be(quality);
+        }
+
+        [Test]
+        public void should_not_read_jpeg_quality_from_png()
+        {
+            using var image = new Image<Rgb24>(64, 96, new Rgb24(120, 80, 40));
+            using var stream = new MemoryStream();
+            image.SaveAsPng(stream);
+            stream.Position = 0;
+
+            ComicImageReader.Read(stream).JpegQuality.Should().BeNull();
+        }
+
         [Test]
         public void should_not_register_imagesharp_tiff_decoder_for_pages()
         {

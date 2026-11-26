@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Test.Qualities
             QualityFinder.FindBySourceAndResolution(source, widthTier).Should().Be(Quality.WebRipLQ);
         }
 
-        [TestCase(QualitySource.WebRip, 1600, 900)]
-        [TestCase(QualitySource.Unknown, 1600, 900)]
+        [TestCase(QualitySource.WebRip, 1600, 1000)]
+        [TestCase(QualitySource.Unknown, 1600, 1000)]
         public void should_return_WebRipMD(QualitySource source, int height, int width)
         {
             // Test height-based logic

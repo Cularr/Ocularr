@@ -141,6 +141,16 @@ namespace NzbDrone.Common.Extensions
             }
         }
 
+        public static TSource Median<TSource>(this IReadOnlyList<TSource> sorted)
+        {
+            return sorted.Percentile(1, 2);
+        }
+
+        public static TSource Percentile<TSource>(this IReadOnlyList<TSource> sorted, int numerator, int denominator)
+        {
+            return sorted[(sorted.Count - 1) * numerator / denominator];
+        }
+
         public static string ConcatToString<TSource>(this IEnumerable<TSource> source, string separator = ", ")
         {
             return string.Join(separator, source.Select(x => x.ToString()));

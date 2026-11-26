@@ -17,6 +17,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         public int ImageWidth { get; set; }
         public int ImageHeight { get; set; }
         public ComicColorProfile ColorProfile { get; set; }
+        public int? JpegQuality { get; set; }
         public TranslationType TranslationType { get; set; }
         public bool IsUpscaled { get; set; }
         public bool IsCoverToCover { get; set; }

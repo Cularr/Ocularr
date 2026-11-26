@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using NLog;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser;
@@ -151,6 +152,7 @@ namespace NzbDrone.Core.MediaFiles
             model.ImageHeight = previous.ImageHeight;
             model.ColorProfile = previous.ColorProfile;
             model.IsWebtoon = previous.IsWebtoon;
+            model.JpegQuality = previous.JpegQuality;
 
             return true;
         }
@@ -173,11 +175,14 @@ namespace NzbDrone.Core.MediaFiles
 
             var winningTier = story.GroupBy(s => ComicPageLayout.GetTier(s.Height, s.Width, model.IsWebtoon))
                 .OrderByDescending(g => g.Count()).First();
-            var dim = winningTier.OrderBy(s => (long)s.Width * s.Height).ElementAt(winningTier.Count() / 2);
+            var dim = winningTier.OrderBy(s => (long)s.Width * s.Height).ToList().Median();
             model.ImageWidth = dim.Width;
             model.ImageHeight = dim.Height;
             model.ImageFormat = story.GroupBy(s => s.ImageFormat).OrderByDescending(g => g.Count()).First().Key;
             model.ColorProfile = ComicPageColor.Summarize(story.Select(s => s.ColorProfile).ToList());
+
+            var qualities = story.Where(s => s.JpegQuality.HasValue).Select(s => s.JpegQuality.Value).OrderBy(q => q).ToList();
+            model.JpegQuality = qualities.Count == 0 ? null : qualities.Median();
         }
 
         private static MemoryStream ReadPage(string source, int index, Func<int, Stream> open)

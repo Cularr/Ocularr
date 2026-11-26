@@ -69,15 +69,16 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var info = Image.Identify(new DecoderOptions { Configuration = PageConfiguration }, buffer);
                 var format = info.Metadata.DecodedImageFormat?.Name ?? "Unknown";
+                int? quality = info.Metadata.DecodedImageFormat is JpegFormat ? info.Metadata.GetJpegMetadata().Quality : null;
 
                 if ((long)info.Width * info.Height > MaxImagePixels)
                 {
-                    return new ComicPageSampleModel { Width = info.Width, Height = info.Height, ImageFormat = format, ColorProfile = ComicColorProfile.Unknown };
+                    return new ComicPageSampleModel { Width = info.Width, Height = info.Height, ImageFormat = format, ColorProfile = ComicColorProfile.Unknown, JpegQuality = quality };
                 }
 
                 buffer.Position = 0;
                 using var image = Decode((long)info.Width * info.Height, () => Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration, MaxFrames = 1, TargetSize = GetThumbnailSize(info.Width, info.Height) }, buffer));
-                return CreateSample(info.Width, info.Height, format, image);
+                return CreateSample(info.Width, info.Height, format, image, quality);
             }
             catch (UnknownImageFormatException)
             {
@@ -104,7 +105,7 @@ namespace NzbDrone.Core.MediaFiles
                     using var thumbnail = page.ThumbnailImage(size.Width, height: size.Height);
                     return Image.Load<Rgba32>(new DecoderOptions { Configuration = PageConfiguration }, thumbnail.WriteToBuffer(".png"));
                 });
-                return CreateSample(width, height, format, image);
+                return CreateSample(width, height, format, image, null);
             }
         }
 
@@ -132,7 +133,7 @@ namespace NzbDrone.Core.MediaFiles
             return width <= ThumbnailWidth ? new Size(width, height) : new Size(ThumbnailWidth, Math.Max(1, (int)((long)height * ThumbnailWidth / width)));
         }
 
-        private static ComicPageSampleModel CreateSample(int width, int height, string format, Image<Rgba32> image)
+        private static ComicPageSampleModel CreateSample(int width, int height, string format, Image<Rgba32> image, int? quality)
         {
             return new ComicPageSampleModel
             {
@@ -140,6 +141,7 @@ namespace NzbDrone.Core.MediaFiles
                 Height = height,
                 ImageFormat = format,
                 ColorProfile = ComicPageColor.Classify(image),
+                JpegQuality = quality,
                 TopEdge = GetEdge(image, 0),
                 BottomEdge = GetEdge(image, image.Height - 1)
             };

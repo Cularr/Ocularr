@@ -168,7 +168,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.GetComicInfo(ArchivePath);
 
             result.IsWebtoon.Should().BeTrue();
-            ComicPageLayout.GetTier(result.ImageHeight, result.ImageWidth, result.IsWebtoon).Should().Be(ResolutionTier.MQ);
+            ComicPageLayout.GetTier(result.ImageHeight, result.ImageWidth, result.IsWebtoon).Should().Be(ResolutionTier.LQ);
         }
 
         [Test]

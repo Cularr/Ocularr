@@ -90,6 +90,44 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_use_median_jpeg_quality_of_story_samples()
+        {
+            var qualities = new int?[] { 95, 40, 55, null, 75, 90 };
+            var samples = qualities
+                .Select((q, i) => new ComicPageSampleModel { PageIndex = i, Width = 1000, Height = 1500, ImageFormat = "Jpeg", JpegQuality = q, IsCover = i == 0 })
+                .ToList();
+            var model = new ComicMediaInfoModel();
+
+            ComicPageSampler.ProcessSamples(samples, model);
+
+            model.JpegQuality.Should().Be(55);
+        }
+
+        [Test]
+        public void should_not_set_jpeg_quality_without_jpeg_samples()
+        {
+            var samples = Enumerable.Range(0, 4)
+                .Select(i => new ComicPageSampleModel { PageIndex = i, Width = 1000, Height = 1500, ImageFormat = "Png" })
+                .ToList();
+            var model = new ComicMediaInfoModel();
+
+            ComicPageSampler.ProcessSamples(samples, model);
+
+            model.JpegQuality.Should().BeNull();
+        }
+
+        [Test]
+        public void should_reuse_jpeg_quality()
+        {
+            var previous = new ComicMediaInfoModel { PageCount = 10, ImageWidth = 1000, ImageHeight = 1500, JpegQuality = 75 };
+            var model = new ComicMediaInfoModel { PageCount = 10 };
+
+            ComicPageSampler.Reuse(previous, model).Should().BeTrue();
+
+            model.JpegQuality.Should().Be(75);
+        }
+
+        [Test]
         public void should_read_sampled_archive_pages_in_one_pass()
         {
             var entries = Enumerable.Range(1, 100).Select(i => $"{i:000}.png").ToList();
