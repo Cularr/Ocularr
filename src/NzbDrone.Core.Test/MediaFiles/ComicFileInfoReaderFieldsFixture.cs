@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_populate_title_from_metron_info_first_story()
+        public void should_not_read_one_of_several_metron_info_stories_as_title()
         {
             var metronInfo = new MetronInfoModel
             {
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = Subject.GetComicInfo(ArchivePath);
 
-            result.Title.Should().Be("First Story Title");
+            result.Title.Should().BeNull();
         }
 
         [Test]

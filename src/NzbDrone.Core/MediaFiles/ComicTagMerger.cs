@@ -62,6 +62,9 @@ namespace NzbDrone.Core.MediaFiles
                 StoryArcNumber = server.StoryArcNumber ?? existing.StoryArcNumber,
                 GTIN = Merge(existing.GTIN, server.GTIN),
                 Links = server.Links?.Count > 0 ? server.Links : existing.Links,
+                Stories = server.Stories?.Count > 0 ? server.Stories : existing.Stories,
+                CollectionTitle = Merge(existing.CollectionTitle, server.CollectionTitle),
+                AlternativeNames = server.AlternativeNames?.Count > 0 ? server.AlternativeNames : existing.AlternativeNames,
                 Notes = Merge(existing.Notes, server.Notes),
                 Characters = Merge(existing.Characters, server.Characters),
                 Teams = Merge(existing.Teams, server.Teams),
@@ -94,6 +97,11 @@ namespace NzbDrone.Core.MediaFiles
 
                     if (incoming.Publisher.Imprint != null && incoming.Publisher.Imprint.Value.IsNotNullOrWhiteSpace())
                     {
+                        if (incoming.Publisher.Imprint.Value == existing.Publisher.Imprint?.Value)
+                        {
+                            incoming.Publisher.Imprint.Id ??= existing.Publisher.Imprint.Id;
+                        }
+
                         existing.Publisher.Imprint = incoming.Publisher.Imprint;
                     }
                 }
@@ -116,6 +124,12 @@ namespace NzbDrone.Core.MediaFiles
                     existing.Series.Status = incoming.Series.Status ?? existing.Series.Status;
                     existing.Series.Summary = Merge(existing.Series.Summary, incoming.Series.Summary);
 
+                    if (incoming.Series.AlternativeNames?.Count > 0)
+                    {
+                        KeepIds(existing.Series.AlternativeNames, incoming.Series.AlternativeNames, n => new { n.Name, n.Language }, n => n.Id, (n, id) => n.Id = id);
+                        existing.Series.AlternativeNames = incoming.Series.AlternativeNames;
+                    }
+
                     if (incoming.Series.Volume.HasValue)
                     {
                         existing.Series.Volume = incoming.Series.Volume;
@@ -125,6 +139,7 @@ namespace NzbDrone.Core.MediaFiles
 
             existing.Number = incoming.Number;
             existing.MangaVolume = Merge(existing.MangaVolume, incoming.MangaVolume);
+            existing.CollectionTitle = Merge(existing.CollectionTitle, incoming.CollectionTitle);
             existing.AlternativeNumber = Merge(existing.AlternativeNumber, incoming.AlternativeNumber);
 
             if (incoming.CommunityRating != null)
@@ -155,6 +170,14 @@ namespace NzbDrone.Core.MediaFiles
                 existing.AgeRating = incoming.AgeRating;
             }
 
+            KeepIds(existing.Stories, incoming.Stories, s => s.Title, s => s.Id, (s, id) => s.Id = id);
+            KeepIds(existing.Genres, incoming.Genres, r => r.Value, r => r.Id, (r, id) => r.Id = id);
+            KeepIds(existing.Tags, incoming.Tags, r => r.Value, r => r.Id, (r, id) => r.Id = id);
+            KeepIds(existing.Characters, incoming.Characters, r => r.Value, r => r.Id, (r, id) => r.Id = id);
+            KeepIds(existing.Teams, incoming.Teams, r => r.Value, r => r.Id, (r, id) => r.Id = id);
+            KeepIds(existing.Locations, incoming.Locations, r => r.Value, r => r.Id, (r, id) => r.Id = id);
+            KeepIds(existing.Arcs, incoming.Arcs, a => a.Name, a => a.Id, (a, id) => a.Id = id);
+            KeepCreditIds(existing.Credits, incoming.Credits);
             MergeList(existing, incoming, m => m.Stories, (m, v) => m.Stories = v);
             MergeList(existing, incoming, m => m.Genres, (m, v) => m.Genres = v);
             MergeList(existing, incoming, m => m.Tags, (m, v) => m.Tags = v);
@@ -164,6 +187,33 @@ namespace NzbDrone.Core.MediaFiles
             MergeList(existing, incoming, m => m.Locations, (m, v) => m.Locations = v);
             MergeList(existing, incoming, m => m.Arcs, (m, v) => m.Arcs = v);
             MergeList(existing, incoming, m => m.Urls, (m, v) => m.Urls = v);
+        }
+
+        private static void KeepCreditIds(List<MetronInfoCredit> existing, List<MetronInfoCredit> incoming)
+        {
+            KeepIds(existing, incoming, c => c.Creator?.Value, c => c.Creator?.Id, (c, id) => c.Creator.Id = id);
+
+            incoming?.ForEach(credit =>
+            {
+                var match = existing?.FirstOrDefault(e => e.Creator?.Value == credit.Creator?.Value);
+                KeepIds(match?.Roles, credit.Roles, r => r.Name, r => r.Id, (r, id) => r.Id = id);
+            });
+        }
+
+        private static void KeepIds<TItem, TKey>(List<TItem> existing, List<TItem> incoming, Func<TItem, TKey> key, Func<TItem, string> getId, Action<TItem, string> setId)
+        {
+            var withIds = existing?.Where(e => getId(e) != null).ToList() ?? [];
+
+            incoming?.Where(i => getId(i) == null).ToList().ForEach(i =>
+            {
+                var match = withIds.FirstOrDefault(e => EqualityComparer<TKey>.Default.Equals(key(e), key(i)));
+
+                if (match != null)
+                {
+                    withIds.Remove(match);
+                    setId(i, getId(match));
+                }
+            });
         }
 
         private static string Merge(string existing, string incoming) =>

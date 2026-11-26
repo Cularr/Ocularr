@@ -259,6 +259,7 @@ namespace NzbDrone.Core.MediaFiles
                 ReleaseHash = source.ReleaseHash,
                 Quality = source.Quality,
                 Languages = source.Languages,
+                LanguageDetected = source.LanguageDetected,
                 MediaInfo = source.MediaInfo,
                 IndexerFlags = source.IndexerFlags,
                 ReleaseType = source.ReleaseType,

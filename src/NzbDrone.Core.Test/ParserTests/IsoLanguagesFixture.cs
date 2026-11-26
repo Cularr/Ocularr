@@ -112,5 +112,13 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = IsoLanguages.Find(isoCode);
             result.Language.Should().Be(Language.Irish);
         }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase(" ")]
+        public void should_not_find_language_without_code(string code)
+        {
+            IsoLanguages.Find(code).Should().BeNull();
+        }
     }
 }

@@ -18,6 +18,8 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
     public class MetronInfoXmlWriter : IMetronInfoXmlWriter
     {
         private static readonly XNamespace Xsi = "http://www.w3.org/2001/XMLSchema-instance";
+        internal const string UndeterminedLanguage = "und";
+
         internal static readonly Regex LanguageCode = new("^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*$", RegexOptions.Compiled);
         private static readonly Regex CountryCode = new("^[A-Z]{2}$", RegexOptions.Compiled);
 
@@ -241,10 +243,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 element.SetAttributeValue("id", series.Id);
             }
 
-            if (series.Language != null && LanguageCode.IsMatch(series.Language))
-            {
-                element.SetAttributeValue("lang", series.Language);
-            }
+            element.SetAttributeValue("lang", series.Language != null && LanguageCode.IsMatch(series.Language) ? series.Language : UndeterminedLanguage);
 
             element.Add(new XElement("Name", series.Name ?? string.Empty));
 
@@ -298,9 +297,9 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                         altNameElement.SetAttributeValue("id", altName.Id);
                     }
 
-                    if (altName.Language != null && altName.Language != "en" && LanguageCode.IsMatch(altName.Language))
+                    if (altName.Language != "en")
                     {
-                        altNameElement.SetAttributeValue("lang", altName.Language);
+                        altNameElement.SetAttributeValue("lang", altName.Language != null && LanguageCode.IsMatch(altName.Language) ? altName.Language : UndeterminedLanguage);
                     }
 
                     altNamesElement.Add(altNameElement);

@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Comic
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
         private readonly IComicTagService _comicTagService;
+        private readonly IComicTagTitleService _comicTagTitleService;
         private readonly IWorkService _workService;
         private readonly IAlternativeTitleService _alternativeTitleService;
         private readonly Logger _logger;
@@ -51,6 +52,7 @@ namespace NzbDrone.Core.Comic
                                     IConfigService configService,
                                     ICommandResultReporter commandResultReporter,
                                     IComicTagService comicTagService,
+                                    IComicTagTitleService comicTagTitleService,
                                     IWorkService workService,
                                     IAlternativeTitleService alternativeTitleService,
                                     IUnsortedFolderScanner unsortedFolderScanner,
@@ -70,6 +72,7 @@ namespace NzbDrone.Core.Comic
             _configService = configService;
             _commandResultReporter = commandResultReporter;
             _comicTagService = comicTagService;
+            _comicTagTitleService = comicTagTitleService;
             _workService = workService;
             _alternativeTitleService = alternativeTitleService;
             _logger = logger;
@@ -103,7 +106,7 @@ namespace NzbDrone.Core.Comic
             }
 
             var seriesInfo = info.Series;
-            var oldTagData = GetTagData(series, _externalLinkService.GetBySeriesId(series.Id));
+            var oldTagData = GetTagData(series, _externalLinkService.GetBySeriesId(series.Id), _comicTagTitleService.AlternativeNames(series));
 
             if (series.ForeignSeriesId != seriesInfo.ForeignSeriesId)
             {
@@ -157,7 +160,7 @@ namespace NzbDrone.Core.Comic
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
             _externalLinkService.SyncExternalLinksForSeries(series.Id, info.ExternalLinks);
 
-            if (GetTagData(series, info.ExternalLinks) != oldTagData)
+            if (GetTagData(series, info.ExternalLinks, _comicTagTitleService.AlternativeNames(series)) != oldTagData)
             {
                 _logger.Debug("Forcing tag update due to series updates");
                 changedWorks = _workService.GetWorksBySeries(series.Id).UnionBy(changedWorks, w => w.Id).ToList();
@@ -171,7 +174,7 @@ namespace NzbDrone.Core.Comic
             return series;
         }
 
-        private static string GetTagData(Series series, List<ExternalLink> links)
+        private static string GetTagData(Series series, List<ExternalLink> links, List<ComicTagName> alternativeNames)
         {
             return new
             {
@@ -188,7 +191,8 @@ namespace NzbDrone.Core.Comic
                 series.Genres,
                 series.ContentRating,
                 series.Ratings,
-                Links = (links ?? []).Where(l => l.RelationshipType == RelationshipType.Source).Select(l => l.Url).Order()
+                Links = (links ?? []).Where(l => l.RelationshipType == RelationshipType.Source).Select(l => l.Url).Order(),
+                AlternativeNames = alternativeNames
             }.ToJson();
         }
 

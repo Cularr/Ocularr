@@ -29,6 +29,7 @@ namespace NzbDrone.Core.MediaFiles
         public LazyLoaded<List<Work>> Works { get; set; }
         public LazyLoaded<Series> Series { get; set; }
         public List<Language> Languages { get; set; }
+        public bool LanguageDetected { get; set; }
         public ReleaseType ReleaseType { get; set; }
         public bool IsSplitPart { get; set; }
         public int? SplitPart { get; set; }

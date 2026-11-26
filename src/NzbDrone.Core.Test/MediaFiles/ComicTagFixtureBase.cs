@@ -32,6 +32,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Series = new Series { Title = "Test Manga", OriginalLanguage = Language.Japanese },
                 Works = new List<Work> { new Work { Number = 1 } },
                 Languages = new List<Language> { Language.English },
+                LanguageDetected = true,
                 MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
             };
 

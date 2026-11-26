@@ -127,5 +127,45 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Subject.GetRetagPreview(1, 4).Should().BeEmpty();
         }
+
+        [Test]
+        public void should_preview_metron_info_only_changes()
+        {
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.MetronInfo);
+            Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
+            GivenComicTagServices();
+            _files[0].Works.Value[0].Title = "Romance Dawn";
+            _files[0].LanguageDetected = true;
+            _files[0].Works.Value[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Romance Dawn" } };
+
+            var existing = Mocker.Resolve<IComicTagMapper>().ToMetronInfo(Mocker.Resolve<IComicTagBuilder>().BuildTag(_files[0], new ComicTagSeries(_files[0].Series, _files[0].Series, new List<string>())), _files[0].Series);
+            existing.Stories.Clear();
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetronInfo(It.IsAny<string>())).Returns(existing);
+
+            Subject.GetRetagPreview(1, 1).Single().Changes.Keys.Should().Contain("Stories").And.NotContain("Series");
+        }
+
+        [Test]
+        public void should_not_preview_metron_info_fields_when_only_writing_comic_info()
+        {
+            _files[0].Works.Value[0].Title = "Romance Dawn";
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(It.IsAny<string>())).Returns(() => BuildComicInfo(_files[0]));
+
+            Subject.GetRetagPreview(1, 1).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_preview_placeholder_title_when_only_writing_metron_info()
+        {
+            GivenComicTags(ComicTagsWriteMode.AllFiles, ComicTagTestFormat.MetronInfo);
+            Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
+            GivenComicTagServices();
+            _files[0].Works.Value[0].Title = null;
+
+            var existing = Mocker.Resolve<IComicTagMapper>().ToMetronInfo(Mocker.Resolve<IComicTagBuilder>().BuildTag(_files[0], new ComicTagSeries(_files[0].Series, _files[0].Series, new List<string>())), _files[0].Series);
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetronInfo(It.IsAny<string>())).Returns(existing);
+
+            Subject.GetRetagPreview(1, 1).Should().BeEmpty();
+        }
     }
 }

@@ -170,28 +170,28 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_use_edition_language_when_file_language_is_unknown()
+        public void should_not_write_edition_language_when_file_language_is_unknown()
         {
             GivenEditions(new WorkCollection { Id = 5, Language = "de" });
 
-            BuildComicInfo(_file).LanguageISO.Should().Be("de");
+            BuildComicInfo(_file).LanguageISO.Should().BeNull();
         }
 
         [Test]
-        public void should_prefer_selected_edition_language()
+        public void should_not_write_selected_edition_language_when_file_language_is_unknown()
         {
             GivenEditions(new WorkCollection { Id = 5, Language = "de" }, new WorkCollection { Id = 6, Language = "fr" });
             _file.Series.Value.SelectedCollectionId = 6;
 
-            BuildComicInfo(_file).LanguageISO.Should().Be("fr");
+            BuildComicInfo(_file).LanguageISO.Should().BeNull();
         }
 
         [Test]
-        public void should_fall_back_to_series_language_without_edition_language()
+        public void should_not_write_series_language_when_file_language_is_unknown()
         {
             GivenEditions(new WorkCollection { Id = 5 });
 
-            BuildComicInfo(_file).LanguageISO.Should().Be("ja");
+            BuildComicInfo(_file).LanguageISO.Should().BeNull();
         }
 
         [Test]

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.MediaFiles.MetronInfo
 {
@@ -28,6 +29,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         public string MangaVolume { get; set; }
         public int? MangaVolumeNumber => int.TryParse(MangaVolume?.Split('-')[0].Trim(), out var volume) ? volume : null;
         public string CollectionTitle { get; set; }
+        public string Title => CollectionTitle.IsNotNullOrWhiteSpace() ? CollectionTitle : Stories?.Count == 1 ? Stories[0].Title : null;
         public string Number { get; set; }
         public string AlternativeNumber { get; set; }
         public List<MetronInfoStory> Stories { get; set; }

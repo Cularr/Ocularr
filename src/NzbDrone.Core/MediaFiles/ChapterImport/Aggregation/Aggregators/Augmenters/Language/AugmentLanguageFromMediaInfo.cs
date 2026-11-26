@@ -31,12 +31,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
 
             // Handle comma-separated language codes
             var languageCodes = languageISO.Split(',', ';')
-                .Select(l => l.Split('-')[0].Trim())
+                .Select(l => l.Trim())
                 .Where(l => l.IsNotNullOrWhiteSpace());
 
             foreach (var languageCode in languageCodes)
             {
-                var language = IsoLanguages.Find(languageCode)?.Language;
+                var language = IsoLanguages.Find(languageCode)?.Language ?? IsoLanguages.Find(languageCode.Split('-')[0])?.Language;
                 languages.AddIfNotNull(language);
             }
 

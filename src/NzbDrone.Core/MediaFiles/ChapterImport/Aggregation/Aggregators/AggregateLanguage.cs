@@ -49,6 +49,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             _logger.Debug("Selected languages: {0}", string.Join(", ", languages.ToList()));
 
             localWork.Languages = languages;
+            localWork.LanguageDetected = languagesConfidence > Confidence.Collection;
 
             return localWork;
         }

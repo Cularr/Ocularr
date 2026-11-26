@@ -203,5 +203,16 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<NzbDrone.Core.Messaging.Events.IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.Is<WorkFileRenamedEvent>(e => e.Series == _magazine && e.OriginalPath == _copyPath)), Times.Once());
         }
+
+        [Test]
+        public void should_keep_detected_language_on_relinked_copy()
+        {
+            _source.LanguageDetected = true;
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_copyPath)).Returns(true);
+
+            Subject.Relink(_source, _sourcePath, _copy).Should().BeTrue();
+
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Update(It.Is<WorkFile>(f => f.Id == 11 && f.LanguageDetected)), Times.Once());
+        }
     }
 }

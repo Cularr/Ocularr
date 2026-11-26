@@ -169,10 +169,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 model.Day = metronInfo.CoverDate.Value.Day;
             }
 
-            if (metronInfo.Stories?.Count > 0)
-            {
-                model.Title = metronInfo.Stories.First().Title;
-            }
+            model.Title = metronInfo.Title;
 
             if (metronInfo.Characters?.Count > 0)
             {

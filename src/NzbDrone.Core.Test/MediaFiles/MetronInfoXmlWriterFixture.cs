@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var xml = Subject.Write(new MetronInfoModel());
 
-            xml.Should().Contain("<Series>");
+            xml.Should().Contain("<Series lang=\"und\">");
             xml.Should().Contain("<Name></Name>");
         }
 
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var xml = Subject.Write(model);
 
-            xml.Should().NotContain("lang=");
+            xml.Should().Contain("lang=\"und\"").And.NotContain("en_US");
             xml.Should().NotContain("Format");
             xml.Should().NotContain("IssueCount");
             xml.Should().NotContain("VolumeCount");
@@ -332,8 +332,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var series = XDocument.Parse(Subject.Write(model)).Root.Element("Series");
 
-            series.Attribute("lang").Should().BeNull();
-            series.Element("AlternativeNames").Element("AlternativeName").Attribute("lang").Should().BeNull();
+            series.Attribute("lang").Value.Should().Be("und");
+            series.Element("AlternativeNames").Element("AlternativeName").Attribute("lang").Value.Should().Be("und");
         }
 
         [TestCase("Ongoing", 1970, 1975, false)]

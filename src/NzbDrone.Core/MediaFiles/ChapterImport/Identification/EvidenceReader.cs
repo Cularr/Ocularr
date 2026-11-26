@@ -220,7 +220,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             info.Series?.AlternativeNames?.ForEach(n => AddTitle(evidence, n.Name));
             evidence.Number = LocalWorkEvidence.Cap(info.Number) ?? evidence.Number;
             evidence.Volume = info.MangaVolumeNumber ?? evidence.Volume;
-            evidence.WorkTitle = LocalWorkEvidence.Cap(info.Stories?.FirstOrDefault()?.Title) ?? evidence.WorkTitle;
+            evidence.WorkTitle = LocalWorkEvidence.Cap(info.Title) ?? evidence.WorkTitle;
             evidence.Publisher = LocalWorkEvidence.Cap(info.Publisher?.Name) ?? evidence.Publisher;
             evidence.Imprint = LocalWorkEvidence.Cap(info.Publisher?.Imprint?.Value) ?? evidence.Imprint;
             evidence.Language = LocalWorkEvidence.Cap(info.Series?.Language) ?? evidence.Language;

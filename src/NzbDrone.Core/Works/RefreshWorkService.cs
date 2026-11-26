@@ -65,7 +65,8 @@ namespace NzbDrone.Core.Works
             var previouslySharing = _fileStateService.GetSharingSeriesIds(series.Id);
             var works = SyncWorks(series, seriesInfo, out var added, out var inserted, out var updated, out var removed, out var changed);
             SyncCollections(series, seriesInfo.Collections, works, seriesInfo.WorksStale);
-            var bindings = SyncBindings(series, seriesInfo.Bindings, works, seriesInfo.WorksStale);
+            var bindings = SyncBindings(series, seriesInfo.Bindings, works, seriesInfo.WorksStale, out var rebound);
+            changed = changed.Concat(works.Values.Where(w => rebound.Contains(w.Id) && !inserted.Contains(w))).DistinctBy(w => w.Id).ToList();
             MonitorAddedByVolume(series.Id, added, bindings, works);
             UnmonitorReaddedWorks(series, added, inserted, works.Count > added.Count || removed.Any());
             _fileStateService.Recalculate(series.Id, previouslySharing);
@@ -269,7 +270,7 @@ namespace NzbDrone.Core.Works
             return DefaultCollectionSelector.Select(series.Ordering, collections, members, preferred);
         }
 
-        private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works, bool keepMissing)
+        private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works, bool keepMissing, out HashSet<int> rebound)
         {
             var bindings = ForeignWorkBinding.Map(remoteBindings, works, series.Id);
 
@@ -283,6 +284,7 @@ namespace NzbDrone.Core.Works
 
             _bindingRepository.DeleteMany(existing.Values.ToList());
             _bindingRepository.InsertMany(newBindings);
+            rebound = newBindings.Concat(existing.Values).Select(b => b.ParentWorkId).ToHashSet();
 
             return bindings;
         }
