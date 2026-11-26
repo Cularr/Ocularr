@@ -23,6 +23,16 @@ namespace NzbDrone.Core.Test.MediaFiles
             return path;
         }
 
+        public static string SetComment(string path, string comment)
+        {
+            using (var archive = ZipFile.Open(path, ZipArchiveMode.Update))
+            {
+                archive.Comment = comment;
+            }
+
+            return path;
+        }
+
         public static string CreateWithHeader(string path, byte[] header)
         {
             var bytes = new byte[512];
