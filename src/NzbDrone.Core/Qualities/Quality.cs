@@ -183,11 +183,11 @@ namespace NzbDrone.Core.Qualities
 
         public static class WidthThresholds
         {
-            public const int ELQ_Max = 599;    // < 600px
-            public const int LQ_Max = 739;     // 600 - 739px
-            public const int MQ_Max = 1049;    // 740 - 1049px
-            public const int HQ_Max = 1999;    // 1050 - 1999px
-            public const int UHQ_Max = 4999;   // 2000 - 4999px
+            public const int ELQ_Max = 559;    // < 560px
+            public const int LQ_Max = 969;     // 560 - 969px
+            public const int MQ_Max = 1249;    // 970 - 1249px
+            public const int HQ_Max = 2219;    // 1250 - 2219px
+            public const int UHQ_Max = 4320;   // 2220 - 4320px
         }
 
         public static ResolutionTier GetTierFromHeight(int pixelHeight) => pixelHeight switch

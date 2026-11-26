@@ -519,8 +519,8 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
-        [TestCase("[WebGroup] 나 혼자만 레벨업 Ch.200 (800x4000) [WebRip]", false)]
-        [TestCase("[SeriesDex] Solo Leveling Ch.200 (800x4000) [WebRip]", false)]
+        [TestCase("[WebGroup] 나 혼자만 레벨업 Ch.200 (1000x4000) [WebRip]", false)]
+        [TestCase("[SeriesDex] Solo Leveling Ch.200 (1000x4000) [WebRip]", false)]
         public void should_parse_webrip_mq_from_webtoon_strip(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
