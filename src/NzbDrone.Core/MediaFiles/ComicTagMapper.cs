@@ -12,6 +12,7 @@ namespace NzbDrone.Core.MediaFiles
         ComicTag FromMetronInfo(MetronInfoModel metronInfo);
         ComicInfoModel ToComicInfo(ComicTag tag, ComicInfoModel existing, string linkSeparator);
         MetronInfoModel ToMetronInfo(ComicTag tag, Series series);
+        void ReadMetronInfoFields(ComicTag tag, MetronInfoModel metronInfo);
     }
 
     public class ComicTagMapper : IComicTagMapper
@@ -43,8 +44,16 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             tag.Links = metronInfo.Urls?.Select(u => u.Url).Where(u => u.IsNotNullOrWhiteSpace()).ToList() ?? new();
+            ReadMetronInfoFields(tag, metronInfo);
 
             return tag;
+        }
+
+        public void ReadMetronInfoFields(ComicTag tag, MetronInfoModel metronInfo)
+        {
+            tag.CollectionTitle = metronInfo.CollectionTitle;
+            tag.Stories = metronInfo.Stories?.Select(s => s.Title).Where(t => t.IsNotNullOrWhiteSpace()).ToList() ?? new();
+            tag.AlternativeNames = metronInfo.Series?.AlternativeNames?.Select(n => new ComicTagName(n.Name, n.Language)).ToList() ?? new();
         }
 
         public MetronInfoModel ToMetronInfo(ComicTag tag, Series series)
@@ -57,9 +66,12 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             metronInfo.Urls = tag.Links.Select((l, i) => new MetronInfoUrl { Url = l, IsPrimary = i == 0 }).ToList();
+            metronInfo.Stories = tag.Stories.Select(s => new MetronInfoStory { Title = s }).ToList();
+            metronInfo.CollectionTitle = tag.CollectionTitle;
 
             if (metronInfo.Series != null)
             {
+                metronInfo.Series.AlternativeNames = tag.AlternativeNames.Select(n => new MetronInfoAlternativeName { Name = n.Name, Language = n.Language }).ToList();
                 metronInfo.Series.Summary = _markdownTextConverter.ToPlainText(metronInfo.Series.Summary);
             }
 

@@ -40,6 +40,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly ISeriesRepository _seriesRepository;
         private readonly IMediaFileService _mediaFileService;
         private readonly IWorkService _workService;
+        private readonly IWorkBindingRepository _workBindingRepository;
         private readonly IDiskProvider _diskProvider;
         private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly ILinkedWorkFileService _linkedWorkFileService;
@@ -59,6 +60,7 @@ namespace NzbDrone.Core.MediaFiles
             ISeriesRepository seriesRepository,
             IMediaFileService mediaFileService,
             IWorkService workService,
+            IWorkBindingRepository workBindingRepository,
             IDiskProvider diskProvider,
             IComicFileInfoReader comicFileInfoReader,
             ILinkedWorkFileService linkedWorkFileService,
@@ -77,6 +79,7 @@ namespace NzbDrone.Core.MediaFiles
             _seriesRepository = seriesRepository;
             _mediaFileService = mediaFileService;
             _workService = workService;
+            _workBindingRepository = workBindingRepository;
             _diskProvider = diskProvider;
             _comicFileInfoReader = comicFileInfoReader;
             _linkedWorkFileService = linkedWorkFileService;
@@ -156,8 +159,8 @@ namespace NzbDrone.Core.MediaFiles
                     relinked = copies.Where(c => _linkedWorkFileService.Relink(workFile, path, c)).ToList();
                 }
 
-                _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(tagSeries.Holder, workFile, diff, prepared.Scrub));
-                relinked.ForEach(c => _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(_seriesService.GetSeries(c.SeriesId), c, diff, prepared.Scrub)));
+                _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(tagSeries.Holder, workFile, prepared.Changes, prepared.Scrub));
+                relinked.ForEach(c => _eventAggregator.PublishEvent(new WorkFileRetaggedEvent(_seriesService.GetSeries(c.SeriesId), c, prepared.Changes, prepared.Scrub)));
             }
             catch (Exception ex)
             {
@@ -175,7 +178,9 @@ namespace NzbDrone.Core.MediaFiles
                 return;
             }
 
-            var workFiles = _mediaFileService.GetFilesByWorks(works.Select(w => w.Id).ToList());
+            var workIds = works.Select(w => w.Id).ToList();
+            var parentIds = _workBindingRepository.GetByChildWorkIds(workIds).Select(b => b.ParentWorkId);
+            var workFiles = _mediaFileService.GetFilesByWorks(workIds.Concat(parentIds).Distinct().ToList());
             var holders = workFiles.Select(f => f.SeriesId).Distinct().Where(id => _seriesRepository.Find(id) != null).ToHashSet();
             workFiles = workFiles.Where(f => holders.Contains(f.SeriesId)).ToList();
 
@@ -247,7 +252,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var prepared = Prepare(file, path, tagSeries, settings);
-                var diff = prepared.Diff;
+                var diff = prepared.Changes;
 
                 if ((prepared.WriteComicInfo || prepared.WriteMetronInfo) && diff.Any())
                 {
@@ -278,6 +283,12 @@ namespace NzbDrone.Core.MediaFiles
             var archiveState = ReadArchiveState(path);
             var fileTags = _comicTagMapper.FromComicInfo(archiveState.ComicInfo) ?? _comicTagMapper.FromMetronInfo(archiveState.MetronInfo);
             var existing = fileTags ?? new ComicTag();
+
+            if (archiveState.MetronInfo != null)
+            {
+                _comicTagMapper.ReadMetronInfoFields(existing, archiveState.MetronInfo);
+            }
+
             var target = scrub ? newTags : _comicTagMerger.MergeTag(existing, newTags, ComicTagBuilder.HasEnded(tagSeries.Series));
             var markers = ComicMarkers.ForFile(workFile);
             _comicTagMerger.ApplyMarkers(target, markers, newTags.Translator, scrub ? null : fileTags, scrub ? null : archiveState.MetronInfo);
@@ -285,7 +296,12 @@ namespace NzbDrone.Core.MediaFiles
             var writeComicInfo = settings.WriteComicInfo && (!settings.ExistingFormatsOnly || archiveState.HasComicInfo);
             var writeMetronInfo = settings.WriteMetronInfo && (!settings.ExistingFormatsOnly || archiveState.HasMetronInfo);
 
-            return new PreparedTags(archiveState, target, markers, scrub, writeComicInfo, writeMetronInfo, ComicTagDiff.Diff(existing, target));
+            var diff = ComicTagDiff.Diff(existing, target);
+            var changes = writeMetronInfo
+                ? diff.Where(c => writeComicInfo || c.Key != nameof(ComicTag.Title)).Concat(ComicTagDiff.DiffMetronInfo(existing, target)).ToDictionary(c => c.Key, c => c.Value)
+                : diff;
+
+            return new PreparedTags(archiveState, target, markers, scrub, writeComicInfo, writeMetronInfo, diff, changes);
         }
 
         private string GetPath(WorkFile workFile)

@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Parser.Model
         public List<WorkFile> ReplacedCopies { get; set; } = [];
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
+        public bool LanguageDetected { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public ReleaseType ReleaseType { get; set; }
         public ComicMediaInfoModel MediaInfo { get; set; }
@@ -105,6 +106,7 @@ namespace NzbDrone.Core.Parser.Model
                 ReleaseGroup = ReleaseGroup,
                 ReleaseHash = ReleaseHash,
                 Languages = Languages,
+                LanguageDetected = LanguageDetected,
                 IndexerFlags = IndexerFlags,
                 ReleaseType = ReleaseType,
                 SceneName = SceneName,

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Organizer;
 
@@ -80,6 +81,11 @@ namespace NzbDrone.Core.Parser
 
         public static IsoLanguage Find(string isoCode)
         {
+            if (isoCode.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
             var isoArray = isoCode.Split('-');
             var langCode = isoArray[0].ToLower();
 
@@ -118,6 +124,18 @@ namespace NzbDrone.Core.Parser
         public static IsoLanguage Get(Language language)
         {
             return All.FirstOrDefault(l => l.Language == language);
+        }
+
+        public static string GetTag(Language language)
+        {
+            var iso = language == null || language == Language.Unknown || language == Language.Original ? null : Get(language);
+
+            if (iso?.TwoLetterCode == null)
+            {
+                return null;
+            }
+
+            return iso.CountryCode.IsNotNullOrWhiteSpace() && Find(iso.TwoLetterCode)?.Language != language ? $"{iso.TwoLetterCode}-{iso.CountryCode.ToUpperInvariant()}" : iso.TwoLetterCode;
         }
 
         public static IsoLanguage FindByName(string name)

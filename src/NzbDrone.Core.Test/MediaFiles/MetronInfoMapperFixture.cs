@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
@@ -167,6 +168,22 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Series.StartYear.Should().BeNull();
             result.Series.EndYear.Should().BeNull();
             result.Series.Summary.Should().BeNull();
+        }
+
+        [TestCase("Romance Dawn", new[] { "Romance Dawn", "They Call Him Straw Hat Luffy" }, "Romance Dawn")]
+        [TestCase(null, new[] { "Love is Defense" }, "Love is Defense")]
+        [TestCase(null, new[] { "Romance Dawn", "They Call Him Straw Hat Luffy" }, null)]
+        public void should_read_title_from_collection_title_or_single_story(string collectionTitle, string[] stories, string expected)
+        {
+            var metronInfo = new MetronInfoModel
+            {
+                Series = new MetronInfoSeries { Name = "One Piece" },
+                CollectionTitle = collectionTitle,
+                Stories = stories.Select(s => new MetronInfoStory { Title = s }).ToList()
+            };
+
+            metronInfo.Title.Should().Be(expected);
+            Subject.ConvertToComicInfo(metronInfo).Title.Should().Be(expected);
         }
     }
 }

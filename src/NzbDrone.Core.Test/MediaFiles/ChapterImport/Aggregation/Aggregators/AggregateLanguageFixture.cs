@@ -188,5 +188,33 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Subject.Aggregate(_localWork, null).Languages.Should().Contain(_localWork.FileChapterInfo.Languages);
         }
+
+        [Test]
+        public void should_not_mark_fallback_language_as_detected()
+        {
+            Subject.Aggregate(_localWork, null).LanguageDetected.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_mark_language_from_file_name_as_detected()
+        {
+            GivenAugmenters(new List<Language> { Language.French }, null, null, null);
+
+            Subject.Aggregate(_localWork, null).LanguageDetected.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_mark_edition_language_as_detected()
+        {
+            var collection = new Mock<IAugmentLanguage>();
+            collection.Setup(s => s.AugmentLanguage(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
+                      .Returns(new AugmentLanguageResult(new List<Language> { Language.German }, Confidence.Collection));
+            Mocker.SetConstant<IEnumerable<IAugmentLanguage>>(new[] { collection.Object });
+
+            var result = Subject.Aggregate(_localWork, null);
+
+            result.Languages.Should().Equal(Language.German);
+            result.LanguageDetected.Should().BeFalse();
+        }
     }
 }

@@ -12,7 +12,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 {
     public static class SeriesDistanceCalculator
     {
-        private static readonly Regex PlaceholderTitleRegex = new(@"^\s*(?:vol(?:ume)?|ch(?:apter)?|issue|book|part|tome|band|episode|#)?\.?\s*#?\s*[0-9]+(?:[.,][0-9]+)?\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex YearRegex = new(@"^(?<year>[0-9]{4})", RegexOptions.Compiled);
 
         public static Distance SeriesDistance(IReadOnlyList<LocalWorkEvidence> files, CandidateSeries candidate)
@@ -124,12 +123,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         public static string MatchedWorkTitle(LocalWorkEvidence file, List<Work> works)
         {
-            if (!IsRealTitle(file.WorkTitle) || works.Count != 1)
+            if (!ParserCommon.IsRealTitle(file.WorkTitle) || works.Count != 1)
             {
                 return null;
             }
 
-            return works[0].AllTitles.Where(IsRealTitle).MinBy(t => Distance.StringDistance(file.WorkTitle, t));
+            return works[0].AllTitles.Where(ParserCommon.IsRealTitle).MinBy(t => Distance.StringDistance(file.WorkTitle, t));
         }
 
         public static int? LocalPageCount(LocalWorkEvidence file)
@@ -260,11 +259,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             }
 
             return null;
-        }
-
-        private static bool IsRealTitle(string title)
-        {
-            return title.IsNotNullOrWhiteSpace() && !PlaceholderTitleRegex.IsMatch(title);
         }
 
         private static int? ParseYear(string date)

@@ -210,6 +210,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("RelativePath").AsString().Nullable()
                 .WithColumn("OriginalFilePath").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
+                .WithColumn("LanguageDetected").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseHash").AsString().Nullable()

@@ -254,5 +254,20 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>().Verify(v => v.FileExists(Path.Combine(_story.Path, "c810.cbz")), Times.Once());
             ExceptionVerification.ExpectedWarns(1);
         }
+
+        [Test]
+        public void should_sync_files_of_works_containing_changed_chapter()
+        {
+            GivenComicTags(ComicTagsWriteMode.Sync);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile>());
+            Mocker.GetMock<IWorkBindingRepository>()
+                  .Setup(s => s.GetByChildWorkIds(It.Is<List<int>>(ids => ids.Contains(_chapter.Id))))
+                  .Returns(new List<WorkBinding> { new() { ParentWorkId = 81, ChildWorkId = _chapter.Id } });
+
+            Subject.SyncTags(new List<Work> { _chapter });
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Verify(v => v.GetFilesByWorks(It.Is<List<int>>(ids => ids.Contains(_chapter.Id) && ids.Contains(81))), Times.Once());
+        }
     }
 }

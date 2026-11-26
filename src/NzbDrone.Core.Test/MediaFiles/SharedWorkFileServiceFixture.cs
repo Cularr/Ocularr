@@ -8,6 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Parser.Model;
@@ -343,6 +344,18 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Add(It.IsAny<WorkFile>()), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_detected_language_on_linked_copy()
+        {
+            _imported.Languages = new List<Language> { Language.English };
+            _imported.LanguageDetected = true;
+
+            Import();
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Verify(v => v.Add(It.Is<WorkFile>(f => f.SeriesId == 2 && f.LanguageDetected)), Times.Once());
         }
     }
 }

@@ -155,7 +155,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             return new MetronInfoSeries
             {
                 Id = GetAttributeValue(seriesElement, "id"),
-                Language = GetAttributeValue(seriesElement, "lang") ?? "en",
+                Language = ReadLanguage(seriesElement),
                 Name = MetadataXml.GetString(seriesElement, "Name"),
                 SortName = MetadataXml.GetString(seriesElement, "SortName"),
                 Volume = MetadataXml.GetInt(seriesElement, "Volume", false),
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 var name = new MetronInfoAlternativeName
                 {
                     Id = GetAttributeValue(nameElement, "id"),
-                    Language = GetAttributeValue(nameElement, "lang") ?? "en",
+                    Language = ReadLanguage(nameElement),
                     Name = nameElement.Value?.Trim()
                 };
 
@@ -531,6 +531,13 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             }
 
             return null;
+        }
+
+        private static string ReadLanguage(XElement element)
+        {
+            var language = GetAttributeValue(element, "lang") ?? "en";
+
+            return language.Equals(MetronInfoXmlWriter.UndeterminedLanguage, StringComparison.OrdinalIgnoreCase) ? null : language;
         }
 
         private static string GetAttributeValue(XElement element, string attributeName)

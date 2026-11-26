@@ -38,15 +38,17 @@ namespace NzbDrone.Core.MediaFiles
         private readonly ISeriesRepository _seriesRepository;
         private readonly IWorkService _workService;
         private readonly IExternalLinkService _externalLinkService;
+        private readonly IComicTagTitleService _comicTagTitleService;
         private readonly IMarkdownTextConverter _markdownTextConverter;
         private readonly Logger _logger;
 
-        public ComicTagBuilder(ISeriesService seriesService, ISeriesRepository seriesRepository, IWorkService workService, IExternalLinkService externalLinkService, IMarkdownTextConverter markdownTextConverter, Logger logger)
+        public ComicTagBuilder(ISeriesService seriesService, ISeriesRepository seriesRepository, IWorkService workService, IExternalLinkService externalLinkService, IComicTagTitleService comicTagTitleService, IMarkdownTextConverter markdownTextConverter, Logger logger)
         {
             _seriesService = seriesService;
             _seriesRepository = seriesRepository;
             _workService = workService;
             _externalLinkService = externalLinkService;
+            _comicTagTitleService = comicTagTitleService;
             _markdownTextConverter = markdownTextConverter;
             _logger = logger;
         }
@@ -124,12 +126,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private static string GetLanguageIsoCode(Language language)
         {
-            if (language == null || language == Language.Unknown)
-            {
-                return null;
-            }
-
-            return IsoLanguages.Get(language)?.TwoLetterCode;
+            return IsoLanguages.GetTag(language);
         }
 
         private static string JoinDistinct(List<string> values)
@@ -148,9 +145,10 @@ namespace NzbDrone.Core.MediaFiles
 
             var creators = BuildCreatorLists(series);
             ParseReleaseDate(firstChapter, series, out var year, out var month, out var day);
-            BuildChapterNumberAndTitle(workFile, orderedChapters, firstChapter, out var number, out var title);
             var seriesWorks = new Lazy<SeriesWorks>(() => _workService.GetSeriesWorks(series.Id));
-            var languageIso = GetFileLanguage(workFile) ?? GetEditionLanguage(orderedChapters, series, seriesWorks) ?? GetLanguageIsoCode(series.OriginalLanguage);
+            var languageIso = GetFileLanguage(workFile);
+            var titleLanguage = languageIso == null ? null : workFile.Languages?.FirstOrDefault(l => workFile.LanguageDetected && IsKnownLanguage(l) && GetLanguageIsoCode(l) == languageIso) ?? IsoLanguages.Find(languageIso)?.Language ?? Language.Unknown;
+            BuildChapterNumberAndTitle(workFile, orderedChapters, firstChapter, titleLanguage, out var number, out var title);
 
             return new ComicTag
             {
@@ -160,6 +158,9 @@ namespace NzbDrone.Core.MediaFiles
                 Number = number,
                 Volume = workFile.VolumeNumber > 0 ? workFile.VolumeNumber : null,
                 Title = title,
+                Stories = Stories(workFile, title, _comicTagTitleService.Stories(orderedChapters ?? [], seriesWorks, titleLanguage)),
+                CollectionTitle = WithPart(_comicTagTitleService.CollectionTitle(orderedChapters ?? [], titleLanguage), workFile),
+                AlternativeNames = _comicTagTitleService.AlternativeNames(series),
                 Summary = _markdownTextConverter.ToPlainText(firstChapter?.Overview ?? series.Overview),
                 Year = year,
                 Month = month,
@@ -296,7 +297,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static void BuildChapterNumberAndTitle(WorkFile workFile, List<Work> orderedChapters, Work firstChapter, out string chapterNumber, out string chapterTitle)
+        private static void BuildChapterNumberAndTitle(WorkFile workFile, List<Work> orderedChapters, Work firstChapter, Language language, out string chapterNumber, out string chapterTitle)
         {
             chapterNumber = null;
             chapterTitle = null;
@@ -316,21 +317,42 @@ namespace NzbDrone.Core.MediaFiles
                 var number = firstChapter.NumberLabel ?? firstChapter.Number?.ToString("0.##", CultureInfo.InvariantCulture);
 
                 chapterNumber = isVolumeFile ? null : (firstChapter.Number + SplitChapterValidator.GetNumberOffset(workFile))?.ToString("0.##", CultureInfo.InvariantCulture);
-                chapterTitle = firstChapter.Title.IsNotNullOrWhiteSpace() ? firstChapter.Title : $"{kindName} {number}";
+                var workTitle = firstChapter.TitleFor(language);
+                chapterTitle = workTitle.IsNotNullOrWhiteSpace() ? workTitle : $"{kindName} {number}";
 
-                if (workFile.IsSplitPart && workFile.SplitPart > 0)
-                {
-                    chapterTitle = workFile.SplitTotal.HasValue
-                        ? $"{chapterTitle} (Part {workFile.SplitPart} of {workFile.SplitTotal})"
-                        : $"{chapterTitle} (Part {workFile.SplitPart})";
-                }
+                chapterTitle = WithPart(chapterTitle, workFile);
             }
+        }
+
+        private static List<string> Stories(WorkFile workFile, string title, List<string> stories)
+        {
+            if (stories.Empty() && workFile.IsSplitPart && workFile.SplitPart > 0)
+            {
+                return [title];
+            }
+
+            return stories.Select(s => WithPart(s, workFile)).ToList();
+        }
+
+        private static string WithPart(string title, WorkFile workFile)
+        {
+            if (title == null || !workFile.IsSplitPart || workFile.SplitPart is not > 0)
+            {
+                return title;
+            }
+
+            return workFile.SplitTotal.HasValue ? $"{title} (Part {workFile.SplitPart} of {workFile.SplitTotal})" : $"{title} (Part {workFile.SplitPart})";
+        }
+
+        private static bool IsKnownLanguage(Language language)
+        {
+            return language != null && language != Language.Unknown && language != Language.Original;
         }
 
         private static string GetFileLanguage(WorkFile workFile)
         {
             var parsed = workFile.Languages?
-                .Where(l => l != null && l != Language.Unknown && l != Language.Original)
+                .Where(l => workFile.LanguageDetected && IsKnownLanguage(l))
                 .Select(GetLanguageIsoCode)
                 .FirstOrDefault(code => code != null);
 
@@ -342,21 +364,6 @@ namespace NzbDrone.Core.MediaFiles
             var embedded = workFile.MediaInfo?.LanguageISO;
 
             return embedded.IsNullOrWhiteSpace() ? null : embedded;
-        }
-
-        private static string GetEditionLanguage(List<Work> works, Series series, Lazy<SeriesWorks> seriesWorks)
-        {
-            if (works == null || works.All(w => w.Id <= 0))
-            {
-                return null;
-            }
-
-            return works.SelectMany(seriesWorks.Value.GetCollections)
-                .Where(c => !string.IsNullOrWhiteSpace(c.Language))
-                .OrderByDescending(c => c.Id == series.SelectedCollectionId)
-                .ThenBy(c => c.Id)
-                .Select(c => c.Language)
-                .FirstOrDefault();
         }
 
         private static bool IsRightToLeft(WorkFile workFile, Series series)

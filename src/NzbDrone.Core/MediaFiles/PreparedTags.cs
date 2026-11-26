@@ -13,8 +13,9 @@ namespace NzbDrone.Core.MediaFiles
         public bool WriteComicInfo { get; }
         public bool WriteMetronInfo { get; }
         public Dictionary<string, Tuple<string, string>> Diff { get; }
+        public Dictionary<string, Tuple<string, string>> Changes { get; }
 
-        public PreparedTags(ArchiveReadState archiveState, ComicTag target, ComicMarkers markers, bool scrub, bool writeComicInfo, bool writeMetronInfo, Dictionary<string, Tuple<string, string>> diff)
+        public PreparedTags(ArchiveReadState archiveState, ComicTag target, ComicMarkers markers, bool scrub, bool writeComicInfo, bool writeMetronInfo, Dictionary<string, Tuple<string, string>> diff, Dictionary<string, Tuple<string, string>> changes)
         {
             ArchiveState = archiveState;
             Target = target;
@@ -23,6 +24,7 @@ namespace NzbDrone.Core.MediaFiles
             WriteComicInfo = writeComicInfo;
             WriteMetronInfo = writeMetronInfo;
             Diff = diff;
+            Changes = changes;
         }
     }
 

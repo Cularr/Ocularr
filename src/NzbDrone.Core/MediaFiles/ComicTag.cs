@@ -2,6 +2,18 @@ using System.Collections.Generic;
 
 namespace NzbDrone.Core.MediaFiles
 {
+    public class ComicTagName
+    {
+        public string Name { get; }
+        public string Language { get; }
+
+        public ComicTagName(string name, string language)
+        {
+            Name = name;
+            Language = language;
+        }
+    }
+
     public class ComicTag
     {
         public string Series { get; set; }
@@ -33,6 +45,9 @@ namespace NzbDrone.Core.MediaFiles
         public int? StoryArcNumber { get; set; }
         public string GTIN { get; set; }
         public List<string> Links { get; set; } = new();
+        public List<string> Stories { get; set; } = new();
+        public string CollectionTitle { get; set; }
+        public List<ComicTagName> AlternativeNames { get; set; } = new();
         public string Notes { get; set; }
         public string Characters { get; set; }
         public string Teams { get; set; }

@@ -179,6 +179,7 @@ namespace NzbDrone.Core.MediaFiles
             copy.MediaInfo = source.MediaInfo;
             copy.Quality = source.Quality;
             copy.Languages = source.Languages;
+            copy.LanguageDetected = source.LanguageDetected;
             copy.ReleaseGroup = source.ReleaseGroup;
             copy.SceneName = source.SceneName;
             copy.OriginalFilePath = source.OriginalFilePath;

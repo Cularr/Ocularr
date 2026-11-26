@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.MediaFiles
@@ -74,6 +75,22 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             CompareString(output, "Review", oldInfo.Review, newInfo.Review);
+
+            return output;
+        }
+
+        public static Dictionary<string, Tuple<string, string>> DiffMetronInfo(ComicTag oldInfo, ComicTag newInfo)
+        {
+            var output = new Dictionary<string, Tuple<string, string>>();
+
+            if (oldInfo == null || newInfo == null)
+            {
+                return output;
+            }
+
+            CompareString(output, "Stories", JoinLinks(oldInfo.Stories), JoinLinks(newInfo.Stories));
+            CompareString(output, "CollectionTitle", oldInfo.CollectionTitle, newInfo.CollectionTitle);
+            CompareString(output, "AlternativeNames", JoinLinks(oldInfo.AlternativeNames?.Select(n => $"{n.Name} ({n.Language})").ToList()), JoinLinks(newInfo.AlternativeNames?.Select(n => $"{n.Name} ({n.Language})").ToList()));
 
             return output;
         }

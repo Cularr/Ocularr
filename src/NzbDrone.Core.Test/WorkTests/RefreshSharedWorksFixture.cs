@@ -331,5 +331,20 @@ namespace NzbDrone.Core.Test.WorkTests
 
             SeriesWorks(_magazine.Id).Single(w => w.ForeignWorkId == _shared).Title.Should().Be("Japanese");
         }
+
+        [Test]
+        public void should_report_volume_whose_chapters_changed()
+        {
+            var volume = Guid.NewGuid();
+            var info = SeriesInfo(_chapter);
+            info.Works.Add(ForeignWork(volume, WorkKind.Volume, 81m));
+            Subject.RefreshWorks(_series, info);
+
+            var bound = SeriesInfo(_chapter);
+            bound.Works.Add(ForeignWork(volume, WorkKind.Volume, 81m));
+            bound.Bindings = new List<ForeignWorkBinding> { new(volume, _chapter) };
+
+            Subject.RefreshWorks(_series, bound).Should().ContainSingle(w => w.ForeignWorkId == volume);
+        }
     }
 }

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Parser;
 
@@ -6,9 +7,10 @@ namespace NzbDrone.Core.Parser;
 // they are not intended to be used outside of them parsing.
 internal static class ParserCommon
 {
-    internal static readonly RegexReplace[] PreSubstitutionRegex =
-    [
+    internal static readonly Regex PlaceholderTitleRegex = new(@"^\s*(?:vol(?:ume)?|ch(?:apter)?|issue|book|part|tome|band|episode|#)?\.?\s*#?\s*[0-9]+(?:[.,][0-9]+)?\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    internal static readonly RegexReplace[] PreSubstitutionRegex = new[]
+    {
         // Raw manga sites prefix their domain, remove it
         new RegexReplace(@"^(?:www\.)?(?:13DL|DLRAW|Manga-?Zip|RawDevArt|Rawkuma|Manga1001|KLManga|SenManga)\.(?:app|info|net|com|org|me|to|io)[-_](?=[a-z])", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
@@ -90,7 +92,7 @@ internal static class ParserCommon
 
         // Spanish releases with information in brackets
         new RegexReplace(@"^(?<title>.+?(?=[ ._-]\()).+?\((?<year>\d{4})\/(?<info>S[^\/]+)", "${title} (${year}) - ${info} ", RegexOptions.Compiled),
-    ];
+    };
 
     internal static readonly RegexReplace FractionNumberRegex = new(@"^(?<number>\d*)(?<fraction>[½¼¾])$", FractionToDecimal, RegexOptions.Compiled);
 
@@ -146,5 +148,10 @@ internal static class ParserCommon
         };
 
         return (number.Length > 0 ? number : "0") + fraction;
+    }
+
+    internal static bool IsRealTitle(string title)
+    {
+        return title.IsNotNullOrWhiteSpace() && !PlaceholderTitleRegex.IsMatch(title);
     }
 }
