@@ -1,8 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using NLog;
 using NzbDrone.Common.Cache;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.Notifications
 {
@@ -61,6 +65,19 @@ namespace NzbDrone.Core.Notifications
 
                 items.ForEach(item => Scan(item.Series));
             });
+        }
+
+        protected List<Series> FilterVolumeFolderSeries(IEnumerable<Series> series)
+        {
+            return series.Where(s => s.VolumeFolder && (Definition.Tags.Empty() || Definition.Tags.Intersect(s.Tags).Any())).ToList();
+        }
+
+        protected NzbDroneValidationFailure VolumeFolderWarning(ILocalizationService localizationService, int count)
+        {
+            return new NzbDroneValidationFailure(string.Empty, localizationService.GetLocalizedString("NotificationsValidationVolumeFolders", new Dictionary<string, object> { { "serviceName", Name }, { "count", count } }))
+            {
+                IsWarning = true
+            };
         }
 
         private string QueueKey => $"{Definition?.Id}|{Settings.BaseUrl}";

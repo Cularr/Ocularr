@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             result.Should().BeOfType<NzbDroneValidationResult>().Which.Warnings.Should().ContainSingle();
 
             Mocker.GetMock<ILocalizationService>()
-                  .Verify(s => s.GetLocalizedString("NotificationsKomgaValidationVolumeFolders", It.Is<Dictionary<string, object>>(d => (int)d["count"] == 1)), Times.Once());
+                  .Verify(s => s.GetLocalizedString("NotificationsValidationVolumeFolders", It.Is<Dictionary<string, object>>(d => (int)d["count"] == 1 && (string)d["serviceName"] == "Komga")), Times.Once());
         }
 
         [Test]
@@ -135,6 +135,17 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
 
             result.IsValid.Should().BeTrue();
             result.Should().BeOfType<NzbDroneValidationResult>().Which.Warnings.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_report_volume_folder_series_with_matching_tags()
+        {
+            Subject.Definition.Tags = new HashSet<int> { 1 };
+            var volumeFolders = new Series { Id = 1, VolumeFolder = true, Tags = new HashSet<int> { 1, 2 } };
+            var otherTag = new Series { Id = 2, VolumeFolder = true, Tags = new HashSet<int> { 2 } };
+            var plain = new Series { Id = 3, VolumeFolder = false, Tags = new HashSet<int> { 1 } };
+
+            Subject.GetVolumeFolderSeries(new[] { volumeFolders, otherTag, plain }).Should().BeEquivalentTo(new[] { volumeFolders });
         }
     }
 }

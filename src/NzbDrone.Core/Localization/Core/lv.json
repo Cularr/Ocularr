@@ -11,12 +11,12 @@
     "Activity": "Aktivitāte",
     "About": "Par",
     "Actions": "Darbības",
-    "KomgaVolumeFolderHealthCheckMessage": "Komga katru sējuma mapi rāda kā atsevišķu sēriju: {series}. Izslēdziet iestatījumu “Sējuma mape” un pārdēvējiet failus.",
+    "MediaServerVolumeFolderHealthCheckMessage": "{serviceName} katru sējuma mapi rāda kā atsevišķu sēriju: {series}. Izslēdziet iestatījumu “Sējuma mape” un pārdēvējiet failus.",
     "MetadataSettingsChapterMetadata": "Nodaļas metadati",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Uzņemšanas mape",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA uzņemšanas mape, kā to redz {appName}. Importētie faili tiek kopēti tur; jauninājumi var radīt dublikātus CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "Mape neeksistē",
     "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "Mapē nevar rakstīt",
     "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA izdzēš failus, ko tā uzņem, tāpēc šai mapei jāatrodas ārpus jūsu saknes mapēm",
-    "NotificationsKomgaValidationVolumeFolders": "Komga katru sējuma mapi rāda kā atsevišķu sēriju. Izslēdziet iestatījumu “Sējuma mape” {count} sērijām un pārdēvējiet failus."
+    "NotificationsValidationVolumeFolders": "{serviceName} katru sējuma mapi rāda kā atsevišķu sēriju. Izslēdziet iestatījumu “Sējuma mape” {count} sērijām un pārdēvējiet failus."
 }

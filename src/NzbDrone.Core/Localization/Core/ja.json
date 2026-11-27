@@ -10,14 +10,14 @@
     "AddCustomFormatError": "カスタムフォーマットを追加できません。もう一度試してください。",
     "AddIndexer": "インデクサーを追加",
     "DeleteAutoTagHelpText": "オートタグ'{name}'を削除してもよろしいですか？",
-    "KomgaVolumeFolderHealthCheckMessage": "Komga は巻フォルダーごとに別のシリーズとして表示します: {series}。巻フォルダーをオフにしてファイル名を変更してください。",
+    "MediaServerVolumeFolderHealthCheckMessage": "{serviceName} は巻フォルダーごとに別のシリーズとして表示します: {series}。巻フォルダーをオフにしてファイル名を変更してください。",
     "MetadataSettingsChapterMetadata": "チャプターのメタデータ",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "取り込みフォルダー",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "{appName} から見た CWA の取り込みフォルダー。インポートしたファイルはここにコピーされます。アップグレードにより CWA で重複が作成される場合があります。",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "フォルダーが存在しません",
     "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "フォルダーに書き込めません",
     "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA は取り込んだファイルを削除するため、このフォルダーはルートフォルダーの外にある必要があります",
-    "NotificationsKomgaValidationVolumeFolders": "Komga は巻フォルダーごとに別のシリーズとして表示します。{count} 件のシリーズで巻フォルダーをオフにしてファイル名を変更してください。",
+    "NotificationsValidationVolumeFolders": "{serviceName} は巻フォルダーごとに別のシリーズとして表示します。{count} 件のシリーズで巻フォルダーをオフにしてファイル名を変更してください。",
     "UseSsl": "SSLを使用する",
     "Yesterday": "昨日"
 }
