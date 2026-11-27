@@ -9,7 +9,6 @@ using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Download.Clients;
-using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Messaging.Events;
@@ -54,7 +53,7 @@ namespace NzbDrone.Core.Download
 
         public async Task DownloadReport(RemoteWork remoteWork, int? downloadClientId)
         {
-            var filterBlockedClients = remoteWork.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;
+            var filterBlockedClients = remoteWork.ReleaseSource != ReleaseSourceType.InteractiveSearch;
 
             var tags = remoteWork.Series?.Tags;
 
@@ -100,6 +99,11 @@ namespace NzbDrone.Core.Download
                 catch (DownloadClientException ex)
                 {
                     _logger.Trace(ex, "Unable to add report to download client: {0}", downloadClient.Definition.Name);
+                    triedClients.Add(downloadClient.Definition.Id);
+                }
+                catch (DownloadClientRejectedReleaseException ex)
+                {
+                    _logger.Trace(ex, "Release rejected by download client: {0}", downloadClient.Definition.Name);
                     triedClients.Add(downloadClient.Definition.Id);
                 }
                 catch (Exception ex)
@@ -164,9 +168,15 @@ namespace NzbDrone.Core.Download
                 _logger.Trace("Release {0} previously added to blocklist, not sending to download client again.", remoteWork);
                 throw;
             }
+            catch (DownloadClientDuplicateReleaseException)
+            {
+                _logger.Trace("Release {0} rejected by download client as a duplicate.", remoteWork);
+                throw;
+            }
             catch (DownloadClientRejectedReleaseException)
             {
-                _logger.Trace("Release {0} rejected by download client, possible duplicate.", remoteWork);
+                _logger.Trace("Release {0} rejected by download client.", remoteWork);
+                _downloadClientStatusService.RecordFailure(downloadClient.Definition.Id);
                 throw;
             }
             catch (ReleaseDownloadException ex)
