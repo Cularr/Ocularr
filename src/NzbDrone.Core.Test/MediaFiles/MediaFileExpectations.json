@@ -266,6 +266,43 @@
     }
   },
   {
+    "Path": "MetadataFormats/metadata_cbi_comictagger.cbz",
+    "Expected": {
+      "Series": "Ocularr Test",
+      "Number": "12",
+      "Volume": 2,
+      "Writers": "Alan Moore",
+      "LanguageISO": "ja",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_cbi_comicbox.cbz",
+    "Expected": {
+      "Series": "Ocularr Test",
+      "Number": "12",
+      "Volume": 2,
+      "Colorists": "John Higgins",
+      "LanguageISO": "ja",
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_cbi_and_comicinfo.cbz",
+    "Expected": {
+      "Series": "ComicInfo Winner",
+      "Writers": null,
+      "PageCount": 3
+    }
+  },
+  {
+    "Path": "MetadataFormats/metadata_cbi_invalid_comment.cbz",
+    "Expected": {
+      "Series": null,
+      "PageCount": 3
+    }
+  },
+  {
     "Path": "ColorDetection/color_pure_gray.cbz",
     "Expected": {
       "PageCount": 6,
