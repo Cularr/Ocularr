@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NLog;
 using NuGet.Versioning;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
@@ -19,8 +20,8 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
 
         private static readonly string[] DefaultTrees = { "master", "main" };
 
-        public GitHubPluginSource(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, Logger logger)
-            : base(httpClient, cache, platformInfo, logger)
+        public GitHubPluginSource(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, IDiskProvider diskProvider, IPluginPackageService pluginPackageService, Logger logger)
+            : base(httpClient, cache, platformInfo, diskProvider, pluginPackageService, logger)
         {
         }
 
@@ -166,7 +167,7 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
 
         public override void ExtractPackage(string packageFile, string destination)
         {
-            PluginPackage.ExtractZip(packageFile, destination);
+            _pluginPackageService.ExtractZip(packageFile, destination);
         }
 
         protected override bool ShouldAuthenticate(HttpUri url)

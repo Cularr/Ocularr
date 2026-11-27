@@ -104,6 +104,33 @@ namespace NzbDrone.Common.Test.DiskTests
         }
 
         [Test]
+        public void ReplaceFile_should_replace_existing_file()
+        {
+            var source = GetTempFilePath();
+            var destination = GetTempFilePath();
+
+            File.WriteAllText(source, "SourceFile");
+            File.WriteAllText(destination, "DestinationFile");
+
+            Subject.ReplaceFile(source, destination);
+
+            File.Exists(source).Should().BeFalse();
+            File.ReadAllText(destination).Should().Be("SourceFile");
+        }
+
+        [Test]
+        public void ReplaceFile_should_not_replace_itself()
+        {
+            var source = GetTempFilePath();
+
+            File.WriteAllText(source, "SourceFile");
+
+            Assert.Throws<IOException>(() => Subject.ReplaceFile(source, source));
+
+            File.Exists(source).Should().BeTrue();
+        }
+
+        [Test]
         public void should_be_able_to_move_read_only_file()
         {
             var source = GetTempFilePath();

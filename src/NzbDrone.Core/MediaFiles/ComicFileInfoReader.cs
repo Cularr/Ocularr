@@ -20,6 +20,7 @@ namespace NzbDrone.Core.MediaFiles
     public class ComicFileInfoReader : IComicFileInfoReader
     {
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicContainerInspector _comicContainerInspector;
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IComicArchiveMetadataReader _comicArchiveMetadataReader;
         private readonly IComicTagReader _comicTagReader;
@@ -55,6 +56,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public ComicFileInfoReader(
             IDiskProvider diskProvider,
+            IComicContainerInspector comicContainerInspector,
             IComicArchiveService comicArchiveService,
             IComicArchiveMetadataReader comicArchiveMetadataReader,
             IComicTagReader comicTagReader,
@@ -64,6 +66,7 @@ namespace NzbDrone.Core.MediaFiles
             Logger logger)
         {
             _diskProvider = diskProvider;
+            _comicContainerInspector = comicContainerInspector;
             _comicArchiveService = comicArchiveService;
             _comicArchiveMetadataReader = comicArchiveMetadataReader;
             _comicTagReader = comicTagReader;
@@ -224,7 +227,8 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                var mimeType = ComicContainerInspector.GetMimeType(filename);
+                var mimeType = _comicContainerInspector.GetMimeType(filename);
+
                 if (mimeType != null)
                 {
                     return mimeType switch

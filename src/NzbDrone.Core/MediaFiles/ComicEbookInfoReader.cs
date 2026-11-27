@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                if (!ComicEpubLayout.IsWithinLimits(filename, ComicFileInfoReader.MaxEpubFileSize))
+                if (!ComicEpubLayout.IsWithinLimits(_diskProvider.OpenReadStream(filename), ComicFileInfoReader.MaxEpubFileSize))
                 {
                     _logger.Warn("EPUB has entries that are too large to read safely: {0}", filename);
                     return model;

@@ -1,0 +1,58 @@
+{
+  "appID": "comicbox 5.6.2",
+  "lastModified": "2026-11-20T04:17:25Z",
+  "ComicBookInfo/1.0": {
+    "comments": "Line one.",
+    "country": "Japan",
+    "credits": [
+      {
+        "person": "Alan Moore",
+        "role": "Writer"
+      },
+      {
+        "person": "Dave Gibbons",
+        "role": "Cover Artist"
+      },
+      {
+        "person": "Dave Gibbons",
+        "role": "Inker"
+      },
+      {
+        "person": "Dave Gibbons",
+        "role": "Letterer"
+      },
+      {
+        "person": "Dave Gibbons",
+        "role": "Penciller"
+      },
+      {
+        "person": "Jane Doe",
+        "role": "Translator"
+      },
+      {
+        "person": "John Higgins",
+        "role": "Colorer"
+      },
+      {
+        "person": "Len Wein",
+        "role": "Editor"
+      }
+    ],
+    "genre": "Action,Drama",
+    "issue": 12,
+    "language": "Japanese",
+    "pages": 3,
+    "publicationDay": 9,
+    "publicationMonth": 3,
+    "publicationYear": 2021,
+    "publisher": "Viz",
+    "series": "Ocularr Test",
+    "tags": [
+      "Hero",
+      "Rival"
+    ],
+    "title": "Tag Title",
+    "volume": 2
+  },
+  "schema": "https://github.com/ajslater/comicbox/blob/main/schemas/comic-book-info-v1.0.schema.json"
+}

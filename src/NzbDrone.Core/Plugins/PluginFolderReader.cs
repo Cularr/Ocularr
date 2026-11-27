@@ -10,6 +10,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using NLog;
 using NuGet.Versioning;
+using NzbDrone.Common.Disk;
 
 namespace NzbDrone.Core.Plugins
 {
@@ -29,10 +30,12 @@ namespace NzbDrone.Core.Plugins
         private static readonly JsonSerializerOptions SerializerOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
 
         private readonly ConcurrentDictionary<string, FileFingerprint> _hashes = new();
+        private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public PluginFolderReader(Logger logger)
+        public PluginFolderReader(IDiskProvider diskProvider, Logger logger)
         {
+            _diskProvider = diskProvider;
             _logger = logger;
         }
 
@@ -44,8 +47,8 @@ namespace NzbDrone.Core.Plugins
             var path = Path.Combine(folder, PluginReceipt.FileName);
             var temp = path + ".partial";
 
-            File.WriteAllText(temp, JsonSerializer.Serialize(receipt, SerializerOptions));
-            File.Move(temp, path, true);
+            _diskProvider.WriteAllText(temp, JsonSerializer.Serialize(receipt, SerializerOptions));
+            _diskProvider.ReplaceFile(temp, path);
         }
 
         public InstalledPlugin Read(string owner, string name, string folder, bool pending)
@@ -70,14 +73,14 @@ namespace NzbDrone.Core.Plugins
         {
             var path = Path.Combine(folder, PluginReceipt.FileName);
 
-            if (!File.Exists(path))
+            if (!_diskProvider.FileExists(path))
             {
                 return null;
             }
 
             try
             {
-                var receipt = JsonSerializer.Deserialize<PluginReceipt>(File.ReadAllText(path), SerializerOptions);
+                var receipt = JsonSerializer.Deserialize<PluginReceipt>(_diskProvider.ReadAllText(path), SerializerOptions);
 
                 if (receipt?.Schema != PluginReceipt.CurrentSchema)
                 {
@@ -102,7 +105,7 @@ namespace NzbDrone.Core.Plugins
 
         public void WriteReceiptOnly(string folder, PluginReceipt receipt)
         {
-            File.WriteAllText(Path.Combine(folder, PluginReceipt.FileName), JsonSerializer.Serialize(receipt, SerializerOptions));
+            _diskProvider.WriteAllText(Path.Combine(folder, PluginReceipt.FileName), JsonSerializer.Serialize(receipt, SerializerOptions));
         }
 
         public bool MatchesReceipt(string folder, PluginReceipt receipt)
@@ -114,7 +117,7 @@ namespace NzbDrone.Core.Plugins
 
             try
             {
-                var actual = ComputeHashes(folder, File.GetLastWriteTimeUtc(Path.Combine(folder, PluginReceipt.FileName)).Ticks);
+                var actual = ComputeHashes(folder, _diskProvider.FileGetLastWrite(Path.Combine(folder, PluginReceipt.FileName)).Ticks);
 
                 return actual.Count == receipt.Files.Count &&
                        actual.All(f => receipt.Files.TryGetValue(f.Key, out var hash) && string.Equals(hash, f.Value, StringComparison.OrdinalIgnoreCase));
@@ -128,7 +131,7 @@ namespace NzbDrone.Core.Plugins
 
         private Dictionary<string, string> ComputeHashes(string folder, long? generation)
         {
-            return Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
+            return _diskProvider.GetFiles(folder, true)
                 .Where(IsRuntimeFile)
                 .ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), f => GetHash(f, generation), StringComparer.Ordinal);
         }
@@ -144,20 +147,21 @@ namespace NzbDrone.Core.Plugins
 
         private string GetHash(string path, long? generation)
         {
-            var info = new FileInfo(path);
+            var length = _diskProvider.GetFileSize(path);
+            var modified = _diskProvider.FileGetLastWrite(path);
             var key = $"{generation}|{path}";
 
-            if (generation != null && _hashes.TryGetValue(key, out var cached) && cached.Length == info.Length && cached.Modified == info.LastWriteTimeUtc)
+            if (generation != null && _hashes.TryGetValue(key, out var cached) && cached.Length == length && cached.Modified == modified)
             {
                 return cached.Hash;
             }
 
-            using var stream = File.OpenRead(path);
+            using var stream = _diskProvider.OpenReadStream(path);
             var hash = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
 
             if (generation != null)
             {
-                _hashes[key] = new FileFingerprint(info.Length, info.LastWriteTimeUtc, hash);
+                _hashes[key] = new FileFingerprint(length, modified, hash);
             }
 
             return hash;
@@ -167,7 +171,7 @@ namespace NzbDrone.Core.Plugins
         {
             try
             {
-                var file = Directory.GetFiles(folder)
+                var file = _diskProvider.GetFiles(folder, false)
                     .Where(f => Path.GetFileName(f).StartsWith("Ocularr.Plugin.", StringComparison.Ordinal) && f.EndsWith(".dll", StringComparison.Ordinal))
                     .OrderBy(f => !Path.GetFileName(f).Equals($"Ocularr.Plugin.{name}.dll", StringComparison.OrdinalIgnoreCase))
                     .ThenBy(f => f, StringComparer.Ordinal)
@@ -182,9 +186,9 @@ namespace NzbDrone.Core.Plugins
             }
         }
 
-        private static PluginFileVersion ReadVersion(string path)
+        private PluginFileVersion ReadVersion(string path)
         {
-            using var stream = File.OpenRead(path);
+            using var stream = _diskProvider.OpenReadStream(path);
             using var peReader = new PEReader(stream);
             var metadata = peReader.GetMetadataReader();
             var assembly = metadata.GetAssemblyDefinition();

@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using FluentValidation.Results;
 using NLog;
 using NuGet.Versioning;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
@@ -25,13 +26,17 @@ namespace NzbDrone.Core.Plugins.Sources
         protected readonly IHttpClient _httpClient;
         protected readonly IPluginSourceCache _cache;
         protected readonly IPlatformInfo _platformInfo;
+        protected readonly IDiskProvider _diskProvider;
+        protected readonly IPluginPackageService _pluginPackageService;
         protected readonly Logger _logger;
 
-        protected PluginSourceBase(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, Logger logger)
+        protected PluginSourceBase(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, IDiskProvider diskProvider, IPluginPackageService pluginPackageService, Logger logger)
         {
             _httpClient = httpClient;
             _cache = cache;
             _platformInfo = platformInfo;
+            _diskProvider = diskProvider;
+            _pluginPackageService = pluginPackageService;
             _logger = logger;
         }
 
@@ -121,8 +126,8 @@ namespace NzbDrone.Core.Plugins.Sources
 
         public virtual void DownloadPackage(RemotePlugin release, string packageFile)
         {
-            using var file = new FileStream(packageFile, FileMode.Create, FileAccess.ReadWrite);
-            using var limited = new LimitedStream(file, PluginPackage.MaxPackageBytes);
+            using var file = _diskProvider.OpenWriteStream(packageFile);
+            using var limited = new LimitedStream(file, PluginPackageService.MaxPackageBytes);
 
             var request = new HttpRequest(release.PackageUrl);
             request.Headers.Accept = "application/octet-stream";

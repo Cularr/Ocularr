@@ -20,6 +20,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IComicInfoXmlWriter _comicInfoXmlWriter;
         private readonly IMetronInfoXmlWriter _metronInfoXmlWriter;
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicContainerInspector _comicContainerInspector;
         private readonly IMediaFileAttributeService _mediaFileAttributeService;
         private readonly Logger _logger;
 
@@ -32,12 +33,14 @@ namespace NzbDrone.Core.MediaFiles
             IComicInfoXmlWriter comicInfoXmlWriter,
             IMetronInfoXmlWriter metronInfoXmlWriter,
             IDiskProvider diskProvider,
+            IComicContainerInspector comicContainerInspector,
             IMediaFileAttributeService mediaFileAttributeService,
             Logger logger)
         {
             _comicInfoXmlWriter = comicInfoXmlWriter;
             _metronInfoXmlWriter = metronInfoXmlWriter;
             _diskProvider = diskProvider;
+            _comicContainerInspector = comicContainerInspector;
             _mediaFileAttributeService = mediaFileAttributeService;
             _logger = logger;
         }
@@ -59,7 +62,7 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
 
-            if (!ComicContainerInspector.IsZip(archivePath))
+            if (!_comicContainerInspector.IsZip(archivePath))
             {
                 _logger.Debug("Archive is not a zip container and does not support metadata writing: {0}", archivePath);
                 return false;
@@ -141,7 +144,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 _mediaFileAttributeService.SetFilePermissions(partial);
-                File.Move(partial, archivePath, true);
+                _diskProvider.ReplaceFile(partial, archivePath);
 
                 _logger.Debug("Successfully wrote {0} to archive: {1}", names, archivePath);
             }
@@ -149,9 +152,9 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _logger.Error(ex, "Failed to write {0} to archive: {1}", names, archivePath);
 
-                if (File.Exists(partial))
+                if (_diskProvider.FileExists(partial))
                 {
-                    File.Delete(partial);
+                    _diskProvider.DeleteFile(partial);
                 }
 
                 if (ex is ICSharpCode.SharpZipLib.Zip.ZipException)
@@ -168,10 +171,10 @@ namespace NzbDrone.Core.MediaFiles
             return entries.Any(x => string.Equals(ComicArchiveEntries.GetEntryFileName(entryName), x.Name, StringComparison.OrdinalIgnoreCase));
         }
 
-        private static void RewriteArchive(string archivePath, string partial, List<ArchiveXml> entries)
+        private void RewriteArchive(string archivePath, string partial, List<ArchiveXml> entries)
         {
             using var source = System.IO.Compression.ZipFile.OpenRead(archivePath);
-            using var target = new System.IO.Compression.ZipArchive(new FileStream(partial, FileMode.Create, FileAccess.Write), System.IO.Compression.ZipArchiveMode.Create);
+            using var target = new System.IO.Compression.ZipArchive(_diskProvider.OpenWriteStream(partial), System.IO.Compression.ZipArchiveMode.Create);
             target.Comment = source.Comment;
 
             foreach (var entry in source.Entries.Where(e => !IsReplaced(e.FullName, entries)))

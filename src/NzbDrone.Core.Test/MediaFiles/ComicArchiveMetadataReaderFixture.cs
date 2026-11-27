@@ -111,5 +111,60 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.ExtractMetronInfo(folder).Number.Should().Be("7");
         }
+
+        [TestCase(".cbz")]
+        [TestCase(".cbr")]
+        public void should_fall_back_to_comicbookinfo_comment(string extension)
+        {
+            GivenRealParsers();
+            var path = TestArchives.SetComment(GivenZip(extension, ("001.jpg", "page")), ReadAllText("Files/Comics/ComicBookInfo/comictagger-full.json"));
+
+            var metadata = Subject.ExtractMetadata(path);
+
+            metadata.ComicInfo.Series.Should().Be("Ocularr Test");
+            metadata.ComicInfo.Number.Should().Be("12");
+            metadata.ComicInfo.Writer.Should().Be("Alan Moore");
+            Subject.ExtractComicInfo(path).Should().BeNull();
+        }
+
+        [Test]
+        public void should_read_unicode_comicbookinfo_comment()
+        {
+            GivenRealParsers();
+            var path = TestArchives.SetComment(GivenZip(".cbz", ("001.jpg", "page")), ReadAllText("Files/Comics/ComicBookInfo/comictagger-unicode.json"));
+
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("ワンピース");
+        }
+
+        [Test]
+        public void should_fall_back_to_comicbookinfo_file()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("comic-book-info.json", ReadAllText("Files/Comics/ComicBookInfo/comicbox-full.json")), ("001.jpg", "page"));
+
+            var metadata = Subject.ExtractMetadata(path);
+
+            metadata.ComicInfo.Series.Should().Be("Ocularr Test");
+            metadata.ComicInfo.Day.Should().Be(9);
+        }
+
+        [Test]
+        public void should_prefer_comicinfo_over_comicbookinfo()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", ("ComicInfo.xml", "<ComicInfo><Series>ComicInfo</Series></ComicInfo>"), ("001.jpg", "page"));
+            TestArchives.SetComment(path, ReadAllText("Files/Comics/ComicBookInfo/comictagger-full.json"));
+
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("ComicInfo");
+        }
+
+        [Test]
+        public void should_ignore_comment_that_is_not_comicbookinfo()
+        {
+            GivenRealParsers();
+            var path = TestArchives.SetComment(GivenZip(".cbz", ("001.jpg", "page")), "Scanned by Example Group");
+
+            Subject.ExtractMetadata(path).HasMetadata.Should().BeFalse();
+        }
     }
 }

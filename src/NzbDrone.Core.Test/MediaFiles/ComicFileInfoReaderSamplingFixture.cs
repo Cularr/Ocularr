@@ -243,6 +243,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             }
 
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.OpenReadStream(path)).Returns(() => File.OpenRead(path));
             Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFileSize(path)).Returns(new FileInfo(path).Length);
 
             var result = Subject.GetComicInfo(path);
@@ -275,6 +276,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             }
 
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.OpenReadStream(path)).Returns(() => File.OpenRead(path));
             Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFileSize(path)).Returns(new FileInfo(path).Length);
 
             Subject.GetComicInfo(path).PageCount.Should().Be(4);
@@ -310,6 +312,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             }
 
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.OpenReadStream(path)).Returns(() => File.OpenRead(path));
             Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFileSize(path)).Returns(new FileInfo(path).Length);
 
             Subject.GetComicInfo(path).PageCount.Should().Be(3);

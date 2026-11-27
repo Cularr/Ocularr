@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(TestLogger));
+            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IComicContainerInspector>(), TestLogger));
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FileExists(It.IsAny<string>()))
                   .Returns((string path) => File.Exists(path));

@@ -48,13 +48,15 @@ namespace NzbDrone.Core.MediaFiles
         private const int MaxPackImages = 2;
 
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicContainerInspector _comicContainerInspector;
         private readonly IAppFolderInfo _appFolderInfo;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public ArchivePackExtractor(IDiskProvider diskProvider, IAppFolderInfo appFolderInfo, IConfigService configService, Logger logger)
+        public ArchivePackExtractor(IDiskProvider diskProvider, IComicContainerInspector comicContainerInspector, IAppFolderInfo appFolderInfo, IConfigService configService, Logger logger)
         {
             _diskProvider = diskProvider;
+            _comicContainerInspector = comicContainerInspector;
             _appFolderInfo = appFolderInfo;
             _configService = configService;
             _logger = logger;
@@ -66,7 +68,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                if (!_diskProvider.FileExists(path) || !ComicContainerInspector.IsArchive(path))
+                if (!_diskProvider.FileExists(path) || !_comicContainerInspector.IsArchive(path))
                 {
                     return false;
                 }

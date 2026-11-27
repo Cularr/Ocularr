@@ -6,30 +6,48 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using NzbDrone.Common.Composition;
+using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Plugins.Sources
 {
-    public static class PluginPackage
+    public interface IPluginPackageService
+    {
+        void ExtractZip(string packageFile, string destination, string folder = null);
+        List<string> GetEntries(string packageFile);
+        void ValidatePluginAssemblies(string folder);
+        bool IsManagedAssembly(string path);
+        bool ContainsPluginAssembly(string folder);
+        IEnumerable<string> GetPluginAssemblies(string folder);
+    }
+
+    public class PluginPackageService : IPluginPackageService
     {
         public const long MaxPackageBytes = 256L * 1024 * 1024;
         public const long MaxExtractedBytes = 512L * 1024 * 1024;
         public const int MaxEntries = 2000;
 
-        public static void ExtractZip(string packageFile, string destination, string folder = null)
+        private readonly IDiskProvider _diskProvider;
+
+        public PluginPackageService(IDiskProvider diskProvider)
+        {
+            _diskProvider = diskProvider;
+        }
+
+        public void ExtractZip(string packageFile, string destination, string folder = null)
         {
             var prefix = folder == null ? null : folder.TrimEnd('/') + "/";
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             long written = 0;
 
-            using var archive = ZipFile.OpenRead(packageFile);
+            using var archive = new ZipArchive(_diskProvider.OpenReadStream(packageFile), ZipArchiveMode.Read);
 
             if (archive.Entries.Count > MaxEntries)
             {
                 throw new InvalidDataException($"Plugin package has more than {MaxEntries} entries");
             }
 
-            Directory.CreateDirectory(destination);
+            _diskProvider.CreateFolder(destination);
 
             foreach (var entry in archive.Entries)
             {
@@ -68,7 +86,7 @@ namespace NzbDrone.Core.Plugins.Sources
                 }
 
                 var path = Path.Combine(new[] { destination }.Concat(segments).ToArray());
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                _diskProvider.CreateFolder(Path.GetDirectoryName(path));
 
                 using var input = entry.Open();
                 using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
@@ -76,14 +94,14 @@ namespace NzbDrone.Core.Plugins.Sources
             }
         }
 
-        public static List<string> GetEntries(string packageFile)
+        public List<string> GetEntries(string packageFile)
         {
-            using var archive = ZipFile.OpenRead(packageFile);
+            using var archive = new ZipArchive(_diskProvider.OpenReadStream(packageFile), ZipArchiveMode.Read);
 
             return archive.Entries.Select(e => e.FullName).ToList();
         }
 
-        public static void ValidatePluginAssemblies(string folder)
+        public void ValidatePluginAssemblies(string folder)
         {
             foreach (var assembly in GetPluginAssemblies(folder))
             {
@@ -101,11 +119,11 @@ namespace NzbDrone.Core.Plugins.Sources
             }
         }
 
-        public static bool IsManagedAssembly(string path)
+        public bool IsManagedAssembly(string path)
         {
             try
             {
-                using var stream = File.OpenRead(path);
+                using var stream = _diskProvider.OpenReadStream(path);
                 using var reader = new PEReader(stream);
 
                 return reader.HasMetadata && reader.GetMetadataReader().IsAssembly;
@@ -120,9 +138,9 @@ namespace NzbDrone.Core.Plugins.Sources
             }
         }
 
-        private static string FindIncompatibility(string path)
+        private string FindIncompatibility(string path)
         {
-            using var stream = File.OpenRead(path);
+            using var stream = _diskProvider.OpenReadStream(path);
             using var reader = new PEReader(stream);
             var metadata = reader.GetMetadataReader();
 
@@ -131,15 +149,15 @@ namespace NzbDrone.Core.Plugins.Sources
                 .FirstOrDefault(problem => problem != null);
         }
 
-        public static bool ContainsPluginAssembly(string folder)
+        public bool ContainsPluginAssembly(string folder)
         {
             return GetPluginAssemblies(folder).Any();
         }
 
-        public static IEnumerable<string> GetPluginAssemblies(string folder)
+        public IEnumerable<string> GetPluginAssemblies(string folder)
         {
-            return Directory.Exists(folder)
-                ? Directory.GetFiles(folder)
+            return _diskProvider.FolderExists(folder)
+                ? _diskProvider.GetFiles(folder, false)
                     .Select(Path.GetFileName)
                     .Where(f => f.StartsWith("Ocularr.Plugin.", StringComparison.Ordinal) && f.EndsWith(".dll", StringComparison.Ordinal))
                 : Enumerable.Empty<string>();

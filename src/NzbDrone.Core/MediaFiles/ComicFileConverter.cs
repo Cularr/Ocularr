@@ -310,9 +310,9 @@ namespace NzbDrone.Core.MediaFiles
             return free.HasValue ? Math.Min(MaxConvertedBytes, free.Value - reserve) : MaxConvertedBytes;
         }
 
-        private static int CountPages(string path)
+        private int CountPages(string path)
         {
-            using var zip = ZipFile.OpenRead(path);
+            using var zip = new ZipArchive(_diskProvider.OpenReadStream(path), ZipArchiveMode.Read);
 
             return zip.Entries.Count(e => ComicArchiveEntries.IsImageEntry(e.FullName));
         }

@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NzbDrone.Common.Composition;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Plugins.Sources;
 
 namespace NzbDrone.Core.Plugins
 {
@@ -12,12 +15,16 @@ namespace NzbDrone.Core.Plugins
     {
         private readonly IAppFolderInfo _appFolderInfo;
         private readonly object _stateLock = new();
+        private readonly IDiskProvider _diskProvider;
         private readonly IPluginFolderReader _reader;
+        private readonly IPluginPackageService _pluginPackageService;
 
-        public PluginFolderService(IAppFolderInfo appFolderInfo, IPluginFolderReader reader)
+        public PluginFolderService(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, IPluginFolderReader reader, IPluginPackageService pluginPackageService)
         {
             _appFolderInfo = appFolderInfo;
+            _diskProvider = diskProvider;
             _reader = reader;
+            _pluginPackageService = pluginPackageService;
         }
 
         public object SyncRoot { get; } = new();
@@ -108,12 +115,12 @@ namespace NzbDrone.Core.Plugins
             var (folderOwner, folderName) = GetFolderKey(owner, name);
             var staging = Path.Combine(PluginFolder, PluginActivator.StagingFolder, folderOwner, folderName);
 
-            if (Directory.Exists(staging))
+            if (_diskProvider.FolderExists(staging))
             {
-                Directory.Delete(staging, true);
+                _diskProvider.DeleteFolder(staging, true);
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(staging));
+            _diskProvider.CreateFolder(Path.GetDirectoryName(staging));
 
             return staging;
         }
@@ -143,8 +150,8 @@ namespace NzbDrone.Core.Plugins
         {
             var staging = CreateStagingFolder(owner, name);
 
-            Directory.CreateDirectory(staging);
-            File.WriteAllText(Path.Combine(staging, PluginActivator.RemoveMarker), string.Empty);
+            _diskProvider.CreateFolder(staging);
+            _diskProvider.WriteAllText(Path.Combine(staging, PluginActivator.RemoveMarker), string.Empty);
 
             CommitPending(owner, name, staging);
         }
@@ -160,7 +167,7 @@ namespace NzbDrone.Core.Plugins
 
             CopyFolder(previous, staging);
 
-            foreach (var assembly in Sources.PluginPackage.GetPluginAssemblies(staging))
+            foreach (var assembly in _pluginPackageService.GetPluginAssemblies(staging))
             {
                 if (FindFolderWithAssembly(assembly, owner, name) is { } duplicate)
                 {
@@ -211,16 +218,41 @@ namespace NzbDrone.Core.Plugins
             }
         }
 
+        public void ValidateStaging(string staging, string title, string owner, string name)
+        {
+            if (!_pluginPackageService.ContainsPluginAssembly(staging))
+            {
+                throw new CommandFailedException($"Plugin package {title} contains no Ocularr plugin");
+            }
+
+            try
+            {
+                _pluginPackageService.ValidatePluginAssemblies(staging);
+            }
+            catch (InvalidDataException ex)
+            {
+                throw new CommandFailedException($"Plugin package {title} is invalid: {ex.Message}", ex);
+            }
+
+            foreach (var assembly in _pluginPackageService.GetPluginAssemblies(staging))
+            {
+                if (FindFolderWithAssembly(assembly, owner, name) is { } duplicate)
+                {
+                    throw new CommandFailedException($"{assembly} is already installed in {duplicate}, uninstall that plugin first");
+                }
+            }
+        }
+
         public string FindFolderWithAssembly(string assemblyName, string owner, string name)
         {
             return new[] { PluginFolder, Path.Combine(PluginFolder, PluginActivator.PendingFolder) }
-                .Where(Directory.Exists)
-                .SelectMany(root => Directory.GetDirectories(root).Where(o => !Path.GetFileName(o).StartsWith('.')))
-                .SelectMany(Directory.GetDirectories)
+                .Where(_diskProvider.FolderExists)
+                .SelectMany(root => _diskProvider.GetDirectories(root).Where(o => !Path.GetFileName(o).StartsWith('.')))
+                .SelectMany(_diskProvider.GetDirectories)
                 .Where(f => !Plugin.IsSameKey(new PluginKey(Path.GetFileName(Path.GetDirectoryName(f)), Path.GetFileName(f)), new PluginKey(owner, name)))
-                .Where(f => !File.Exists(Path.Combine(f, PluginActivator.RemoveMarker)))
+                .Where(f => !_diskProvider.FileExists(Path.Combine(f, PluginActivator.RemoveMarker)))
                 .Where(f => !IsPendingRemoval(Path.GetFileName(Path.GetDirectoryName(f)), Path.GetFileName(f)))
-                .FirstOrDefault(f => File.Exists(Path.Combine(f, assemblyName)));
+                .FirstOrDefault(f => _diskProvider.FileExists(Path.Combine(f, assemblyName)));
         }
 
         public void DeleteFolder(string folder)
@@ -237,13 +269,13 @@ namespace NzbDrone.Core.Plugins
             {
                 var root = Path.Combine(PluginFolder, PluginActivator.RemovedFolder);
 
-                if (!Directory.Exists(root))
+                if (!_diskProvider.FolderExists(root))
                 {
                     return new List<PluginKey>();
                 }
 
-                var removed = Directory.GetDirectories(root)
-                    .SelectMany(o => Directory.GetDirectories(o).Select(n => new PluginKey(Path.GetFileName(o), Path.GetFileName(n))))
+                var removed = _diskProvider.GetDirectories(root)
+                    .SelectMany(o => _diskProvider.GetDirectories(o).Select(n => new PluginKey(Path.GetFileName(o), Path.GetFileName(n))))
                     .ToList();
 
                 PluginActivator.Discard(PluginFolder, root);
@@ -280,7 +312,7 @@ namespace NzbDrone.Core.Plugins
         {
             var folder = FindPendingFolder(owner, name);
 
-            return folder == null || File.Exists(Path.Combine(folder, PluginActivator.RemoveMarker)) ? null : _reader.Read(owner, name, folder, true);
+            return folder == null || _diskProvider.FileExists(Path.Combine(folder, PluginActivator.RemoveMarker)) ? null : _reader.Read(owner, name, folder, true);
         }
 
         private InstalledPlugin ReadPrevious(string owner, string name)
@@ -294,7 +326,7 @@ namespace NzbDrone.Core.Plugins
         {
             var folder = FindPendingFolder(owner, name);
 
-            return folder != null && File.Exists(Path.Combine(folder, PluginActivator.RemoveMarker));
+            return folder != null && _diskProvider.FileExists(Path.Combine(folder, PluginActivator.RemoveMarker));
         }
 
         private string FindPendingFolder(string owner, string name)
@@ -302,14 +334,14 @@ namespace NzbDrone.Core.Plugins
             return FindFolder(Path.Combine(PluginFolder, PluginActivator.PendingFolder), owner, name);
         }
 
-        private static string FindFolder(string root, string owner, string name)
+        private string FindFolder(string root, string owner, string name)
         {
-            if (!Directory.Exists(root))
+            if (!_diskProvider.FolderExists(root))
             {
                 return null;
             }
 
-            return Directory.GetDirectories(root)
+            return _diskProvider.GetDirectories(root)
                 .Where(d => !Path.GetFileName(d).StartsWith('.'))
                 .OrderByDescending(d => Path.GetFileName(d).Equals(owner, StringComparison.OrdinalIgnoreCase))
                 .ThenBy(d => d, StringComparer.Ordinal)
@@ -317,24 +349,24 @@ namespace NzbDrone.Core.Plugins
                 .FirstOrDefault(f => f != null);
         }
 
-        private static string FindChild(string parent, string name)
+        private string FindChild(string parent, string name)
         {
-            if (!Directory.Exists(parent))
+            if (!_diskProvider.FolderExists(parent))
             {
                 return null;
             }
 
-            return Directory.GetDirectories(parent).FirstOrDefault(d => Path.GetFileName(d).Equals(name, StringComparison.OrdinalIgnoreCase));
+            return _diskProvider.GetDirectories(parent).FirstOrDefault(d => Path.GetFileName(d).Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
-        private static void CopyFolder(string source, string destination)
+        private void CopyFolder(string source, string destination)
         {
-            foreach (var file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+            foreach (var file in _diskProvider.GetFiles(source, true))
             {
                 var target = Path.Combine(destination, Path.GetRelativePath(source, file));
 
-                Directory.CreateDirectory(Path.GetDirectoryName(target));
-                File.Copy(file, target);
+                _diskProvider.CreateFolder(Path.GetDirectoryName(target));
+                _diskProvider.CopyFile(file, target);
             }
         }
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NLog;
+using NzbDrone.Common.Disk;
 using SharpCompress.Archives;
 using SharpCompress.Common;
 
@@ -20,10 +21,14 @@ namespace NzbDrone.Core.MediaFiles
     {
         private const int MaxImageEntryCount = 10_000;
 
+        private readonly IDiskProvider _diskProvider;
+        private readonly IComicContainerInspector _comicContainerInspector;
         private readonly Logger _logger;
 
-        public ComicArchiveService(Logger logger)
+        public ComicArchiveService(IDiskProvider diskProvider, IComicContainerInspector comicContainerInspector, Logger logger)
         {
+            _diskProvider = diskProvider;
+            _comicContainerInspector = comicContainerInspector;
             _logger = logger;
         }
 
@@ -81,16 +86,16 @@ namespace NzbDrone.Core.MediaFiles
         {
             try
             {
-                if (ComicContainerInspector.IsZip(archivePath))
+                if (_comicContainerInspector.IsZip(archivePath))
                 {
-                    using var zipFile = new ICSharpCode.SharpZipLib.Zip.ZipFile(new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024));
+                    using var zipFile = new ICSharpCode.SharpZipLib.Zip.ZipFile(_diskProvider.OpenReadStream(archivePath));
 
                     return zipFile.TestArchive(true);
                 }
 
-                if (!ComicContainerInspector.IsArchive(archivePath))
+                if (!_comicContainerInspector.IsArchive(archivePath))
                 {
-                    return ComicContainerInspector.GetMimeType(archivePath) != null || !ComicContainerInspector.HasArchiveExtension(archivePath);
+                    return _comicContainerInspector.GetMimeType(archivePath) != null || !_comicContainerInspector.HasArchiveExtension(archivePath);
                 }
 
                 using var archive = ArchiveFactory.OpenArchive(archivePath);

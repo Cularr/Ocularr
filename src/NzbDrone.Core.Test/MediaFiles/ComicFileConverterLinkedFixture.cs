@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(d => d.GetFileSize(It.IsAny<string>())).Returns((string p) => new FileInfo(p).Length);
             disk.Setup(d => d.GetParentFolder(It.IsAny<string>())).Returns((string p) => Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(p)));
 
-            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(TestLogger));
+            Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IComicContainerInspector>(), TestLogger));
             GivenCbzPageWriter();
 
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(_series);

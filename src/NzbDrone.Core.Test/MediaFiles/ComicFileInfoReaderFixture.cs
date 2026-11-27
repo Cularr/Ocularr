@@ -53,11 +53,15 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(x => x.ReadAllText(It.IsAny<string>())).Returns((string p) => File.ReadAllText(p));
             disk.Setup(x => x.OpenReadStream(It.IsAny<string>())).Returns((string p) => File.OpenRead(p));
             disk.Setup(x => x.GetFiles(It.IsAny<string>(), It.IsAny<bool>())).Returns((string p, bool recursive) => Directory.GetFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly));
+            disk.Setup(x => x.ReplaceFile(It.IsAny<string>(), It.IsAny<string>())).Callback((string source, string destination) => File.Move(source, destination, true));
+            disk.Setup(x => x.OpenWriteStream(It.IsAny<string>())).Returns((string p) => new FileStream(p, FileMode.Create));
+            disk.Setup(x => x.DeleteFile(It.IsAny<string>())).Callback((string p) => File.Delete(p));
             var comic = new ComicInfoXmlParser(_logger);
             var metron = new MetronInfoXmlParser(_logger);
-            _archive = new ComicArchiveService(_logger);
-            _metadata = new ComicArchiveMetadataReader(_archive, comic, new CoMetXmlParser(_logger), metron, disk.Object, _logger);
-            _writer = new ComicArchiveWriter(new ComicInfoXmlWriter(), new MetronInfoXmlWriter(), disk.Object, new Mock<IMediaFileAttributeService>().Object, _logger);
+            var inspector = new ComicContainerInspector(disk.Object);
+            _archive = new ComicArchiveService(disk.Object, inspector, _logger);
+            _metadata = new ComicArchiveMetadataReader(_archive, comic, new CoMetXmlParser(_logger), metron, new ComicBookInfoParser(_logger), disk.Object, _logger);
+            _writer = new ComicArchiveWriter(new ComicInfoXmlWriter(), new MetronInfoXmlWriter(), disk.Object, inspector, new Mock<IMediaFileAttributeService>().Object, _logger);
             var traced = new Mock<IComicArchiveService>(MockBehavior.Strict);
             traced.Setup(x => x.GetImageEntries(It.IsAny<string>())).Returns((string p) => _archive.GetImageEntries(p));
             traced.Setup(x => x.ReadEntries(It.IsAny<string>(), It.IsAny<IReadOnlyCollection<string>>())).Returns((string p, IReadOnlyCollection<string> entries) =>
@@ -67,7 +71,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                     return e;
                 }));
             var cache = new Mock<IComicReadCache>().Object;
-            _reader = new ComicFileInfoReader(disk.Object, traced.Object, _metadata, new ComicTagReader(), new ComicEbookInfoReader(disk.Object, _logger), cache, new ComicPdfReader(disk.Object, cache, new PdfMetadataReader(_logger), new ComicPdfSafety(new ComicPdfStreamDecoder(), new ComicPdfTokenizer()), new ComicPdfPageSampler(new ComicPdfColor(new ComicPdfImageInspector(new ComicPdfStreamDecoder()))), _logger), _logger);
+            _reader = new ComicFileInfoReader(disk.Object, inspector, traced.Object, _metadata, new ComicTagReader(), new ComicEbookInfoReader(disk.Object, _logger), cache, new ComicPdfReader(disk.Object, cache, new PdfMetadataReader(_logger), new ComicPdfSafety(new ComicPdfStreamDecoder(), new ComicPdfTokenizer()), new ComicPdfPageSampler(new ComicPdfColor(new ComicPdfImageInspector(new ComicPdfStreamDecoder()))), _logger), _logger);
         }
 
         [OneTimeTearDown]

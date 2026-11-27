@@ -9,13 +9,19 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Sources;
-using NzbDrone.Test.Common;
+using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.PluginTests
 {
     [TestFixture]
-    public class PluginPackageFixture : TestBase
+    public class PluginPackageFixture : CoreTest<PluginPackageService>
     {
+        [SetUp]
+        public void Setup()
+        {
+            GivenRealDisk();
+        }
+
         private string GivenZip(params string[] entries)
         {
             var path = Path.Combine(TempFolder, Path.GetRandomFileName() + ".zip");
@@ -54,7 +60,7 @@ namespace NzbDrone.Core.Test.PluginTests
         [Test]
         public void should_accept_plugin_built_for_the_same_major_version()
         {
-            PluginPackage.ValidatePluginAssemblies(GivenPluginBuiltFor(HostMajor));
+            Subject.ValidatePluginAssemblies(GivenPluginBuiltFor(HostMajor));
         }
 
         [Test]
@@ -62,7 +68,7 @@ namespace NzbDrone.Core.Test.PluginTests
         {
             var folder = GivenPluginBuiltFor(HostMajor + 1);
 
-            Assert.Throws<InvalidDataException>(() => PluginPackage.ValidatePluginAssemblies(folder))
+            Assert.Throws<InvalidDataException>(() => Subject.ValidatePluginAssemblies(folder))
                   .Message.Should().Be($"Plugin was built for Ocularr.Core {HostMajor + 1}.x, recompile it against {HostMajor}.x");
         }
 
@@ -71,11 +77,11 @@ namespace NzbDrone.Core.Test.PluginTests
         {
             var destination = Path.Combine(TempFolder, "out");
 
-            PluginPackage.ExtractZip(GivenZip("Ocularr.Plugin.Sample.dll", "runtimes/linux/native.so"), destination);
+            Subject.ExtractZip(GivenZip("Ocularr.Plugin.Sample.dll", "runtimes/linux/native.so"), destination);
 
             File.Exists(Path.Combine(destination, "Ocularr.Plugin.Sample.dll")).Should().BeTrue();
             File.Exists(Path.Combine(destination, "runtimes", "linux", "native.so")).Should().BeTrue();
-            PluginPackage.ContainsPluginAssembly(destination).Should().BeTrue();
+            Subject.ContainsPluginAssembly(destination).Should().BeTrue();
         }
 
         [TestCase("../evil.dll")]
@@ -85,7 +91,7 @@ namespace NzbDrone.Core.Test.PluginTests
         {
             var destination = Path.Combine(TempFolder, "out");
 
-            Assert.Throws<InvalidDataException>(() => PluginPackage.ExtractZip(GivenZip(entry), destination));
+            Assert.Throws<InvalidDataException>(() => Subject.ExtractZip(GivenZip(entry), destination));
 
             File.Exists(Path.Combine(TempFolder, "evil.dll")).Should().BeFalse();
         }
@@ -93,7 +99,7 @@ namespace NzbDrone.Core.Test.PluginTests
         [Test]
         public void should_reject_duplicate_entries()
         {
-            Assert.Throws<InvalidDataException>(() => PluginPackage.ExtractZip(GivenZip("a.dll", "A.dll"), Path.Combine(TempFolder, "out")));
+            Assert.Throws<InvalidDataException>(() => Subject.ExtractZip(GivenZip("a.dll", "A.dll"), Path.Combine(TempFolder, "out")));
         }
 
         [Test]
@@ -101,9 +107,9 @@ namespace NzbDrone.Core.Test.PluginTests
         {
             var destination = Path.Combine(TempFolder, "out");
 
-            PluginPackage.ExtractZip(GivenZip("ocularr.plugin.Sample.dll"), destination);
+            Subject.ExtractZip(GivenZip("ocularr.plugin.Sample.dll"), destination);
 
-            PluginPackage.ContainsPluginAssembly(destination).Should().BeFalse();
+            Subject.ContainsPluginAssembly(destination).Should().BeFalse();
         }
     }
 }

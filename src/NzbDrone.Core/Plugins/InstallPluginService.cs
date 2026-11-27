@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Plugins
 
             try
             {
-                Validate(staging, title, owner, name);
+                _folderService.ValidateStaging(staging, title, owner, name);
 
                 var current = _folderService.GetInstalled(owner, name);
 
@@ -313,34 +313,9 @@ namespace NzbDrone.Core.Plugins
             _logger.ProgressInfo("Plugin [{0}] installed", title);
         }
 
-        private void Validate(string staging, string title, string owner, string name)
+        private string HashFile(string path)
         {
-            if (!PluginPackage.ContainsPluginAssembly(staging))
-            {
-                throw new CommandFailedException($"Plugin package {title} contains no Ocularr plugin");
-            }
-
-            try
-            {
-                PluginPackage.ValidatePluginAssemblies(staging);
-            }
-            catch (InvalidDataException ex)
-            {
-                throw new CommandFailedException($"Plugin package {title} is invalid: {ex.Message}", ex);
-            }
-
-            foreach (var assembly in PluginPackage.GetPluginAssemblies(staging))
-            {
-                if (_folderService.FindFolderWithAssembly(assembly, owner, name) is { } duplicate)
-                {
-                    throw new CommandFailedException($"{assembly} is already installed in {duplicate}, uninstall that plugin first");
-                }
-            }
-        }
-
-        private static string HashFile(string path)
-        {
-            using var stream = File.OpenRead(path);
+            using var stream = _diskProvider.OpenReadStream(path);
 
             return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
         }
