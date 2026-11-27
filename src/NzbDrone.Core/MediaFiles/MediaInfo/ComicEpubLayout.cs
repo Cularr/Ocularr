@@ -83,9 +83,9 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         [GeneratedRegex(@"<(?:img|image)\b[^>]*?\s(?:src|xlink:href|href)\s*=\s*[""'](?<src>[^""']+)[""']", RegexOptions.IgnoreCase, RegexTimeoutMilliseconds)]
         private static partial Regex ImageSourceRegex();
 
-        public static bool IsWithinLimits(string path, long maxBytes)
+        public static bool IsWithinLimits(Stream archive, long maxBytes)
         {
-            using var zip = ZipFile.OpenRead(path);
+            using var zip = new ZipArchive(archive, ZipArchiveMode.Read);
 
             if (zip.Entries.Count > ArchiveLimits.MaxEntries)
             {

@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Plugins
         void CancelPending(string owner, string name);
         void Forget(string owner, string name);
         List<PluginKey> TakeRemovedPlugins();
+        void ValidateStaging(string staging, string title, string owner, string name);
         string FindFolderWithAssembly(string assemblyName, string owner, string name);
         void DeleteFolder(string folder);
     }

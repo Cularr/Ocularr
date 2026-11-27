@@ -4,10 +4,20 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using MimeDetective;
+using NzbDrone.Common.Disk;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public static class ComicContainerInspector
+    public interface IComicContainerInspector
+    {
+        string GetExtension(string path);
+        string GetMimeType(string path);
+        bool IsArchive(string path);
+        bool IsZip(string path);
+        bool HasArchiveExtension(string path);
+    }
+
+    public class ComicContainerInspector : IComicContainerInspector
     {
         private const int HeaderBytes = 16 * 1024;
 
@@ -37,16 +47,23 @@ namespace NzbDrone.Core.MediaFiles
             { "application/x-tar", new[] { ".cbt", ".tar" } }
         };
 
-        public static string GetExtension(string path)
+        private readonly IDiskProvider _diskProvider;
+
+        public ComicContainerInspector(IDiskProvider diskProvider)
         {
-            if (Directory.Exists(path))
+            _diskProvider = diskProvider;
+        }
+
+        public string GetExtension(string path)
+        {
+            if (_diskProvider.FolderExists(path))
             {
                 return ComicFolder.Extension;
             }
 
             var extension = Path.GetExtension(path);
 
-            if (!File.Exists(path))
+            if (!_diskProvider.FileExists(path))
             {
                 return extension;
             }
@@ -70,12 +87,12 @@ namespace NzbDrone.Core.MediaFiles
             return extensions[0];
         }
 
-        public static string GetMimeType(string path)
+        public string GetMimeType(string path)
         {
             var header = new byte[HeaderBytes];
             int read;
 
-            using (var stream = File.OpenRead(path))
+            using (var stream = _diskProvider.OpenReadStream(path))
             {
                 read = stream.ReadAtLeast(header, header.Length, false);
             }
@@ -83,21 +100,21 @@ namespace NzbDrone.Core.MediaFiles
             return Inspector.Inspect(header.AsSpan(0, read).ToArray()).ByMimeType().FirstOrDefault()?.MimeType;
         }
 
-        public static bool IsArchive(string path)
+        public bool IsArchive(string path)
         {
             var mimeType = GetMimeType(path);
 
             return mimeType != null && ExtensionsByMimeType.ContainsKey(mimeType);
         }
 
-        public static bool HasArchiveExtension(string path)
+        public bool HasArchiveExtension(string path)
         {
             var extension = Path.GetExtension(path);
 
             return ExtensionsByMimeType.Values.Any(e => e.Contains(extension, StringComparer.OrdinalIgnoreCase));
         }
 
-        public static bool IsZip(string path)
+        public bool IsZip(string path)
         {
             var mimeType = GetMimeType(path);
 

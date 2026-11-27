@@ -35,6 +35,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IWorkService _workService;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicContainerInspector _comicContainerInspector;
         private readonly Logger _logger;
 
         public RenameWorkFileService(ISeriesService seriesService,
@@ -44,6 +45,7 @@ namespace NzbDrone.Core.MediaFiles
                                         IWorkService workService,
                                         IBuildFileNames filenameBuilder,
                                         IDiskProvider diskProvider,
+                                        IComicContainerInspector comicContainerInspector,
                                         Logger logger)
         {
             _seriesService = seriesService;
@@ -53,6 +55,7 @@ namespace NzbDrone.Core.MediaFiles
             _workService = workService;
             _filenameBuilder = filenameBuilder;
             _diskProvider = diskProvider;
+            _comicContainerInspector = comicContainerInspector;
             _logger = logger;
         }
 
@@ -123,7 +126,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var volumeNumber = chaptersInFile.First().VolumeNumber;
-                var newPath = _filenameBuilder.BuildFilePath(chaptersInFile, series, file, ComicContainerInspector.GetExtension(workFilePath));
+                var newPath = _filenameBuilder.BuildFilePath(chaptersInFile, series, file, _comicContainerInspector.GetExtension(workFilePath));
 
                 if (!workFilePath.PathEquals(newPath, StringComparison.Ordinal))
                 {

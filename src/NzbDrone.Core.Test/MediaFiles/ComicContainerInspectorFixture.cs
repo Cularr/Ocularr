@@ -1,13 +1,24 @@
+using System.IO;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ComicContainerInspectorFixture : TestBase
+    public class ComicContainerInspectorFixture : TestBase<ComicContainerInspector>
     {
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns<string>(Directory.Exists);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns<string>(File.Exists);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(It.IsAny<string>())).Returns<string>(File.OpenRead);
+        }
+
         [TestCase(".cbz", ".cbz")]
         [TestCase(".zip", ".zip")]
         [TestCase(".cbr", ".cbz")]
@@ -16,7 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var path = TestArchives.CreateZip(GetTempFilePath() + extension, ("001.jpg", "page"));
 
-            ComicContainerInspector.GetExtension(path).Should().Be(expected);
+            Subject.GetExtension(path).Should().Be(expected);
         }
 
         [TestCase(".cbz", ".cbr")]
@@ -26,7 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var path = TestArchives.CreateWithHeader(GetTempFilePath() + extension, TestArchives.RarHeader);
 
-            ComicContainerInspector.GetExtension(path).Should().Be(expected);
+            Subject.GetExtension(path).Should().Be(expected);
         }
 
         [Test]
@@ -39,9 +50,9 @@ namespace NzbDrone.Core.Test.MediaFiles
                 stream.SetLength(32 * 1024 * 1024);
             }
 
-            ComicContainerInspector.IsZip(path);
+            Subject.IsZip(path);
             var before = System.GC.GetAllocatedBytesForCurrentThread();
-            ComicContainerInspector.IsZip(path).Should().BeTrue();
+            Subject.IsZip(path).Should().BeTrue();
 
             (System.GC.GetAllocatedBytesForCurrentThread() - before).Should().BeLessThan(1024 * 1024);
         }
@@ -51,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var path = TestArchives.CreateWithHeader(GetTempFilePath() + ".cbz", TestArchives.SevenZipHeader);
 
-            ComicContainerInspector.GetExtension(path).Should().Be(".cb7");
+            Subject.GetExtension(path).Should().Be(".cb7");
         }
 
         [Test]
@@ -59,13 +70,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var path = TestArchives.CreateZip(GetTempFilePath() + ".epub", ("mimetype", "application/epub+zip"), ("META-INF/container.xml", "<container/>"));
 
-            ComicContainerInspector.GetExtension(path).Should().Be(".epub");
+            Subject.GetExtension(path).Should().Be(".epub");
         }
 
         [Test]
         public void should_keep_extension_of_missing_file()
         {
-            ComicContainerInspector.GetExtension("/missing/Chapter 1.cbz").Should().Be(".cbz");
+            Subject.GetExtension("/missing/Chapter 1.cbz").Should().Be(".cbz");
         }
     }
 }

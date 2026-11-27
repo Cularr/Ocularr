@@ -1,0 +1,12 @@
+{
+  "appID": "comicbox 5.6.2",
+  "lastModified": "2026-11-20T04:17:26Z",
+  "ComicBookInfo/1.0": {
+    "issue": 1,
+    "language": "Japanese",
+    "pages": 3,
+    "series": "\u30ef\u30f3\u30d4\u30fc\u30b9",
+    "title": "Caf\u00e9 \u2013 \u0394"
+  },
+  "schema": "https://github.com/ajslater/comicbox/blob/main/schemas/comic-book-info-v1.0.schema.json"
+}

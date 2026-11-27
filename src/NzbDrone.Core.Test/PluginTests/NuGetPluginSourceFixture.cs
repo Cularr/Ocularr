@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Test.PluginTests
         [SetUp]
         public void Setup()
         {
+            GivenRealDisk();
             Mocker.GetMock<IPlatformInfo>().SetupGet(p => p.Version).Returns(Environment.Version);
             Mocker.SetConstant<ICacheManager>(new CacheManager());
             Mocker.SetConstant<IPluginSourceCache>(Mocker.Resolve<PluginSourceCache>());

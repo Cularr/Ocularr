@@ -27,6 +27,11 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FileExists(It.IsAny<string>()))
                   .Returns((string path) => File.Exists(path));
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.ReplaceFile(It.IsAny<string>(), It.IsAny<string>())).Callback<string, string>((source, destination) => File.Move(source, destination, true));
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenWriteStream(It.IsAny<string>())).Returns<string>(path => new FileStream(path, FileMode.Create));
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(It.IsAny<string>())).Returns<string>(File.OpenRead);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.DeleteFile(It.IsAny<string>())).Callback<string>(File.Delete);
         }
 
         private string GivenArchiveWithComicInfoFirst()

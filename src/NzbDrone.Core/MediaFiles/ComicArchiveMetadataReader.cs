@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles.MetronInfo;
@@ -22,6 +23,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IComicInfoXmlParser _comicInfoXmlParser;
         private readonly ICoMetXmlParser _coMetXmlParser;
         private readonly IMetronInfoXmlParser _metronInfoXmlParser;
+        private readonly IComicBookInfoParser _comicBookInfoParser;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
@@ -30,6 +32,7 @@ namespace NzbDrone.Core.MediaFiles
             IComicInfoXmlParser comicInfoXmlParser,
             ICoMetXmlParser coMetXmlParser,
             IMetronInfoXmlParser metronInfoXmlParser,
+            IComicBookInfoParser comicBookInfoParser,
             IDiskProvider diskProvider,
             Logger logger)
         {
@@ -37,6 +40,7 @@ namespace NzbDrone.Core.MediaFiles
             _comicInfoXmlParser = comicInfoXmlParser;
             _coMetXmlParser = coMetXmlParser;
             _metronInfoXmlParser = metronInfoXmlParser;
+            _comicBookInfoParser = comicBookInfoParser;
             _diskProvider = diskProvider;
             _logger = logger;
         }
@@ -166,6 +170,7 @@ namespace NzbDrone.Core.MediaFiles
                 IArchiveEntry comicInfoEntry = null;
                 IArchiveEntry comicbookEntry = null;
                 IArchiveEntry coMetEntry = null;
+                IArchiveEntry comicBookInfoEntry = null;
 
                 foreach (var entry in archive.Entries)
                 {
@@ -191,6 +196,10 @@ namespace NzbDrone.Core.MediaFiles
                     else if (string.Equals(fileName, "CoMet.xml", StringComparison.OrdinalIgnoreCase))
                     {
                         coMetEntry = Prefer(coMetEntry, entry);
+                    }
+                    else if (string.Equals(fileName, ComicBookInfoParser.FileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        comicBookInfoEntry = Prefer(comicBookInfoEntry, entry);
                     }
 
                     if (IsRoot(metronInfoEntry) && IsRoot(comicInfoEntry))
@@ -238,6 +247,10 @@ namespace NzbDrone.Core.MediaFiles
                         _logger.Warn(ex, "Failed to parse CoMet.xml from archive: {0}", archivePath);
                     }
                 }
+                else
+                {
+                    metadata.ComicInfo = ReadComicBookInfo(archivePath, archive, comicBookInfoEntry);
+                }
 
                 if (!metadata.HasMetadata)
                 {
@@ -255,6 +268,38 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return metadata;
+        }
+
+        private ComicInfoModel ReadComicBookInfo(string archivePath, IArchive archive, IArchiveEntry entry)
+        {
+            try
+            {
+                if (entry != null)
+                {
+                    using var reader = new StreamReader(ReadEntryLimited(entry, ComicArchiveEntries.MaxXmlEntryBytes));
+                    var comicInfo = _comicBookInfoParser.Parse(reader.ReadToEnd());
+
+                    if (comicInfo != null)
+                    {
+                        return comicInfo;
+                    }
+                }
+
+                if (archive.Type != ArchiveType.Zip)
+                {
+                    return null;
+                }
+
+                using var stream = _diskProvider.OpenReadStream(archivePath);
+                using var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Read, false, Encoding.UTF8);
+
+                return _comicBookInfoParser.Parse(zip.Comment);
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to read ComicBookInfo from archive: {0}", archivePath);
+                return null;
+            }
         }
 
         private MemoryStream ReadFolderXml(string folder, string fileName)

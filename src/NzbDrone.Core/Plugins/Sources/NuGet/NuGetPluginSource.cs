@@ -5,6 +5,7 @@ using System.Linq;
 using NLog;
 using NuGet.Frameworks;
 using NuGet.Versioning;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
@@ -27,8 +28,8 @@ namespace NzbDrone.Core.Plugins.Sources.NuGet
             "RegistrationsBaseUrl"
         };
 
-        public NuGetPluginSource(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, Logger logger)
-            : base(httpClient, cache, platformInfo, logger)
+        public NuGetPluginSource(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, IDiskProvider diskProvider, IPluginPackageService pluginPackageService, Logger logger)
+            : base(httpClient, cache, platformInfo, diskProvider, pluginPackageService, logger)
         {
         }
 
@@ -113,10 +114,10 @@ namespace NzbDrone.Core.Plugins.Sources.NuGet
 
         public override void ExtractPackage(string packageFile, string destination)
         {
-            var folder = GetNearestLibFolder(PluginPackage.GetEntries(packageFile), NuGetFramework.Parse(Framework)) ??
+            var folder = GetNearestLibFolder(_pluginPackageService.GetEntries(packageFile), NuGetFramework.Parse(Framework)) ??
                          throw new InvalidDataException($"Package has no library for {Framework}");
 
-            PluginPackage.ExtractZip(packageFile, destination, folder);
+            _pluginPackageService.ExtractZip(packageFile, destination, folder);
         }
 
         protected override bool ShouldAuthenticate(HttpUri url)

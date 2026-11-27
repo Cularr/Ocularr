@@ -7,7 +7,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
-using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
@@ -46,13 +45,7 @@ namespace NzbDrone.Core.Test.PluginTests.IntegrationTests
             Mocker.GetMock<IAppFolderInfo>().SetupGet(a => a.AppDataFolder).Returns(_appData);
             Mocker.GetMock<IAppFolderInfo>().SetupGet(a => a.TempFolder).Returns(Path.Combine(TempFolder, "temp"));
 
-            var disk = Mocker.GetMock<IDiskProvider>();
-            disk.Setup(d => d.FolderExists(It.IsAny<string>())).Returns<string>(Directory.Exists);
-            disk.Setup(d => d.EnsureFolder(It.IsAny<string>())).Callback<string>(p => Directory.CreateDirectory(p));
-            disk.Setup(d => d.DeleteFolder(It.IsAny<string>(), true)).Callback<string, bool>((p, _) => Directory.Delete(p, true));
-            disk.Setup(d => d.MoveFolder(It.IsAny<string>(), It.IsAny<string>())).Callback<string, string>(Directory.Move);
-            disk.Setup(d => d.GetDirectories(It.IsAny<string>())).Returns<string>(Directory.GetDirectories);
-            disk.Setup(d => d.GetFiles(It.IsAny<string>(), false)).Returns<string, bool>((p, _) => Directory.GetFiles(p));
+            GivenRealDisk();
 
             Mocker.SetConstant<ICacheManager>(new CacheManager());
             Mocker.SetConstant<IPluginSourceCache>(Mocker.Resolve<PluginSourceCache>());

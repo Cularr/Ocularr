@@ -33,6 +33,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IBuildFileNames _buildFileNames;
         private readonly IDiskTransferService _diskTransferService;
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicContainerInspector _comicContainerInspector;
         private readonly IMediaFileAttributeService _mediaFileAttributeService;
         private readonly IImportScript _scriptImportDecider;
         private readonly IRootFolderService _rootFolderService;
@@ -45,6 +46,7 @@ namespace NzbDrone.Core.MediaFiles
                                 IBuildFileNames buildFileNames,
                                 IDiskTransferService diskTransferService,
                                 IDiskProvider diskProvider,
+                                IComicContainerInspector comicContainerInspector,
                                 IMediaFileAttributeService mediaFileAttributeService,
                                 IImportScript scriptImportDecider,
                                 IRootFolderService rootFolderService,
@@ -57,6 +59,7 @@ namespace NzbDrone.Core.MediaFiles
             _buildFileNames = buildFileNames;
             _diskTransferService = diskTransferService;
             _diskProvider = diskProvider;
+            _comicContainerInspector = comicContainerInspector;
             _mediaFileAttributeService = mediaFileAttributeService;
             _scriptImportDecider = scriptImportDecider;
             _rootFolderService = rootFolderService;
@@ -73,7 +76,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private WorkFile MoveWorkFile(WorkFile workFile, Series series, List<Work> chapters)
         {
-            var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, ComicContainerInspector.GetExtension(workFile.Path ?? Path.Combine(series.Path, workFile.RelativePath)));
+            var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, _comicContainerInspector.GetExtension(workFile.Path ?? Path.Combine(series.Path, workFile.RelativePath)));
 
             EnsureChapterFolder(workFile, series, chapters.Select(v => v.VolumeNumber ?? 0).First(), filePath);
 
@@ -84,7 +87,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, ComicContainerInspector.GetExtension(localWork.Path), null, localWork.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, _comicContainerInspector.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
             EnsureChapterFolder(workFile, localWork, filePath);
 
@@ -95,7 +98,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, ComicContainerInspector.GetExtension(localWork.Path), null, localWork.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localWork.Works, localWork.Series, workFile, _comicContainerInspector.GetExtension(localWork.Path), null, localWork.CustomFormats);
 
             EnsureChapterFolder(workFile, localWork, filePath);
 
@@ -111,7 +114,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public WorkFile LinkWorkFile(WorkFile workFile, Series series, List<Work> works, TransferMode mode)
         {
-            var filePath = _buildFileNames.BuildFilePath(works, series, workFile, ComicContainerInspector.GetExtension(workFile.Path));
+            var filePath = _buildFileNames.BuildFilePath(works, series, workFile, _comicContainerInspector.GetExtension(workFile.Path));
 
             EnsureChapterFolder(workFile, series, works.Select(v => v.VolumeNumber ?? 0).First(), filePath);
 

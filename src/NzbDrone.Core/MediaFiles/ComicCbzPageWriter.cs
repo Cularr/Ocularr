@@ -36,6 +36,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IComicInfoXmlWriter _comicInfoXmlWriter;
         private readonly IDiskProvider _diskProvider;
+        private readonly IComicContainerInspector _comicContainerInspector;
         private readonly IComicPdfReader _comicPdfReader;
         private readonly IComicPdfPageImages _comicPdfPageImages;
         private readonly Logger _logger;
@@ -43,6 +44,7 @@ namespace NzbDrone.Core.MediaFiles
         public ComicCbzPageWriter(IComicArchiveService comicArchiveService,
                                   IComicInfoXmlWriter comicInfoXmlWriter,
                                   IDiskProvider diskProvider,
+                                  IComicContainerInspector comicContainerInspector,
                                   IComicPdfReader comicPdfReader,
                                   IComicPdfPageImages comicPdfPageImages,
                                   Logger logger)
@@ -50,6 +52,7 @@ namespace NzbDrone.Core.MediaFiles
             _comicArchiveService = comicArchiveService;
             _comicInfoXmlWriter = comicInfoXmlWriter;
             _diskProvider = diskProvider;
+            _comicContainerInspector = comicContainerInspector;
             _comicPdfReader = comicPdfReader;
             _comicPdfPageImages = comicPdfPageImages;
             _logger = logger;
@@ -64,7 +67,7 @@ namespace NzbDrone.Core.MediaFiles
 
             return _diskProvider.FileExists(path) &&
                    ConvertibleExtensions.Contains(Path.GetExtension(path)) &&
-                   !ComicContainerInspector.IsZip(path);
+                   !_comicContainerInspector.IsZip(path);
         }
 
         public int WritePages(string path, ZipArchive zip, long maxBytes)
@@ -183,7 +186,7 @@ namespace NzbDrone.Core.MediaFiles
                 var name = folder.GetRelativePath(file).Replace('\\', '/');
                 var isPage = ComicArchiveEntries.IsImageEntry(name);
 
-                using var source = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var source = _diskProvider.OpenReadStream(file);
                 WriteEntry(output, name, source, isPage);
 
                 pages += isPage ? 1 : 0;
@@ -269,7 +272,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private int WriteEpub(string path, ZipOutput output)
         {
-            if (!ComicEpubLayout.IsWithinLimits(path, output.MaxBytes))
+            if (!ComicEpubLayout.IsWithinLimits(_diskProvider.OpenReadStream(path), output.MaxBytes))
             {
                 return 0;
             }
