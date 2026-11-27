@@ -1,10 +1,10 @@
 {
-    "KomgaVolumeFolderHealthCheckMessage": "Komga prikazuje svaki folder toma kao zasebnu seriju: {series}. Isključite folder toma i preimenujte datoteke.",
+    "MediaServerVolumeFolderHealthCheckMessage": "{serviceName} prikazuje svaki folder toma kao zasebnu seriju: {series}. Isključite folder toma i preimenujte datoteke.",
     "MetadataSettingsChapterMetadata": "Metapodaci poglavlja",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Folder za uvoz",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "CWA folder za uvoz kako ga vidi {appName}. Uvezene datoteke se kopiraju tamo; nadogradnje mogu stvoriti duplikate u CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "Folder ne postoji",
     "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "Nije moguće pisati u folder",
     "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA briše datoteke koje uveze, pa ovaj folder mora biti izvan vaših korijenskih foldera",
-    "NotificationsKomgaValidationVolumeFolders": "Komga prikazuje svaki folder toma kao zasebnu seriju. Isključite folder toma za {count} serija i preimenujte datoteke."
+    "NotificationsValidationVolumeFolders": "{serviceName} prikazuje svaki folder toma kao zasebnu seriju. Isključite folder toma za {count} serija i preimenujte datoteke."
 }

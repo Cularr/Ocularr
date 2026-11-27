@@ -4,12 +4,12 @@
     "Activity": "Actividad",
     "Add": "Añade",
     "AddANewPath": "Añade un nuevo pasillo",
-    "KomgaVolumeFolderHealthCheckMessage": "Komga muestra cada carpeta de volumen como una serie propia: {series}. Desactiva la carpeta de volumen y renombra los archivos.",
+    "MediaServerVolumeFolderHealthCheckMessage": "{serviceName} muestra cada carpeta de volumen como una serie propia: {series}. Desactiva la carpeta de volumen y renombra los archivos.",
     "MetadataSettingsChapterMetadata": "Metadatos de capítulo",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Carpeta de ingesta",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "Carpeta de ingesta de CWA tal como la ve {appName}. Los archivos importados se copian allí; las mejoras pueden crear duplicados en CWA.",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "La carpeta no existe",
     "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "No se puede escribir en la carpeta",
     "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA elimina los archivos que ingiere, por lo que esta carpeta debe estar fuera de tus carpetas raíz",
-    "NotificationsKomgaValidationVolumeFolders": "Komga muestra cada carpeta de volumen como una serie propia. Desactiva la carpeta de volumen para {count} series y renombra los archivos."
+    "NotificationsValidationVolumeFolders": "{serviceName} muestra cada carpeta de volumen como una serie propia. Desactiva la carpeta de volumen para {count} series y renombra los archivos."
 }

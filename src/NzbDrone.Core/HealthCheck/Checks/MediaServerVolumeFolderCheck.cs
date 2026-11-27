@@ -16,12 +16,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
     [CheckOn(typeof(SeriesEditedEvent))]
     [CheckOn(typeof(SeriesBulkEditedEvent))]
     [CheckOn(typeof(SeriesDeletedEvent))]
-    public class KomgaVolumeFolderCheck : HealthCheckBase
+    public class MediaServerVolumeFolderCheck : HealthCheckBase
     {
         private readonly INotificationFactory _notificationFactory;
         private readonly ISeriesService _seriesService;
 
-        public KomgaVolumeFolderCheck(INotificationFactory notificationFactory, ISeriesService seriesService, ILocalizationService localizationService)
+        public MediaServerVolumeFolderCheck(INotificationFactory notificationFactory, ISeriesService seriesService, ILocalizationService localizationService)
             : base(localizationService)
         {
             _notificationFactory = notificationFactory;
@@ -30,29 +30,38 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public override HealthCheck Check()
         {
-            var komgaConnections = _notificationFactory.All().Where(n => n.Enable && n.Implementation == nameof(Notifications.Komga.Komga)).ToList();
+            var mediaServers = _notificationFactory.GetAvailableProviders().OfType<IVolumeFolderSeriesNotification>().ToList();
 
-            if (komgaConnections.Empty())
+            if (mediaServers.Empty())
             {
                 return new HealthCheck(GetType());
             }
 
-            var series = _seriesService.GetAllSeries();
-            var volumeFolderSeries = komgaConnections.SelectMany(n => Notifications.Komga.Komga.GetVolumeFolderSeries(series, n)).DistinctBy(s => s.Id).ToList();
+            var series = _seriesService.GetAllSeries().Where(s => s.VolumeFolder).ToList();
 
-            if (volumeFolderSeries.Empty())
+            if (series.Empty())
+            {
+                return new HealthCheck(GetType());
+            }
+
+            var splitSeries = mediaServers.Select(n => new MediaServerSeries(n.Name, n.GetVolumeFolderSeries(series))).Where(n => n.Series.Any()).ToList();
+
+            if (splitSeries.Empty())
             {
                 return new HealthCheck(GetType());
             }
 
             return new HealthCheck(GetType(),
                 HealthCheckResult.Warning,
-                HealthCheckReason.KomgaVolumeFolder,
-                _localizationService.GetLocalizedString("KomgaVolumeFolderHealthCheckMessage", new Dictionary<string, object>
+                HealthCheckReason.MediaServerVolumeFolder,
+                _localizationService.GetLocalizedString("MediaServerVolumeFolderHealthCheckMessage", new Dictionary<string, object>
                 {
-                    { "series", volumeFolderSeries.Select(s => s.Title).Join(", ") }
+                    { "serviceName", splitSeries.Select(n => n.Name).Distinct().Join(", ") },
+                    { "series", splitSeries.SelectMany(n => n.Series).DistinctBy(s => s.Id).Select(s => s.Title).Join(", ") }
                 }),
-                "#komga-volume-folders");
+                "#media-server-volume-folders");
         }
+
+        private sealed record MediaServerSeries(string Name, List<Series> Series);
     }
 }

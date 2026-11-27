@@ -1,10 +1,10 @@
 {
-    "KomgaVolumeFolderHealthCheckMessage": "Komga แสดงโฟลเดอร์เล่มแต่ละโฟลเดอร์เป็นซีรีส์แยกกัน: {series} ปิดโฟลเดอร์เล่มแล้วเปลี่ยนชื่อไฟล์",
+    "MediaServerVolumeFolderHealthCheckMessage": "{serviceName} แสดงโฟลเดอร์เล่มแต่ละโฟลเดอร์เป็นซีรีส์แยกกัน: {series} ปิดโฟลเดอร์เล่มแล้วเปลี่ยนชื่อไฟล์",
     "MetadataSettingsChapterMetadata": "ข้อมูลเมตาของตอน",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "โฟลเดอร์นำเข้า",
     "NotificationsCalibreWebAutomatedSettingsIngestFolderHelpText": "โฟลเดอร์นำเข้าของ CWA ตามที่ {appName} มองเห็น ไฟล์ที่นำเข้าจะถูกคัดลอกไปที่นั่น การอัปเกรดอาจทำให้เกิดรายการซ้ำใน CWA",
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "ไม่มีโฟลเดอร์นี้",
     "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "ไม่สามารถเขียนลงในโฟลเดอร์ได้",
     "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA จะลบไฟล์ที่นำเข้าแล้ว ดังนั้นโฟลเดอร์นี้ต้องอยู่นอกโฟลเดอร์รากของคุณ",
-    "NotificationsKomgaValidationVolumeFolders": "Komga แสดงโฟลเดอร์เล่มแต่ละโฟลเดอร์เป็นซีรีส์แยกกัน ปิดโฟลเดอร์เล่มสำหรับ {count} ซีรีส์แล้วเปลี่ยนชื่อไฟล์"
+    "NotificationsValidationVolumeFolders": "{serviceName} แสดงโฟลเดอร์เล่มแต่ละโฟลเดอร์เป็นซีรีส์แยกกัน ปิดโฟลเดอร์เล่มสำหรับ {count} ซีรีส์แล้วเปลี่ยนชื่อไฟล์"
 }

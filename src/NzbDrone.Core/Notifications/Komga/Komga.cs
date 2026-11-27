@@ -6,12 +6,11 @@ using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
-using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.Notifications.Komga
 {
-    public class Komga : LibraryScanNotificationBase<KomgaSettings>
+    public class Komga : LibraryScanNotificationBase<KomgaSettings>, IVolumeFolderSeriesNotification
     {
         private readonly IKomgaService _komgaService;
         private readonly ISeriesService _seriesService;
@@ -37,22 +36,16 @@ namespace NzbDrone.Core.Notifications.Komga
             var failures = new List<ValidationFailure>();
             failures.AddIfNotNull(_komgaService.Test(Settings));
 
-            var volumeFolderSeries = GetVolumeFolderSeries(_seriesService.GetAllSeries(), Definition);
+            var volumeFolderSeries = GetVolumeFolderSeries(_seriesService.GetAllSeries());
 
             if (volumeFolderSeries.Any())
             {
-                failures.Add(new NzbDroneValidationFailure(string.Empty, _localizationService.GetLocalizedString("NotificationsKomgaValidationVolumeFolders", new Dictionary<string, object> { { "count", volumeFolderSeries.Count } }))
-                {
-                    IsWarning = true
-                });
+                failures.Add(VolumeFolderWarning(_localizationService, volumeFolderSeries.Count));
             }
 
             return new NzbDroneValidationResult(failures);
         }
 
-        public static List<Series> GetVolumeFolderSeries(IEnumerable<Series> series, ProviderDefinition definition)
-        {
-            return series.Where(s => s.VolumeFolder && (definition.Tags.Empty() || definition.Tags.Intersect(s.Tags).Any())).ToList();
-        }
+        public List<Series> GetVolumeFolderSeries(IEnumerable<Series> series) => FilterVolumeFolderSeries(series);
     }
 }

@@ -82,7 +82,7 @@ namespace NzbDrone.Core.HealthCheck
         IndexerSearchNoInteractive,
         IndexerStatusAllUnavailable,
         IndexerStatusUnavailable,
-        KomgaVolumeFolder,
+        MediaServerVolumeFolder,
         MinimumApiKeyLength,
         MountSeries,
         NotificationStatusAll,
