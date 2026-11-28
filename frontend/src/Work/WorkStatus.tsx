@@ -45,7 +45,7 @@ function WorkStatus({
     return (
       <StatusIndicator
         className={styles.center}
-        label={translate('EpisodeIsDownloading')}
+        label={translate('WorkIsDownloading')}
       >
         <QueueDetails
           {...queueItem}
@@ -62,7 +62,7 @@ function WorkStatus({
   }
 
   if (work.grabbed) {
-    const label = translate('EpisodeIsDownloading');
+    const label = translate('WorkIsDownloading');
 
     return (
       <StatusIndicator className={styles.center} label={label} title={label}>
@@ -74,7 +74,7 @@ function WorkStatus({
   const status = getWorkStatus(work, false, series?.monitored ?? true);
 
   if (status === 'downloaded') {
-    const label = translate('EpisodeDownloaded');
+    const label = translate('WorkDownloaded');
 
     if (!workFile) {
       return (
@@ -100,7 +100,7 @@ function WorkStatus({
   }
 
   if (status === 'unmonitored') {
-    const label = translate('EpisodeIsNotMonitored');
+    const label = translate('WorkIsNotMonitored');
 
     return (
       <StatusIndicator className={styles.center} label={label} title={label}>
@@ -120,7 +120,7 @@ function WorkStatus({
   }
 
   if (status === 'missing') {
-    const label = translate('EpisodeMissingFromDisk');
+    const label = translate('WorkMissingFromDisk');
 
     return (
       <StatusIndicator className={styles.center} label={label} title={label}>
@@ -129,7 +129,7 @@ function WorkStatus({
     );
   }
 
-  const label = translate('EpisodeHasNotAired');
+  const label = translate('WorkHasNotReleased');
 
   return (
     <StatusIndicator className={styles.center} label={label} title={label}>

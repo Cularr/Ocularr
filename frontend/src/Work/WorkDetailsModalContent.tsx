@@ -243,7 +243,7 @@ function WorkDetailsModalContent({
 
           {chapterCount ? (
             <Label kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-              {translate('EpisodesInSeason', {
+              {translate('ChaptersInVolume', {
                 chapterCount,
                 kind: getWorkTerm('chapter', chapterTerm).pluralLowercase(),
                 volume: formatWorkNumber(work, true, chapterTerm),

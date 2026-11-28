@@ -109,8 +109,8 @@ function SeriesIndexOverviewOptionsModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('ShowNetwork')}</FormLabel>
-            <FormInputHelpText text={translate('ShowNetworkHelpText')} />
+            <FormLabel>{translate('ShowPublisher')}</FormLabel>
+            <FormInputHelpText text={translate('ShowPublisherHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="showPublisher"
@@ -131,8 +131,10 @@ function SeriesIndexOverviewOptionsModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('ShowPreviousAiring')}</FormLabel>
-            <FormInputHelpText text={translate('ShowPreviousAiringHelpText')} />
+            <FormLabel>{translate('ShowPreviousRelease')}</FormLabel>
+            <FormInputHelpText
+              text={translate('ShowPreviousReleaseHelpText')}
+            />
             <FormInput
               type={inputTypes.CHECK}
               name="showPreviousReleasing"
@@ -153,8 +155,8 @@ function SeriesIndexOverviewOptionsModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('ShowSeasonCount')}</FormLabel>
-            <FormInputHelpText text={translate('ShowSeasonCountHelpText')} />
+            <FormLabel>{translate('ShowVolumeCount')}</FormLabel>
+            <FormInputHelpText text={translate('ShowVolumeCountHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="showVolumeCount"

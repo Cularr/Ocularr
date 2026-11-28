@@ -289,43 +289,43 @@ function SeriesDetailsVolume({
   const workKind = works[0]?.kind ?? 'chapter';
   const kind = getWorkTerm(workKind, chapterTerm).pluralLowercase();
   const scopeLabel = hasScope ? label : seriesTitle;
-  const volumeActionsLabel = translate('SeasonActions', {
+  const volumeActionsLabel = translate('VolumeActions', {
     volume: scopeLabel,
   });
-  const showWorksLabel = translate('ShowEpisodesForSeason', {
+  const showWorksLabel = translate('ShowWorksForVolume', {
     kind,
     volume: scopeLabel,
   });
-  const hideWorksLabel = translate('HideEpisodesForSeason', {
+  const hideWorksLabel = translate('HideWorksForVolume', {
     kind,
     volume: scopeLabel,
   });
   const monitorVolumeLabel = translate(
-    monitored ? 'StopMonitoringSeason' : 'MonitorSeason',
+    monitored ? 'StopMonitoringVolume' : 'MonitorVolume',
     { volume: scopeLabel }
   );
-  const searchVolumeLabel = translate('SearchForMonitoredEpisodesInSeason', {
+  const searchVolumeLabel = translate('SearchForMonitoredWorksInVolume', {
     kind,
     volume: scopeLabel,
   });
-  const noMonitoredWorksLabel = translate('NoMonitoredEpisodesInSeason', {
+  const noMonitoredWorksLabel = translate('NoMonitoredWorksInVolume', {
     kind,
     volume: scopeLabel,
   });
-  const interactiveSearchLabel = translate('InteractiveSearchForSeason', {
+  const interactiveSearchLabel = translate('InteractiveSearchForVolume', {
     kind,
     volume: scopeLabel,
   });
-  const previewRenameLabel = translate('PreviewRenameForSeason', {
+  const previewRenameLabel = translate('PreviewRenameForVolume', {
     volume: scopeLabel,
   });
   const previewRetagLabel = translate('PreviewRetagForVolume', {
     volume: scopeLabel,
   });
-  const manageWorksLabel = translate('ManageEpisodeFilesForSeason', {
+  const manageWorksLabel = translate('ManageWorkFilesForVolume', {
     volume: scopeLabel,
   });
-  const historyLabel = translate('ViewHistoryForSeason', {
+  const historyLabel = translate('ViewHistoryForVolume', {
     volume: scopeLabel,
   });
 
@@ -563,7 +563,7 @@ function SeriesDetailsVolume({
                   workFileCount={workFileCount}
                 />
               }
-              title={translate('SeasonInformation')}
+              title={translate('VolumeInformation')}
               body={
                 <div>
                   <VolumeInfo
@@ -682,7 +682,7 @@ function SeriesDetailsVolume({
                   name={icons.WORK_FILE}
                 />
 
-                {translate('ManageEpisodes')}
+                {translate('ManageWorks')}
               </MenuItem>
 
               <MenuItem
@@ -841,7 +841,7 @@ function SeriesDetailsVolume({
               </Scroller>
             ) : (
               <div className={styles.noChapters}>
-                {translate('NoEpisodesInThisSeason', { kind })}
+                {translate('NoWorksInThisVolume', { kind })}
               </div>
             )}
 
@@ -887,7 +887,7 @@ function SeriesDetailsVolume({
         allowSeriesChange={false}
         showDelete={true}
         showImportMode={false}
-        modalTitle={translate('ManageEpisodes')}
+        modalTitle={translate('ManageWorks')}
         onModalClose={handleManageWorksModalClose}
       />
 

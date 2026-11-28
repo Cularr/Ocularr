@@ -96,10 +96,10 @@ function CalendarOptionsModalContent({
         <FieldSet legend={translate('Local')}>
           <Form>
             <FormRow>
-              <FormLabel>{translate('CollapseMultipleEpisodes')}</FormLabel>
+              <FormLabel>{translate('CollapseMultipleWorks')}</FormLabel>
 
               <FormInputHelpText
-                text={translate('CollapseMultipleEpisodesHelpText')}
+                text={translate('CollapseMultipleWorksHelpText')}
               />
               <FormInput
                 type={inputTypes.CHECK}
@@ -124,10 +124,10 @@ function CalendarOptionsModalContent({
             </FormRow>
 
             <FormRow>
-              <FormLabel>{translate('ShowEpisodeInformation')}</FormLabel>
+              <FormLabel>{translate('ShowWorkInformation')}</FormLabel>
 
               <FormInputHelpText
-                text={translate('ShowEpisodeInformationHelpText')}
+                text={translate('ShowWorkInformationHelpText')}
               />
               <FormInput
                 type={inputTypes.CHECK}
@@ -139,9 +139,9 @@ function CalendarOptionsModalContent({
             </FormRow>
 
             <FormRow>
-              <FormLabel>{translate('IconForSpecials')}</FormLabel>
+              <FormLabel>{translate('IconForExtras')}</FormLabel>
 
-              <FormInputHelpText text={translate('IconForSpecialsHelpText')} />
+              <FormInputHelpText text={translate('IconForExtrasHelpText')} />
               <FormInput
                 type={inputTypes.CHECK}
                 name="showSpecialIcon"

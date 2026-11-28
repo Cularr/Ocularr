@@ -423,7 +423,7 @@ function EditQualityProfileModalContent({
                     <FormLabel>{translate('UpgradeUntil')}</FormLabel>
 
                     <FormInputHelpText
-                      text={translate('UpgradeUntilEpisodeHelpText')}
+                      text={translate('UpgradeUntilChapterHelpText')}
                     />
 
                     <FormInput
@@ -463,7 +463,7 @@ function EditQualityProfileModalContent({
 
                     <FormInputHelpText
                       text={translate(
-                        'UpgradeUntilCustomFormatScoreEpisodeHelpText'
+                        'UpgradeUntilCustomFormatScoreChapterHelpText'
                       )}
                     />
 

@@ -73,12 +73,12 @@ function ChapterHistory({ workId }: ChapterHistoryProps) {
 
   if (!isFetching && !!error) {
     return (
-      <Alert kind={kinds.DANGER}>{translate('EpisodeHistoryLoadError')}</Alert>
+      <Alert kind={kinds.DANGER}>{translate('WorkHistoryLoadError')}</Alert>
     );
   }
 
   if (isFetched && !hasItems && !error) {
-    return <Alert kind={kinds.INFO}>{translate('NoEpisodeHistory')}</Alert>;
+    return <Alert kind={kinds.INFO}>{translate('NoWorkHistory')}</Alert>;
   }
 
   if (isFetched && hasItems && !error) {

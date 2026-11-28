@@ -58,12 +58,12 @@ function ChapterSearchCell({
     true,
     chapterTerm
   );
-  const automaticSearchLabel = translate('AutomaticSearchForEpisode', {
+  const automaticSearchLabel = translate('AutomaticSearchForChapter', {
     seriesTitle,
     work,
     chapterTitle,
   });
-  const interactiveSearchLabel = translate('InteractiveSearchForEpisode', {
+  const interactiveSearchLabel = translate('InteractiveSearchForChapter', {
     seriesTitle,
     work,
     chapterTitle,

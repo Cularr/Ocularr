@@ -347,16 +347,13 @@ function MissingContent() {
               <ConfirmModal
                 isOpen={isConfirmSearchAllModalOpen}
                 kind={kinds.DANGER}
-                title={translate('SearchForAllMissingEpisodes')}
+                title={translate('SearchForAllMissingWorks')}
                 message={
                   <div>
                     <div>
-                      {translate(
-                        'SearchForAllMissingEpisodesConfirmationCount',
-                        {
-                          totalRecords,
-                        }
-                      )}
+                      {translate('SearchForAllMissingWorksConfirmationCount', {
+                        totalRecords,
+                      })}
                     </div>
                     <div>{translate('MassSearchCancelWarning')}</div>
                   </div>

@@ -7,58 +7,58 @@ function SeriesMonitoringOptionsPopoverContent() {
   return (
     <DescriptionList>
       <DescriptionListItem
-        title={translate('MonitorAllEpisodes')}
-        data={translate('MonitorAllEpisodesDescription')}
+        title={translate('MonitorAllWorks')}
+        data={translate('MonitorAllWorksDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorFutureEpisodes')}
-        data={translate('MonitorFutureEpisodesDescription')}
+        title={translate('MonitorFutureWorks')}
+        data={translate('MonitorFutureWorksDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorMissingEpisodes')}
-        data={translate('MonitorMissingEpisodesDescription')}
+        title={translate('MonitorMissingWorks')}
+        data={translate('MonitorMissingWorksDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorExistingEpisodes')}
-        data={translate('MonitorExistingEpisodesDescription')}
+        title={translate('MonitorExistingWorks')}
+        data={translate('MonitorExistingWorksDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorRecentEpisodes')}
-        data={translate('MonitorRecentEpisodesDescription')}
+        title={translate('MonitorRecentWorks')}
+        data={translate('MonitorRecentWorksDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorPilotEpisode')}
-        data={translate('MonitorPilotEpisodeDescription')}
+        title={translate('MonitorFirstChapter')}
+        data={translate('MonitorFirstChapterDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorFirstSeason')}
-        data={translate('MonitorFirstSeasonDescription')}
+        title={translate('MonitorFirstVolume')}
+        data={translate('MonitorFirstVolumeDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorLastSeason')}
-        data={translate('MonitorLastSeasonDescription')}
+        title={translate('MonitorLastVolume')}
+        data={translate('MonitorLastVolumeDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorSpecialEpisodes')}
-        data={translate('MonitorSpecialEpisodesDescription')}
+        title={translate('MonitorExtras')}
+        data={translate('MonitorExtrasDescription')}
       />
 
       <DescriptionListItem
-        title={translate('UnmonitorSpecialEpisodes')}
-        data={translate('UnmonitorSpecialsEpisodesDescription')}
+        title={translate('UnmonitorExtras')}
+        data={translate('UnmonitorExtrasDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorNoEpisodes')}
-        data={translate('MonitorNoEpisodesDescription')}
+        title={translate('MonitorNoWorks')}
+        data={translate('MonitorNoWorksDescription')}
       />
     </DescriptionList>
   );

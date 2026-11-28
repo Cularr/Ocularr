@@ -106,7 +106,7 @@ function CalendarEvent(props: CalendarEventProps) {
     true,
     series.chapterTerm
   );
-  const eventLabel = translate('CalendarOpenEpisodeDetails', {
+  const eventLabel = translate('CalendarOpenWorkDetails', {
     series: series.title,
     work: workNumber,
     title: title ?? '',
@@ -143,7 +143,7 @@ function CalendarEvent(props: CalendarEventProps) {
                 className={styles.statusIcon}
                 name={icons.WARNING}
                 kind={kinds.WARNING}
-                title={translate('EpisodeMissingAbsoluteNumber')}
+                title={translate('ChapterMissingAbsoluteNumber')}
               />
             ) : null}
 
@@ -157,7 +157,7 @@ function CalendarEvent(props: CalendarEventProps) {
               <Icon
                 className={styles.statusIcon}
                 name={icons.DOWNLOADING}
-                title={translate('EpisodeIsDownloading')}
+                title={translate('WorkIsDownloading')}
               />
             ) : null}
 
@@ -177,8 +177,8 @@ function CalendarEvent(props: CalendarEventProps) {
                 kind={kinds.INFO}
                 title={
                   volumeNumber === 1
-                    ? translate('SeriesPremiere')
-                    : translate('SeasonPremiere')
+                    ? translate('FirstWorkInSeries')
+                    : translate('FirstWorkInVolume')
                 }
               />
             ) : null}

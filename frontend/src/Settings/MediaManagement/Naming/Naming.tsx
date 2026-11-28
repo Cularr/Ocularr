@@ -169,21 +169,21 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
   if (examplesPopulated) {
     if (examples.hierarchicalChapterExample) {
       hierarchicalChapterFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.hierarchicalChapterExample}`
+        `${translate('SingleChapter')}: ${examples.hierarchicalChapterExample}`
       );
     } else {
       hierarchicalChapterFormatErrors.push({
-        message: translate('SingleEpisodeInvalidFormat'),
+        message: translate('SingleChapterInvalidFormat'),
       });
     }
 
     if (examples.multiChapterExample) {
       hierarchicalChapterFormatHelpTexts.push(
-        `${translate('MultiEpisode')}: ${examples.multiChapterExample}`
+        `${translate('MultiChapter')}: ${examples.multiChapterExample}`
       );
     } else {
       hierarchicalChapterFormatErrors.push({
-        message: translate('MultiEpisodeInvalidFormat'),
+        message: translate('MultiChapterInvalidFormat'),
       });
     }
 
@@ -199,23 +199,23 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
     if (examples.sequentialChapterExample) {
       sequentialChapterFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.sequentialChapterExample}`
+        `${translate('SingleChapter')}: ${examples.sequentialChapterExample}`
       );
     } else {
       sequentialChapterFormatErrors.push({
-        message: translate('SingleEpisodeInvalidFormat'),
+        message: translate('SingleChapterInvalidFormat'),
       });
     }
 
     if (examples.sequentialMultiChapterExample) {
       sequentialChapterFormatHelpTexts.push(
-        `${translate('MultiEpisode')}: ${
+        `${translate('MultiChapter')}: ${
           examples.sequentialMultiChapterExample
         }`
       );
     } else {
       sequentialChapterFormatErrors.push({
-        message: translate('MultiEpisodeInvalidFormat'),
+        message: translate('MultiChapterInvalidFormat'),
       });
     }
 
@@ -257,8 +257,8 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
   return (
     <FieldSet
-      legend={translate('EpisodeNaming')}
-      caption={translate('EpisodeNamingCaption')}
+      legend={translate('ChapterNaming')}
+      caption={translate('ChapterNamingCaption')}
     >
       {isFetching ? <LoadingIndicator /> : null}
       {!isFetching && error ? (
@@ -269,8 +269,8 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       {hasSettings && !isFetching && !error ? (
         <Form>
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('RenameEpisodes')}</FormLabel>
-            <FormInputHelpText text={translate('RenameEpisodesHelpText')} />
+            <FormLabel>{translate('RenameChapters')}</FormLabel>
+            <FormInputHelpText text={translate('RenameChaptersHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="renameChapters"
@@ -327,7 +327,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           {renameChapters ? (
             <>
               <FormRow size={sizes.LARGE}>
-                <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
+                <FormLabel>{translate('HierarchicalChapterFormat')}</FormLabel>
 
                 {hierarchicalChapterFormatHelpTexts.map((text, index) => (
                   <FormInputHelpText key={index} text={text} />
@@ -354,7 +354,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               </FormRow>
 
               <FormRow size={sizes.LARGE}>
-                <FormLabel>{translate('DailyEpisodeFormat')}</FormLabel>
+                <FormLabel>{translate('ChronologicalChapterFormat')}</FormLabel>
 
                 {chronologicalChapterFormatHelpTexts.map((text, index) => (
                   <FormInputHelpText key={index} text={text} />
@@ -381,7 +381,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               </FormRow>
 
               <FormRow size={sizes.LARGE}>
-                <FormLabel>{translate('AnimeEpisodeFormat')}</FormLabel>
+                <FormLabel>{translate('SequentialChapterFormat')}</FormLabel>
 
                 {sequentialChapterFormatHelpTexts.map((text, index) => (
                   <FormInputHelpText key={index} text={text} />
@@ -439,7 +439,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeasonFolderFormat')}</FormLabel>
+            <FormLabel>{translate('VolumeFolderFormat')}</FormLabel>
 
             {volumeFolderFormatHelpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
@@ -493,7 +493,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('MultiEpisodeStyle')}</FormLabel>
+            <FormLabel>{translate('MultiChapterStyle')}</FormLabel>
 
             <FormInput
               type={inputTypes.SELECT}

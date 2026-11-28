@@ -10,67 +10,67 @@ const monitorOptions: MonitorOption[] = [
   {
     key: 'all',
     get value() {
-      return translate('MonitorAllEpisodes');
+      return translate('MonitorAllWorks');
     },
   },
   {
     key: 'future',
     get value() {
-      return translate('MonitorFutureEpisodes');
+      return translate('MonitorFutureWorks');
     },
   },
   {
     key: 'missing',
     get value() {
-      return translate('MonitorMissingEpisodes');
+      return translate('MonitorMissingWorks');
     },
   },
   {
     key: 'existing',
     get value() {
-      return translate('MonitorExistingEpisodes');
+      return translate('MonitorExistingWorks');
     },
   },
   {
     key: 'recent',
     get value() {
-      return translate('MonitorRecentEpisodes');
+      return translate('MonitorRecentWorks');
     },
   },
   {
     key: 'pilot',
     get value() {
-      return translate('MonitorPilotEpisode');
+      return translate('MonitorFirstChapter');
     },
   },
   {
     key: 'firstVolume',
     get value() {
-      return translate('MonitorFirstSeason');
+      return translate('MonitorFirstVolume');
     },
   },
   {
     key: 'lastVolume',
     get value() {
-      return translate('MonitorLastSeason');
+      return translate('MonitorLastVolume');
     },
   },
   {
     key: 'monitorSpecials',
     get value() {
-      return translate('MonitorSpecialEpisodes');
+      return translate('MonitorExtras');
     },
   },
   {
     key: 'unmonitorSpecials',
     get value() {
-      return translate('UnmonitorSpecialEpisodes');
+      return translate('UnmonitorExtras');
     },
   },
   {
     key: 'none',
     get value() {
-      return translate('MonitorNoEpisodes');
+      return translate('MonitorNoWorks');
     },
   },
 ];

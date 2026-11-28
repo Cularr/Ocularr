@@ -18,7 +18,7 @@ function getWarningMessage(
   const messages = [];
 
   if (isSequentialChapter && !absoluteNumber) {
-    messages.push(translate('EpisodeMissingAbsoluteNumber'));
+    messages.push(translate('ChapterMissingAbsoluteNumber'));
   }
 
   return messages.join('\n');

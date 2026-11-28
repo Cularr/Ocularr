@@ -53,7 +53,7 @@ function VolumePassVolume(props: VolumePassVolumeProps) {
           styles.works,
           percentOfChapters === 100 && styles.allWorks
         )}
-        title={translate('SeasonPassEpisodesDownloaded', {
+        title={translate('VolumePassWorksDownloaded', {
           workFileCount,
           totalChapterCount,
         })}

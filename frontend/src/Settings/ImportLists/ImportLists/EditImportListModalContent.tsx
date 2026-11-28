@@ -157,10 +157,10 @@ function EditImportListModalContent({
 
           <FormRow>
             <FormLabel>
-              {translate('ImportListSearchForMissingEpisodes')}
+              {translate('ImportListSearchForMissingChapters')}
             </FormLabel>
             <FormInputHelpText
-              text={translate('ImportListSearchForMissingEpisodesHelpText')}
+              text={translate('ImportListSearchForMissingChaptersHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
@@ -195,18 +195,18 @@ function EditImportListModalContent({
 
             <FormRow>
               <FormLabel>
-                {translate('MonitorNewSeasons')}
+                {translate('MonitorNewVolumes')}
                 <Popover
                   anchor={
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
-                  title={translate('MonitorNewSeasons')}
+                  title={translate('MonitorNewVolumes')}
                   body={<SeriesMonitorNewItemsOptionsPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>
               <FormInputHelpText
-                text={translate('MonitorNewSeasonsHelpText')}
+                text={translate('MonitorNewVolumesHelpText')}
               />
               <FormInput
                 type={inputTypes.MONITOR_NEW_ITEMS_SELECT}
@@ -276,7 +276,7 @@ function EditImportListModalContent({
             </FormRow>
 
             <FormRow>
-              <FormLabel>{translate('SeasonFolder')}</FormLabel>
+              <FormLabel>{translate('VolumeFolder')}</FormLabel>
 
               <FormInput
                 type={inputTypes.CHECK}

@@ -9,7 +9,7 @@ export default function getVolumeTitle({
   const label = numberLabel?.trim();
 
   if (label) {
-    return translate('SeasonNumberToken', { volumeNumber: label });
+    return translate('VolumeNumberToken', { volumeNumber: label });
   }
 
   return formatVolume(volumeNumber) ?? '';

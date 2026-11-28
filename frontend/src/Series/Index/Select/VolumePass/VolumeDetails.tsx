@@ -35,7 +35,7 @@ function VolumeDetails(props: VolumeDetailsProps) {
 
       {latestVolumes.length < volumes.length ? (
         <div className={styles.truncated}>
-          {translate('SeasonPassTruncated')}
+          {translate('VolumePassTruncated')}
         </div>
       ) : null}
     </div>

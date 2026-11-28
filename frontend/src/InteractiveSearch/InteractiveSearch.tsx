@@ -196,7 +196,7 @@ function InteractiveSearch({
               })}
             </>
           ) : (
-            translate('EpisodeSearchResultsLoadError')
+            translate('WorkSearchResultsLoadError')
           )}
         </div>
       ) : null}

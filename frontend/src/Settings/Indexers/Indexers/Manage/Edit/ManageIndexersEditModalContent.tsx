@@ -195,10 +195,8 @@ function ManageIndexersEditModalContent(
         </FormRow>
 
         <FormRow>
-          <FormLabel>{translate('MaximumSingleEpisodeAge')}</FormLabel>
-          <FormInputHelpText
-            text={translate('MaximumSingleEpisodeAgeHelpText')}
-          />
+          <FormLabel>{translate('MaximumSingleWorkAge')}</FormLabel>
+          <FormInputHelpText text={translate('MaximumSingleWorkAgeHelpText')} />
           <FormInput
             type={inputTypes.NUMBER}
             name="volumeSearchMaximumSingleChapterAge"

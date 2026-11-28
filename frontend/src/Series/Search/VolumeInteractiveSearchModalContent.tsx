@@ -47,7 +47,7 @@ function VolumeInteractiveSearchModalContent({
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {translate('InteractiveSearchModalHeaderSeason', {
+        {translate('InteractiveSearchModalHeaderVolume', {
           volume: volumeTitle,
         })}
       </ModalHeader>
@@ -70,7 +70,7 @@ function VolumeInteractiveSearchModalContent({
 
       <ModalFooter className={styles.modalFooter}>
         <div>
-          {translate('EpisodesInSeason', {
+          {translate('ChaptersInVolume', {
             chapterCount,
             kind,
             volume: volumeTitle,

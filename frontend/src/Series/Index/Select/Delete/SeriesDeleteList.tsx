@@ -44,7 +44,7 @@ function SeriesDeleteList({
                   {fileCount ? (
                     <span className={styles.statistics}>
                       (
-                      {translate('DeleteSeriesFolderEpisodeCount', {
+                      {translate('DeleteSeriesFolderWorkCount', {
                         workFileCount: fileCount,
                         size: formatBytes(sizeOnDisk),
                       })}
@@ -60,7 +60,7 @@ function SeriesDeleteList({
 
       {showFileDetails && totalWorkFileCount ? (
         <div className={styles.deleteFilesMessage}>
-          {translate('DeleteSeriesFolderEpisodeCount', {
+          {translate('DeleteSeriesFolderWorkCount', {
             workFileCount: totalWorkFileCount,
             size: formatBytes(totalSizeOnDisk),
           })}

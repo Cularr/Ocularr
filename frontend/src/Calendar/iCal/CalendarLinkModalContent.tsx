@@ -84,7 +84,7 @@ function CalendarLinkModalContent({
           <FormRow>
             <FormLabel>{translate('IncludeUnmonitored')}</FormLabel>
             <FormInputHelpText
-              text={translate('ICalIncludeUnmonitoredEpisodesHelpText')}
+              text={translate('ICalIncludeUnmonitoredWorksHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
@@ -95,10 +95,8 @@ function CalendarLinkModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('SeasonPremieresOnly')}</FormLabel>
-            <FormInputHelpText
-              text={translate('ICalSeasonPremieresOnlyHelpText')}
-            />
+            <FormLabel>{translate('FirstWorksOnly')}</FormLabel>
+            <FormInputHelpText text={translate('ICalFirstWorksOnlyHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="firstChaptersOnly"

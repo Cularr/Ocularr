@@ -80,13 +80,10 @@ function WorkRowGroup({
   );
 
   const openLabel = items.length
-    ? translate(
-        isExpanded ? 'HideEpisodesForSeason' : 'ShowEpisodesForSeason',
-        {
-          kind: getWorkTerm(items[0].kind, chapterTerm).pluralLowercase(),
-          volume: formatWorkNumber(props, false, chapterTerm),
-        }
-      )
+    ? translate(isExpanded ? 'HideWorksForVolume' : 'ShowWorksForVolume', {
+        kind: getWorkTerm(items[0].kind, chapterTerm).pluralLowercase(),
+        volume: formatWorkNumber(props, false, chapterTerm),
+      })
     : '';
 
   return (

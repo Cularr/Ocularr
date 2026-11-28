@@ -159,7 +159,7 @@ function WorkSummary({
       </div>
 
       <div className={styles.overview}>
-        {overview || translate('NoEpisodeOverview')}
+        {overview || translate('NoWorkOverview')}
       </div>
 
       {workFiles.map((workFile) => (

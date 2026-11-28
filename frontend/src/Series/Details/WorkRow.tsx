@@ -44,7 +44,6 @@ interface WorkRowProps {
   absoluteNumber?: number;
   releaseDate?: string;
   releaseDateUtc?: string;
-  lastChapterType?: string;
   title?: string;
   linkedSeries?: LinkedSeries[];
   isSaving?: boolean;
@@ -87,7 +86,6 @@ function WorkRow({
   absoluteNumber,
   releaseDate,
   releaseDateUtc,
-  lastChapterType,
   title,
   linkedSeries = [],
   isSaving,
@@ -218,7 +216,6 @@ function WorkRow({
                 seriesTitle
               )}
               workEntity="works"
-              lastChapterType={lastChapterType}
             />
           );
 

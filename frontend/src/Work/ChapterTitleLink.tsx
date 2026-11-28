@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import Link from 'Components/Link/Link';
 import { WorkEntity } from 'Work/useWork';
 import WorkDetailsModal from 'Work/WorkDetailsModal';
-import LastChapterType from './LastChapterType';
 import styles from './ChapterTitleLink.module.css';
 
 interface ChapterTitleLinkProps {
@@ -11,11 +10,10 @@ interface ChapterTitleLinkProps {
   workEntity: WorkEntity;
   chapterTitle?: string;
   fallback?: string;
-  lastChapterType?: string;
 }
 
 function ChapterTitleLink(props: ChapterTitleLinkProps) {
-  const { chapterTitle, fallback, lastChapterType, ...otherProps } = props;
+  const { chapterTitle, fallback, ...otherProps } = props;
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const handleLinkPress = useCallback(() => {
     setIsDetailsModalOpen(true);
@@ -29,10 +27,6 @@ function ChapterTitleLink(props: ChapterTitleLinkProps) {
       <Link className={styles.link} onPress={handleLinkPress}>
         {chapterTitle || fallback}
       </Link>
-
-      {lastChapterType ? (
-        <LastChapterType lastChapterType={lastChapterType} />
-      ) : null}
 
       <WorkDetailsModal
         isOpen={isDetailsModalOpen}

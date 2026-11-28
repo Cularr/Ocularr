@@ -92,12 +92,12 @@ const COLUMNS = [
   },
   {
     name: 'volume',
-    label: () => translate('Season'),
+    label: () => translate('Volume'),
     isVisible: true,
   },
   {
     name: 'works',
-    label: () => translate('Episodes'),
+    label: () => translate('Works'),
     isVisible: true,
   },
   {
@@ -358,12 +358,12 @@ function InteractiveImportModalContentInner(
       },
       {
         key: 'volume',
-        value: translate('SelectSeason'),
+        value: translate('SelectVolume'),
         disabled: volumeSelectDisabled,
       },
       {
         key: 'work',
-        value: translate('SelectEpisodes'),
+        value: translate('SelectWorks'),
         disabled: workSelectDisabled,
       },
       {
@@ -529,7 +529,7 @@ function InteractiveImportModalContentInner(
 
         if (!works || !works.length) {
           setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoEpisode')
+            translate('InteractiveImportNoWork')
           );
           return;
         }
@@ -604,7 +604,7 @@ function InteractiveImportModalContentInner(
 
     if (hasDuplicateWorks) {
       setInteractiveImportErrorMessage(
-        translate('InteractiveImportDuplicateEpisodes')
+        translate('InteractiveImportDuplicateWorks')
       );
 
       return;
@@ -1070,13 +1070,13 @@ function InteractiveImportModalContentInner(
       <ConfirmModal
         isOpen={isConfirmDeleteModalOpen}
         kind={kinds.DANGER}
-        title={translate('DeleteSelectedEpisodeFiles')}
+        title={translate('DeleteSelectedWorkFiles')}
         message={
           <>
-            <div>{translate('DeleteSelectedEpisodeFilesHelpText')}</div>
+            <div>{translate('DeleteSelectedWorkFilesHelpText')}</div>
 
             <div className={styles.deleteFilesMessage}>
-              {translate('DeleteSelectedEpisodeFilesCount', {
+              {translate('DeleteSelectedWorkFilesCount', {
                 episodeFileCount: totalDeleteWorkFileCount,
                 size: formatBytes(totalDeleteWorkFileSize),
               })}

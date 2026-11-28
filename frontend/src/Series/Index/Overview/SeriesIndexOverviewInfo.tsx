@@ -122,7 +122,7 @@ const SeriesIndexOverviewInfo = forwardRef<
         className={styles.chip}
         title={formatDateTime(previousReleasing, longDateFormat, timeFormat)}
       >
-        <span className={styles.dateLabel}>{translate('Aired')}</span>
+        <span className={styles.dateLabel}>{translate('Released')}</span>
         {getRelativeDate({
           date: previousReleasing,
           shortDateFormat,
@@ -154,12 +154,12 @@ const SeriesIndexOverviewInfo = forwardRef<
   }
 
   if (showVolumeCount || sortKey === 'volumeCount') {
-    let volumes = translate('OneSeason');
+    let volumes = translate('OneVolume');
 
     if (volumeCount === 0) {
-      volumes = translate('NoSeasons');
+      volumes = translate('NoVolumes');
     } else if (volumeCount > 1) {
-      volumes = translate('CountSeasons', { count: volumeCount });
+      volumes = translate('CountVolumes', { count: volumeCount });
     }
 
     chips.push(

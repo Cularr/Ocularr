@@ -119,7 +119,7 @@ function InteractiveSearchResult({
         isOpen={isConfirmGrabModalOpen}
         kind={kinds.WARNING}
         title={translate('GrabRelease')}
-        message={translate('GrabReleaseUnknownSeriesOrEpisodeMessageText', {
+        message={translate('GrabReleaseUnknownSeriesOrChapterMessageText', {
           title,
         })}
         confirmLabel={translate('Grab')}

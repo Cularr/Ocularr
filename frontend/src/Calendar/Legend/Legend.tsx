@@ -18,7 +18,7 @@ function Legend() {
         icon={icons.SPECIAL}
         kind={kinds.PINK}
         fullColorEvents={fullColorEvents}
-        tooltip={translate('SpecialEpisode')}
+        tooltip={translate('ExtraWork')}
       />
     );
   }
@@ -40,13 +40,13 @@ function Legend() {
       <div>
         <LegendItem
           status="unreleased"
-          tooltip={translate('CalendarLegendEpisodeUnairedTooltip')}
+          tooltip={translate('CalendarLegendWorkUnreleasedTooltip')}
           fullColorEvents={fullColorEvents}
         />
 
         <LegendItem
           status="unmonitored"
-          tooltip={translate('CalendarLegendEpisodeUnmonitoredTooltip')}
+          tooltip={translate('CalendarLegendWorkUnmonitoredTooltip')}
           fullColorEvents={fullColorEvents}
         />
       </div>
@@ -54,7 +54,7 @@ function Legend() {
       <div>
         <LegendItem
           status="missing"
-          tooltip={translate('CalendarLegendEpisodeMissingTooltip')}
+          tooltip={translate('CalendarLegendWorkMissingTooltip')}
           fullColorEvents={fullColorEvents}
         />
       </div>
@@ -62,24 +62,24 @@ function Legend() {
       <div>
         <LegendItem
           status="downloading"
-          tooltip={translate('CalendarLegendEpisodeDownloadingTooltip')}
+          tooltip={translate('CalendarLegendWorkDownloadingTooltip')}
           fullColorEvents={fullColorEvents}
         />
 
         <LegendItem
           status="downloaded"
-          tooltip={translate('CalendarLegendEpisodeDownloadedTooltip')}
+          tooltip={translate('CalendarLegendWorkDownloadedTooltip')}
           fullColorEvents={fullColorEvents}
         />
       </div>
 
       <div>
         <LegendItem
-          name={translate('Premiere')}
+          name={translate('FirstWork')}
           icon={icons.FIRST_CHAPTER}
           kind={kinds.INFO}
           fullColorEvents={fullColorEvents}
-          tooltip={translate('CalendarLegendSeriesPremiereTooltip')}
+          tooltip={translate('CalendarLegendFirstWorkTooltip')}
         />
 
         {iconsToShow[0]}

@@ -59,8 +59,8 @@ function SelectVolumeModalContent(props: SelectVolumeModalContentProps) {
       <ModalHeader>
         {translate(
           onVolumesSelect
-            ? 'SelectSeasonsModalTitle'
-            : 'SelectSeasonModalTitle',
+            ? 'SelectVolumesModalTitle'
+            : 'SelectVolumeModalTitle',
           { modalTitle }
         )}
       </ModalHeader>
@@ -91,7 +91,7 @@ function SelectVolumeModalContent(props: SelectVolumeModalContentProps) {
             isDisabled={!selected.length}
             onPress={handleVolumesSelectPress}
           >
-            {translate('SelectSeasons')}
+            {translate('SelectVolumes')}
           </Button>
         ) : null}
       </ModalFooter>

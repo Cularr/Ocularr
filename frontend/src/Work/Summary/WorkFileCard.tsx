@@ -196,8 +196,8 @@ function WorkFileCard({
             kind={kinds.DANGER}
             size={sizes.SMALL}
             outline={true}
-            title={translate('DeleteEpisodeFromDisk')}
-            aria-label={translate('DeleteEpisodeFromDisk')}
+            title={translate('DeleteWorkFromDisk')}
+            aria-label={translate('DeleteWorkFromDisk')}
             onPress={setRemoveWorkFileModalOpen}
           >
             <Icon name={icons.DELETE} size={13} />
@@ -274,10 +274,10 @@ function WorkFileCard({
       <ConfirmModal
         isOpen={isRemoveWorkFileModalOpen}
         kind={kinds.DANGER}
-        title={translate('DeleteEpisodeFile')}
+        title={translate('DeleteWorkFile')}
         message={
           <>
-            {translate('DeleteEpisodeFileMessage', { path })}
+            {translate('DeleteWorkFileMessage', { path })}
 
             {linkedSeriesTitles.length ? (
               <FormRow>

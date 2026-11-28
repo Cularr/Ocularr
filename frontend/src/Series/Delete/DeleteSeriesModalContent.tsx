@@ -97,14 +97,14 @@ function DeleteSeriesModalContent({
           <FormLabel>
             {fileCount === 0
               ? translate('DeleteSeriesFolder')
-              : translate('DeleteEpisodesFiles', { workFileCount: fileCount })}
+              : translate('DeleteWorkFilesCount', { workFileCount: fileCount })}
           </FormLabel>
 
           <FormInputHelpText
             text={
               fileCount === 0
                 ? translate('DeleteSeriesFolderHelpText')
-                : translate('DeleteEpisodesFilesHelpText')
+                : translate('DeleteWorkFilesCountHelpText')
             }
           />
           <FormInput
@@ -127,7 +127,7 @@ function DeleteSeriesModalContent({
 
             {fileCount ? (
               <div className={styles.deleteCount}>
-                {translate('DeleteSeriesFolderEpisodeCount', {
+                {translate('DeleteSeriesFolderWorkCount', {
                   workFileCount: fileCount,
                   size: formatBytes(sizeOnDisk),
                 })}

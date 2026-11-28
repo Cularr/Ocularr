@@ -202,7 +202,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                             HealthCheckResult.Error,
                             HealthCheckReason.RemotePathMappingDownloadPermissionsEpisode,
                             _localizationService.GetLocalizedString(
-                                "RemotePathMappingDownloadPermissionsEpisodeHealthCheckMessage",
+                                "RemotePathMappingDownloadPermissionsWorkHealthCheckMessage",
                                 new Dictionary<string, object>
                                 {
                                     { "path", chapterPath }

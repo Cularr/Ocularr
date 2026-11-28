@@ -205,7 +205,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       setError(translate('OverrideGrabNoSeries'));
       return;
     } else if (!works.length) {
-      setError(translate('OverrideGrabNoEpisode'));
+      setError(translate('OverrideGrabNoWork'));
       return;
     } else if (!quality) {
       setError(translate('OverrideGrabNoQuality'));
@@ -265,7 +265,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('SeasonNumber')}
+            title={translate('VolumeNumber')}
             data={
               <OverrideMatchData
                 value={
@@ -281,7 +281,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('Episodes')}
+            title={translate('Works')}
             data={
               <OverrideMatchData
                 value={chapterInfo}

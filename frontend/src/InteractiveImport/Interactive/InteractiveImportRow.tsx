@@ -420,7 +420,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
       <TableRowCellButton
         isDisabled={!series}
-        title={series ? translate('ClickToChangeSeason') : undefined}
+        title={series ? translate('ClickToChangeVolume') : undefined}
         onPress={onSelectVolumePress}
       >
         {isWithoutNumber ? null : volumeNumber}
@@ -432,7 +432,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
       <TableRowCellButton
         isDisabled={!series}
-        title={series ? translate('ClickToChangeEpisode') : undefined}
+        title={series ? translate('ClickToChangeWork') : undefined}
         onPress={onSelectWorkPress}
       >
         {showChapterNumbersPlaceholder ? (

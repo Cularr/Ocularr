@@ -12,7 +12,7 @@ export default function formatVolume(
   if (volumeNumber > 0) {
     return shortFormat
       ? `S${padNumber(volumeNumber, 2)}`
-      : translate('SeasonNumberToken', { volumeNumber });
+      : translate('VolumeNumberToken', { volumeNumber });
   }
 
   return null;

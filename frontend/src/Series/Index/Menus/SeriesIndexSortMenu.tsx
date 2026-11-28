@@ -79,7 +79,7 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('NextAiring')}
+          {translate('NextRelease')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -88,7 +88,7 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('PreviousAiring')}
+          {translate('PreviousRelease')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -106,7 +106,7 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('Seasons')}
+          {translate('Volumes')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -115,7 +115,7 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('Episodes')}
+          {translate('Works')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -124,7 +124,7 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('EpisodeCount')}
+          {translate('WorkCount')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -133,7 +133,7 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('LatestSeason')}
+          {translate('LatestVolume')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -160,7 +160,7 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('AverageSizePerEpisode')}
+          {translate('AverageSizePerWork')}
         </SortMenuItem>
 
         <SortMenuItem

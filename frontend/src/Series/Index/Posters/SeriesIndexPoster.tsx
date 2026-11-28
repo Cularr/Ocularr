@@ -237,7 +237,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
       {nextReleasing ? (
         <div
           className={styles.nextReleasing}
-          title={`${translate('NextAiring')}: ${formatDateTime(
+          title={`${translate('NextRelease')}: ${formatDateTime(
             nextReleasing,
             longDateFormat,
             timeFormat

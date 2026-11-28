@@ -42,7 +42,7 @@ export const FILTER_BUILDER: FilterBuilderProp<CalendarItem>[] = [
   },
   {
     name: 'includeSpecials',
-    label: () => translate('IncludeSpecials'),
+    label: () => translate('IncludeExtras'),
     type: 'equal',
     valueType: filterBuilderValueTypes.BOOL,
   },

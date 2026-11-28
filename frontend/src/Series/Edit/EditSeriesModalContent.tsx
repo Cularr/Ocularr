@@ -204,7 +204,7 @@ function EditSeriesModalContent({
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('Monitored')}</FormLabel>
 
-            <FormInputHelpText text={translate('MonitoredEpisodesHelpText')} />
+            <FormInputHelpText text={translate('MonitoredWorksHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="monitored"
@@ -215,16 +215,16 @@ function EditSeriesModalContent({
 
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>
-              {translate('MonitorNewSeasons')}
+              {translate('MonitorNewVolumes')}
               <Popover
                 anchor={<Icon className={styles.labelIcon} name={icons.INFO} />}
-                title={translate('MonitorNewSeasons')}
+                title={translate('MonitorNewVolumes')}
                 body={<SeriesMonitorNewItemsOptionsPopoverContent />}
                 position={tooltipPositions.RIGHT}
               />
             </FormLabel>
 
-            <FormInputHelpText text={translate('MonitorNewSeasonsHelpText')} />
+            <FormInputHelpText text={translate('MonitorNewVolumesHelpText')} />
             <FormInput
               type={inputTypes.MONITOR_NEW_ITEMS_SELECT}
               name="monitorNewItems"
@@ -234,9 +234,9 @@ function EditSeriesModalContent({
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('UseSeasonFolder')}</FormLabel>
+            <FormLabel>{translate('UseVolumeFolder')}</FormLabel>
 
-            <FormInputHelpText text={translate('UseSeasonFolderHelpText')} />
+            <FormInputHelpText text={translate('UseVolumeFolderHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="volumeFolder"

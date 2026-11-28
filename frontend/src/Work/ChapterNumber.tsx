@@ -51,7 +51,7 @@ function ChapterNumber({
           titleWrapperClassName={styles.warning}
           name={icons.WARNING}
           kind={kinds.WARNING}
-          title={translate('EpisodeMissingAbsoluteNumber')}
+          title={translate('ChapterMissingAbsoluteNumber')}
         />
       ) : null}
     </span>

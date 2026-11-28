@@ -30,21 +30,25 @@ const orderingOptions: IOrderOption[] = [
     key: orders.HIERARCHICAL,
     value: 'Hierarchical',
     get format() {
-      return translate('StandardEpisodeTypeFormat', { format: 'Vol01 Ch05' });
+      return translate('HierarchicalChapterTypeFormat', {
+        format: 'Vol01 Ch05',
+      });
     },
   },
   {
     key: orders.CHRONOLOGICAL,
     value: 'Chronological / Date',
     get format() {
-      return translate('DailyEpisodeTypeFormat', { format: '2020-05-25' });
+      return translate('ChronologicalChapterTypeFormat', {
+        format: '2020-05-25',
+      });
     },
   },
   {
     key: orders.SEQUENTIAL,
     value: 'Sequential / Absolute',
     get format() {
-      return translate('AnimeEpisodeTypeFormat', { format: '005' });
+      return translate('SequentialChapterTypeFormat', { format: '005' });
     },
   },
 ];

@@ -376,7 +376,7 @@ function getNamingTokenGroups({
 
   if (volume || volumeTitle) {
     groups.push({
-      legend: translate('Season'),
+      legend: translate('Volume'),
       tokens: [
         ...(volume ? volumeTokens : []),
         ...(volumeTitle ? volumeTitleTokens : []),
@@ -385,12 +385,15 @@ function getNamingTokenGroups({
   }
 
   if (work) {
-    groups.push({ legend: translate('Episode'), tokens: workTokens });
-    groups.push({ legend: translate('AirDate'), tokens: releaseDateTokens });
+    groups.push({ legend: translate('Chapter'), tokens: workTokens });
+    groups.push({
+      legend: translate('ReleaseDate'),
+      tokens: releaseDateTokens,
+    });
 
     if (sequential) {
       groups.push({
-        legend: translate('AbsoluteEpisodeNumber'),
+        legend: translate('AbsoluteChapterNumber'),
         tokens: absoluteTokens,
       });
     }
@@ -398,9 +401,9 @@ function getNamingTokenGroups({
 
   if (additional) {
     groups.push({
-      legend: translate('EpisodeTitle'),
+      legend: translate('ChapterTitle'),
       tokens: withFootNotes(chapterTitleTokens, {
-        1: translate('EpisodeTitleFootNote'),
+        1: translate('ChapterTitleFootNote'),
       }),
     });
 
