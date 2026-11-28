@@ -457,7 +457,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             foreach (var link in show.ExternalLinks.Where(l => l.RelationshipType == 1))
             {
-                if (link.Url.IsNullOrWhiteSpace())
+                if (link.Name.IsNullOrWhiteSpace() || (link.Url.IsNullOrWhiteSpace() && link.ExternalId.IsNullOrWhiteSpace()))
                 {
                     continue;
                 }

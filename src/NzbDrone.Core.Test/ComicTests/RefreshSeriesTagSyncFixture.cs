@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.ComicTests
             Mocker.GetMock<IAutoTaggingService>().Setup(s => s.GetTagChanges(_series)).Returns(new AutoTaggingChanges());
             Mocker.GetMock<IRefreshWorkService>().Setup(s => s.RefreshWorks(It.IsAny<Series>(), It.IsAny<SeriesInfo>())).Returns(new List<Work>());
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksBySeries(_series.Id)).Returns(_works);
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.GetBySeriesId(_series.Id)).Returns(() => _storedLinks);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.GetBySeriesId(_series.Id)).Returns(() => _storedLinks);
         }
 
         private void GivenSeriesInfo(Series series, List<ExternalLink> links)
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.ComicTests
             var links = new List<ExternalLink> { new() { Name = "AniList", Url = "https://anilist.co/manga/2", RelationshipType = RelationshipType.Source } };
 
             GivenSeriesInfo(_series.JsonClone(), links);
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.SyncExternalLinksForSeries(_series.Id, links)).Callback(() => calls.Add("links"));
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.SyncExternalLinksForSeries(_series.Id, links)).Callback(() => calls.Add("links"));
             Mocker.GetMock<IComicTagService>().Setup(s => s.SyncTags(It.IsAny<List<Work>>())).Callback(() => calls.Add("tags"));
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));

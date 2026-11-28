@@ -9,7 +9,7 @@ using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.Comic
 {
-    public interface IExternalLinkService
+    public interface ISeriesExternalLinkService
     {
         ExternalLink GetExternalLink(int id);
         List<ExternalLink> GetBySeriesId(int seriesId);
@@ -22,19 +22,19 @@ namespace NzbDrone.Core.Comic
         void SyncExternalLinksForSeries(int seriesId, List<ExternalLink> externalLinks);
     }
 
-    public class ExternalLinkService : IExternalLinkService, IHandleAsync<SeriesDeletedEvent>
+    public class SeriesExternalLinkService : ISeriesExternalLinkService, IHandleAsync<SeriesDeletedEvent>
     {
-        private readonly IExternalLinkRepository _externalLinkRepository;
+        private readonly ISeriesExternalLinkRepository _seriesExternalLinkRepository;
         private readonly Lazy<ISeriesService> _seriesService;
         private readonly Logger _logger;
         private readonly ICachedDictionary<List<ExternalLink>> _seriesIdCache;
 
-        public ExternalLinkService(IExternalLinkRepository externalLinkRepository,
+        public SeriesExternalLinkService(ISeriesExternalLinkRepository seriesExternalLinkRepository,
                                    Lazy<ISeriesService> seriesService,
                                    ICacheManager cacheManager,
                                    Logger logger)
         {
-            _externalLinkRepository = externalLinkRepository;
+            _seriesExternalLinkRepository = seriesExternalLinkRepository;
             _seriesService = seriesService;
             _logger = logger;
             _seriesIdCache = cacheManager.GetCacheDictionary<List<ExternalLink>>(GetType(), "series_id");
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Comic
 
         public ExternalLink GetExternalLink(int id)
         {
-            return _externalLinkRepository.Get(id);
+            return _seriesExternalLinkRepository.Get(id);
         }
 
         public List<ExternalLink> GetBySeriesId(int seriesId)
@@ -64,17 +64,17 @@ namespace NzbDrone.Core.Comic
 
         public ExternalLink FindBySeriesIdAndName(int seriesId, string name)
         {
-            return _externalLinkRepository.FindBySeriesIdAndName(seriesId, name);
+            return _seriesExternalLinkRepository.FindBySeriesIdAndName(seriesId, name);
         }
 
         public ExternalLink FindByExternalId(string name, string externalId)
         {
-            return _externalLinkRepository.FindByExternalId(name, externalId);
+            return _seriesExternalLinkRepository.FindByExternalId(name, externalId);
         }
 
         public Series FindSeriesByExternalId(string name, string externalId)
         {
-            var link = _externalLinkRepository.FindByExternalId(name, externalId);
+            var link = _seriesExternalLinkRepository.FindByExternalId(name, externalId);
 
             if (link == null)
             {
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Comic
 
         public Series FindSeriesByUrl(string url)
         {
-            var link = _externalLinkRepository.FindByUrl(url);
+            var link = _seriesExternalLinkRepository.FindByUrl(url);
 
             if (link == null)
             {
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Comic
         {
             _logger.Debug("Syncing {0} external links for series {1}", externalLinks.Count, seriesId);
 
-            var storedLinks = _externalLinkRepository.GetBySeriesId(seriesId);
+            var storedLinks = _seriesExternalLinkRepository.GetBySeriesId(seriesId);
             var existingLinks = storedLinks.DistinctBy(LinkKey).ToDictionary(LinkKey);
             var deletedLinks = storedLinks.Except(existingLinks.Values).ToList();
             var newLinks = new List<ExternalLink>();
@@ -142,9 +142,9 @@ namespace NzbDrone.Core.Comic
 
             deletedLinks.AddRange(existingLinks.Values);
 
-            _externalLinkRepository.InsertMany(newLinks);
-            _externalLinkRepository.UpdateMany(updatedLinks);
-            _externalLinkRepository.DeleteMany(deletedLinks.Select(l => l.Id).ToList());
+            _seriesExternalLinkRepository.InsertMany(newLinks);
+            _seriesExternalLinkRepository.UpdateMany(updatedLinks);
+            _seriesExternalLinkRepository.DeleteMany(deletedLinks.Select(l => l.Id).ToList());
 
             if (newLinks.Any() || updatedLinks.Any() || deletedLinks.Any())
             {
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Comic
         {
             foreach (var series in message.Series)
             {
-                _externalLinkRepository.DeleteBySeriesId(series.Id);
+                _seriesExternalLinkRepository.DeleteBySeriesId(series.Id);
             }
 
             LoadCache();
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Comic
 
         private void LoadCache()
         {
-            var allLinks = _externalLinkRepository.All().ToList();
+            var allLinks = _seriesExternalLinkRepository.All().ToList();
             var groupedBySeriesId = allLinks
                 .GroupBy(link => link.SeriesId)
                 .ToDictionary(group => group.Key.ToString(), group => group.ToList());

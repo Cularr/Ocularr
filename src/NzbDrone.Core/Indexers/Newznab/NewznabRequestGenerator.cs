@@ -16,18 +16,18 @@ namespace NzbDrone.Core.Indexers.Newznab
     {
         private readonly Logger _logger;
         private readonly INewznabCapabilitiesProvider _capabilitiesProvider;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
 
         public ProviderDefinition Definition { get; set; }
         public int MaxPages { get; set; }
         public int PageSize { get; set; }
         public NewznabSettings Settings { get; set; }
 
-        public NewznabRequestGenerator(INewznabCapabilitiesProvider capabilitiesProvider, IExternalLinkService externalLinkService)
+        public NewznabRequestGenerator(INewznabCapabilitiesProvider capabilitiesProvider, ISeriesExternalLinkService seriesExternalLinkService)
         {
             _logger = NzbDroneLogger.GetLogger(GetType());
             _capabilitiesProvider = capabilitiesProvider;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
 
             MaxPages = 30;
             PageSize = 100;
@@ -494,9 +494,9 @@ namespace NzbDrone.Core.Indexers.Newznab
         private void AddComicIdPageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
         {
             var includeGutterSearch = SupportsGutterSearch && searchCriteria.Series.ForeignSeriesId != Guid.Empty;
-            var malId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "MyAnimeList")?.ExternalId;
-            var aniListId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "AniList")?.ExternalId;
-            var mangaUpdatesId = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "MangaUpdates")?.ExternalId;
+            var malId = _seriesExternalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "MyAnimeList")?.ExternalId;
+            var aniListId = _seriesExternalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "AniList")?.ExternalId;
+            var mangaUpdatesId = _seriesExternalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, "MangaUpdates")?.ExternalId;
             var includeMalSearch = SupportsMalSearch && malId.IsNotNullOrWhiteSpace();
             var includeAniListSearch = SupportsAniListSearch && aniListId.IsNotNullOrWhiteSpace();
             var includeMangaUpdatesSearch = SupportsMangaUpdatesSearch && mangaUpdatesId.IsNotNullOrWhiteSpace();

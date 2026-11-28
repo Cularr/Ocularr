@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            GivenPdfReader();
+            Mocker.GivenPdfReader();
             _streams.Clear();
         }
 

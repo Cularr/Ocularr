@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         private readonly IParsingService _parsingService;
         private readonly IHistoryService _historyService;
         private readonly ISeriesService _seriesService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IDownloadHistoryService _downloadHistoryService;
         private readonly IRemoteWorkAggregationService _aggregationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         public TrackedDownloadService(IParsingService parsingService,
                                       IHistoryService historyService,
                                       ISeriesService seriesService,
-                                      IExternalLinkService externalLinkService,
+                                      ISeriesExternalLinkService seriesExternalLinkService,
                                       IDownloadHistoryService downloadHistoryService,
                                       IRemoteWorkAggregationService aggregationService,
                                       ICustomFormatCalculationService formatCalculator,
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             _parsingService = parsingService;
             _historyService = historyService;
             _seriesService = seriesService;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _downloadHistoryService = downloadHistoryService;
             _aggregationService = aggregationService;
             _formatCalculator = formatCalculator;
@@ -170,7 +170,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                             if (historySeries != null)
                             {
                                 historyForeignSeriesId = historySeries.ForeignSeriesId;
-                                var links = _externalLinkService.GetBySeriesId(historySeries.Id);
+                                var links = _seriesExternalLinkService.GetBySeriesId(historySeries.Id);
+
                                 if (links.Any())
                                 {
                                     historyExternalIds = links.GroupBy(l => l.Name).ToDictionary(g => g.Key, g => g.First().ExternalId);

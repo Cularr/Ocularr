@@ -10,6 +10,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
@@ -23,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [SetUp]
         public void Setup()
         {
-            GivenOwnFileCoverage();
+            Mocker.GivenOwnFileCoverage();
 
             _existing = new WorkFile { Id = 1, MediaInfo = new ComicMediaInfoModel { PageCount = 24 } };
 

@@ -8,7 +8,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class CleanupOrphanedExternalLinksFixture : DbTest<CleanupOrphanedExternalLinks, ExternalLink>
+    public class CleanupOrphanedSeriesExternalLinksFixture : DbTest<CleanupOrphanedSeriesExternalLinks, ExternalLink>
     {
         [Test]
         public void should_delete_orphaned_external_links()

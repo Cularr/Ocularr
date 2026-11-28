@@ -65,7 +65,7 @@ export interface SeriesPublisher {
 
 export interface ExternalLink {
   name: string;
-  url: string;
+  url?: string;
   externalId?: string;
 }
 

@@ -21,6 +21,7 @@ using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
@@ -35,7 +36,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [SetUp]
         public void Setup()
         {
-            GivenOwnFileCoverage();
+            Mocker.GivenOwnFileCoverage();
 
             _profile = Builder<QualityProfile>.CreateNew()
                                        .Build();

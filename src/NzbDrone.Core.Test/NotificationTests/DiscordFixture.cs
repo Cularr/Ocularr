@@ -17,6 +17,16 @@ namespace NzbDrone.Core.Test.NotificationTests
     [TestFixture]
     public class DiscordFixture : CoreTest<Discord>
     {
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.GetMock<ISeriesExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
+                  .Returns(new List<ExternalLink>());
+
+            Mocker.SetConstant<INotificationMetadataLinkGenerator>(Mocker.Resolve<NotificationMetadataLinkGenerator>());
+        }
+
         [TestCase(typeof(DiscordGrabFieldType), 8, "Cover")]
         [TestCase(typeof(DiscordImportFieldType), 4, "Format")]
         [TestCase(typeof(DiscordImportFieldType), 8, "Pages")]

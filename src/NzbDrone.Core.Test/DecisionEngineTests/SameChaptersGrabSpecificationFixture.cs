@@ -8,6 +8,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -27,7 +28,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 ParsedWorkInfo = new ParsedWorkInfo()
             };
 
-            GivenCoverage(_ => new WorkCoverage { BlockingFiles = new List<WorkFile> { new WorkFile { Id = 10 } } });
+            Mocker.GivenCoverage(_ => new WorkCoverage { BlockingFiles = new List<WorkFile> { new WorkFile { Id = 10 } } });
         }
 
         [Test]

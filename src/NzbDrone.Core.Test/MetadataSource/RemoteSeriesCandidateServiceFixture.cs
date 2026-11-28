@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.MetadataSource
             var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
             file.Links.Add(link);
 
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
 
             var group = Group(file);
             Subject.Identify(group, Language.English, "Folder");
@@ -182,9 +182,9 @@ namespace NzbDrone.Core.Test.MetadataSource
             files[1].Links.AddRange(new[] { b, c });
             files[2].Links.AddRange(new[] { a, c });
 
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(a)).Returns(_saga);
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(b)).Returns(_other);
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(c)).Returns(third);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(a)).Returns(_saga);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(b)).Returns(_other);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(c)).Returns(third);
 
             var group = Group(files);
             Subject.Identify(group, Language.English, "Folder");

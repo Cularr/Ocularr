@@ -3,11 +3,11 @@ using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Housekeeping.Housekeepers
 {
-    public class CleanupOrphanedExternalLinks : IHousekeepingTask
+    public class CleanupOrphanedSeriesExternalLinks : IHousekeepingTask
     {
         private readonly IMainDatabase _database;
 
-        public CleanupOrphanedExternalLinks(IMainDatabase database)
+        public CleanupOrphanedSeriesExternalLinks(IMainDatabase database)
         {
             _database = database;
         }
@@ -15,11 +15,11 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             using var mapper = _database.OpenConnection();
-            mapper.Execute(@"DELETE FROM ""ExternalLinks""
+            mapper.Execute(@"DELETE FROM ""SeriesExternalLinks""
                                      WHERE ""Id"" IN (
-                                     SELECT ""ExternalLinks"".""Id"" FROM ""ExternalLinks""
+                                     SELECT ""SeriesExternalLinks"".""Id"" FROM ""SeriesExternalLinks""
                                      LEFT OUTER JOIN ""Series""
-                                     ON ""ExternalLinks"".""SeriesId"" = ""Series"".""Id""
+                                     ON ""SeriesExternalLinks"".""SeriesId"" = ""Series"".""Id""
                                      WHERE ""Series"".""Id"" IS NULL)");
         }
     }

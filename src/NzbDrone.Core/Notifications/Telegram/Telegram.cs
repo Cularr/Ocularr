@@ -10,13 +10,13 @@ namespace NzbDrone.Core.Notifications.Telegram
     {
         private readonly ITelegramProxy _proxy;
         private readonly IConfigFileProvider _configFileProvider;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly INotificationMetadataLinkGenerator _metadataLinkGenerator;
 
-        public Telegram(ITelegramProxy proxy, IConfigFileProvider configFileProvider, ExternalLinkService externalLinkService)
+        public Telegram(ITelegramProxy proxy, IConfigFileProvider configFileProvider, INotificationMetadataLinkGenerator metadataLinkGenerator)
         {
             _proxy = proxy;
             _configFileProvider = configFileProvider;
-            _externalLinkService = externalLinkService;
+            _metadataLinkGenerator = metadataLinkGenerator;
         }
 
         public override string Name => "Telegram";
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Notifications.Telegram
             var title = Settings.IncludeAppNameInTitle ? HEALTH_ISSUE_TITLE_BRANDED : HEALTH_ISSUE_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
 
-            _proxy.SendNotification(title, healthCheck.Message, new List<ExternalLink>(), Settings);
+            _proxy.SendNotification(title, healthCheck.Message, new List<NotificationMetadataLink>(), Settings);
         }
 
         public override void OnHealthRestored(HealthCheck.HealthCheck previousCheck)
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Notifications.Telegram
             var title = Settings.IncludeAppNameInTitle ? HEALTH_RESTORED_TITLE_BRANDED : HEALTH_RESTORED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
 
-            _proxy.SendNotification(title, $"The following issue is now resolved: {previousCheck.Message}", new List<ExternalLink>(), Settings);
+            _proxy.SendNotification(title, $"The following issue is now resolved: {previousCheck.Message}", new List<NotificationMetadataLink>(), Settings);
         }
 
         public override void OnApplicationUpdate(ApplicationUpdateMessage updateMessage)
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Notifications.Telegram
             var title = Settings.IncludeAppNameInTitle ? APPLICATION_UPDATE_TITLE_BRANDED : APPLICATION_UPDATE_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
 
-            _proxy.SendNotification(title, updateMessage.Message, new List<ExternalLink>(), Settings);
+            _proxy.SendNotification(title, updateMessage.Message, new List<NotificationMetadataLink>(), Settings);
         }
 
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
@@ -120,9 +120,9 @@ namespace NzbDrone.Core.Notifications.Telegram
             return new ValidationResult(failures);
         }
 
-        private List<ExternalLink> GetLinks(Series series)
+        private List<NotificationMetadataLink> GetLinks(Series series)
         {
-            return _externalLinkService.GetBySeriesId(series.Id).SelectMetadataLinks(Settings.MetadataLinks);
+            return _metadataLinkGenerator.GenerateLinks(series, Settings.MetadataLinks);
         }
     }
 }

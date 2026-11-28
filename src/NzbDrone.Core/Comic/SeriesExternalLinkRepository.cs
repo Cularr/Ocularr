@@ -5,7 +5,7 @@ using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.Comic
 {
-    public interface IExternalLinkRepository : IBasicRepository<ExternalLink>
+    public interface ISeriesExternalLinkRepository : IBasicRepository<ExternalLink>
     {
         List<ExternalLink> GetBySeriesId(int seriesId);
         ExternalLink FindBySeriesIdAndName(int seriesId, string name);
@@ -14,9 +14,9 @@ namespace NzbDrone.Core.Comic
         void DeleteBySeriesId(int seriesId);
     }
 
-    public class ExternalLinkRepository : BasicRepository<ExternalLink>, IExternalLinkRepository
+    public class SeriesExternalLinkRepository : BasicRepository<ExternalLink>, ISeriesExternalLinkRepository
     {
-        public ExternalLinkRepository(IMainDatabase database, IEventAggregator eventAggregator)
+        public SeriesExternalLinkRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
         }

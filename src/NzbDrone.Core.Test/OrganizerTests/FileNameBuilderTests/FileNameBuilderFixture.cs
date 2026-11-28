@@ -1527,7 +1527,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.HierarchicalChapterFormat = "{MangaDexId}";
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(x => x.GetBySeriesId(_series.Id))
                   .Returns(new List<ExternalLink>
                   {

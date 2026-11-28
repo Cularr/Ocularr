@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
         private readonly IProcessProvider _processProvider;
         private readonly ITagRepository _tagRepository;
         private readonly ILocalizationService _localizationService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly Logger _logger;
 
         public CustomScript(IConfigFileProvider configFileProvider,
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             IProcessProvider processProvider,
             ITagRepository tagRepository,
             ILocalizationService localizationService,
-            IExternalLinkService externalLinkService,
+            ISeriesExternalLinkService seriesExternalLinkService,
             Logger logger)
         {
             _configFileProvider = configFileProvider;
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             _processProvider = processProvider;
             _tagRepository = tagRepository;
             _localizationService = localizationService;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _logger = logger;
         }
 
@@ -425,7 +425,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Ocularr_Series_Path", series.Path);
             environmentVariables.Add("Ocularr_Series_GutterId", series.ForeignSeriesId.ToString());
 
-            foreach (var link in _externalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
+            foreach (var link in _seriesExternalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
             {
                 environmentVariables.Add($"Ocularr_Series_{link.Name}Id", link.ExternalId);
             }

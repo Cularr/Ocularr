@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
                   .Returns(new List<ExternalLink>());
         }
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.SeriesFolderFormat = "{Series Title} ({KitsuId})";
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
                   .Returns(new List<ExternalLink> { new ExternalLink { Name = "Kitsu", ExternalId = "68" } });
 
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.SeriesFolderFormat = "{Series Title} ({MyAnimeListId})";
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
                   .Returns(new List<ExternalLink> { new ExternalLink { Name = "MyAnimeList", ExternalId = "26" } });
 

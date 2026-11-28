@@ -100,7 +100,7 @@ namespace NzbDrone.Api.Test.Series
         [Test]
         public void should_return_stored_external_links()
         {
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(2))
                   .Returns(new List<ExternalLink>
                   {

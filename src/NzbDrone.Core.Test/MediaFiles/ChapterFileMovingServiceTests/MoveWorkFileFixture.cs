@@ -32,6 +32,7 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
         [SetUp]
         public void Setup()
         {
+            Mocker.GivenComicContainerInspector();
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Path = @"C:\Test\Series\Series".AsOsAgnostic())
                                      .Build();

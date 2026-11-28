@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Indexers.Newznab
     public class Newznab : HttpIndexerBase<NewznabSettings>
     {
         private readonly INewznabCapabilitiesProvider _capabilitiesProvider;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
 
         public override string Name => "Newznab";
 
@@ -31,18 +31,18 @@ namespace NzbDrone.Core.Indexers.Newznab
             IIndexerStatusService indexerStatusService,
             IConfigService configService,
             IParsingService parsingService,
-            IExternalLinkService externalLinkService,
+            ISeriesExternalLinkService seriesExternalLinkService,
             Logger logger,
             ILocalizationService localizationService)
             : base(httpClient, indexerStatusService, configService, parsingService, logger, localizationService)
         {
             _capabilitiesProvider = capabilitiesProvider;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
         }
 
         public override IIndexerRequestGenerator GetRequestGenerator()
         {
-            return new NewznabRequestGenerator(_capabilitiesProvider, _externalLinkService)
+            return new NewznabRequestGenerator(_capabilitiesProvider, _seriesExternalLinkService)
             {
                 Definition = Definition,
                 PageSize = PageSize,

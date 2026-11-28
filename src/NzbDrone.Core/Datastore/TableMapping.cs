@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<AutoTagging.AutoTag>("AutoTagging").RegisterModel();
 
-            Mapper.Entity<ExternalLink>("ExternalLinks").RegisterModel();
+            Mapper.Entity<ExternalLink>("SeriesExternalLinks").RegisterModel();
 
             Mapper.Entity<SourceCredit>("SourceCredits").RegisterModel();
 

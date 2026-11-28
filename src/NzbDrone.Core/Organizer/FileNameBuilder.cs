@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Organizer
         private readonly IQualityDefinitionService _qualityDefinitionService;
         private readonly IUpdateComicInfo _mediaInfoUpdater;
         private readonly ICustomFormatCalculationService _formatCalculator;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IWorkService _workService;
         private readonly ISeriesRepository _seriesRepository;
         private readonly ICached<ChapterFormat[]> _chapterFormatCache;
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Organizer
                                ICacheManager cacheManager,
                                IUpdateComicInfo mediaInfoUpdater,
                                ICustomFormatCalculationService formatCalculator,
-                               IExternalLinkService externalLinkService,
+                               ISeriesExternalLinkService seriesExternalLinkService,
                                IWorkService workService,
                                ISeriesRepository seriesRepository,
                                Logger logger)
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Organizer
             _qualityDefinitionService = qualityDefinitionService;
             _mediaInfoUpdater = mediaInfoUpdater;
             _formatCalculator = formatCalculator;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _workService = workService;
             _seriesRepository = seriesRepository;
             _chapterFormatCache = cacheManager.GetCache<ChapterFormat[]>(GetType(), "chapterFormat");
@@ -622,8 +622,8 @@ namespace NzbDrone.Core.Organizer
 
             var seriesIds = _workService.GetWorkLinks(workIds).SeriesLinkedToAll(workIds);
 
-            var linked = seriesIds.Select(_seriesRepository.Find)
-                                  .Where(s => s != null && s.SeriesType != SeriesType.Magazine)
+            var linked = _seriesRepository.FindByIds(seriesIds)
+                                  .Where(s => s.SeriesType != SeriesType.Magazine)
                                   .OrderByOwner()
                                   .FirstOrDefault();
 
@@ -997,7 +997,7 @@ namespace NzbDrone.Core.Organizer
 
         private void AddIdTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)
         {
-            var externalLinks = _externalLinkService.GetBySeriesId(series.Id) ?? [];
+            var externalLinks = _seriesExternalLinkService.GetBySeriesId(series.Id) ?? [];
 
             foreach (var externalLink in externalLinks)
             {

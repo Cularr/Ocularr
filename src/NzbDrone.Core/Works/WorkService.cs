@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Works
 
         public List<Work> GetWorksByVolume(int seriesId, int volumeNumber)
         {
-            return _workRepository.GetBySeriesId(seriesId).Where(w => w.VolumeNumber == volumeNumber).ToList();
+            return _workRepository.GetWorksByVolume(seriesId, volumeNumber);
         }
 
         public List<Work> GetVolumeWorks(int seriesId, int volumeWorkId)
@@ -142,12 +142,12 @@ namespace NzbDrone.Core.Works
 
         public List<Work> GetYearWorks(int seriesId, int year)
         {
-            return _workRepository.GetBySeriesId(seriesId).Where(w => w.Kind == WorkKind.Magazine && w.InEdition && w.VolumeNumber == year).ToList();
+            return _workRepository.GetYearWorks(seriesId, year);
         }
 
         public List<Work> WorksWithFiles(int seriesId)
         {
-            return _workRepository.GetBySeriesId(seriesId).Where(w => w.HasFile).ToList();
+            return _workRepository.WorksWithFiles(seriesId);
         }
 
         public IEnumerable<int> GetWorksMissingFromDisk(int seriesId)

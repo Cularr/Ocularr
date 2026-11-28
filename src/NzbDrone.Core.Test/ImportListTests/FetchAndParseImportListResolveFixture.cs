@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             var fetchResult = new ImportListFetchResult { Series = listSeries, AnyFailure = false };
             WithList(listId, true, true, fetchResult);
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.FindSeriesByLink(It.Is<ExternalLink>(l => l.Name == "AniList" && l.ExternalId == "12345")))
                 .Returns(new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000088888"), Title = "Known Series" });
 
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000088888"));
             result.Series.First().Title.Should().Be("Known Series");
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Verify(v => v.FindSeriesByLink(It.Is<ExternalLink>(l => l.Name == "AniList" && l.ExternalId == "12345")), Times.Once());
 
             Mocker.GetMock<ISearchForNewSeries>()
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             result.Series.Should().HaveCount(1);
             result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000077777"));
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Verify(v => v.FindSeriesByLink(It.IsAny<ExternalLink>()), Times.Never());
 
             Mocker.GetMock<ISearchForNewSeries>()
@@ -233,7 +233,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             result.Series.Should().HaveCount(1);
             result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000000000"));
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Verify(v => v.FindSeriesByLink(It.IsAny<ExternalLink>()), Times.Never());
 
             Mocker.GetMock<ISearchForNewSeries>()
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             result.Series.First().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000066666"));
             result.Series.First().Title.Should().Be("Stored Series");
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Verify(v => v.FindSeriesByLink(It.IsAny<ExternalLink>()), Times.Never());
 
             Mocker.GetMock<ISearchForNewSeries>()

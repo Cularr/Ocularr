@@ -26,7 +26,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IComicFileInfoReader _comicFileInfoReader;
         private readonly IProcessProvider _processProvider;
         private readonly IConfigService _configService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly ITagRepository _tagRepository;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MediaFiles
                                    IComicFileInfoReader comicFileInfoReader,
                                    IConfigService configService,
                                    IConfigFileProvider configFileProvider,
-                                   IExternalLinkService externalLinkService,
+                                   ISeriesExternalLinkService seriesExternalLinkService,
                                    ITagRepository tagRepository,
                                    IDiskProvider diskProvider,
                                    Logger logger)
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.MediaFiles
             _comicFileInfoReader = comicFileInfoReader;
             _configService = configService;
             _configFileProvider = configFileProvider;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _tagRepository = tagRepository;
             _diskProvider = diskProvider;
             _logger = logger;
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.MediaFiles
                 environmentVariables.Add("Ocularr_DeletedRecycleBinPaths", string.Join("|", oldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
-            foreach (var link in _externalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
+            foreach (var link in _seriesExternalLinkService.GetBySeriesId(series.Id).GroupBy(l => l.Name).Select(g => g.First()))
             {
                 environmentVariables.Add($"Ocularr_Series_{link.Name}Id", link.ExternalId);
             }

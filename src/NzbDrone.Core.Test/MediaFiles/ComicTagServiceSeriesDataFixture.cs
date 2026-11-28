@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenComicTagServices();
             _file.Series.Value.Id = 1;
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(1))
                   .Returns(new List<ExternalLink>
                   {
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenComicTagServices();
             _file.Series.Value.Id = 1;
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(1))
                   .Returns(new List<ExternalLink> { new() { Name = "AniList", Url = "https://anilist.co/manga/1", RelationshipType = RelationshipType.Source } });
 
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             ((ComicTagsMetadataSettings)Mocker.Resolve<IMetadataFactory>().Enabled()[0].Definition.Settings).Target = (int)target;
             _file.Series.Value.Id = 1;
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(1))
                   .Returns(new List<ExternalLink>
                   {
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Series.Value.Id = 1;
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(1))
                   .Returns(new List<ExternalLink>
                   {

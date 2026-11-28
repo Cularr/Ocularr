@@ -12,16 +12,38 @@ interface SeriesDetailsLinksProps {
   externalLinks: ExternalLink[];
 }
 
+function getLinkKey(link: ExternalLink) {
+  return link.url ?? `${link.name}:${link.externalId}`;
+}
+
+function SeriesDetailsLinkText({
+  url,
+  children,
+}: {
+  url?: string;
+  children: React.ReactNode;
+}) {
+  if (!url) {
+    return <span className={styles.text}>{children}</span>;
+  }
+
+  return (
+    <Link className={styles.link} to={url}>
+      {children}
+    </Link>
+  );
+}
+
 function SeriesDetailsLinkGroup({ links }: { links: ExternalLink[] }) {
   return (
     <div className={styles.flyout}>
       <div className={styles.flyoutTitle}>{links[0].name}</div>
 
       {links.map((link) => (
-        <div key={link.url} className={styles.linkBlock}>
-          <Link className={styles.link} to={link.url}>
+        <div key={getLinkKey(link)} className={styles.linkBlock}>
+          <SeriesDetailsLinkText url={link.url}>
             {link.externalId || link.url}
-          </Link>
+          </SeriesDetailsLinkText>
 
           {link.externalId ? (
             <ClipboardButton
@@ -41,7 +63,9 @@ function SeriesDetailsLinkGroup({ links }: { links: ExternalLink[] }) {
 function SeriesDetailsLinks({ externalLinks }: SeriesDetailsLinksProps) {
   const groups = useMemo(() => {
     const sorted = [...externalLinks].sort(
-      (a, b) => Number(!a.externalId) - Number(!b.externalId)
+      (a, b) =>
+        Number(!a.url) - Number(!b.url) ||
+        Number(!a.externalId) - Number(!b.externalId)
     );
 
     const byName = new Map<string, ExternalLink[]>();
@@ -65,10 +89,10 @@ function SeriesDetailsLinks({ externalLinks }: SeriesDetailsLinksProps) {
         const [link] = links;
 
         return (
-          <div key={link.url} className={styles.linkBlock}>
-            <Link className={styles.link} to={link.url}>
+          <div key={link.name} className={styles.linkBlock}>
+            <SeriesDetailsLinkText url={link.url}>
               {link.name}
-            </Link>
+            </SeriesDetailsLinkText>
 
             {links.length > 1 ? (
               <Tooltip

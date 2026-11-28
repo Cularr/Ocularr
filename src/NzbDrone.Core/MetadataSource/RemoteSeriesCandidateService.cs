@@ -31,7 +31,7 @@ namespace NzbDrone.Core.MetadataSource
         private readonly ISearchForNewSeries _searchForNewSeries;
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly IExternalLinkResolver _externalLinkResolver;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
         private readonly ISeriesCandidateService _seriesCandidateService;
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.MetadataSource
         public RemoteSeriesCandidateService(ISearchForNewSeries searchForNewSeries,
                                             IProvideSeriesInfo seriesInfo,
                                             IExternalLinkResolver externalLinkResolver,
-                                            IExternalLinkService externalLinkService,
+                                            ISeriesExternalLinkService seriesExternalLinkService,
                                             IImportListExclusionService importListExclusionService,
                                             ISeriesIdentificationService seriesIdentificationService,
                                             ISeriesCandidateService seriesCandidateService,
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.MetadataSource
             _searchForNewSeries = searchForNewSeries;
             _seriesInfo = seriesInfo;
             _externalLinkResolver = externalLinkResolver;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _importListExclusionService = importListExclusionService;
             _seriesIdentificationService = seriesIdentificationService;
             _seriesCandidateService = seriesCandidateService;
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.MetadataSource
 
             foreach (var link in links.DistinctBy(LinkKey))
             {
-                var series = _externalLinkService.FindSeriesByLink(link);
+                var series = _seriesExternalLinkService.FindSeriesByLink(link);
 
                 if (series == null && calls < MaxIdCalls)
                 {

@@ -409,21 +409,5 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Subject.GetVolumeWorks(_series.Id, volumeWorkId).Select(w => w.Id).Should().BeEquivalentTo(expected);
         }
-
-        [Test]
-        public void should_get_magazine_works_of_year_in_edition()
-        {
-            Mocker.GetMock<IWorkRepository>()
-                  .Setup(s => s.GetBySeriesId(_series.Id))
-                  .Returns(new List<Work>
-                  {
-                      new Work { Id = 1, SeriesId = _series.Id, Kind = WorkKind.Magazine, VolumeNumber = 2025, InEdition = true },
-                      new Work { Id = 2, SeriesId = _series.Id, Kind = WorkKind.Magazine, VolumeNumber = 2026, InEdition = true },
-                      new Work { Id = 3, SeriesId = _series.Id, Kind = WorkKind.Magazine, VolumeNumber = 2025, InEdition = false },
-                      new Work { Id = 4, SeriesId = _series.Id, Kind = WorkKind.Chapter, VolumeNumber = 2025, InEdition = true }
-                  });
-
-            Subject.GetYearWorks(_series.Id, 2025).Select(w => w.Id).Should().Equal(1);
-        }
     }
 }

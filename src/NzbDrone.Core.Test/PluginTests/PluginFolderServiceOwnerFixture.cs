@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.PluginTests
         [SetUp]
         public void Setup()
         {
-            GivenRealDisk();
+            Mocker.GivenRealDisk();
             Mocker.SetConstant<IPluginSettingsStore>(Mocker.Resolve<PluginSettingsStore>());
             Mocker.SetConstant<IPluginSourceMatcher>(Mocker.Resolve<PluginSourceMatcher>());
             Mocker.SetConstant<IPluginFolderReader>(Mocker.Resolve<PluginFolderReader>());

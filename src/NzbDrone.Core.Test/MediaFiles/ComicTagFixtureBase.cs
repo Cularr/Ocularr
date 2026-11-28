@@ -5,6 +5,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Extras.Metadata;
 using NzbDrone.Core.Extras.Metadata.Consumers.ComicTags;
 using NzbDrone.Core.Languages;
@@ -152,6 +153,18 @@ namespace NzbDrone.Core.Test.MediaFiles
                   });
 
             return files;
+        }
+
+        protected void GivenComicTagServices()
+        {
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(It.IsAny<int>())).Returns(new SeriesWorks());
+            Mocker.GetMock<IWorkBindingRepository>().Setup(s => s.GetByChildWorkIds(It.IsAny<List<int>>())).Returns(new List<WorkBinding>());
+            Mocker.GetMock<ISeriesTranslationService>().Setup(s => s.GetTranslations(It.IsAny<int>())).Returns(new List<SeriesTranslation>());
+            Mocker.GetMock<IAlternativeTitleService>().Setup(s => s.GetAllTitlesForSeries(It.IsAny<int>())).Returns(new List<AlternativeTitle>());
+            Mocker.SetConstant<IComicTagBuilder>(new ComicTagBuilder(Mocker.Resolve<ISeriesService>(), Mocker.Resolve<ISeriesRepository>(), Mocker.Resolve<IWorkService>(), Mocker.Resolve<ISeriesExternalLinkService>(), new ComicTagTitleService(Mocker.Resolve<IAlternativeTitleService>(), Mocker.Resolve<ISeriesTranslationService>()), new MarkdownTextConverter(), TestLogger));
+            Mocker.SetConstant<IComicTagMapper>(new ComicTagMapper(Mocker.Resolve<IMetronInfoMapper>(), new MarkdownTextConverter()));
+            Mocker.SetConstant<IComicTagPipeline>(new ComicTagPipeline(Mocker.Resolve<IMetadataFactory>(), TestLogger));
+            Mocker.SetConstant<IComicTagMerger>(new ComicTagMerger(Mocker.Resolve<IComicTagMapper>(), Mocker.Resolve<IMetronInfoXmlWriter>(), TestLogger));
         }
     }
 }

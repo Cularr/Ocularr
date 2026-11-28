@@ -17,6 +17,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -50,7 +51,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _chapter = new Work { Id = 10, SeriesId = 2, Kind = WorkKind.Chapter, FileState = WorkFileState.Direct, WorkFiles = _files };
             var seriesWorks = new SeriesWorks { Works = new List<Work> { _chapter } };
 
-            GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { _chapter }));
+            Mocker.GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { _chapter }));
 
             Mocker.GetMock<ICustomFormatCalculationService>()
                   .Setup(x => x.ParseCustomFormat(It.IsAny<WorkFile>()))
@@ -172,7 +173,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var full = new WorkFile { Id = 2, SeriesId = 1, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
             _files.Add(full);
 
-            GivenCoverage(_ => new WorkCoverage
+            Mocker.GivenCoverage(_ => new WorkCoverage
             {
                 Units = new List<CoveredWork> { new() { Work = _chapter, Files = new List<WorkFile> { full, part }, PartFiles = new List<WorkFile> { part }, Parts = new List<Work> { Part(11, part), Part(12) } } },
                 Files = new List<WorkFile> { full, part }
@@ -188,7 +189,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var second = new WorkFile { Id = 2, SeriesId = 2, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
             _chapter.FileState = WorkFileState.Indirect;
 
-            GivenCoverage(_ => new WorkCoverage
+            Mocker.GivenCoverage(_ => new WorkCoverage
             {
                 Units = new List<CoveredWork> { new() { Work = _chapter, Files = new List<WorkFile> { first, second }, PartFiles = new List<WorkFile> { first, second }, Parts = new List<Work> { Part(11, first), Part(12, second) } } },
                 Files = new List<WorkFile> { first, second }
@@ -205,7 +206,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var full = new WorkFile { Id = 2, SeriesId = 1, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
             _files.Add(full);
 
-            GivenCoverage(_ => new WorkCoverage
+            Mocker.GivenCoverage(_ => new WorkCoverage
             {
                 Units = new List<CoveredWork> { new() { Work = _chapter, Files = new List<WorkFile> { full, split, part }, PartFiles = new List<WorkFile> { split, part }, Parts = new List<Work> { Part(11, split), Part(12, part) } } },
                 Files = new List<WorkFile> { full, split, part }
@@ -224,7 +225,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var second = Held(3, 2);
             _chapter.FileState = WorkFileState.Indirect;
 
-            GivenCoverage(_ => new WorkCoverage
+            Mocker.GivenCoverage(_ => new WorkCoverage
             {
                 Units = new List<CoveredWork> { new() { Work = _chapter, Files = new List<WorkFile> { whole, first, second }, PartFiles = new List<WorkFile> { whole, first, second }, Parts = new List<Work> { Part(11, whole), Part(12, first, second) } } },
                 Files = new List<WorkFile> { whole, first, second }

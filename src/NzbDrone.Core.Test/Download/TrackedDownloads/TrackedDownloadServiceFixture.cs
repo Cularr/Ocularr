@@ -260,7 +260,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.GetSeries(5))
                   .Returns(remoteWork.Series);
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(5))
                   .Returns(new List<ExternalLink>
                   {

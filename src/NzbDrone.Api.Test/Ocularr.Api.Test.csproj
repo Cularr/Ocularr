@@ -6,9 +6,6 @@
     <PackageReference Include="NBuilder" Version="6.1.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Remove="v3/**" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\NzbDrone.Core\Ocularr.Core.csproj" />
     <ProjectReference Include="..\NzbDrone.Test.Common\Ocularr.Test.Common.csproj" />
     <ProjectReference Include="..\Ocularr.Api.V1\Ocularr.Api.V1.csproj" />

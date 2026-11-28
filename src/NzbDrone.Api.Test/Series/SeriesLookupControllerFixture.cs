@@ -165,7 +165,7 @@ namespace NzbDrone.Api.Test.Series
                   .Setup(s => s.GetTranslations(7))
                   .Returns(new List<SeriesTranslation> { new SeriesTranslation { SeriesId = 7, Language = Language.German, Title = "Saga (DE)" } });
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(7))
                   .Returns(new List<ExternalLink> { new ExternalLink { SeriesId = 7, Name = "Metron", Url = "https://metron.cloud/series/saga" } });
 

@@ -81,10 +81,7 @@ namespace NzbDrone.Core.Works
 
         private Dictionary<int, Series> FindSeries(IEnumerable<int> seriesIds)
         {
-            return seriesIds.Distinct()
-                            .Select(_seriesRepository.Find)
-                            .Where(s => s != null)
-                            .ToDictionary(s => s.Id);
+            return _seriesRepository.FindByIds(seriesIds.Distinct().ToList()).ToDictionary(s => s.Id);
         }
 
         private sealed record WorkOwnership(int WorkId, Series Owner);

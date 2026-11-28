@@ -12,13 +12,13 @@ namespace NzbDrone.Core.Notifications.Emby
     {
         private readonly IHttpClient _httpClient;
         private readonly Logger _logger;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
 
-        public MediaBrowserProxy(IHttpClient httpClient, Logger logger, IExternalLinkService externalLinkService)
+        public MediaBrowserProxy(IHttpClient httpClient, Logger logger, ISeriesExternalLinkService seriesExternalLinkService)
         {
             _httpClient = httpClient;
             _logger = logger;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
         }
 
         public void TestConnection(MediaBrowserSettings settings)
@@ -58,29 +58,31 @@ namespace NzbDrone.Core.Notifications.Emby
                 .AddQueryParam("years", series.Year)
                 .Build();
 
+            var links = _seriesExternalLinkService.GetBySeriesId(series.Id);
+            var seriesBakaId = links.FirstOrDefault(l => l.Name == "MangaBaka")?.ExternalId;
+            var seriesMalId = links.FirstOrDefault(l => l.Name == "MyAnimeList")?.ExternalId;
+            var seriesAniListId = links.FirstOrDefault(l => l.Name == "AniList")?.ExternalId;
+            var seriesMangaUpdatesId = links.FirstOrDefault(l => l.Name == "MangaUpdates")?.ExternalId;
+
             try
             {
                 var paths = ProcessGetRequest<MediaBrowserItems>(request).Items.GroupBy(item =>
                 {
-                    var seriesBakaId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaBaka")?.ExternalId;
                     if (item is { ProviderIds.BakaId: int bakaId } && bakaId != 0 && bakaId.ToString() == seriesBakaId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesMalId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MyAnimeList")?.ExternalId;
                     if (item.ProviderIds?.MyAnimeList != null && item.ProviderIds.MyAnimeList == seriesMalId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesAniListId = _externalLinkService.FindBySeriesIdAndName(series.Id, "AniList")?.ExternalId;
                     if (item.ProviderIds?.AniList != null && item.ProviderIds.AniList == seriesAniListId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    var seriesMangaUpdatesId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaUpdates")?.ExternalId;
                     if (item.ProviderIds?.MangaUpdates != null && item.ProviderIds.MangaUpdates == seriesMangaUpdatesId)
                     {
                         return MediaBrowserMatchQuality.Id;

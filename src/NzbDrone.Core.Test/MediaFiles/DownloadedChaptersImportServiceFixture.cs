@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            GivenDownloadImport(grabbed: true);
+            Mocker.GivenDownloadImport(grabbed: true);
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))

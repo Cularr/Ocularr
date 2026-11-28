@@ -20,14 +20,14 @@ namespace NzbDrone.Core.Notifications.Discord
     {
         private readonly IDiscordProxy _proxy;
         private readonly IConfigFileProvider _configFileProvider;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly INotificationMetadataLinkGenerator _metadataLinkGenerator;
         private readonly ILocalizationService _localizationService;
 
-        public Discord(IDiscordProxy proxy, IConfigFileProvider configFileProvider, IExternalLinkService externalLinkService, ILocalizationService localizationService)
+        public Discord(IDiscordProxy proxy, IConfigFileProvider configFileProvider, INotificationMetadataLinkGenerator metadataLinkGenerator, ILocalizationService localizationService)
         {
             _proxy = proxy;
             _configFileProvider = configFileProvider;
-            _externalLinkService = externalLinkService;
+            _metadataLinkGenerator = metadataLinkGenerator;
             _localizationService = localizationService;
         }
 
@@ -689,7 +689,7 @@ namespace NzbDrone.Core.Notifications.Discord
 
         private string GetSeriesUrl(Series series)
         {
-            return series == null ? null : _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaBaka")?.Url;
+            return series == null ? null : _metadataLinkGenerator.GenerateLinks(series, new[] { (int)MetadataLinkType.MangaBaka }).FirstOrDefault()?.Link;
         }
 
         private string GetLinksString(Series series)
@@ -699,9 +699,8 @@ namespace NzbDrone.Core.Notifications.Discord
                 return null;
             }
 
-            var links = _externalLinkService.GetBySeriesId(series.Id)
-                                            .SelectMetadataLinks(Enum.GetValues<MetadataLinkType>().Cast<int>())
-                                            .Select(l => $"[{l.Name}]({l.Url})");
+            var links = _metadataLinkGenerator.GenerateLinks(series, Enum.GetValues<MetadataLinkType>().Cast<int>())
+                                              .Select(l => $"[{l.Label}]({l.Link})");
 
             return string.Join(" / ", links);
         }

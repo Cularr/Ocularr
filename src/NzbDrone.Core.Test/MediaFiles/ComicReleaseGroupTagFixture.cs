@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            GivenComicInfoReaders();
+            Mocker.GivenComicInfoReaders();
 
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(ArchivePath)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FolderExists(ArchivePath)).Returns(false);

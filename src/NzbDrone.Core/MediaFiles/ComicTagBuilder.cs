@@ -37,17 +37,17 @@ namespace NzbDrone.Core.MediaFiles
         private readonly ISeriesService _seriesService;
         private readonly ISeriesRepository _seriesRepository;
         private readonly IWorkService _workService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IComicTagTitleService _comicTagTitleService;
         private readonly IMarkdownTextConverter _markdownTextConverter;
         private readonly Logger _logger;
 
-        public ComicTagBuilder(ISeriesService seriesService, ISeriesRepository seriesRepository, IWorkService workService, IExternalLinkService externalLinkService, IComicTagTitleService comicTagTitleService, IMarkdownTextConverter markdownTextConverter, Logger logger)
+        public ComicTagBuilder(ISeriesService seriesService, ISeriesRepository seriesRepository, IWorkService workService, ISeriesExternalLinkService seriesExternalLinkService, IComicTagTitleService comicTagTitleService, IMarkdownTextConverter markdownTextConverter, Logger logger)
         {
             _seriesService = seriesService;
             _seriesRepository = seriesRepository;
             _workService = workService;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _comicTagTitleService = comicTagTitleService;
             _markdownTextConverter = markdownTextConverter;
             _logger = logger;
@@ -66,12 +66,9 @@ namespace NzbDrone.Core.MediaFiles
             var workIds = workFile.Works?.Value?.Select(w => w.Id).Distinct().ToList() ?? [];
             var links = workIds.Empty() ? [] : _workService.GetWorkLinks(workIds).ToList();
             var storyIds = links.SeriesLinkedToAll(workIds);
-            var linked = links.Select(l => l.SeriesId)
-                              .Distinct()
-                              .Select(_seriesRepository.Find)
-                              .Where(s => s != null)
-                              .OrderByOwner()
-                              .ToList();
+            var linked = links.Empty() ? [] : _seriesRepository.FindByIds(links.Select(l => l.SeriesId).Distinct().ToList())
+                                                               .OrderByOwner()
+                                                               .ToList();
 
             var series = holder.SeriesType == SeriesType.Magazine
                 ? linked.FirstOrDefault(s => s.SeriesType != SeriesType.Magazine && storyIds.Contains(s.Id)) ?? holder
@@ -196,7 +193,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<string> GetLinks(Series series)
         {
-            return (_externalLinkService.GetBySeriesId(series.Id) ?? [])
+            return (_seriesExternalLinkService.GetBySeriesId(series.Id) ?? [])
                 .Where(l => l.RelationshipType == RelationshipType.Source && l.Url.IsNotNullOrWhiteSpace())
                 .Select(l => l.Url)
                 .Distinct()

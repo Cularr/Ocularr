@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _series = new Series { Id = 1, Title = "Saga", Path = @"C:\Comics\Saga".AsOsAgnostic() };
             _imported = null;
 
-            GivenPdfReader();
+            Mocker.GivenPdfReader();
             Mocker.SetConstant<IImportFileCheck>(Mocker.Resolve<ImportFileCheck>());
             Mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(TestLogger));
             Mocker.SetConstant<IChapterBatchImporter>(Mocker.Resolve<ChapterBatchImporter>());

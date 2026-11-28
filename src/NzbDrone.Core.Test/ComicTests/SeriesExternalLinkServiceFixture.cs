@@ -12,7 +12,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ComicTests
 {
     [TestFixture]
-    public class ExternalLinkServiceFixture : CoreTest<ExternalLinkService>
+    public class SeriesExternalLinkServiceFixture : CoreTest<SeriesExternalLinkService>
     {
         [SetUp]
         public void Setup()
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.ComicTests
 
         private void GivenExternalLinks(params ExternalLink[] links)
         {
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.All())
                 .Returns(links.ToList());
         }
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.ComicTests
             Subject.GetBySeriesId(1);
             Subject.GetBySeriesId(1);
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.All(), Times.Once());
         }
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var expected = new ExternalLink { SeriesId = 1, Name = "AniList", ExternalId = "67890" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindBySeriesIdAndName(1, "AniList"))
                 .Returns(expected);
 
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_return_null_when_link_not_found_by_name()
         {
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindBySeriesIdAndName(1, "Unknown"))
                 .Returns((ExternalLink)null);
 
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.ComicTests
             var link = new ExternalLink { SeriesId = 1, Name = "MyAnimeList", ExternalId = "12345" };
             var series = new Series { Id = 1, Title = "One Piece" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByExternalId("MyAnimeList", "12345"))
                 .Returns(link);
 
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var series = new Series { Id = 1, Title = "One Piece" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByUrl("https://myanimelist.net/manga/12345"))
                 .Returns(new ExternalLink { SeriesId = 1, Name = "MyAnimeList", ExternalId = "12345" });
 
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var series = new Series { Id = 1, Title = "Saga" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByExternalId("ComicVine", "49901"))
                 .Returns(new ExternalLink { SeriesId = 1, Name = "ComicVine", ExternalId = "49901" });
 
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var series = new Series { Id = 1, Title = "Saga" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByUrl("https://metron.cloud/series/saga/"))
                 .Returns(new ExternalLink { SeriesId = 1, Url = "https://metron.cloud/series/saga/" });
 
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_return_null_when_external_link_not_found()
         {
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByExternalId("Unknown", "99999"))
                 .Returns((ExternalLink)null);
 
@@ -188,17 +188,17 @@ namespace NzbDrone.Core.Test.ComicTests
                 new ExternalLink { Id = 0, Name = "AniList", ExternalId = "456" }
             };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.GetBySeriesId(1))
                 .Returns(new List<ExternalLink>());
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.All())
                 .Returns(new List<ExternalLink>());
 
             Subject.SyncExternalLinksForSeries(1, newLinks);
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.InsertMany(It.Is<List<ExternalLink>>(l => l.Count == 2 && l.All(x => x.SeriesId == 1))), Times.Once());
         }
 
@@ -211,17 +211,17 @@ namespace NzbDrone.Core.Test.ComicTests
                 new ExternalLink { Id = 5, Name = "MAL", ExternalId = "123", Url = "https://updated.url" }
             };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.GetBySeriesId(1))
                 .Returns(new List<ExternalLink> { existingLink });
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.All())
                 .Returns(new List<ExternalLink>());
 
             Subject.SyncExternalLinksForSeries(1, updatedLinks);
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.UpdateMany(It.Is<List<ExternalLink>>(l => l.Count == 1)), Times.Once());
         }
 
@@ -230,17 +230,17 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var existingLink = new ExternalLink { Id = 5, SeriesId = 1, Name = "MAL", ExternalId = "123" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.GetBySeriesId(1))
                 .Returns(new List<ExternalLink> { existingLink });
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.All())
                 .Returns(new List<ExternalLink>());
 
             Subject.SyncExternalLinksForSeries(1, new List<ExternalLink>());
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.DeleteMany(It.Is<List<int>>(ids => ids.Count == 1 && ids[0] == 5)), Times.Once());
         }
 
@@ -252,11 +252,11 @@ namespace NzbDrone.Core.Test.ComicTests
 
             Subject.GetBySeriesId(1);
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.GetBySeriesId(1))
                 .Returns(new List<ExternalLink>());
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.All())
                 .Returns(new List<ExternalLink>
                 {
@@ -286,23 +286,23 @@ namespace NzbDrone.Core.Test.ComicTests
                 new ExternalLink { Id = 0, Name = "MangaUpdates", ExternalId = "333" }
             };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.GetBySeriesId(1))
                 .Returns(existingLinks);
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.All())
                 .Returns(new List<ExternalLink>());
 
             Subject.SyncExternalLinksForSeries(1, incomingLinks);
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.InsertMany(It.Is<List<ExternalLink>>(l => l.Count == 1 && l[0].Name == "MangaUpdates")), Times.Once());
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.UpdateMany(It.Is<List<ExternalLink>>(l => l.Count == 1 && l[0].Url == "https://updated.url")), Times.Once());
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.DeleteMany(It.Is<List<int>>(ids => ids.Count == 1 && ids[0] == 2)), Times.Once());
         }
 
@@ -311,7 +311,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var existingLink = new ExternalLink { Id = 5, SeriesId = 1, Name = "MAL", ExternalId = "123", Url = "https://myanimelist.net/manga/123" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.GetBySeriesId(1))
                 .Returns(new List<ExternalLink> { existingLink });
 
@@ -320,13 +320,13 @@ namespace NzbDrone.Core.Test.ComicTests
                 new ExternalLink { Name = "MAL", ExternalId = "123", Url = "https://myanimelist.net/manga/123" }
             });
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.InsertMany(It.Is<List<ExternalLink>>(l => l.Count > 0)), Times.Never());
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.UpdateMany(It.Is<List<ExternalLink>>(l => l.Count > 0)), Times.Never());
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.DeleteMany(It.Is<List<int>>(l => l.Count > 0)), Times.Never());
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.All(), Times.Never());
         }
 
@@ -337,7 +337,7 @@ namespace NzbDrone.Core.Test.ComicTests
 
             Subject.HandleAsync(new SeriesDeletedEvent(new List<Series> { series }, false, false));
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Verify(r => r.DeleteBySeriesId(7), Times.Once());
         }
 
@@ -346,7 +346,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var expected = new ExternalLink { Id = 5, SeriesId = 1, Name = "MAL", ExternalId = "123" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.Get(5))
                 .Returns(expected);
 
@@ -362,7 +362,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             var expected = new ExternalLink { Id = 3, SeriesId = 1, Name = "AniList", ExternalId = "67890" };
 
-            Mocker.GetMock<IExternalLinkRepository>()
+            Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByExternalId("AniList", "67890"))
                 .Returns(expected);
 

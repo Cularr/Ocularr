@@ -26,6 +26,10 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
                 ApiKey = "test-api-key",
                 UseSsl = false
             };
+
+            Mocker.GetMock<ISeriesExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
+                  .Returns(new List<ExternalLink>());
         }
 
         [Test]
@@ -185,9 +189,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
                 ""size"": 50
             }";
 
-            Mocker.GetMock<IExternalLinkService>()
-                  .Setup(s => s.FindBySeriesIdAndName(1, "MangaBaka"))
-                  .Returns(new ExternalLink { ExternalId = "12345" });
+            Mocker.GetMock<ISeriesExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(1))
+                  .Returns(new List<ExternalLink> { new ExternalLink { SeriesId = 1, Name = "MangaBaka", ExternalId = "12345" } });
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Get<KomgaPageResource<KomgaSeriesResource>>(It.IsAny<HttpRequest>()))
@@ -199,6 +203,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
             result.Should().NotBeNull();
             result.Id.Should().Be("series-1");
             result.LibraryId.Should().Be("lib-1");
+            Mocker.GetMock<ISeriesExternalLinkService>().Verify(v => v.FindBySeriesIdAndName(It.IsAny<int>(), It.IsAny<string>()), Times.Never());
         }
 
         [Test]

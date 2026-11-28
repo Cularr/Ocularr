@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var file = File("Saga 001.cbz");
             file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "123" });
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.FindSeriesByLink(file.Links[0]))
                   .Returns(_saga);
 
@@ -88,13 +88,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var files = Enumerable.Range(1, 3).Select(i => File($"Saga {i:000}.cbz")).ToArray();
             files.ToList().ForEach(f => f.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "123" }));
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()))
                   .Returns(_saga);
 
             Subject.GetLibraryCandidates(Group(files), new IdentificationConfig());
 
-            Mocker.GetMock<IExternalLinkService>().Verify(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()), Times.Once());
+            Mocker.GetMock<ISeriesExternalLinkService>().Verify(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()), Times.Once());
         }
 
         [Test]
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var work = new Work { Id = 1, Number = 1 };
 
             Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle("Saga")).Returns(new List<Series> { _saga });
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.GetBySeriesId(5)).Returns(new List<ExternalLink> { new ExternalLink { Name = "Metron", ExternalId = "1" } });
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.GetBySeriesId(5)).Returns(new List<ExternalLink> { new ExternalLink { Name = "Metron", ExternalId = "1" } });
             Mocker.GetMock<IAlternativeTitleService>().Setup(s => s.GetAllTitlesForSeries(5)).Returns(new List<AlternativeTitle> { new AlternativeTitle { Title = "Saga Alt" } });
             Mocker.GetMock<ISeriesTranslationService>().Setup(s => s.GetTranslations(5)).Returns(new List<SeriesTranslation> { new SeriesTranslation { Title = "Saga FR" } });
             Mocker.GetMock<IWorkCollectionRepository>().Setup(s => s.GetBySeriesId(5)).Returns(new List<WorkCollection> { new WorkCollection { Language = "fr" } });

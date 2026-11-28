@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            GivenComicInfoReaders();
+            Mocker.GivenComicInfoReaders();
 
             _work = Path.Combine(TempFolder, "convert");
             Directory.CreateDirectory(_work);
@@ -51,10 +51,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             disk.Setup(d => d.GetFileSize(It.IsAny<string>())).Returns((string p) => new FileInfo(p).Length);
             disk.Setup(d => d.GetParentFolder(It.IsAny<string>())).Returns((string p) => Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(p)));
 
-            GivenPdfReader();
+            Mocker.GivenPdfReader();
             Mocker.SetConstant<IComicInfoXmlWriter>(new ComicInfoXmlWriter());
             Mocker.SetConstant<IComicArchiveService>(new ComicArchiveService(Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IComicContainerInspector>(), TestLogger));
-            GivenCbzPageWriter();
+            Mocker.GivenCbzPageWriter();
             Mocker.SetConstant<IComicArchiveMetadataReader>(new ComicArchiveMetadataReader(Mocker.Resolve<IComicArchiveService>(), new ComicInfoXmlParser(TestLogger), new CoMetXmlParser(TestLogger), new MetronInfoXmlParser(TestLogger), new ComicBookInfoParser(TestLogger), disk.Object, TestLogger));
         }
 

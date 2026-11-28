@@ -17,12 +17,12 @@ namespace NzbDrone.Core.MetadataSource
     {
         private static readonly Regex ExternalIdRegex = new Regex(@"\A[A-Za-z0-9_-]{1,100}\z", RegexOptions.Compiled);
 
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly ISearchForNewSeries _seriesSearchService;
 
-        public ExternalLinkResolver(IExternalLinkService externalLinkService, ISearchForNewSeries seriesSearchService)
+        public ExternalLinkResolver(ISeriesExternalLinkService seriesExternalLinkService, ISearchForNewSeries seriesSearchService)
         {
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _seriesSearchService = seriesSearchService;
         }
 
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.MetadataSource
             var hasId = link.Name.IsNotNullOrWhiteSpace() && link.ExternalId.IsNotNullOrWhiteSpace();
             var hasUrl = Uri.TryCreate(link.Url, UriKind.Absolute, out var uri);
 
-            if (_externalLinkService.FindSeriesByLink(link) is { } known)
+            if (_seriesExternalLinkService.FindSeriesByLink(link) is { } known)
             {
                 return known;
             }

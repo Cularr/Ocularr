@@ -53,8 +53,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Returns<IEnumerable<int>>(ids => _links.Where(l => ids.Contains(l.WorkId)).ToList());
 
             Mocker.GetMock<ISeriesRepository>()
-                  .Setup(s => s.Find(It.IsAny<int>()))
-                  .Returns<int>(id => new[] { _magazine, _onePiece, _bleach }.SingleOrDefault(s => s.Id == id));
+                  .Setup(s => s.FindByIds(It.IsAny<List<int>>()))
+                  .Returns<List<int>>(ids => new[] { _magazine, _onePiece, _bleach }.Where(s => ids.Contains(s.Id)).ToList());
         }
 
         private string Name(Series series)
