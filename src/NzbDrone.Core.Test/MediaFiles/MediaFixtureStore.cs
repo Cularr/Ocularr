@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using SharpCompress.Archives;
@@ -12,18 +14,40 @@ namespace NzbDrone.Core.Test.MediaFiles
 {
     internal static class MediaFixtureStore
     {
-        // Replace when a public fixture release exists. A complete local set never downloads.
+        // A complete local set never downloads; an incomplete one fails instead of downloading.
         public const string ReleaseUrl = "https://github.com/Cularr/OcularrMediaFileFixtures/releases/download/v0.0.3/Ocularr-Media-Files.7z";
+
+        private static readonly ConcurrentDictionary<string, ExceptionDispatchInfo> FailedInstalls = new(StringComparer.OrdinalIgnoreCase);
 
         public static async Task EnsureAvailable(string root, IReadOnlyCollection<string> files, Func<Task<Stream>> download)
         {
-            foreach (var file in files)
+            var missing = files.Where(file => !Exists(SafePath(root, file))).ToList();
+
+            if (missing.Count == 0)
             {
-                if (!Exists(SafePath(root, file)))
-                {
-                    await Install(root, files, download);
-                    return;
-                }
+                return;
+            }
+
+            if (missing.Count < files.Count)
+            {
+                throw new InvalidDataException("Local media fixtures are incomplete, add these files to Files/Media: " + string.Join(", ", missing));
+            }
+
+            var key = Path.GetFullPath(root);
+
+            if (FailedInstalls.TryGetValue(key, out var failure))
+            {
+                failure.Throw();
+            }
+
+            try
+            {
+                await Install(root, files, download);
+            }
+            catch (Exception ex)
+            {
+                FailedInstalls[key] = ExceptionDispatchInfo.Capture(ex);
+                throw;
             }
         }
 

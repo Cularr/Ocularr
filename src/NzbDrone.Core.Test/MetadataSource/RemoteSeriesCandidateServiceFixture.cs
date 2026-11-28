@@ -171,6 +171,32 @@ namespace NzbDrone.Core.Test.MetadataSource
         }
 
         [Test]
+        public void should_decide_between_series_when_links_of_the_same_files_disagree()
+        {
+            var manga = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000003"), Title = "Spice & Wolf", Year = 2007 };
+            var edition = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000004"), Title = "Spice & Wolf", Year = 2010 };
+            var mangaLink = new ExternalLink { Url = "https://mangabaka.org/manga/10803/Spice-Wolf" };
+            var editionLink = new ExternalLink { Url = "https://www.comics.org/series/73816/" };
+            var files = new[] { File("Spice and Wolf Vol. 10.cbz", "Spice & Wolf"), File("Spice and Wolf Vol. 12.cbz", "Spice & Wolf") };
+
+            foreach (var file in files)
+            {
+                file.SeriesStartYear = 2007;
+                file.Links.Add(mangaLink);
+                file.Links.Add(editionLink);
+            }
+
+            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(mangaLink, It.IsAny<Language>())).Returns(manga);
+            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(editionLink, It.IsAny<Language>())).Returns(edition);
+
+            var group = Group(files);
+            Subject.Identify(group, Language.English, "Spice & Wolf");
+
+            group.Mixed.Should().BeFalse();
+            group.Candidate.Series.Should().BeSameAs(manga);
+        }
+
+        [Test]
         public void should_not_pick_novel_from_ids()
         {
             var file = File("Saga 001.cbz");

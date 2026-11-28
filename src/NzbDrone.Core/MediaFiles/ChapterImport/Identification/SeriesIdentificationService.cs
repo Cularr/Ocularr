@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
-using NzbDrone.Common.Serializer;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 {
@@ -217,14 +216,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         private void LogCase(LocalSeriesGroup group, List<CandidateSeries> candidates)
         {
-            _logger.Debug("Identification case: {0}", new
-            {
-                files = group.Files.Select(f => new { f.Path, f.SeriesTitle, f.SeriesStartYear, f.Creators, f.Publisher, f.Year, f.PageCount, f.Language, f.Links, f.Isbns, f.FolderTitle }),
-                candidates = candidates.Select(c => new { c.Series.Id, c.Series.Title, c.Series.Year }),
-                decision = group.Decision.ToString(),
-                series = group.Candidate?.Series.Title,
-                reason = group.Reason
-            }.ToJson());
+            var series = group.Candidate == null ? "no series" : $"{group.Candidate.Series.Title} ({group.Candidate.Series.Year})";
+
+            _logger.Debug("Identified {0} files as {1}: {2} of {3} candidates, {4}", group.Files.Count, group.Decision, series, candidates.Count, group.Reason);
         }
 
         private readonly record struct CandidateScore(CandidateSeries Candidate, Distance Distance);

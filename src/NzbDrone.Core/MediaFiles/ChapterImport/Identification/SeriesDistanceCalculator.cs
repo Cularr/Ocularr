@@ -12,6 +12,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 {
     public static class SeriesDistanceCalculator
     {
+        private const int FirstWorkYearScale = 10;
+
         private static readonly Regex YearRegex = new(@"^(?<year>[0-9]{4})", RegexOptions.Compiled);
 
         public static Distance SeriesDistance(IReadOnlyList<LocalWorkEvidence> files, CandidateSeries candidate)
@@ -225,16 +227,45 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 return;
             }
 
-            var releaseYear = files.Select(f => f.Year).FirstOrDefault(y => y > 0);
+            var released = files.FirstOrDefault(f => f.Year > 0 && IsFirstWork(f)) ?? files.FirstOrDefault(f => f.Year > 0);
+            var releaseYear = released?.Year;
             var first = series.FirstReleased?.Year ?? (series.Year > 0 ? series.Year : (int?)null);
 
             if (releaseYear.HasValue && first.HasValue)
             {
+                if (IsFirstWork(released))
+                {
+                    dist.AddRatio("year", Math.Abs(releaseYear.Value - first.Value), FirstWorkYearScale);
+                    return;
+                }
+
                 var last = series.LastReleased?.Year ?? DateTime.UtcNow.Year;
                 var diff = releaseYear < first ? first.Value - releaseYear.Value : releaseYear > last ? releaseYear.Value - last : 0;
 
                 dist.AddRatio("year", diff, Math.Max(1, Math.Abs(DateTime.UtcNow.Year - first.Value)));
             }
+        }
+
+        private static bool IsFirstWork(LocalWorkEvidence file)
+        {
+            var info = file.FileInfo;
+
+            if (info == null || file.Volume is > 1)
+            {
+                return file.Volume == 1;
+            }
+
+            var volumes = info.VolumeNumbers.Where(v => v > 0).ToList();
+            var chapters = info.ChapterNumbers?.Length > 0 ? info.ChapterNumbers : info.AbsoluteChapterNumbers;
+            var hasChapters = chapters is { Length: > 0 };
+            var firstChapter = chapters?.Length == 1 && chapters[0] == 1;
+
+            if (volumes.Count > 0)
+            {
+                return volumes.Count == 1 && volumes[0] == 1 && (!hasChapters || firstChapter);
+            }
+
+            return hasChapters ? firstChapter : file.Volume == 1;
         }
 
         private static bool? NumberDisagrees(LocalWorkEvidence file)

@@ -126,6 +126,16 @@ namespace NzbDrone.Core.Test.RootFolderTests
         }
 
         [Test]
+        public void should_not_guess_series_for_empty_folder()
+        {
+            GivenFiles(_folder, 0);
+
+            Subject.Presample(_folder, Language.English).Should().BeNull();
+
+            Mocker.GetMock<IRemoteSeriesCandidateService>().Verify(s => s.Identify(It.IsAny<LocalSeriesGroup>(), It.IsAny<Language>(), It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
         public void should_skip_reserved_subfolders()
         {
             var ignored = Path.Combine(_folder, ".ignore");

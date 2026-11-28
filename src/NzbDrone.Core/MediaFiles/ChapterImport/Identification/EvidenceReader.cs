@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -25,6 +26,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
     public class EvidenceReader : IEvidenceReader
     {
         private const int Workers = 4;
+
+        private static readonly Regex ReleaseYearRegex = new Regex(@"\((?<year>(?:19|20)[0-9]{2})\)", RegexOptions.Compiled);
 
         private readonly IDiskProvider _diskProvider;
         private readonly IComicArchiveService _comicArchiveService;
@@ -295,7 +298,27 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             if (evidence.FileInfo != null)
             {
                 evidence.Sources |= EvidenceSources.FileName;
+                evidence.Year ??= ReleaseYear(Path.GetFileName(path), evidence);
             }
+        }
+
+        private static int? ReleaseYear(string name, LocalWorkEvidence evidence)
+        {
+            var info = evidence.FileInfo;
+
+            if (info.VolumeNumbers.Count == 0 && (info.ChapterNumbers?.Length ?? 0) == 0 && (info.AbsoluteChapterNumbers?.Length ?? 0) == 0)
+            {
+                return null;
+            }
+
+            var years = ReleaseYearRegex.Matches(name).Select(m => int.Parse(m.Groups["year"].Value, CultureInfo.InvariantCulture)).ToList();
+
+            if (evidence.ParsedYear is { } seriesYear)
+            {
+                years.Remove(seriesYear);
+            }
+
+            return years.Where(y => y <= DateTime.UtcNow.Year + 1).Select(y => (int?)y).FirstOrDefault();
         }
 
         private static void AddTitle(LocalWorkEvidence evidence, string title)
