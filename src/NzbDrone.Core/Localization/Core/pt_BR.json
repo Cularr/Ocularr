@@ -2180,7 +2180,7 @@
     "RetentionHelpText": "Somente Usenet: defina como zero para definir a retenção ilimitada",
     "RetryingDownloadOn": "Tentando baixar novamente em {date} às {time}",
     "RootFolder": "Pasta raiz",
-    "RootFolderDefaultsHelpText": "Usado para séries que o Ocularr adiciona automaticamente a partir da pasta .unsorted desta pasta raiz. Sem um perfil de qualidade, nada é adicionado.",
+    "RootFolderDefaultsHelpText": "Usado quando o {appName} adiciona séries a partir da pasta .unsorted desta pasta raiz. Sem um perfil de qualidade, apenas arquivos de séries existentes são importados.",
     "RootFolderEmptyHealthCheckMessage": "Pasta raiz vazia: {rootFolderPath}",
     "RootFolderFoldersToImport": "{count} pastas para importar",
     "RootFolderMissingHealthCheckMessage": "Pasta raiz ausente: {rootFolderPath}",

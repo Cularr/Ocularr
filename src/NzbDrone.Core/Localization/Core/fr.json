@@ -2180,7 +2180,7 @@
     "RetentionHelpText": "Usenet uniquement : définissez-le sur zéro pour définir une rétention illimitée",
     "RetryingDownloadOn": "Nouvelle tentative de téléchargement le {date} à {time}",
     "RootFolder": "Dossier racine",
-    "RootFolderDefaultsHelpText": "Utilisé pour les séries qu'Ocularr ajoute automatiquement depuis le dossier .unsorted de ce dossier racine. Sans profil de qualité, rien n'est ajouté.",
+    "RootFolderDefaultsHelpText": "Utilisé pour les séries que {appName} ajoute depuis le dossier .unsorted de ce dossier racine. Sans profil de qualité, seuls les fichiers des séries existantes sont importés.",
     "RootFolderEmptyHealthCheckMessage": "Dossier racine vide : {rootFolderPath}",
     "RootFolderFoldersToImport": "{count} dossiers à importer",
     "RootFolderMissingHealthCheckMessage": "Dossier racine manquant : {rootFolderPath}",

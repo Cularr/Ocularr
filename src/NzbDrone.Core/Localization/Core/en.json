@@ -2180,7 +2180,7 @@
   "RetentionHelpText": "Usenet only: Set to zero to set for unlimited retention",
   "RetryingDownloadOn": "Retrying download on {date} at {time}",
   "RootFolder": "Root Folder",
-  "RootFolderDefaultsHelpText": "Used for series that Ocularr adds on its own from the .unsorted folder of this root folder. Without a quality profile nothing is added.",
+  "RootFolderDefaultsHelpText": "Used when {appName} adds series from this root folder's .unsorted folder. Without a quality profile, only files of existing series are imported.",
   "RootFolderEmptyHealthCheckMessage": "Empty root folder: {rootFolderPath}",
   "RootFolderFoldersToImport": "{count} folders to import",
   "RootFolderMissingHealthCheckMessage": "Missing root folder: {rootFolderPath}",

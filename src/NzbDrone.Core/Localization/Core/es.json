@@ -2180,7 +2180,7 @@
     "RetentionHelpText": "Solo Usenet: establécelo a cero para una retención ilimitada",
     "RetryingDownloadOn": "Reintentando descarga el {date} a las {time}",
     "RootFolder": "Carpeta raíz",
-    "RootFolderDefaultsHelpText": "Se usa para las series que Ocularr añade automáticamente desde la carpeta .unsorted de esta carpeta raíz. Sin un perfil de calidad no se añade nada.",
+    "RootFolderDefaultsHelpText": "Se usa cuando {appName} añade series desde la carpeta .unsorted de esta carpeta raíz. Sin un perfil de calidad, solo se importan archivos de series existentes.",
     "RootFolderEmptyHealthCheckMessage": "Carpeta raíz vacía: {rootFolderPath}",
     "RootFolderFoldersToImport": "{count} carpetas a importar",
     "RootFolderMissingHealthCheckMessage": "Falta la carpeta raíz: {rootFolderPath}",

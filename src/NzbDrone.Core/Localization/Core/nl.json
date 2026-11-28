@@ -2180,7 +2180,7 @@
     "RetentionHelpText": "Enkel Usenet: zet op 0 voor ongelimiteerde retentie",
     "RetryingDownloadOn": "Download opnieuw proberen op {date} om {time}",
     "RootFolder": "Hoofdmap",
-    "RootFolderDefaultsHelpText": "Gebruikt voor series die Ocularr zelf toevoegt vanuit de map .unsorted van deze hoofdmap. Zonder kwaliteitsprofiel wordt niets toegevoegd.",
+    "RootFolderDefaultsHelpText": "Gebruikt wanneer {appName} series toevoegt vanuit de map .unsorted van deze hoofdmap. Zonder kwaliteitsprofiel worden alleen bestanden van bestaande series geïmporteerd.",
     "RootFolderEmptyHealthCheckMessage": "Lege hoofdmap: {rootFolderPath}",
     "RootFolderFoldersToImport": "{count} mappen om te importeren",
     "RootFolderMissingHealthCheckMessage": "Ontbrekende hoofdmap: {rootFolderPath}",

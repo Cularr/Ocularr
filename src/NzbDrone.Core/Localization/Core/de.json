@@ -2180,7 +2180,7 @@
     "RetentionHelpText": "Nur Usenet: Auf Null setzen, um unbegrenzte Aufbewahrung festzulegen",
     "RetryingDownloadOn": "Erneuter Downloadversuch am {date} um {time}",
     "RootFolder": "Stammordner",
-    "RootFolderDefaultsHelpText": "Wird für Serien verwendet, die Ocularr selbst aus dem .unsorted-Ordner dieses Stammordners hinzufügt. Ohne Qualitätsprofil wird nichts hinzugefügt.",
+    "RootFolderDefaultsHelpText": "Wird verwendet, wenn {appName} Serien aus dem .unsorted-Ordner dieses Stammordners hinzufügt. Ohne Qualitätsprofil werden nur Dateien bestehender Serien importiert.",
     "RootFolderEmptyHealthCheckMessage": "Leerer Stammordner: {rootFolderPath}",
     "RootFolderFoldersToImport": "{count} Ordner zum Importieren",
     "RootFolderMissingHealthCheckMessage": "Fehlender Stammordner: {rootFolderPath}",

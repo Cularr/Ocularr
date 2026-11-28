@@ -2180,7 +2180,7 @@
     "RetentionHelpText": "Usenetのみ：保持期間を無制限にするには0に設定してください",
     "RetryingDownloadOn": "{date}の{time}にダウンロードを再試行します",
     "RootFolder": "ルートフォルダー",
-    "RootFolderDefaultsHelpText": "このルートフォルダーの.unsortedフォルダーからOcularrが自動的に追加するシリーズに使用します。品質プロファイルがない場合は何も追加されません。",
+    "RootFolderDefaultsHelpText": "{appName}がこのルートフォルダーの.unsortedフォルダーからシリーズを追加する際に使用します。品質プロファイルがない場合は、既存のシリーズのファイルのみがインポートされます。",
     "RootFolderEmptyHealthCheckMessage": "空のルートフォルダー：{rootFolderPath}",
     "RootFolderFoldersToImport": "インポートするフォルダー：{count}件",
     "RootFolderMissingHealthCheckMessage": "ルートフォルダーが見つかりません：{rootFolderPath}",
