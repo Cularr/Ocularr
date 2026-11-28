@@ -220,14 +220,17 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        protected WebhookRetagPayload BuildOnChapterRetagPayload(ChapterRetagMessage message) => new WebhookRetagPayload
+        protected WebhookRetagPayload BuildOnChapterRetagPayload(ChapterRetagMessage message)
         {
-            EventType = WebhookEventType.Retag,
-            InstanceName = _configFileProvider.InstanceName,
-            ApplicationUrl = _configService.ApplicationUrl,
-            Series = GetSeries(message.Series),
-            WorkFile = new WebhookWorkFile(message.WorkFile)
-        };
+            return new WebhookRetagPayload
+            {
+                EventType = WebhookEventType.Retag,
+                InstanceName = _configFileProvider.InstanceName,
+                ApplicationUrl = _configService.ApplicationUrl,
+                Series = GetSeries(message.Series),
+                WorkFile = new WebhookWorkFile(message.WorkFile)
+            };
+        }
 
         protected WebhookPayload BuildTestPayload()
         {
