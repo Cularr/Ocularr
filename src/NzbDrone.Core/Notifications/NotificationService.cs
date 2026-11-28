@@ -147,8 +147,10 @@ namespace NzbDrone.Core.Notifications
             return text.IsNullOrWhiteSpace() ? "<missing>" : text;
         }
 
-        private string GetChapterRetagMessage(Series series, WorkFile workFile, Dictionary<string, Tuple<string, string>> diff) =>
-            $"{series.Title} - {workFile.Path}:\n{string.Join("\n", diff.Select(x => $"{x.Key}: {FormatMissing(x.Value.Item1)} → {FormatMissing(x.Value.Item2)}"))}";
+        private string GetChapterRetagMessage(Series series, WorkFile workFile, Dictionary<string, Tuple<string, string>> diff)
+        {
+            return $"{series.Title} - {workFile.Path}:\n{string.Join("\n", diff.Select(x => $"{x.Key}: {FormatMissing(x.Value.Item1)} → {FormatMissing(x.Value.Item2)}"))}";
+        }
 
         public void Handle(ChapterGrabbedEvent message)
         {

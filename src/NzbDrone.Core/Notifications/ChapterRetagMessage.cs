@@ -13,6 +13,9 @@ namespace NzbDrone.Core.Notifications
         public Dictionary<string, Tuple<string, string>> Diff { get; set; }
         public bool Scrubbed { get; set; }
 
-        public override string ToString() => Message;
+        public override string ToString()
+        {
+            return Message;
+        }
     }
 }

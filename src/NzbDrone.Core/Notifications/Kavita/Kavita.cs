@@ -20,9 +20,15 @@ namespace NzbDrone.Core.Notifications.Kavita
         public override string Link => "https://www.kavitareader.com/";
         public override string Name => "Kavita";
 
-        protected override void Scan(Series series) => _kavitaService.Scan(Settings, series);
+        protected override void Scan(Series series)
+        {
+            _kavitaService.Scan(Settings, series);
+        }
 
-        protected override void ScanAllLibraries() => _kavitaService.ScanAllLibraries(Settings);
+        protected override void ScanAllLibraries()
+        {
+            _kavitaService.ScanAllLibraries(Settings);
+        }
 
         public override ValidationResult Test()
         {

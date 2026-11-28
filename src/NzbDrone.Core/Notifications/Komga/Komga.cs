@@ -27,9 +27,15 @@ namespace NzbDrone.Core.Notifications.Komga
         public override string Link => "https://komga.org/";
         public override string Name => "Komga";
 
-        protected override void Scan(Series series) => _komgaService.Scan(Settings, series);
+        protected override void Scan(Series series)
+        {
+            _komgaService.Scan(Settings, series);
+        }
 
-        protected override void ScanAllLibraries() => _komgaService.ScanAllLibraries(Settings);
+        protected override void ScanAllLibraries()
+        {
+            _komgaService.ScanAllLibraries(Settings);
+        }
 
         public override ValidationResult Test()
         {
@@ -46,6 +52,9 @@ namespace NzbDrone.Core.Notifications.Komga
             return new NzbDroneValidationResult(failures);
         }
 
-        public List<Series> GetVolumeFolderSeries(IEnumerable<Series> series) => FilterVolumeFolderSeries(series);
+        public List<Series> GetVolumeFolderSeries(IEnumerable<Series> series)
+        {
+            return FilterVolumeFolderSeries(series);
+        }
     }
 }

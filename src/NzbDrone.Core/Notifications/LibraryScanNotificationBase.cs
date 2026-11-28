@@ -26,17 +26,35 @@ namespace NzbDrone.Core.Notifications
 
         protected abstract void ScanAllLibraries();
 
-        public override void OnDownload(DownloadMessage message) => UpdateIfEnabled(message.Series);
+        public override void OnDownload(DownloadMessage message)
+        {
+            UpdateIfEnabled(message.Series);
+        }
 
-        public override void OnImportComplete(ImportCompleteMessage message) => UpdateIfEnabled(message.Series);
+        public override void OnImportComplete(ImportCompleteMessage message)
+        {
+            UpdateIfEnabled(message.Series);
+        }
 
-        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles) => UpdateIfEnabled(series);
+        public override void OnRename(Series series, List<RenamedWorkFile> renamedFiles)
+        {
+            UpdateIfEnabled(series);
+        }
 
-        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage) => UpdateIfEnabled(deleteMessage.Series);
+        public override void OnWorkFileDelete(ChapterDeleteMessage deleteMessage)
+        {
+            UpdateIfEnabled(deleteMessage.Series);
+        }
 
-        public override void OnSeriesAdd(SeriesAddMessage message) => UpdateIfEnabled(message.Series);
+        public override void OnSeriesAdd(SeriesAddMessage message)
+        {
+            UpdateIfEnabled(message.Series);
+        }
 
-        public override void OnChapterRetag(ChapterRetagMessage message) => UpdateIfEnabled(message.Series);
+        public override void OnChapterRetag(ChapterRetagMessage message)
+        {
+            UpdateIfEnabled(message.Series);
+        }
 
         public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
         {
