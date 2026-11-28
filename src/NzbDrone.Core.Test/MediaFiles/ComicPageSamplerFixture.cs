@@ -104,6 +104,19 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_not_set_jpeg_quality_when_only_a_minority_of_story_samples_are_jpeg()
+        {
+            var samples = Enumerable.Range(0, 10)
+                .Select(i => new ComicPageSampleModel { PageIndex = i, Width = 1500, Height = 2250, ImageFormat = i == 4 ? "Jpeg" : "Png", JpegQuality = i == 4 ? 40 : null })
+                .ToList();
+            var model = new ComicMediaInfoModel();
+
+            ComicPageSampler.ProcessSamples(samples, model);
+
+            model.JpegQuality.Should().BeNull();
+        }
+
+        [Test]
         public void should_not_set_jpeg_quality_without_jpeg_samples()
         {
             var samples = Enumerable.Range(0, 4)

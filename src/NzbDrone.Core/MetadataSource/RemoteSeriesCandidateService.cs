@@ -146,7 +146,7 @@ namespace NzbDrone.Core.MetadataSource
                             .Where(s => s.Count > 0)
                             .ToList();
 
-            return sets.Any(a => sets.Any(b => !a.Overlaps(b)));
+            return sets.Count > 1 && sets.Aggregate((a, b) => a.Intersect(b).ToHashSet()).Count == 0;
         }
 
         private static ExternalLinkKey LinkKey(ExternalLink link)
