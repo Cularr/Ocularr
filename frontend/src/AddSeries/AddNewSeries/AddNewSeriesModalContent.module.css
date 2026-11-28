@@ -68,12 +68,25 @@
 .actions {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 10px;
+
+  > :first-child {
+    flex-shrink: 0;
+  }
 }
 
 .addButton {
   @add-mixin truncate;
   composes: button from 'Components/Link/SpinnerButton.module.css';
+
+  min-width: 0;
+
+  > span:last-child {
+    @add-mixin truncate;
+
+    min-width: 0;
+  }
 }
 
 @media (--breakpointSmall) {

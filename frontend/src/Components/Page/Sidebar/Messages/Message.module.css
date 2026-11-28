@@ -19,6 +19,8 @@
 }
 
 .text {
+  overflow-wrap: anywhere;
+
   margin-right: 24px;
   font-size: 13px;
 }
