@@ -230,11 +230,11 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("WorkFileId").AsInt32().NotNullable()
                 .WithColumn("WorkId").AsInt32().NotNullable();
 
-            // ExternalLinks
-            Create.TableForModel("ExternalLinks")
+            // SeriesExternalLinks
+            Create.TableForModel("SeriesExternalLinks")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("Name").AsString().NotNullable()
-                .WithColumn("Url").AsString().NotNullable()
+                .WithColumn("Url").AsString().Nullable()
                 .WithColumn("ExternalId").AsString().Nullable()
                 .WithColumn("RelationshipType").AsInt32().NotNullable().WithDefaultValue(0);
 
@@ -572,8 +572,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_Series_CleanOriginalTitle").OnTable("Series").OnColumn("CleanOriginalTitle");
             Create.Index("IX_Series_Path").OnTable("Series").OnColumn("Path");
 
-            Create.Index("IX_ExternalLinks_SeriesId").OnTable("ExternalLinks").OnColumn("SeriesId");
-            Create.Index("IX_ExternalLinks_Name_ExternalId").OnTable("ExternalLinks")
+            Create.Index("IX_SeriesExternalLinks_SeriesId").OnTable("SeriesExternalLinks").OnColumn("SeriesId");
+            Create.Index("IX_SeriesExternalLinks_Name_ExternalId").OnTable("SeriesExternalLinks")
                 .OnColumn("Name").Ascending()
                 .OnColumn("ExternalId").Ascending();
 

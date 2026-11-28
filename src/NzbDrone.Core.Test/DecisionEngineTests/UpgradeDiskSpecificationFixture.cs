@@ -18,6 +18,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -36,7 +37,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            GivenOwnFileCoverage();
+            Mocker.GivenOwnFileCoverage();
 
             Mocker.Resolve<UpgradableSpecification>();
             Mocker.Resolve<PartialChapterUpgradableSpecification>();
@@ -555,7 +556,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 fileWorks[file] = new List<Work> { chapter };
             }
 
-            GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => fileWorks[f]));
+            Mocker.GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => fileWorks[f]));
 
             Mocker.GetMock<IConfigService>()
                   .SetupGet(s => s.VolumePackUpgrade)
@@ -601,7 +602,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var volume = new Work { Id = 1, Kind = WorkKind.Volume, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { file } };
             var seriesWorks = new SeriesWorks { Works = new List<Work> { volume } };
 
-            GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { volume }));
+            Mocker.GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work> { volume }));
 
             var remoteWork = new RemoteWork
             {

@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
                 .Setup(s => s.StartAndCapture(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<StringDictionary>()))
                 .Returns(new ProcessOutput());
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
                 .Returns(new List<ExternalLink>());
 
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         [Test]
         public void should_use_first_link_when_series_has_several_links_from_one_provider()
         {
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
                 .Returns(new List<ExternalLink>
                 {

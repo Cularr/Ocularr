@@ -181,7 +181,7 @@ namespace NzbDrone.Core.MediaFiles
             var workIds = works.Select(w => w.Id).ToList();
             var parentIds = _workBindingRepository.GetByChildWorkIds(workIds).Select(b => b.ParentWorkId);
             var workFiles = _mediaFileService.GetFilesByWorks(workIds.Concat(parentIds).Distinct().ToList());
-            var holders = workFiles.Select(f => f.SeriesId).Distinct().Where(id => _seriesRepository.Find(id) != null).ToHashSet();
+            var holders = _seriesRepository.FindByIds(workFiles.Select(f => f.SeriesId).Distinct().ToList()).Select(s => s.Id).ToHashSet();
             workFiles = workFiles.Where(f => holders.Contains(f.SeriesId)).ToList();
 
             _logger.Debug("Syncing comic tags for {0} files", workFiles.Count);

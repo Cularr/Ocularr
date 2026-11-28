@@ -15,6 +15,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -48,7 +49,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _seriesWorks = new SeriesWorks { Works = new List<Work>() };
             _fileWorks = new Dictionary<int, Work>();
 
-            GivenCoverage(works => WorkCoverage.Build(works, _seriesWorks, f => new List<Work> { _fileWorks[f.Id] }));
+            Mocker.GivenCoverage(works => WorkCoverage.Build(works, _seriesWorks, f => new List<Work> { _fileWorks[f.Id] }));
 
             Mocker.GetMock<ICustomFormatCalculationService>()
                   .Setup(x => x.ParseCustomFormat(It.IsAny<WorkFile>()))

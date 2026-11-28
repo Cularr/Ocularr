@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void GivenReaders()
         {
-            GivenComicInfoReaders();
+            Mocker.GivenComicInfoReaders();
         }
 
         private const string ArchivePath = "/media/manga/volume.cbz";

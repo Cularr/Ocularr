@@ -17,6 +17,7 @@ using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
@@ -30,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [SetUp]
         public void Setup()
         {
-            GivenOwnFileCoverage();
+            Mocker.GivenOwnFileCoverage();
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Ordering = Order.Hierarchical)

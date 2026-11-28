@@ -25,9 +25,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void SetupPdfReader()
         {
-            GivenComicInfoReaders();
+            Mocker.GivenComicInfoReaders();
 
-            GivenPdfReader();
+            Mocker.GivenPdfReader();
         }
 
         private static readonly PdfRectangle A4 = new(0, 0, 595, 842);

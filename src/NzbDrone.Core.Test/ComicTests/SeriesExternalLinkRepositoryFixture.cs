@@ -7,7 +7,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ComicTests
 {
     [TestFixture]
-    public class ExternalLinkRepositoryFixture : DbTest<ExternalLinkRepository, ExternalLink>
+    public class SeriesExternalLinkRepositoryFixture : DbTest<SeriesExternalLinkRepository, ExternalLink>
     {
         [SetUp]
         public void Setup()
@@ -22,6 +22,14 @@ namespace NzbDrone.Core.Test.ComicTests
             };
 
             Db.InsertMany(links);
+        }
+
+        [Test]
+        public void should_store_link_without_url()
+        {
+            Subject.Insert(new ExternalLink { SeriesId = 3, Name = "OpenTome", ExternalId = "abc-1" });
+
+            Subject.GetBySeriesId(3).Should().ContainSingle().Which.Url.Should().BeNull();
         }
 
         [Test]

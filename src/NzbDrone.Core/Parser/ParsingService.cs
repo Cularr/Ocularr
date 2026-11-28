@@ -32,20 +32,20 @@ namespace NzbDrone.Core.Parser
     {
         private readonly IWorkService _workService;
         private readonly ISeriesService _seriesService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IAlternativeTitleService _alternativeTitleService;
         private readonly ConditionalWeakTable<ParsedWorkInfo, NamedSeries> _namedSeries = new();
         private readonly Logger _logger;
 
         public ParsingService(IWorkService workService,
                               ISeriesService seriesService,
-                              IExternalLinkService externalLinkService,
+                              ISeriesExternalLinkService seriesExternalLinkService,
                               IAlternativeTitleService alternativeTitleService,
                               Logger logger)
         {
             _workService = workService;
             _seriesService = seriesService;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _alternativeTitleService = alternativeTitleService;
             _logger = logger;
         }
@@ -712,7 +712,8 @@ namespace NzbDrone.Core.Parser
                 {
                     foreach (var (name, id) in externalIds)
                     {
-                        var link = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, name);
+                        var link = _seriesExternalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, name);
+
                         if (link != null && link.ExternalId == id)
                         {
                             return ParseSpecialChapterTitle(parsedWorkInfo, releaseTitle, searchCriteria.Series);
@@ -737,7 +738,8 @@ namespace NzbDrone.Core.Parser
             {
                 foreach (var (name, id) in externalIds)
                 {
-                    var externalLink = _externalLinkService.FindByExternalId(name, id);
+                    var externalLink = _seriesExternalLinkService.FindByExternalId(name, id);
+
                     if (externalLink != null)
                     {
                         series = _seriesService.GetSeries(externalLink.SeriesId);
@@ -863,7 +865,8 @@ namespace NzbDrone.Core.Parser
                 {
                     foreach (var (name, id) in externalIds)
                     {
-                        var link = _externalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, name);
+                        var link = _seriesExternalLinkService.FindBySeriesIdAndName(searchCriteria.Series.Id, name);
+
                         if (link != null && link.ExternalId == id)
                         {
                             _logger.ForDebugEvent()
@@ -926,7 +929,8 @@ namespace NzbDrone.Core.Parser
             {
                 foreach (var (name, id) in externalIds)
                 {
-                    var externalLink = _externalLinkService.FindByExternalId(name, id);
+                    var externalLink = _seriesExternalLinkService.FindByExternalId(name, id);
+
                     if (externalLink != null)
                     {
                         var linkedSeries = _seriesService.GetSeries(externalLink.SeriesId);

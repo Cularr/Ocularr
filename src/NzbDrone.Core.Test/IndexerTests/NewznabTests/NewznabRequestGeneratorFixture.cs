@@ -76,15 +76,15 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 .Setup(v => v.GetCapabilities(It.IsAny<NewznabSettings>()))
                 .Returns(_capabilities);
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), "MyAnimeList"))
                 .Returns(new ExternalLink { ExternalId = "20" });
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), "AniList"))
                 .Returns(new ExternalLink { ExternalId = "30" });
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), "MangaUpdates"))
                 .Returns(new ExternalLink { ExternalId = "40" });
         }
@@ -444,7 +444,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _singleChapterSearchCriteria.Series.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000000");
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.FindBySeriesIdAndName(It.IsAny<int>(), It.IsAny<string>()))
                 .Returns((ExternalLink)null);
 

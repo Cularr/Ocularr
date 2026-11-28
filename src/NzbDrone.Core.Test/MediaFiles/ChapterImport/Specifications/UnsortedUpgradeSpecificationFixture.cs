@@ -12,6 +12,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
@@ -25,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [SetUp]
         public void Setup()
         {
-            GivenOwnFileCoverage();
+            Mocker.GivenOwnFileCoverage();
             Mocker.SetConstant<IUpgradableSpecification>(Mocker.Resolve<UpgradableSpecification>());
             Mocker.GetMock<IConfigService>().SetupGet(s => s.DownloadPropersAndRepacks).Returns(ProperDownloadTypes.PreferAndUpgrade);
             Mocker.GetMock<ICustomFormatCalculationService>().Setup(s => s.ParseCustomFormat(It.IsAny<WorkFile>(), It.IsAny<Series>())).Returns(new List<CustomFormat>());

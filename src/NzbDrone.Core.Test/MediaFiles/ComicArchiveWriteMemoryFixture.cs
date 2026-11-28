@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            Mocker.GivenComicContainerInspector();
             Mocker.SetConstant<IComicInfoXmlWriter>(new ComicInfoXmlWriter());
             Mocker.SetConstant<IMetronInfoXmlWriter>(new MetronInfoXmlWriter());
 

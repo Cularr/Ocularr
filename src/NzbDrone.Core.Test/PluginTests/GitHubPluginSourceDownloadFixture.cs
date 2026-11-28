@@ -5,6 +5,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Plugins.Sources;
+using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.PluginTests
 {
@@ -14,7 +15,7 @@ namespace NzbDrone.Core.Test.PluginTests
         [SetUp]
         public void GivenDisk()
         {
-            GivenRealDisk();
+            Mocker.GivenRealDisk();
         }
 
         [Test]

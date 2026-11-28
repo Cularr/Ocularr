@@ -18,6 +18,9 @@ namespace NzbDrone.Core.Works
         List<Work> GetBySeriesId(int seriesId);
         List<Work> GetBySeriesIds(List<int> seriesIds, List<int> workIds = null);
         List<Work> GetBySeriesId(int seriesId, IEnumerable<int> workIds);
+        List<Work> GetWorksByVolume(int seriesId, int volumeNumber);
+        List<Work> GetYearWorks(int seriesId, int year);
+        List<Work> WorksWithFiles(int seriesId);
         List<Work> GetByWorkFileId(int workFileId);
         List<Work> FindByForeignWorkIds(IEnumerable<Guid> foreignWorkIds);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
@@ -77,6 +80,21 @@ namespace NzbDrone.Core.Works
             }
 
             return result;
+        }
+
+        public List<Work> GetWorksByVolume(int seriesId, int volumeNumber)
+        {
+            return Query(SeriesBuilder().Where<WorkLink>(l => l.SeriesId == seriesId).Where<Work>(w => w.VolumeNumber == volumeNumber));
+        }
+
+        public List<Work> GetYearWorks(int seriesId, int year)
+        {
+            return Query(SeriesBuilder().Where<WorkLink>(l => l.SeriesId == seriesId).Where<Work>(w => w.Kind == WorkKind.Magazine && w.InEdition == true && w.VolumeNumber == year));
+        }
+
+        public List<Work> WorksWithFiles(int seriesId)
+        {
+            return Query(SeriesBuilder().Where<WorkLink>(l => l.SeriesId == seriesId).Where<Work>(w => w.FileState == WorkFileState.Direct || w.FileState == WorkFileState.Indirect));
         }
 
         public List<Work> GetBySeriesIds(List<int> seriesIds, List<int> workIds = null)
@@ -330,7 +348,9 @@ namespace NzbDrone.Core.Works
                 .Join<WorkFileWork, WorkFile>((l, f) => l.WorkFileId == f.Id)
                 .Where<Work>(w => w.InEdition == true)
                 .Where("(\"WorkFiles\".\"SeriesId\" = \"WorkLinks\".\"SeriesId\" OR NOT EXISTS (SELECT 1 FROM \"WorkFileWorks\" AS \"OwnLink\" JOIN \"WorkFiles\" AS \"OwnFile\" ON \"OwnFile\".\"Id\" = \"OwnLink\".\"WorkFileId\" WHERE \"OwnLink\".\"WorkId\" = \"Works\".\"Id\" AND \"OwnFile\".\"SeriesId\" = \"WorkLinks\".\"SeriesId\"))")
-                .Where(string.Format("({0})", BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
+                .Where(
+                    string.Format("({0})",
+                        BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
 
             if (!includeSpecials)
             {
@@ -367,7 +387,7 @@ namespace NzbDrone.Core.Works
             return builder;
         }
 
-        private static string BuildQualityCutoffWhereClause(List<QualitiesBelowCutoff> qualitiesBelowCutoff)
+        private string BuildQualityCutoffWhereClause(List<QualitiesBelowCutoff> qualitiesBelowCutoff)
         {
             var clauses = new List<string>();
 
@@ -388,13 +408,17 @@ namespace NzbDrone.Core.Works
 
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                return string.Format("EXISTS (SELECT 1 FROM jsonb_array_elements_text(\"Series\".\"Tags\"::jsonb) AS elem WHERE elem::int IN ({0}))", ids);
+                return string.Format(
+                    "EXISTS (SELECT 1 FROM jsonb_array_elements_text(\"Series\".\"Tags\"::jsonb) AS elem WHERE elem::int IN ({0}))",
+                    ids);
             }
 
-            return string.Format("EXISTS (SELECT 1 FROM json_each(\"Series\".\"Tags\") WHERE json_each.value IN ({0}))", ids);
+            return string.Format(
+                "EXISTS (SELECT 1 FROM json_each(\"Series\".\"Tags\") WHERE json_each.value IN ({0}))",
+                ids);
         }
 
-        private static string BuildQualityFilterWhereClause(List<int> qualityIds)
+        private string BuildQualityFilterWhereClause(List<int> qualityIds)
         {
             var clauses = qualityIds
                 .Select(id => string.Format("\"WorkFiles\".\"Quality\" LIKE '%_quality_: {0},%'", id))

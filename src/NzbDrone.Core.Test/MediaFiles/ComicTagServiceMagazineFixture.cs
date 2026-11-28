@@ -36,8 +36,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             _otherMagazine = new Series { Id = 18, Title = "Jump SQ", SeriesType = SeriesType.Magazine };
 
             Mocker.GetMock<ISeriesRepository>()
-                  .Setup(s => s.Find(It.IsAny<int>()))
-                  .Returns<int>(id => new[] { _story, _magazine, _otherMagazine }.SingleOrDefault(s => s.Id == id));
+                  .Setup(s => s.FindByIds(It.IsAny<List<int>>()))
+                  .Returns<List<int>>(ids => new[] { _story, _magazine, _otherMagazine }.Where(s => ids.Contains(s.Id)).ToList());
         }
 
         private void GivenLinkedTo(params Series[] series)

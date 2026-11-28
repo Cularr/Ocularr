@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine;
@@ -75,7 +76,7 @@ namespace NzbDrone.Api.Test.Release
 
             var ex = Assert.ThrowsAsync<NzbDrone.Core.Exceptions.NzbDroneClientException>(async () => await Subject.GetReleases(3, 10, null));
 
-            Assert.AreEqual(HttpStatusCode.NotFound, ex.StatusCode);
+            ex.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
     }
 }

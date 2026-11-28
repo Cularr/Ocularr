@@ -20,6 +20,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            Mocker.GivenComicContainerInspector();
             _downloads = Path.Combine(TempFolder, "downloads");
             _temp = Path.Combine(TempFolder, "app", "temp");
             Directory.CreateDirectory(_downloads);

@@ -10,12 +10,12 @@ namespace NzbDrone.Core.Notifications.Pushcut
     public class Pushcut : NotificationBase<PushcutSettings>
     {
         private readonly IPushcutProxy _proxy;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly INotificationMetadataLinkGenerator _metadataLinkGenerator;
 
-        public Pushcut(IPushcutProxy proxy, IExternalLinkService externalLinkService)
+        public Pushcut(IPushcutProxy proxy, INotificationMetadataLinkGenerator metadataLinkGenerator)
         {
             _proxy = proxy;
-            _externalLinkService = externalLinkService;
+            _metadataLinkGenerator = metadataLinkGenerator;
         }
 
         public override string Name => "Pushcut";
@@ -86,9 +86,9 @@ namespace NzbDrone.Core.Notifications.Pushcut
             return series.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
         }
 
-        private List<ExternalLink> GetLinks(Series series)
+        private List<NotificationMetadataLink> GetLinks(Series series)
         {
-            return _externalLinkService.GetBySeriesId(series.Id);
+            return _metadataLinkGenerator.GenerateLinks(series, Settings.MetadataLinks);
         }
     }
 }

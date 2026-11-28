@@ -178,9 +178,9 @@ public static class SeriesResourceMapper
         return resources.Select(ToModel).ToList();
     }
 
-    public static void PopulateExternalLinks(this SeriesResource resource, IExternalLinkService externalLinkService)
+    public static void PopulateExternalLinks(this SeriesResource resource, ISeriesExternalLinkService seriesExternalLinkService)
     {
-        var externalLinks = externalLinkService.GetBySeriesId(resource.Id);
+        var externalLinks = seriesExternalLinkService.GetBySeriesId(resource.Id);
 
         if (externalLinks == null)
         {

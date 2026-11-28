@@ -16,7 +16,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void GivenReaders()
         {
-            GivenComicInfoReaders();
+            Mocker.GivenComicContainerInspector();
+            Mocker.GivenComicInfoReaders();
         }
 
         private string _media;

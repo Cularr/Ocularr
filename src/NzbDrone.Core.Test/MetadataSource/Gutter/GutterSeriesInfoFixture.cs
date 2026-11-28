@@ -70,6 +70,17 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             links[0].RelationshipType.Should().Be(RelationshipType.Source);
         }
 
+        [Test]
+        public void should_keep_source_links_without_url()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""externalLinks"": [ { ""name"": ""OpenTome"", ""externalId"": ""abc-1"", ""relationshipType"": 1 }, { ""name"": ""Empty"", ""relationshipType"": 1 } ] }");
+
+            var links = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).ExternalLinks;
+
+            links.Should().ContainSingle();
+            links[0].Should().BeEquivalentTo(new { Name = "OpenTome", ExternalId = "abc-1", Url = (string)null });
+        }
+
         [TestCase("2002-05-14", "2002-05-14")]
         [TestCase("2002-05", "2002-05-31")]
         [TestCase("2024-02", "2024-02-29")]

@@ -22,11 +22,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            GivenComicInfoReaders();
+            Mocker.GivenComicInfoReaders();
 
             Mocker.SetConstant<ICacheManager>(new CacheManager());
             Mocker.SetConstant<IComicReadCache>(Mocker.Resolve<ComicReadCache>());
-            GivenPdfReader();
+            Mocker.GivenPdfReader();
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFileSize(It.IsAny<string>())).Returns(1000);

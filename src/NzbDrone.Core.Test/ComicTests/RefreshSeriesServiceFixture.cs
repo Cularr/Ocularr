@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Verify(v => v.SyncExternalLinksForSeries(_series.Id, externalLinks), Times.Once());
         }
 

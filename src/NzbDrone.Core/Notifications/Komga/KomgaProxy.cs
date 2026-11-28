@@ -18,13 +18,13 @@ namespace NzbDrone.Core.Notifications.Komga
     public class KomgaProxy : IKomgaProxy
     {
         private readonly IHttpClient _httpClient;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly Logger _logger;
 
-        public KomgaProxy(IHttpClient httpClient, IExternalLinkService externalLinkService, Logger logger)
+        public KomgaProxy(IHttpClient httpClient, ISeriesExternalLinkService seriesExternalLinkService, Logger logger)
         {
             _httpClient = httpClient;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _logger = logger;
         }
 
@@ -57,6 +57,12 @@ namespace NzbDrone.Core.Notifications.Komga
                 return null;
             }
 
+            var links = _seriesExternalLinkService.GetBySeriesId(series.Id);
+            var seriesBakaId = links.FirstOrDefault(l => l.Name == "MangaBaka")?.ExternalId;
+            var seriesMalId = links.FirstOrDefault(l => l.Name == "MyAnimeList")?.ExternalId;
+            var seriesAniListId = links.FirstOrDefault(l => l.Name == "AniList")?.ExternalId;
+            var seriesMuId = links.FirstOrDefault(l => l.Name == "MangaUpdates")?.ExternalId;
+
             foreach (var komgaSeries in response.Resource.Content)
             {
                 if (komgaSeries.Metadata?.Links == null)
@@ -67,53 +73,37 @@ namespace NzbDrone.Core.Notifications.Komga
                 var bakaLink = komgaSeries.Metadata.Links.FirstOrDefault(l =>
                     l.Label != null && l.Label.Contains("Baka", StringComparison.OrdinalIgnoreCase));
 
-                if (bakaLink != null)
+                if (bakaLink != null && seriesBakaId != null && ExtractIdFromUrl(bakaLink.Url) == seriesBakaId)
                 {
-                    var seriesBakaId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaBaka")?.ExternalId;
-                    if (seriesBakaId != null && ExtractIdFromUrl(bakaLink.Url) == seriesBakaId)
-                    {
-                        _logger.Trace("Matched series by MangaBaka ID: {0}", series.Title);
-                        return komgaSeries;
-                    }
+                    _logger.Trace("Matched series by MangaBaka ID: {0}", series.Title);
+                    return komgaSeries;
                 }
 
                 var malLink = komgaSeries.Metadata.Links.FirstOrDefault(l =>
                     l.Label != null && l.Label.Contains("MyAnimeList", StringComparison.OrdinalIgnoreCase));
 
-                if (malLink != null)
+                if (malLink != null && seriesMalId != null && ExtractIdFromUrl(malLink.Url) == seriesMalId)
                 {
-                    var seriesMalId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MyAnimeList")?.ExternalId;
-                    if (seriesMalId != null && ExtractIdFromUrl(malLink.Url) == seriesMalId)
-                    {
-                        _logger.Trace("Matched series by MyAnimeList ID: {0}", series.Title);
-                        return komgaSeries;
-                    }
+                    _logger.Trace("Matched series by MyAnimeList ID: {0}", series.Title);
+                    return komgaSeries;
                 }
 
                 var aniListLink = komgaSeries.Metadata.Links.FirstOrDefault(l =>
                     l.Label != null && l.Label.Contains("AniList", StringComparison.OrdinalIgnoreCase));
 
-                if (aniListLink != null)
+                if (aniListLink != null && seriesAniListId != null && ExtractIdFromUrl(aniListLink.Url) == seriesAniListId)
                 {
-                    var seriesAniListId = _externalLinkService.FindBySeriesIdAndName(series.Id, "AniList")?.ExternalId;
-                    if (seriesAniListId != null && ExtractIdFromUrl(aniListLink.Url) == seriesAniListId)
-                    {
-                        _logger.Trace("Matched series by AniList ID: {0}", series.Title);
-                        return komgaSeries;
-                    }
+                    _logger.Trace("Matched series by AniList ID: {0}", series.Title);
+                    return komgaSeries;
                 }
 
                 var muLink = komgaSeries.Metadata.Links.FirstOrDefault(l =>
                     l.Label != null && l.Label.Contains("MangaUpdates", StringComparison.OrdinalIgnoreCase));
 
-                if (muLink != null)
+                if (muLink != null && seriesMuId != null && ExtractIdFromUrl(muLink.Url) == seriesMuId)
                 {
-                    var seriesMuId = _externalLinkService.FindBySeriesIdAndName(series.Id, "MangaUpdates")?.ExternalId;
-                    if (seriesMuId != null && ExtractIdFromUrl(muLink.Url) == seriesMuId)
-                    {
-                        _logger.Trace("Matched series by MangaUpdates ID: {0}", series.Title);
-                        return komgaSeries;
-                    }
+                    _logger.Trace("Matched series by MangaUpdates ID: {0}", series.Title);
+                    return komgaSeries;
                 }
             }
 

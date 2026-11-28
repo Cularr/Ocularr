@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            GivenDownloadImport();
+            Mocker.GivenDownloadImport();
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var link = new ExternalLink { Name = "Metron", ExternalId = "1" };
             GivenIdentification(_saga, IdentificationDecision.Automatic, link);
 
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
             Mocker.GetMock<IParsingService>().Setup(s => s.GetSeriesMatch("Some Release")).Returns(new FindSeriesResult(_other, SeriesMatchType.Title));
 
             Subject.ProcessPath(_folder);
@@ -217,7 +217,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var link = new ExternalLink { Name = "Metron", ExternalId = "1" };
             var group = GivenIdentification(_saga, IdentificationDecision.Automatic, link);
-            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
 
             Subject.ProcessPath(_folder);
 

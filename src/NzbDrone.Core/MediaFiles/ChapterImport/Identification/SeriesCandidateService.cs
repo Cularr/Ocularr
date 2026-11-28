@@ -20,7 +20,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
     public class SeriesCandidateService : ISeriesCandidateService
     {
         private readonly ISeriesService _seriesService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IAlternativeTitleService _alternativeTitleService;
         private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly IWorkCollectionRepository _workCollectionRepository;
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         private readonly Logger _logger;
 
         public SeriesCandidateService(ISeriesService seriesService,
-                                      IExternalLinkService externalLinkService,
+                                      ISeriesExternalLinkService seriesExternalLinkService,
                                       IAlternativeTitleService alternativeTitleService,
                                       ISeriesTranslationService seriesTranslationService,
                                       IWorkCollectionRepository workCollectionRepository,
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                                       Logger logger)
         {
             _seriesService = seriesService;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _alternativeTitleService = alternativeTitleService;
             _seriesTranslationService = seriesTranslationService;
             _workCollectionRepository = workCollectionRepository;
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         {
             foreach (var link in group.Files.SelectMany(f => f.Links.Concat(f.FolderLinks)).DistinctBy(l => new { l.Name, l.ExternalId, l.Url }))
             {
-                yield return _externalLinkService.FindSeriesByLink(link);
+                yield return _seriesExternalLinkService.FindSeriesByLink(link);
             }
 
             var titles = SeriesDistanceCalculator.EvidenceTitles(group.Files);
@@ -171,7 +171,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         {
             var candidate = new CandidateSeries(series);
 
-            candidate.Links.AddRange(_externalLinkService.GetBySeriesId(series.Id) ?? new List<ExternalLink>());
+            candidate.Links.AddRange(_seriesExternalLinkService.GetBySeriesId(series.Id) ?? new List<ExternalLink>());
             candidate.Titles = candidate.Titles
                 .Concat(_alternativeTitleService.GetAllTitlesForSeries(series.Id)?.Select(t => t.Title) ?? Enumerable.Empty<string>())
                 .Concat(_seriesTranslationService.GetTranslations(series.Id)?.Select(t => t.Title) ?? Enumerable.Empty<string>())

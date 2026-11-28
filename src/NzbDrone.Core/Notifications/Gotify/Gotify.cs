@@ -16,14 +16,14 @@ namespace NzbDrone.Core.Notifications.Gotify
 
         private readonly IGotifyProxy _proxy;
         private readonly ILocalizationService _localizationService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly INotificationMetadataLinkGenerator _metadataLinkGenerator;
         private readonly Logger _logger;
 
-        public Gotify(IGotifyProxy proxy, ILocalizationService localizationService, IExternalLinkService externalLinkService, Logger logger)
+        public Gotify(IGotifyProxy proxy, ILocalizationService localizationService, INotificationMetadataLinkGenerator metadataLinkGenerator, Logger logger)
         {
             _proxy = proxy;
             _localizationService = localizationService;
-            _externalLinkService = externalLinkService;
+            _metadataLinkGenerator = metadataLinkGenerator;
             _logger = logger;
         }
 
@@ -161,18 +161,14 @@ namespace NzbDrone.Core.Notifications.Gotify
                     isMarkdown = true;
                     sb.AppendLine("");
 
-                    var links = _externalLinkService.GetBySeriesId(series.Id).SelectMetadataLinks(Settings.MetadataLinks);
-
-                    foreach (var link in links)
+                    foreach (var link in _metadataLinkGenerator.GenerateLinks(series, Settings.MetadataLinks))
                     {
-                        sb.AppendLine($"[{link.Name}]({link.Url})");
-                    }
+                        sb.AppendLine($"[{link.Label}]({link.Link})");
 
-                    var preferredLink = links.FindMetadataLink(Settings.PreferredMetadataLink);
-
-                    if (preferredLink != null)
-                    {
-                        payload.SetClickUrl(preferredLink.Url);
+                        if (link.Type == (MetadataLinkType)Settings.PreferredMetadataLink)
+                        {
+                            payload.SetClickUrl(link.Link);
+                        }
                     }
                 }
             }

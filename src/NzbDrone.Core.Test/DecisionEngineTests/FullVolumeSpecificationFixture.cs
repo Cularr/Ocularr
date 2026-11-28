@@ -10,6 +10,7 @@ using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -22,7 +23,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            GivenOwnFileCoverage();
+            Mocker.GivenOwnFileCoverage();
 
             Mocker.GetMock<IReleaseProfileService>()
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -140,7 +141,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 }
             };
 
-            GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work>()));
+            Mocker.GivenCoverage(works => WorkCoverage.Build(works, seriesWorks, f => new List<Work>()));
 
             _remoteWork.Works = new List<Work> { volume };
 

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
-using NzbDrone.Core.Comic;
 
 namespace NzbDrone.Core.Notifications.Telegram;
 
@@ -12,11 +12,9 @@ public class TelegramLinkPreviewOptions
     [JsonProperty("url")]
     public string Url { get; set; }
 
-    public TelegramLinkPreviewOptions(List<ExternalLink> links, TelegramSettings settings)
+    public TelegramLinkPreviewOptions(List<NotificationMetadataLink> links, TelegramSettings settings)
     {
-        var link = settings.LinkPreview == (int)MetadataLinkPreviewType.None ? null : links.FindMetadataLink(settings.LinkPreview);
-
-        IsDisabled = link == null;
-        Url = link?.Url;
+        IsDisabled = (MetadataLinkPreviewType)settings.LinkPreview == MetadataLinkPreviewType.None;
+        Url = links.FirstOrDefault(l => l.Type.HasValue && (int)l.Type.Value == settings.LinkPreview)?.Link;
     }
 }

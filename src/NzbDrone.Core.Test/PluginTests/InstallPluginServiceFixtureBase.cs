@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.PluginTests
             Mocker.GetMock<IAppFolderInfo>().SetupGet(a => a.AppDataFolder).Returns(_appData);
             Mocker.GetMock<IAppFolderInfo>().SetupGet(a => a.TempFolder).Returns(Path.Combine(TempFolder, "temp"));
 
-            GivenRealDisk();
+            Mocker.GivenRealDisk();
 
             Mocker.SetConstant<IPluginFolderService>(Mocker.Resolve<PluginFolderService>());
             Mocker.SetConstant<IPluginUpdateService>(Mocker.Resolve<PluginUpdateService>());

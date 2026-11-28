@@ -324,10 +324,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             IIndexerStatusService indexerStatusService,
             IConfigService configService,
             IParsingService parsingService,
-            IExternalLinkService externalLinkService,
+            ISeriesExternalLinkService seriesExternalLinkService,
             Logger logger,
             ILocalizationService localizationService)
-            : base(capabilitiesProvider, httpClient, indexerStatusService, configService, parsingService, externalLinkService, logger, localizationService)
+            : base(capabilitiesProvider, httpClient, indexerStatusService, configService, parsingService, seriesExternalLinkService, logger, localizationService)
         {
         }
 

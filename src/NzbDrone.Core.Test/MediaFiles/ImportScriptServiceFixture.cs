@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_use_first_link_when_series_has_several_links_from_one_provider()
         {
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                 .Setup(s => s.GetBySeriesId(It.IsAny<int>()))
                 .Returns(new List<ExternalLink>
                 {

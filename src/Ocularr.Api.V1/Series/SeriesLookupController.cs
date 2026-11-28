@@ -30,7 +30,7 @@ public class SeriesLookupController : Controller
     private readonly IRootFolderService _rootFolderService;
     private readonly IFolderPresampleService _folderPresampleService;
     private readonly ISeriesTranslationService _seriesTranslationService;
-    private readonly IExternalLinkService _externalLinkService;
+    private readonly ISeriesExternalLinkService _seriesExternalLinkService;
 
     public SeriesLookupController(ISearchForNewSeries searchProxy,
                                   IBuildFileNames fileNameBuilder,
@@ -40,7 +40,7 @@ public class SeriesLookupController : Controller
                                   IRootFolderService rootFolderService,
                                   IFolderPresampleService folderPresampleService,
                                   ISeriesTranslationService seriesTranslationService,
-                                  IExternalLinkService externalLinkService)
+                                  ISeriesExternalLinkService seriesExternalLinkService)
     {
         _searchProxy = searchProxy;
         _fileNameBuilder = fileNameBuilder;
@@ -50,7 +50,7 @@ public class SeriesLookupController : Controller
         _rootFolderService = rootFolderService;
         _folderPresampleService = folderPresampleService;
         _seriesTranslationService = seriesTranslationService;
-        _externalLinkService = externalLinkService;
+        _seriesExternalLinkService = seriesExternalLinkService;
     }
 
     [HttpGet]
@@ -113,7 +113,7 @@ public class SeriesLookupController : Controller
             {
                 translations = _seriesTranslationService.GetTranslations(currentSeries.Id);
                 resource.Translations = translations.ToResource();
-                resource.ExternalLinks = _externalLinkService.GetBySeriesId(currentSeries.Id);
+                resource.ExternalLinks = _seriesExternalLinkService.GetBySeriesId(currentSeries.Id);
             }
 
             _coverMapper.ConvertToLocalUrls(resource.Id, resource.Images, resource.Added);

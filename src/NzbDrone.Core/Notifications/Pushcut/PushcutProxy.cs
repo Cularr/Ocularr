@@ -6,14 +6,13 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
-using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 
 namespace NzbDrone.Core.Notifications.Pushcut
 {
     public interface IPushcutProxy
     {
-        void SendNotification(string title, string message, string posterUrl, List<ExternalLink> links, PushcutSettings settings);
+        void SendNotification(string title, string message, string posterUrl, List<NotificationMetadataLink> links, PushcutSettings settings);
         ValidationFailure Test(PushcutSettings settings);
     }
 
@@ -30,7 +29,7 @@ namespace NzbDrone.Core.Notifications.Pushcut
             _logger = logger;
         }
 
-        public void SendNotification(string title, string message, string posterUrl, List<ExternalLink> links, PushcutSettings settings)
+        public void SendNotification(string title, string message, string posterUrl, List<NotificationMetadataLink> links, PushcutSettings settings)
         {
             if (settings == null)
             {
@@ -56,8 +55,8 @@ namespace NzbDrone.Core.Notifications.Pushcut
             {
                 payload.Actions.Add(new PushcutAction
                 {
-                    Name = link.Name,
-                    Url = link.Url
+                    Name = link.Label,
+                    Url = link.Link
                 });
             }
 

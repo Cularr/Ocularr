@@ -50,13 +50,14 @@ namespace NzbDrone.Core.Test.WorkTests
             return series;
         }
 
-        private Work GivenWork(Series series, int releaseDays, WorkFileState fileState = WorkFileState.Missing, bool monitored = true, bool inEdition = true)
+        private Work GivenWork(Series series, int releaseDays, WorkFileState fileState = WorkFileState.Missing, bool monitored = true, bool inEdition = true, int? volumeNumber = null, WorkKind kind = WorkKind.Chapter)
         {
             var work = Builder<Work>.CreateNew()
                                     .With(w => w.Id = 0)
                                     .With(w => w.SeriesId = series.Id)
                                     .With(w => w.ForeignWorkId = Guid.NewGuid())
-                                    .With(w => w.Kind = WorkKind.Chapter)
+                                    .With(w => w.Kind = kind)
+                                    .With(w => w.VolumeNumber = volumeNumber)
                                     .With(w => w.Monitored = monitored)
                                     .With(w => w.InEdition = inEdition)
                                     .With(w => w.FileState = fileState)
@@ -258,6 +259,38 @@ namespace NzbDrone.Core.Test.WorkTests
             var result = Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, false, new HashSet<int> { 30 });
 
             result.Records.Select(w => w.Id).Should().Equal(untagged.Id);
+        }
+
+        [Test]
+        public void should_get_works_of_volume_number()
+        {
+            var inVolume = GivenWork(_monitoredSeries, -5, volumeNumber: 2);
+            GivenWork(_monitoredSeries, -5, volumeNumber: 3);
+            GivenWork(_unmonitoredSeries, -5, volumeNumber: 2);
+
+            Subject.GetWorksByVolume(_monitoredSeries.Id, 2).Select(w => w.Id).Should().Equal(inVolume.Id);
+        }
+
+        [Test]
+        public void should_get_magazine_works_of_year_in_edition()
+        {
+            var issue = GivenWork(_monitoredSeries, -5, volumeNumber: 2025, kind: WorkKind.Magazine);
+            GivenWork(_monitoredSeries, -5, volumeNumber: 2026, kind: WorkKind.Magazine);
+            GivenWork(_monitoredSeries, -5, inEdition: false, volumeNumber: 2025, kind: WorkKind.Magazine);
+            GivenWork(_monitoredSeries, -5, volumeNumber: 2025);
+
+            Subject.GetYearWorks(_monitoredSeries.Id, 2025).Select(w => w.Id).Should().Equal(issue.Id);
+        }
+
+        [Test]
+        public void should_get_works_with_files()
+        {
+            var direct = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            var indirect = GivenWork(_monitoredSeries, -5, WorkFileState.Indirect);
+            GivenWork(_monitoredSeries, -5);
+            GivenWork(_unmonitoredSeries, -5, WorkFileState.Direct);
+
+            Subject.WorksWithFiles(_monitoredSeries.Id).Select(w => w.Id).Should().BeEquivalentTo(new[] { direct.Id, indirect.Id });
         }
 
         [Test]

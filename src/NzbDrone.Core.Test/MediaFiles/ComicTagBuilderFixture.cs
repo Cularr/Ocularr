@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Series.Value.Id = 1;
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.GetBySeriesId(1))
                   .Returns(new List<ExternalLink>
                   {

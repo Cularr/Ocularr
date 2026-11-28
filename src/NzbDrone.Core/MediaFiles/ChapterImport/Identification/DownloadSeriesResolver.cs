@@ -18,17 +18,17 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
     public class DownloadSeriesResolver : IDownloadSeriesResolver
     {
         private readonly ISeriesIdentificationService _seriesIdentificationService;
-        private readonly IExternalLinkService _externalLinkService;
+        private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IParsingService _parsingService;
         private readonly IHistoryService _historyService;
 
         public DownloadSeriesResolver(ISeriesIdentificationService seriesIdentificationService,
-                                      IExternalLinkService externalLinkService,
+                                      ISeriesExternalLinkService seriesExternalLinkService,
                                       IParsingService parsingService,
                                       IHistoryService historyService)
         {
             _seriesIdentificationService = seriesIdentificationService;
-            _externalLinkService = externalLinkService;
+            _seriesExternalLinkService = seriesExternalLinkService;
             _parsingService = parsingService;
             _historyService = historyService;
         }
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             var groups = files.Count == 0 ? new List<LocalSeriesGroup>() : _seriesIdentificationService.Identify(files, new IdentificationConfig { Names = fallbacks, ForImport = true });
             var group = groups.Count == 1 ? groups[0] : null;
             var evidence = groups.ToEvidence();
-            var linked = group?.Files.SelectMany(f => f.Links).Select(_externalLinkService.FindSeriesByLink).FirstOrDefault(s => s != null);
+            var linked = group?.Files.SelectMany(f => f.Links).Select(_seriesExternalLinkService.FindSeriesByLink).FirstOrDefault(s => s != null);
 
             if (linked != null)
             {

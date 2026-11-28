@@ -12,6 +12,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.WorkTests;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
@@ -33,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.FindHolders(It.IsAny<Series>(), It.IsAny<List<int>>(), null))
                   .Returns(new List<Series>());
 
-            GivenOwnFileCoverage();
+            Mocker.GivenOwnFileCoverage();
 
             _localWork = new LocalWork();
             _localWork.Series = new Series

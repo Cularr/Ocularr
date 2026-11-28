@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MetadataSource
         {
             var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.FindSeriesByLink(link))
                   .Returns(_series);
 
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MetadataSource
 
             var link = new ExternalLink { Url = url };
 
-            Mocker.GetMock<IExternalLinkService>()
+            Mocker.GetMock<ISeriesExternalLinkService>()
                   .Setup(s => s.FindSeriesByLink(link))
                   .Returns(_series);
 
