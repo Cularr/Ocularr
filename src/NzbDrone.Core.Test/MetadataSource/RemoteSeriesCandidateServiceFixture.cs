@@ -171,6 +171,29 @@ namespace NzbDrone.Core.Test.MetadataSource
         }
 
         [Test]
+        public void should_flag_folder_as_mixed_when_no_series_is_shared_by_all_files()
+        {
+            var third = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000005"), Title = "Paper Girls", Year = 2015 };
+            var a = new ExternalLink { Name = "Metron", ExternalId = "1" };
+            var b = new ExternalLink { Name = "Metron", ExternalId = "2" };
+            var c = new ExternalLink { Name = "Metron", ExternalId = "3" };
+            var files = new[] { File("One 001.cbz"), File("Two 001.cbz"), File("Three 001.cbz") };
+            files[0].Links.AddRange(new[] { a, b });
+            files[1].Links.AddRange(new[] { b, c });
+            files[2].Links.AddRange(new[] { a, c });
+
+            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(a)).Returns(_saga);
+            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(b)).Returns(_other);
+            Mocker.GetMock<IExternalLinkService>().Setup(s => s.FindSeriesByLink(c)).Returns(third);
+
+            var group = Group(files);
+            Subject.Identify(group, Language.English, "Folder");
+
+            group.Mixed.Should().BeTrue();
+            group.Candidate.Should().BeNull();
+        }
+
+        [Test]
         public void should_decide_between_series_when_links_of_the_same_files_disagree()
         {
             var manga = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000003"), Title = "Spice & Wolf", Year = 2007 };

@@ -182,7 +182,7 @@ namespace NzbDrone.Core.MediaFiles
             model.ColorProfile = ComicPageColor.Summarize(story.Select(s => s.ColorProfile).ToList());
 
             var qualities = story.Where(s => s.JpegQuality.HasValue).Select(s => s.JpegQuality.Value).OrderBy(q => q).ToList();
-            model.JpegQuality = qualities.Count == 0 ? null : qualities.Median();
+            model.JpegQuality = qualities.Count * 2 > story.Count ? qualities.Median() : null;
         }
 
         private static MemoryStream ReadPage(string source, int index, Func<int, Stream> open)
