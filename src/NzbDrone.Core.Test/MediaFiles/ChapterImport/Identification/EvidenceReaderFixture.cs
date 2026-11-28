@@ -189,6 +189,50 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         }
 
         [Test]
+        public void should_read_year_after_volume_as_release_year()
+        {
+            var evidence = Subject.Read(GivenFile("Demon Slayer - Kimetsu no Yaiba v01 (2018) (Digital) (danke-Empire).cbz"));
+
+            evidence.Year.Should().Be(2018);
+            evidence.ParsedYear.Should().BeNull();
+        }
+
+        [Test]
+        public void should_keep_year_before_volume_as_series_year()
+        {
+            var evidence = Subject.Read(GivenFile("Saga (2012) v01 (Digital).cbz"));
+
+            evidence.ParsedYear.Should().Be(2012);
+            evidence.Year.Should().BeNull();
+        }
+
+        [Test]
+        public void should_read_release_year_equal_to_series_year()
+        {
+            var evidence = Subject.Read(GivenFile("Saga (2012) v01 (2012) (Digital).cbz"));
+
+            evidence.ParsedYear.Should().Be(2012);
+            evidence.Year.Should().Be(2012);
+        }
+
+        [Test]
+        public void should_ignore_year_with_non_ascii_digits()
+        {
+            var evidence = Subject.Read(GivenFile("Saga v01 (20٢٤) (Digital).cbz"));
+
+            evidence.FileInfo.Should().NotBeNull();
+            evidence.Year.Should().BeNull();
+        }
+
+        [Test]
+        public void should_prefer_tag_year_over_file_name_year()
+        {
+            var path = GivenFile("Saga v01 (2013) (Digital).cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga", Year = 2012 } });
+
+            Subject.Read(path).Year.Should().Be(2012);
+        }
+
+        [Test]
         public void should_parse_numberless_name_as_volume_title()
         {
             var evidence = Subject.Read(GivenFile("Spider-Man by Todd Mcfarlane - The Complete Collection (2021) (Digital) (danke-Empire).cbz"));

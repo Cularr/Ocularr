@@ -66,6 +66,27 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         }
 
         [Test]
+        public void should_log_one_short_line_per_case()
+        {
+            var target = new NLog.Targets.MemoryTarget { Layout = "${level}|${message}" };
+            var factory = new NLog.LogFactory();
+            var config = new NLog.Config.LoggingConfiguration(factory);
+            config.AddRuleForAllLevels(target);
+            factory.Configuration = config;
+            Mocker.SetConstant(factory.GetLogger("identification"));
+
+            var file = Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas");
+            file.Links.AddRange(Enumerable.Range(1, 6).Select(i => new ExternalLink { Url = $"https://example.org/series/{i}" }));
+
+            Decide(file, Candidate(_centaur));
+
+            var debug = target.Logs.Where(l => l.StartsWith("Debug|")).ToList();
+            debug.Should().ContainSingle().Which.Should().Contain("A Centaur's Life").And.NotContain("\n");
+            debug[0].Length.Should().BeLessThan(300);
+            target.Logs.Should().NotContain(l => l.Contains("example.org/series"));
+        }
+
+        [Test]
         public void should_be_automatic_with_tag_title_and_publisher()
         {
             var group = Decide(Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas"), Candidate(_centaur));

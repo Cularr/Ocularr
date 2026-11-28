@@ -55,8 +55,15 @@ namespace NzbDrone.Core.RootFolders
         public LocalSeriesGroup Presample(string folder, Language language)
         {
             var samples = Sample(List(folder));
-            var evidence = _evidenceReader.Read(samples);
             var sidecars = _libraryIdReader.ReadSidecars(folder);
+
+            if (samples.Count == 0 && sidecars.Count == 0)
+            {
+                _logger.Debug("No comic files or IDs in {0}, not presampling", folder);
+                return null;
+            }
+
+            var evidence = _evidenceReader.Read(samples);
 
             evidence.ForEach(e => e.FolderLinks = e.FolderLinks.Concat(sidecars).Distinct().ToList());
 

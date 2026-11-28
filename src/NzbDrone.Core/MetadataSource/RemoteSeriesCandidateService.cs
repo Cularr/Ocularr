@@ -124,7 +124,7 @@ namespace NzbDrone.Core.MetadataSource
 
             var distinct = found.GroupBy(f => f.Series.ForeignSeriesId).ToList();
 
-            if (distinct.Count > 1)
+            if (distinct.Count > 1 && FilesDisagree(group.Files, found))
             {
                 group.Mixed = true;
                 return new List<CandidateSeries>();
@@ -139,11 +139,26 @@ namespace NzbDrone.Core.MetadataSource
             }).ToList();
         }
 
+        private static bool FilesDisagree(IEnumerable<LocalWorkEvidence> files, List<SeriesLink> found)
+        {
+            var linked = found.Where(f => f.Link != null).ToList();
+            var sets = files.Select(file => linked.Where(f => file.Links.Any(l => LinkKey(l) == LinkKey(f.Link))).Select(f => f.Series.ForeignSeriesId).ToHashSet())
+                            .Where(s => s.Count > 0)
+                            .ToList();
+
+            return sets.Any(a => sets.Any(b => !a.Overlaps(b)));
+        }
+
+        private static ExternalLinkKey LinkKey(ExternalLink link)
+        {
+            return new ExternalLinkKey(link.Name, link.ExternalId, link.Url);
+        }
+
         private List<SeriesLink> FindByLinks(IEnumerable<ExternalLink> links, Language language, ref int calls)
         {
             var found = new List<SeriesLink>();
 
-            foreach (var link in links.DistinctBy(l => (l.Name, l.ExternalId, l.Url)))
+            foreach (var link in links.DistinctBy(LinkKey))
             {
                 var series = _externalLinkService.FindSeriesByLink(link);
 
@@ -283,5 +298,7 @@ namespace NzbDrone.Core.MetadataSource
         }
 
         private sealed record SeriesLink(Series Series, ExternalLink Link);
+
+        private readonly record struct ExternalLinkKey(string Name, string ExternalId, string Url);
     }
 }

@@ -59,16 +59,40 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public async Task should_preserve_local_changes_when_installing_missing_files()
+        public async Task should_not_download_again_after_release_lacked_missing_files()
+        {
+            var downloads = 0;
+            Task<Stream> Download()
+            {
+                downloads++;
+                return Task.FromResult(CreateRelease(("Webtoon/other.cbz", Content)));
+            }
+
+            Func<Task> first = () => MediaFixtureStore.EnsureAvailable(_root, Files, Download);
+            Func<Task> second = () => MediaFixtureStore.EnsureAvailable(_root, Files, Download);
+
+            await first.Should().ThrowAsync<InvalidDataException>().WithMessage("*Webtoon/chapter.cbz*");
+            await second.Should().ThrowAsync<InvalidDataException>().WithMessage("*Webtoon/chapter.cbz*");
+            downloads.Should().Be(1);
+        }
+
+        [Test]
+        public async Task should_fail_without_downloading_when_local_media_is_incomplete()
         {
             var path = Path.Combine(_root, Files[0]);
             await File.WriteAllTextAsync(path, "local edit");
             var required = new[] { Files[0], "Webtoon/second.cbz" };
+            var downloads = 0;
 
-            await MediaFixtureStore.EnsureAvailable(_root, required, () => Task.FromResult(CreateRelease((required[0], Content), (required[1], Content))));
+            Func<Task> act = () => MediaFixtureStore.EnsureAvailable(_root, required, () =>
+            {
+                downloads++;
+                return Task.FromResult(CreateRelease((required[0], Content), (required[1], Content)));
+            });
 
+            await act.Should().ThrowAsync<InvalidDataException>().WithMessage("*Webtoon/second.cbz*");
+            downloads.Should().Be(0);
             (await File.ReadAllTextAsync(path)).Should().Be("local edit");
-            (await File.ReadAllBytesAsync(Path.Combine(_root, required[1]))).Should().Equal(Content);
         }
 
         [Test]
@@ -87,16 +111,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("../escape.cbz")]
         [TestCase("C:/escape.cbz")]
         [TestCase("Webtoon\\..\\escape.cbz")]
-        public async Task should_preserve_local_files_when_release_is_invalid(string entry)
+        public async Task should_install_nothing_when_release_is_invalid(string entry)
         {
-            var path = Path.Combine(_root, Files[0]);
-            await File.WriteAllTextAsync(path, "local bytes");
             var required = new[] { Files[0], "missing.cbz" };
 
             Func<Task> act = () => MediaFixtureStore.EnsureAvailable(_root, required, () => Task.FromResult(CreateRelease((entry, Content))));
 
             await act.Should().ThrowAsync<InvalidDataException>();
-            (await File.ReadAllTextAsync(path)).Should().Be("local bytes");
+            File.Exists(Path.Combine(_root, Files[0])).Should().BeFalse();
             File.Exists(Path.Combine(_root, "missing.cbz")).Should().BeFalse();
         }
 

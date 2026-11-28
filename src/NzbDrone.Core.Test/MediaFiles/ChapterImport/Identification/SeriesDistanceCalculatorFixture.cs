@@ -180,8 +180,122 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_score_release_year_inside_run_as_zero()
         {
-            var file = File("A Centaur's Life v01.cbz");
+            var file = File("A Centaur's Life v05.cbz");
             file.Year = 2015;
+
+            SeriesDistance(file).Penalties["year"].Should().Equal(0.0);
+        }
+
+        [TestCase(2016, false)]
+        [TestCase(2018, true)]
+        [TestCase(2020, false)]
+        public void should_match_release_year_of_first_volume_with_start_of_edition(int start, bool expected)
+        {
+            var file = File("Demon Slayer - Kimetsu no Yaiba v01 (2018).cbz");
+            file.Year = 2018;
+            _series.Year = start;
+            _series.FirstReleased = new DateTime(start, 1, 1);
+            _series.LastReleased = new DateTime(2024, 1, 1);
+
+            SeriesDistance(file).Penalties["year"].Should().Equal(expected ? 0.0 : 0.2);
+        }
+
+        [Test]
+        public void should_prefer_closer_edition_start_for_first_volume_of_recent_release()
+        {
+            var year = DateTime.UtcNow.Year;
+            var file = File("Series v01.cbz");
+            file.Year = year - 1;
+
+            double Penalty(int start)
+            {
+                _series.Year = start;
+                _series.FirstReleased = new DateTime(start, 1, 1);
+                _series.LastReleased = null;
+
+                return SeriesDistance(file).Penalties["year"][0];
+            }
+
+            Penalty(year).Should().BeLessThan(Penalty(year - 3));
+        }
+
+        [Test]
+        public void should_use_tagged_first_volume_when_file_name_has_no_number()
+        {
+            var file = File("Saga - The First Collection.cbz");
+            file.FileInfo = Parser.Parser.ParseVolumeTitle("Saga - The First Collection.cbz");
+            file.Year = 2018;
+            file.Volume = 1;
+
+            file.FileInfo.Should().NotBeNull();
+            _series.Year = 2016;
+            _series.FirstReleased = new DateTime(2016, 1, 1);
+            _series.LastReleased = new DateTime(2024, 1, 1);
+
+            SeriesDistance(file).Penalties["year"][0].Should().BeGreaterThan(0);
+        }
+
+        [Test]
+        public void should_not_treat_first_chapter_of_tagged_later_volume_as_first_work()
+        {
+            var file = File("Saga c01 (2020).cbz");
+            file.Year = 2020;
+            file.Volume = 2;
+            _series.Year = 2018;
+            _series.FirstReleased = new DateTime(2018, 1, 1);
+            _series.LastReleased = new DateTime(2024, 1, 1);
+
+            SeriesDistance(file).Penalties["year"].Should().Equal(0.0);
+        }
+
+        [Test]
+        public void should_not_treat_later_chapter_of_first_volume_as_first_work()
+        {
+            var file = File("Demon Slayer - Kimetsu no Yaiba v01 c10 (2020).cbz");
+            file.Year = 2020;
+            _series.Year = 2018;
+            _series.FirstReleased = new DateTime(2018, 1, 1);
+            _series.LastReleased = new DateTime(2024, 1, 1);
+
+            file.FileInfo.ChapterNumbers.Should().Equal(10m);
+            SeriesDistance(file).Penalties["year"].Should().Equal(0.0);
+        }
+
+        [Test]
+        public void should_use_release_year_of_first_volume_when_later_volumes_come_first()
+        {
+            var later = File("Demon Slayer - Kimetsu no Yaiba v05 (2022).cbz");
+            later.Year = 2022;
+            var first = File("Demon Slayer - Kimetsu no Yaiba v01 (2018).cbz");
+            first.Year = 2018;
+            _series.Year = 2016;
+            _series.FirstReleased = new DateTime(2016, 1, 1);
+            _series.LastReleased = new DateTime(2024, 1, 1);
+
+            SeriesDistance(later, first).Penalties["year"][0].Should().BeGreaterThan(0);
+        }
+
+        [Test]
+        public void should_match_release_year_of_first_absolute_chapter_with_start_of_edition()
+        {
+            var file = File("Demon Slayer - Kimetsu no Yaiba 001 (2018).cbz");
+            file.Year = 2018;
+            _series.Year = 2016;
+            _series.FirstReleased = new DateTime(2016, 1, 1);
+            _series.LastReleased = new DateTime(2024, 1, 1);
+
+            file.FileInfo.AbsoluteChapterNumbers.Should().Equal(1m);
+            SeriesDistance(file).Penalties["year"][0].Should().BeGreaterThan(0);
+        }
+
+        [Test]
+        public void should_score_release_year_of_later_volume_inside_run_as_zero()
+        {
+            var file = File("Demon Slayer - Kimetsu no Yaiba v10 (2020).cbz");
+            file.Year = 2020;
+            _series.Year = 2016;
+            _series.FirstReleased = new DateTime(2016, 1, 1);
+            _series.LastReleased = new DateTime(2024, 1, 1);
 
             SeriesDistance(file).Penalties["year"].Should().Equal(0.0);
         }
