@@ -35,6 +35,10 @@ namespace NzbDrone.Core.Organizer
 
     public class FileNameBuilder : IBuildFileNames
     {
+        private const int MaxSeriesFolderLength = 150;
+        private const int MinSeriesTitleLength = 10;
+        private const string FolderEllipsis = "…";
+
         private readonly INamingConfigService _namingConfigService;
         private readonly IQualityDefinitionService _qualityDefinitionService;
         private readonly IUpdateComicInfo _mediaInfoUpdater;
@@ -254,6 +258,17 @@ namespace NzbDrone.Core.Organizer
 
                 var maxChapterTitleLength = maxPathSegmentLength - GetLengthWithoutChapterTitle(component, namingConfig);
 
+                var titleLength = series.Title.GetByteCount();
+
+                while (maxChapterTitleLength < 0 && titleLength > MinSeriesTitleLength)
+                {
+                    titleLength = Math.Max(MinSeriesTitleLength, titleLength + maxChapterTitleLength - 3);
+
+                    AddSeriesTokens(tokenHandlers, series, $"{series.Title.Truncate(titleLength).TrimEnd(' ', '.')}{{ellipsis}}");
+                    component = ReplaceTokens(splitPattern, tokenHandlers, namingConfig, true).Trim();
+                    maxChapterTitleLength = maxPathSegmentLength - GetLengthWithoutChapterTitle(component, namingConfig);
+                }
+
                 AddChapterTitleTokens(tokenHandlers, chapters, maxChapterTitleLength);
                 component = ReplaceTokens(component, tokenHandlers, namingConfig).Trim();
 
@@ -371,6 +386,26 @@ namespace NzbDrone.Core.Organizer
                 namingConfig = _namingConfigService.GetConfig();
             }
 
+            var maxLength = Math.Min(MaxSeriesFolderLength, LongPathSupport.MaxFileNameLength);
+            var folderName = BuildSeriesFolder(series, title, namingConfig);
+            var titleLength = title?.GetByteCount() ?? 0;
+
+            while (folderName.GetByteCount() > maxLength && titleLength > MinSeriesTitleLength)
+            {
+                titleLength = Math.Max(MinSeriesTitleLength, titleLength - (folderName.GetByteCount() - maxLength) - FolderEllipsis.GetByteCount());
+                folderName = BuildSeriesFolder(series, $"{title.Truncate(titleLength).TrimEnd(' ', '.')}{FolderEllipsis}", namingConfig);
+            }
+
+            if (folderName.GetByteCount() <= maxLength)
+            {
+                return folderName;
+            }
+
+            return $"{folderName.Truncate(maxLength - FolderEllipsis.GetByteCount()).TrimEnd(' ', '.')}{FolderEllipsis}";
+        }
+
+        private string BuildSeriesFolder(Series series, string title, NamingConfig namingConfig)
+        {
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
             AddSeriesTokens(tokenHandlers, series, title);
@@ -381,9 +416,8 @@ namespace NzbDrone.Core.Organizer
 
             folderName = CleanFolderName(folderName);
             folderName = ReplaceReservedDeviceNames(folderName);
-            folderName = folderName.Replace("{ellipsis}", "...");
 
-            return folderName;
+            return folderName.Replace("{ellipsis}", "...");
         }
 
         public string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null)
