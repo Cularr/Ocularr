@@ -45,9 +45,9 @@ function ChangeMonitoringModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{translate('MonitorEpisodes')}</ModalHeader>
+      <ModalHeader>{translate('MonitorWorks')}</ModalHeader>
       <ModalBody>
-        <p className={styles.intro}>{translate('MonitorEpisodesModalInfo')}</p>
+        <p className={styles.intro}>{translate('MonitorWorksModalInfo')}</p>
 
         <Form {...otherProps}>
           <FormRow>

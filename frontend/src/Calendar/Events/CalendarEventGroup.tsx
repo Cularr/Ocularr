@@ -100,13 +100,13 @@ function CalendarEventGroup({
   const isSequentialChapter =
     series.ordering === 'sequential' && firstChapter.kind === 'chapter';
   const isMissingAbsoluteNumber = isSequentialChapter && !allAbsoluteNumbers;
-  const expandLabel = translate('CalendarExpandEpisodeGroup', {
+  const expandLabel = translate('CalendarExpandWorkGroup', {
     count: events.length,
     series: series.title,
     volume: volumeNumber ?? '',
     status: getCalendarStatusLabel(statusStyle),
   });
-  const collapseLabel = translate('CalendarCollapseEpisodeGroup', {
+  const collapseLabel = translate('CalendarCollapseWorkGroup', {
     series: series.title,
     volume: volumeNumber ?? '',
   });
@@ -180,7 +180,7 @@ function CalendarEventGroup({
               titleWrapperClassName={styles.statusIcon}
               name={icons.WARNING}
               kind={kinds.WARNING}
-              title={translate('EpisodeMissingAbsoluteNumber')}
+              title={translate('ChapterMissingAbsoluteNumber')}
             />
           ) : null}
 
@@ -188,7 +188,7 @@ function CalendarEventGroup({
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.DOWNLOADING}
-              title={translate('AnEpisodeIsDownloading')}
+              title={translate('AWorkIsDownloading')}
             />
           ) : null}
 
@@ -199,8 +199,8 @@ function CalendarEventGroup({
               kind={kinds.INFO}
               title={
                 volumeNumber === 1
-                  ? translate('SeriesPremiere')
-                  : translate('SeasonPremiere')
+                  ? translate('FirstWorkInSeries')
+                  : translate('FirstWorkInVolume')
               }
             />
           ) : null}

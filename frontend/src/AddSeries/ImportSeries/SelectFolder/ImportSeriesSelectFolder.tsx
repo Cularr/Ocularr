@@ -91,9 +91,7 @@ function ImportSeriesSelectFolder() {
               <ul className={styles.tipsList}>
                 <li>
                   <InlineMarkdown
-                    data={translate(
-                      'LibraryImportTipsQualityInEpisodeFilename'
-                    )}
+                    data={translate('LibraryImportTipsQualityInWorkFilename')}
                   />
                 </li>
                 <li>

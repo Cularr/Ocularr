@@ -101,7 +101,7 @@ function Statistics() {
           ]
         : []),
       {
-        label: translate('EpisodeFiles'),
+        label: translate('WorkFiles'),
         value: data.workFileCount.toLocaleString(),
         secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
       },
@@ -271,7 +271,7 @@ function Statistics() {
         value: profile.seriesCount,
         tooltipLines: [
           `${translate(
-            'EpisodeFiles'
+            'WorkFiles'
           )}: ${profile.workFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(profile.sizeOnDisk)}`,
         ],
@@ -305,7 +305,7 @@ function Statistics() {
         label: tag.label,
         value: tag.seriesCount,
         tooltipLines: [
-          `${translate('EpisodeFiles')}: ${tag.workFileCount.toLocaleString()}`,
+          `${translate('WorkFiles')}: ${tag.workFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(tag.sizeOnDisk)}`,
         ],
       };
@@ -380,7 +380,7 @@ function Statistics() {
               />
 
               <BarChart
-                title={translate('EpisodeQualities')}
+                title={translate('WorkQualities')}
                 items={qualityItems}
               />
 

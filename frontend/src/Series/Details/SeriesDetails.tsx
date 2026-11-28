@@ -480,12 +480,12 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   const statusDetails = getSeriesStatusDetails(status);
   const runningYears = getRunningYears(status, year, lastReleased);
 
-  let workFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
+  let workFilesCountMessage = translate('SeriesDetailsNoWorkFiles');
 
   if (fileCount === 1) {
-    workFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
+    workFilesCountMessage = translate('SeriesDetailsOneWorkFile');
   } else if (fileCount > 1) {
-    workFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
+    workFilesCountMessage = translate('SeriesDetailsCountWorkFiles', {
       workFileCount: fileCount,
     });
   }
@@ -519,7 +519,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             isDisabled={!monitored || !hasMonitoredWorks || !hasWorks}
             isSpinning={isSearching}
             title={
-              hasMonitoredWorks ? undefined : translate('NoMonitoredEpisodes')
+              hasMonitoredWorks ? undefined : translate('NoMonitoredWorks')
             }
             onPress={handleSearchPress}
           />
@@ -552,7 +552,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             id="manage-works"
             priority={1}
             groupId="left-b"
-            label={translate('ManageEpisodes')}
+            label={translate('ManageWorks')}
             iconName={icons.WORK_FILE}
             onPress={handleManageWorksPress}
           />
@@ -575,7 +575,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             id="work-monitoring"
             priority={1}
             groupId="left-c"
-            label={translate('EpisodeMonitoring')}
+            label={translate('WorkMonitoring')}
             iconName={icons.MONITORED}
             onPress={handleMonitorOptionsPress}
           />
@@ -940,14 +940,12 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             ) : null}
 
             {!isFetching && worksError ? (
-              <Alert kind={kinds.DANGER}>
-                {translate('EpisodesLoadError')}
-              </Alert>
+              <Alert kind={kinds.DANGER}>{translate('WorksLoadError')}</Alert>
             ) : null}
 
             {!isFetching && workFilesError ? (
               <Alert kind={kinds.DANGER}>
-                {translate('EpisodeFilesLoadError')}
+                {translate('WorkFilesLoadError')}
               </Alert>
             ) : null}
 
@@ -973,7 +971,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
             {isPopulated && !volumes.length ? (
               <Alert kind={kinds.WARNING}>
-                {translate('NoEpisodeInformation')}
+                {translate('NoWorkInformation')}
               </Alert>
             ) : null}
           </div>
@@ -1000,7 +998,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             allowSeriesChange={false}
             showDelete={true}
             showImportMode={false}
-            modalTitle={translate('ManageEpisodes')}
+            modalTitle={translate('ManageWorks')}
             onModalClose={handleManageWorksModalClose}
           />
 

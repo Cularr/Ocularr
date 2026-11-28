@@ -133,7 +133,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
   } = useSelect<Work>();
 
   const filterNumber = parseFloat(filter);
-  const errorMessage = getErrorMessage(error, translate('EpisodesLoadError'));
+  const errorMessage = getErrorMessage(error, translate('WorksLoadError'));
   const selectedCount = selectedIds.length;
   const selectionIsValid =
     selectedWorksCount > 0 && selectedWorksCount % selectedCount === 0;
@@ -223,7 +223,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {translate('SelectEpisodesModalTitle', { modalTitle })}
+        {translate('SelectWorksModalTitle', { modalTitle })}
       </ModalHeader>
 
       <ModalBody
@@ -232,7 +232,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
       >
         <TextInput
           className={styles.filterInput}
-          placeholder={translate('FilterEpisodesPlaceholder')}
+          placeholder={translate('FilterWorksPlaceholder')}
           name="filter"
           value={filter}
           autoFocus={true}
@@ -280,7 +280,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
           ) : null}
 
           {isFetched && !data.length
-            ? translate('NoEpisodesFoundForSelectedSeason')
+            ? translate('NoWorksFoundForSelectedVolume')
             : null}
         </Scroller>
       </ModalBody>
@@ -296,7 +296,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
             isDisabled={!selectionIsValid}
             onPress={onWorksSelectWrapper}
           >
-            {translate('SelectEpisodes')}
+            {translate('SelectWorks')}
           </Button>
         </div>
       </ModalFooter>

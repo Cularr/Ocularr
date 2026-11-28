@@ -141,9 +141,9 @@ function EditReleaseProfileModalContent({
             </FormRow>
 
             <FormRow>
-              <FormLabel>{translate('AirDateRestriction')}</FormLabel>
+              <FormLabel>{translate('ReleaseDateRestriction')}</FormLabel>
               <FormInputHelpText
-                text={translate('AirDateRestrictionHelpText')}
+                text={translate('ReleaseDateRestrictionHelpText')}
               />
               <FormInput
                 {...releaseDateRestriction}
@@ -155,9 +155,9 @@ function EditReleaseProfileModalContent({
 
             {releaseDateRestriction.value ? (
               <FormRow>
-                <FormLabel>{translate('AirDateGracePeriod')}</FormLabel>
+                <FormLabel>{translate('ReleaseDateGracePeriod')}</FormLabel>
                 <FormInputHelpText
-                  text={translate('AirDateGracePeriodHelpText')}
+                  text={translate('ReleaseDateGracePeriodHelpText')}
                 />
                 <FormInput
                   {...releaseDateGracePeriod}
@@ -171,16 +171,16 @@ function EditReleaseProfileModalContent({
 
             <FormRow>
               <FormLabel>
-                {translate('AllowSeasonPackWithoutAllEpisodesAired')}
+                {translate('AllowVolumePackWithoutAllChaptersReleased')}
               </FormLabel>
               <FormInputHelpText
                 text={translate(
-                  'AllowSeasonPackWithoutAllEpisodesAiredHelpText'
+                  'AllowVolumePackWithoutAllChaptersReleasedHelpText'
                 )}
               />
               <FormInputHelpText
                 text={translate(
-                  'AllowSeasonPackWithoutAllEpisodesAiredHelpTextWarning'
+                  'AllowVolumePackWithoutAllChaptersReleasedHelpTextWarning'
                 )}
                 isWarning={true}
               />

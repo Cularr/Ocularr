@@ -30,7 +30,7 @@ function VolumesCell(props: SeriesStatusCellProps) {
         <Popover
           className={styles.volumeCount}
           anchor={volumeCount}
-          title={translate('SeasonDetails')}
+          title={translate('VolumeDetails')}
           body={<VolumeDetails seriesId={seriesId} volumes={volumes} />}
           position="left"
         />

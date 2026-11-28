@@ -37,7 +37,7 @@ const chapterTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'bulkVolumeReleases',
     get value() {
-      return translate('OnlyForBulkSeasonReleases');
+      return translate('OnlyForBulkVolumeReleases');
     },
   },
   {
@@ -100,13 +100,13 @@ const fileDateOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'localReleaseDate',
     get value() {
-      return translate('LocalAirDate');
+      return translate('LocalReleaseDate');
     },
   },
   {
     key: 'utcReleaseDate',
     get value() {
-      return translate('UtcAirDate');
+      return translate('UtcReleaseDate');
     },
   },
 ];
@@ -167,13 +167,13 @@ function getVolumePackUpgradeThresholdExamples(threshold: number) {
       numberWorks++;
     }
 
-    return translate('SeasonPackUpgradeThresholdHelpTextExample', {
+    return translate('VolumePackUpgradeThresholdHelpTextExample', {
       numberWorks,
       totalWorks,
     });
   });
 
-  return translate('SeasonPackUpgradeThresholdHelpTextExamples', {
+  return translate('VolumePackUpgradeThresholdHelpTextExamples', {
     examples: examples.join(', '),
   });
 }
@@ -301,9 +301,9 @@ function MediaManagement() {
                 caption={translate('ImportingCaption')}
               >
                 <FormRow size={sizes.SMALL}>
-                  <FormLabel>{translate('EpisodeTitleRequired')}</FormLabel>
+                  <FormLabel>{translate('ChapterTitleRequired')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('EpisodeTitleRequiredHelpText')}
+                    text={translate('ChapterTitleRequiredHelpText')}
                   />
                   <FormInput
                     type={inputTypes.SELECT}
@@ -450,7 +450,7 @@ function MediaManagement() {
                 <FormRow size={sizes.MEDIUM}>
                   <FormLabel>{translate('ImportExtraFiles')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('ImportExtraFilesEpisodeHelpText')}
+                    text={translate('ImportExtraFilesChapterHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
@@ -496,15 +496,15 @@ function MediaManagement() {
 
                 <FormRow size={sizes.MEDIUM}>
                   <FormLabel>
-                    {translate('SeasonPackUpgradeAllowLabel')}
+                    {translate('VolumePackUpgradeAllowLabel')}
                   </FormLabel>
                   <FormInputHelpText
-                    text={translate('SeasonPackUpgradeAllowHelpText')}
+                    text={translate('VolumePackUpgradeAllowHelpText')}
                   />
                   <FormInputHelpText
                     text={
                       settings.volumePackUpgrade.value === 'any'
-                        ? translate('SeasonPackUpgradeAllowAnyWarning')
+                        ? translate('VolumePackUpgradeAllowAnyWarning')
                         : undefined
                     }
                     isWarning={true}
@@ -521,10 +521,10 @@ function MediaManagement() {
                 {settings.volumePackUpgrade.value === 'threshold' ? (
                   <FormRow size={sizes.MEDIUM}>
                     <FormLabel>
-                      {translate('SeasonPackUpgradeThresholdLabel')}
+                      {translate('VolumePackUpgradeThresholdLabel')}
                     </FormLabel>
                     <FormInputHelpText
-                      text={translate('SeasonPackUpgradeThresholdHelpText')}
+                      text={translate('VolumePackUpgradeThresholdHelpText')}
                     />
                     <FormInputHelpText
                       text={getVolumePackUpgradeThresholdExamples(
@@ -550,9 +550,9 @@ function MediaManagement() {
                 caption={translate('FileManagementCaption')}
               >
                 <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('UnmonitorDeletedEpisodes')}</FormLabel>
+                  <FormLabel>{translate('UnmonitorDeletedChapters')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('UnmonitorDeletedEpisodesHelpText')}
+                    text={translate('UnmonitorDeletedChaptersHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}

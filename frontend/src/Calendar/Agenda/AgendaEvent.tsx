@@ -89,7 +89,7 @@ function AgendaEvent(props: AgendaEventProps) {
     true,
     series.chapterTerm
   );
-  const eventLabel = translate('CalendarOpenEpisodeDetails', {
+  const eventLabel = translate('CalendarOpenWorkDetails', {
     series: series.title,
     work: workNumber,
     title: title ?? '',
@@ -147,7 +147,7 @@ function AgendaEvent(props: AgendaEventProps) {
               className={styles.statusIcon}
               name={icons.WARNING}
               kind={kinds.WARNING}
-              title={translate('EpisodeMissingAbsoluteNumber')}
+              title={translate('ChapterMissingAbsoluteNumber')}
             />
           ) : null}
 
@@ -161,7 +161,7 @@ function AgendaEvent(props: AgendaEventProps) {
             <Icon
               className={styles.statusIcon}
               name={icons.DOWNLOADING}
-              title={translate('EpisodeIsDownloading')}
+              title={translate('WorkIsDownloading')}
             />
           ) : null}
 
@@ -181,8 +181,8 @@ function AgendaEvent(props: AgendaEventProps) {
               kind={kinds.INFO}
               title={
                 volumeNumber === 1
-                  ? translate('SeriesPremiere')
-                  : translate('SeasonPremiere')
+                  ? translate('FirstWorkInSeries')
+                  : translate('FirstWorkInVolume')
               }
             />
           )}

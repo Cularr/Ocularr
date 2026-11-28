@@ -8,17 +8,17 @@ function OrderPopoverContent() {
     <DescriptionList>
       <DescriptionListItem
         title={translate('Hierarchical')}
-        data={translate('StandardEpisodeTypeDescription')}
+        data={translate('HierarchicalChapterTypeDescription')}
       />
 
       <DescriptionListItem
         title={translate('Chronological')}
-        data={translate('DailyEpisodeTypeDescription')}
+        data={translate('ChronologicalChapterTypeDescription')}
       />
 
       <DescriptionListItem
         title={translate('Sequential')}
-        data={translate('AnimeEpisodeTypeDescription')}
+        data={translate('SequentialChapterTypeDescription')}
       />
     </DescriptionList>
   );

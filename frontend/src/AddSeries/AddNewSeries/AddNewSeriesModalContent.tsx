@@ -258,7 +258,7 @@ function AddNewSeriesModalContent({
               </FormRow>
 
               <FormRow>
-                <FormLabel>{translate('SeasonFolder')}</FormLabel>
+                <FormLabel>{translate('VolumeFolder')}</FormLabel>
 
                 <FormInput
                   type={inputTypes.CHECK}

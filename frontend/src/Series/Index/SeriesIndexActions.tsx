@@ -28,7 +28,7 @@ function SeriesIndexActions({
   onEditSeriesPress,
 }: SeriesIndexActionsProps) {
   const refreshLabel = translate('RefreshSeriesWithTitle', { title });
-  const searchLabel = translate('SearchForMonitoredEpisodesWithTitle', {
+  const searchLabel = translate('SearchForMonitoredChaptersWithTitle', {
     title,
   });
   const editLabel = translate('EditSeriesWithTitle', { title });

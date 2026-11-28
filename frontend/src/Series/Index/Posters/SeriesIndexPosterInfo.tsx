@@ -96,7 +96,7 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
     return (
       <div
         className={styles.info}
-        title={`${translate('PreviousAiring')}: ${formatDateTime(
+        title={`${translate('PreviousRelease')}: ${formatDateTime(
           previousReleasing,
           longDateFormat,
           timeFormat
@@ -133,12 +133,12 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
   }
 
   if (sortKey === 'volumeCount') {
-    let volumes = translate('OneSeason');
+    let volumes = translate('OneVolume');
 
     if (volumeCount === 0) {
-      volumes = translate('NoSeasons');
+      volumes = translate('NoVolumes');
     } else if (volumeCount > 1) {
-      volumes = translate('CountSeasons', { count: volumeCount });
+      volumes = translate('CountVolumes', { count: volumeCount });
     }
 
     return <div className={styles.info}>{volumes}</div>;

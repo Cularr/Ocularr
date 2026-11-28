@@ -79,8 +79,8 @@ const COLUMNS: Column[] = [
   },
   {
     name: 'volumeSearchMaximumSingleChapterAge',
-    label: () => translate('MaxEpisodeAge'),
-    columnLabel: () => translate('MaximumSingleEpisodeAge'),
+    label: () => translate('MaxWorkAge'),
+    columnLabel: () => translate('MaximumSingleWorkAge'),
     isSortable: true,
     isVisible: true,
   },

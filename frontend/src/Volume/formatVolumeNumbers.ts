@@ -5,17 +5,17 @@ export default function formatVolumeNumbers(volumeNumbers: number[]) {
   const last = volumeNumbers[volumeNumbers.length - 1];
 
   if (volumeNumbers.length === 1) {
-    return translate('SeasonNumberToken', { volumeNumber: first });
+    return translate('VolumeNumberToken', { volumeNumber: first });
   }
 
   if (last - first + 1 === volumeNumbers.length) {
-    return translate('SeasonRangeToken', {
+    return translate('VolumeRangeToken', {
       firstVolumeNumber: first,
       lastVolumeNumber: last,
     });
   }
 
-  return translate('SeasonListToken', {
+  return translate('VolumeListToken', {
     volumeNumbers: volumeNumbers.join(', '),
   });
 }

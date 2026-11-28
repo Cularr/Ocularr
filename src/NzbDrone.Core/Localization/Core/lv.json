@@ -8,9 +8,6 @@
     "AddDelayProfile": "Pievienot Aizkaves Profilu",
     "AddCustomFormat": "Pievienot Pielāgotu Formātu",
     "AddDownloadClient": "Pievienot Lejupielādes Klientu",
-    "Activity": "Aktivitāte",
-    "About": "Par",
-    "Actions": "Darbības",
     "MediaServerVolumeFolderHealthCheckMessage": "{serviceName} katru sējuma mapi rāda kā atsevišķu sēriju: {series}. Izslēdziet iestatījumu “Sējuma mape” un pārdēvējiet failus.",
     "MetadataSettingsChapterMetadata": "Nodaļas metadati",
     "NotificationsCalibreWebAutomatedSettingsIngestFolder": "Uzņemšanas mape",
@@ -18,5 +15,8 @@
     "NotificationsCalibreWebAutomatedValidationFolderMissing": "Mape neeksistē",
     "NotificationsCalibreWebAutomatedValidationFolderNotWritable": "Mapē nevar rakstīt",
     "NotificationsCalibreWebAutomatedValidationRootFolder": "CWA izdzēš failus, ko tā uzņem, tāpēc šai mapei jāatrodas ārpus jūsu saknes mapēm",
-    "NotificationsValidationVolumeFolders": "{serviceName} katru sējuma mapi rāda kā atsevišķu sēriju. Izslēdziet iestatījumu “Sējuma mape” {count} sērijām un pārdēvējiet failus."
+    "NotificationsValidationVolumeFolders": "{serviceName} katru sējuma mapi rāda kā atsevišķu sēriju. Izslēdziet iestatījumu “Sējuma mape” {count} sērijām un pārdēvējiet failus.",
+    "Activity": "Aktivitāte",
+    "About": "Par",
+    "Actions": "Darbības"
 }

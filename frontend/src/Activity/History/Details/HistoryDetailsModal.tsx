@@ -20,11 +20,11 @@ function getHeaderTitle(eventType: HistoryEventType) {
     case 'downloadFailed':
       return translate('DownloadFailed');
     case 'downloadFolderImported':
-      return translate('EpisodeImported');
+      return translate('WorkImported');
     case 'workFileDeleted':
-      return translate('EpisodeFileDeleted');
+      return translate('WorkFileDeleted');
     case 'workFileRenamed':
-      return translate('EpisodeFileRenamed');
+      return translate('WorkFileRenamed');
     case 'workFileRetagged':
       return translate('WorkFileRetagged');
     case 'downloadIgnored':

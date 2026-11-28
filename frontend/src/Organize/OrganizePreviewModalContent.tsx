@@ -92,7 +92,7 @@ function OrganizePreviewModalContentInner({
       <ModalHeader>
         {volumeWorkId == null && volumeNumber == null
           ? translate('OrganizeModalHeader')
-          : translate('OrganizeModalHeaderSeason', {
+          : translate('OrganizeModalHeaderVolume', {
               volume: volumeTitle,
             })}
       </ModalHeader>

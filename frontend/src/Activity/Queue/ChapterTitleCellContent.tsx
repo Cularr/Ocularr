@@ -40,9 +40,9 @@ export default function ChapterTitleCellContent({
   return (
     <Popover
       anchor={
-        <span className={styles.multiple}>{translate('MultipleEpisodes')}</span>
+        <span className={styles.multiple}>{translate('MultipleWorks')}</span>
       }
-      title={translate('EpisodeTitles')}
+      title={translate('WorkTitles')}
       body={
         <>
           {works.map((work) => {

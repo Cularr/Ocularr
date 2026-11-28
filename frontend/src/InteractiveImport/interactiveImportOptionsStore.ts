@@ -25,12 +25,12 @@ export const COLUMNS = [
   },
   {
     name: 'volume',
-    label: 'Season',
+    label: 'Volume',
     isVisible: true,
   },
   {
     name: 'works',
-    label: 'Episodes',
+    label: 'Works',
     isVisible: true,
   },
   {

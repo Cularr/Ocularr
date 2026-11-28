@@ -306,13 +306,13 @@ function ImportSeriesCard({
 
             <div className={styles.setting}>
               <div className={styles.settingLabel}>
-                {translate('SeasonFolder')}
+                {translate('VolumeFolder')}
               </div>
 
               <EnhancedSelectInput
                 name="volumeFolder"
                 value={volumeFolder}
-                modalTitle={translate('SeasonFolder')}
+                modalTitle={translate('VolumeFolder')}
                 values={volumeFolderOptions}
                 isDisabled={!selectedSeries}
                 onChange={handleInputChange}

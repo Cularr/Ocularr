@@ -552,8 +552,8 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {monitorNewItems === 'all'
-                ? translate('SeasonsMonitoredAll')
-                : translate('SeasonsMonitoredNone')}
+                ? translate('VolumesMonitoredAll')
+                : translate('VolumesMonitoredNone')}
             </VirtualTableRowCell>
           );
         }

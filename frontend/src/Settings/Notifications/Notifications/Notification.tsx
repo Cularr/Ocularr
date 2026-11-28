@@ -167,7 +167,7 @@ function Notification({
 
         {supportsOnWorkFileDelete && onWorkFileDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnEpisodeFileDelete')}
+            {translate('OnWorkFileDelete')}
           </Label>
         ) : null}
 
@@ -175,7 +175,7 @@ function Notification({
         onWorkFileDelete &&
         onWorkFileDeleteForUpgrade ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnEpisodeFileDeleteForUpgrade')}
+            {translate('OnWorkFileDeleteForUpgrade')}
           </Label>
         ) : null}
 

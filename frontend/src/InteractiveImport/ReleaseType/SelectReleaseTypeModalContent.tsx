@@ -22,25 +22,25 @@ const options = [
   {
     key: 'singleChapter',
     get value() {
-      return translate('SingleEpisode');
+      return translate('SingleChapter');
     },
   },
   {
     key: 'multiChapter',
     get value() {
-      return translate('MultiEpisode');
+      return translate('MultiChapter');
     },
   },
   {
     key: 'volumePack',
     get value() {
-      return translate('SeasonPack');
+      return translate('VolumePack');
     },
   },
   {
     key: 'multiVolumePack',
     get value() {
-      return translate('MultiSeasonPack');
+      return translate('MultiVolumePack');
     },
   },
 ];

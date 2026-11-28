@@ -321,14 +321,13 @@ function CutoffUnmetContent() {
               <ConfirmModal
                 isOpen={isConfirmSearchAllModalOpen}
                 kind={kinds.DANGER}
-                title={translate('SearchForCutoffUnmetEpisodes')}
+                title={translate('SearchForCutoffUnmetWorks')}
                 message={
                   <div>
                     <div>
-                      {translate(
-                        'SearchForCutoffUnmetEpisodesConfirmationCount',
-                        { totalRecords }
-                      )}
+                      {translate('SearchForCutoffUnmetWorksConfirmationCount', {
+                        totalRecords,
+                      })}
                     </div>
                     <div>{translate('MassSearchCancelWarning')}</div>
                   </div>

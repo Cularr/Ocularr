@@ -140,7 +140,7 @@ function AddNewSeries() {
               {translate('CouldNotFindResults', { term })}
             </div>
             <div className={styles.emptyBody}>
-              {translate('SearchByTvdbId')}
+              {translate('SearchByIdOrLink')}
             </div>
           </div>
         ) : null}
@@ -151,7 +151,7 @@ function AddNewSeries() {
               {translate('AddNewSeriesHelpText')}
             </div>
             <div className={styles.emptyBody}>
-              {translate('SearchByTvdbId')}
+              {translate('SearchByIdOrLink')}
             </div>
 
             {hasSeries ? null : (

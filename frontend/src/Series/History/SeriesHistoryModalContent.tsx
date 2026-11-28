@@ -42,7 +42,7 @@ function SeriesHistoryModalContent({
       <ModalHeader>
         {fullSeries
           ? translate('History')
-          : translate('HistoryModalHeaderSeason', {
+          : translate('HistoryModalHeaderVolume', {
               volume: volumeTitle,
             })}
       </ModalHeader>

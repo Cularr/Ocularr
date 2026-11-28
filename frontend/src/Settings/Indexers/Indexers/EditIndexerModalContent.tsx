@@ -226,10 +226,10 @@ function EditIndexerModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('MaximumSingleEpisodeAge')}</FormLabel>
+            <FormLabel>{translate('MaximumSingleWorkAge')}</FormLabel>
 
             <FormInputHelpText
-              text={translate('MaximumSingleEpisodeAgeHelpText')}
+              text={translate('MaximumSingleWorkAgeHelpText')}
             />
 
             <FormInput

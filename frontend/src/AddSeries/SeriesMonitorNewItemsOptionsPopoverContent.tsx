@@ -7,13 +7,13 @@ function SeriesMonitorNewItemsOptionsPopoverContent() {
   return (
     <DescriptionList>
       <DescriptionListItem
-        title={translate('MonitorAllSeasons')}
-        data={translate('MonitorAllSeasonsDescription')}
+        title={translate('MonitorAllVolumes')}
+        data={translate('MonitorAllVolumesDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorNoNewSeasons')}
-        data={translate('MonitorNoNewSeasonsDescription')}
+        title={translate('MonitorNoNewVolumes')}
+        data={translate('MonitorNoNewVolumesDescription')}
       />
     </DescriptionList>
   );

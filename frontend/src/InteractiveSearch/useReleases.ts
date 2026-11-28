@@ -122,7 +122,7 @@ export const FILTERS: Filter[] = [
   },
   {
     key: 'volume-pack',
-    label: () => translate('SeasonPack'),
+    label: () => translate('VolumePack'),
     filters: [
       {
         key: 'fullVolume',
@@ -133,7 +133,7 @@ export const FILTERS: Filter[] = [
   },
   {
     key: 'not-volume-pack',
-    label: () => translate('NotSeasonPack'),
+    label: () => translate('NotVolumePack'),
     filters: [
       {
         key: 'fullVolume',
@@ -233,19 +233,19 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
   },
   {
     name: 'fullVolume',
-    label: () => translate('SeasonPack'),
+    label: () => translate('VolumePack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
     name: 'multiVolume',
-    label: () => translate('MultiSeasonPack'),
+    label: () => translate('MultiVolumePack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
     name: 'workRequested',
-    label: () => translate('EpisodeRequested'),
+    label: () => translate('WorkRequested'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },

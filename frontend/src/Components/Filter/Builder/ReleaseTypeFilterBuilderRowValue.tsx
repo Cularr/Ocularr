@@ -14,25 +14,25 @@ const releaseTypeList = [
   {
     id: 'singleChapter',
     get name() {
-      return translate('SingleEpisode');
+      return translate('SingleChapter');
     },
   },
   {
     id: 'multiChapter',
     get name() {
-      return translate('MultiEpisode');
+      return translate('MultiChapter');
     },
   },
   {
     id: 'volumePack',
     get name() {
-      return translate('SeasonPack');
+      return translate('VolumePack');
     },
   },
   {
     id: 'multiVolumePack',
     get name() {
-      return translate('MultiSeasonPack');
+      return translate('MultiVolumePack');
     },
   },
 ];

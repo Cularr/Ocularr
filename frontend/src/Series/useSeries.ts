@@ -87,7 +87,7 @@ export const FILTERS: Filter[] = [
   },
   {
     key: 'missing',
-    label: () => translate('MissingEpisodes'),
+    label: () => translate('MissingWorks'),
     filters: [
       {
         key: 'missing',
@@ -457,13 +457,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
   {
     name: 'nextReleasing',
-    label: () => translate('NextAiring'),
+    label: () => translate('NextRelease'),
     type: filterBuilderTypes.DATE,
     valueType: filterBuilderValueTypes.DATE,
   },
   {
     name: 'previousReleasing',
-    label: () => translate('PreviousAiring'),
+    label: () => translate('PreviousRelease'),
     type: filterBuilderTypes.DATE,
     valueType: filterBuilderValueTypes.DATE,
   },
@@ -475,12 +475,12 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
   {
     name: 'volumeCount',
-    label: () => translate('SeasonCount'),
+    label: () => translate('VolumeCount'),
     type: filterBuilderTypes.NUMBER,
   },
   {
     name: 'workProgress',
-    label: () => translate('EpisodeProgress'),
+    label: () => translate('WorkProgress'),
     type: filterBuilderTypes.NUMBER,
   },
   {
@@ -501,7 +501,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
   {
     name: 'averageSizePerWork',
-    label: () => translate('AverageSizePerEpisode'),
+    label: () => translate('AverageSizePerWork'),
     type: filterBuilderTypes.NUMBER,
     valueType: filterBuilderValueTypes.BYTES,
   },
@@ -562,7 +562,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
   {
     name: 'workFileQualities',
-    label: () => translate('EpisodeFileQualities'),
+    label: () => translate('WorkFileQualities'),
     type: filterBuilderTypes.ARRAY,
     valueType: filterBuilderValueTypes.QUALITY,
   },
@@ -589,19 +589,19 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
   {
     name: 'hasMissingVolume',
-    label: () => translate('HasMissingSeason'),
+    label: () => translate('HasMissingVolume'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
     name: 'volumesMonitoredStatus',
-    label: () => translate('SeasonsMonitoredStatus'),
+    label: () => translate('VolumesMonitoredStatus'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.MONITORED_STATUS,
   },
   {
     name: 'worksMonitoredStatus',
-    label: () => translate('EpisodesMonitoredStatus'),
+    label: () => translate('WorksMonitoredStatus'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.MONITORED_STATUS,
   },
