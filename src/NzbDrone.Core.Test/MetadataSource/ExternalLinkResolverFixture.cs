@@ -7,6 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MetadataSource
 {
@@ -49,6 +50,20 @@ namespace NzbDrone.Core.Test.MetadataSource
             Subject.Resolve(new ExternalLink { Url = url }, Language.English).Should().BeSameAs(_series);
 
             Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeriesByExternalLink(It.IsAny<Uri>(), It.IsAny<Language>()), Times.Never());
+        }
+
+        [Test]
+        public void should_prefer_library_series_with_same_work_link()
+        {
+            var link = new ExternalLink { Url = "https://comicvine.gamespot.com/saga-1/4000-140529/" };
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(link))
+                  .Returns(new List<Series> { _series });
+
+            Subject.Resolve(link, Language.English).Should().BeSameAs(_series);
+
+            Mocker.GetMock<ISearchForNewSeries>().VerifyNoOtherCalls();
         }
 
         [Test]

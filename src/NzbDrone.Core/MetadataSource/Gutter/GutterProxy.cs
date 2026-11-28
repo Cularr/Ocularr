@@ -446,16 +446,16 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             return AlternativeTitleLanguages.FirstOrDefault(l => comment.StartsWith(l.Comment, StringComparison.Ordinal));
         }
 
-        private static List<ExternalLink> MapExternalLinks(SeriesResource show)
+        private static List<ExternalLink> MapExternalLinks(List<ExternalLinkResource> externalLinks)
         {
             var links = new List<ExternalLink>();
 
-            if (show.ExternalLinks == null)
+            if (externalLinks == null)
             {
                 return links;
             }
 
-            foreach (var link in show.ExternalLinks.Where(l => l.RelationshipType == 1))
+            foreach (var link in externalLinks.Where(l => l.RelationshipType == 1))
             {
                 if (link.Name.IsNullOrWhiteSpace() || (link.Url.IsNullOrWhiteSpace() && link.ExternalId.IsNullOrWhiteSpace()))
                 {
@@ -526,7 +526,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.Publishers = MapPublishers(gutterSeries.Publishers);
             series.ChapterTerm = gutterSeries.ChapterTerm?.Trim().ToLowerInvariant() ?? string.Empty;
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
-            series.ExternalLinks = MapExternalLinks(gutterSeries);
+            series.ExternalLinks = MapExternalLinks(gutterSeries.ExternalLinks);
             series.Monitored = true;
 
             series.Translations = translations;
@@ -621,7 +621,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             var info = new SeriesInfo
             {
                 Series = series,
-                ExternalLinks = MapExternalLinks(resource),
+                ExternalLinks = MapExternalLinks(resource.ExternalLinks),
                 AlternativeTitles = MapAlternativeTitles(resource, series.OriginalLanguage),
                 Translations = resource.AlternativeTitles == null ? null : series.Translations
             };
@@ -655,7 +655,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 Overview = resource.Overview,
                 ReleaseDate = resource.ReleaseDate,
                 PageCount = resource.PageCount,
-                Isbn = IsbnValidator.ToIsbn13(resource.Isbn)
+                Isbn = IsbnValidator.ToIsbn13(resource.Isbn),
+                ExternalLinks = MapExternalLinks(resource.ExternalLinks)
             };
 
             work.Title = work.PickTitle(language, originalLanguage);

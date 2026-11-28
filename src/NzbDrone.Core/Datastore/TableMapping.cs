@@ -196,6 +196,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<AutoTagging.AutoTag>("AutoTagging").RegisterModel();
 
             Mapper.Entity<ExternalLink>("SeriesExternalLinks").RegisterModel();
+            Mapper.Entity<WorkExternalLink>("WorkExternalLinks").RegisterModel();
 
             Mapper.Entity<SourceCredit>("SourceCredits").RegisterModel();
 
@@ -208,6 +209,7 @@ namespace NzbDrone.Core.Datastore
                   .MapToTable(w => w.LastSearchTime, "WorkLinks")
                   .MapToTable(w => w.Added, "WorkLinks")
                   .Ignore(w => w.AllTitles)
+                  .Ignore(w => w.ExternalLinks)
                   .Ignore(w => w.HasFile)
                   .Ignore(w => w.HasExactReleaseDate)
                   .Ignore(w => w.HasPartialReleaseDate)

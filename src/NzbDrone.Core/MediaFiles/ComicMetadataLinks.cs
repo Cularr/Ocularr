@@ -44,6 +44,11 @@ namespace NzbDrone.Core.MediaFiles
             return url.IsNotNullOrWhiteSpace() && ComicVineIssueUrlRegex.IsMatch(url);
         }
 
+        public static string ComicVineIssueId(string url)
+        {
+            return IsComicVineIssue(url) ? ComicVineIssueUrlRegex.Match(url).Groups["id"].Value : null;
+        }
+
         private static void ReadNotes(string notes, List<ExternalLink> links)
         {
             if (notes.IsNullOrWhiteSpace())
@@ -58,7 +63,7 @@ namespace NzbDrone.Core.MediaFiles
                 ids.AddRange(TaggerIssueIdRegex.Matches(notes).Select(m => m.Groups["id"].Value));
             }
 
-            var known = links.Where(IsComicVineIssue).Select(l => ComicVineIssueUrlRegex.Match(l.Url).Groups["id"].Value).ToHashSet();
+            var known = links.Select(l => ComicVineIssueId(l.Url)).Where(id => id != null).ToHashSet();
 
             links.AddRange(ids.Distinct().Where(id => !known.Contains(id)).Select(id => new ExternalLink { Url = $"https://comicvine.gamespot.com/issue/4000-{id}/" }));
         }

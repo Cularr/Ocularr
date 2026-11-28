@@ -14,6 +14,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MetadataSource
 {
@@ -32,6 +33,7 @@ namespace NzbDrone.Core.MetadataSource
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly IExternalLinkResolver _externalLinkResolver;
         private readonly ISeriesExternalLinkService _seriesExternalLinkService;
+        private readonly IWorkExternalLinkService _workExternalLinkService;
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
         private readonly ISeriesCandidateService _seriesCandidateService;
@@ -42,6 +44,7 @@ namespace NzbDrone.Core.MetadataSource
                                             IProvideSeriesInfo seriesInfo,
                                             IExternalLinkResolver externalLinkResolver,
                                             ISeriesExternalLinkService seriesExternalLinkService,
+                                            IWorkExternalLinkService workExternalLinkService,
                                             IImportListExclusionService importListExclusionService,
                                             ISeriesIdentificationService seriesIdentificationService,
                                             ISeriesCandidateService seriesCandidateService,
@@ -52,6 +55,7 @@ namespace NzbDrone.Core.MetadataSource
             _seriesInfo = seriesInfo;
             _externalLinkResolver = externalLinkResolver;
             _seriesExternalLinkService = seriesExternalLinkService;
+            _workExternalLinkService = workExternalLinkService;
             _importListExclusionService = importListExclusionService;
             _seriesIdentificationService = seriesIdentificationService;
             _seriesCandidateService = seriesCandidateService;
@@ -93,33 +97,20 @@ namespace NzbDrone.Core.MetadataSource
         private List<CandidateSeries> FindByIds(LocalSeriesGroup group, Language language, ref int calls)
         {
             var links = group.Files.SelectMany(f => f.Links).ToList();
-            var found = FindByLinks(links.Where(l => !ComicMetadataLinks.IsComicVineIssue(l)), language, ref calls);
+            var folderLinks = group.Files.SelectMany(f => f.FolderLinks).Concat(group.FolderLinks).ToList();
+            var isbns = group.Files.SelectMany(f => f.Isbns).Distinct().ToList();
 
-            foreach (var isbn in group.Files.SelectMany(f => f.Isbns).Distinct())
+            var found = FindLocal(links);
+            found.AddRange(isbns.SelectMany(_workExternalLinkService.FindSeriesByIsbn).Where(s => s.SeriesType != SeriesType.Novel).Select(s => new SeriesLink(s, null)));
+
+            if (found.Count == 0)
             {
-                if (calls >= MaxIdCalls || found.Any(f => f.Link == null))
-                {
-                    break;
-                }
-
-                calls++;
-
-                var series = Call(() => _searchForNewSeries.SearchForNewSeriesByWorkId("isbn", isbn, language))?.FirstOrDefault(s => s.SeriesType != SeriesType.Novel);
-
-                if (series != null)
-                {
-                    found.Add(new SeriesLink(series, null));
-                }
+                found = FindLocal(folderLinks);
             }
 
             if (found.Count == 0)
             {
-                found = FindByLinks(group.Files.SelectMany(f => f.FolderLinks).Concat(group.FolderLinks), language, ref calls);
-            }
-
-            if (found.Count == 0)
-            {
-                found = FindByLinks(links.Where(ComicMetadataLinks.IsComicVineIssue).Take(1), language, ref calls);
+                found = FindRemote(links, folderLinks, isbns, language, ref calls);
             }
 
             var distinct = found.GroupBy(f => f.Series.ForeignSeriesId).ToList();
@@ -154,19 +145,68 @@ namespace NzbDrone.Core.MetadataSource
             return new ExternalLinkKey(link.Name, link.ExternalId, link.Url);
         }
 
-        private List<SeriesLink> FindByLinks(IEnumerable<ExternalLink> links, Language language, ref int calls)
+        private List<SeriesLink> FindLocal(IEnumerable<ExternalLink> links)
         {
             var found = new List<SeriesLink>();
 
             foreach (var link in links.DistinctBy(LinkKey))
             {
-                var series = _seriesExternalLinkService.FindSeriesByLink(link);
+                var series = _seriesExternalLinkService.FindSeriesByLink(link) is { } known ? [known] : _workExternalLinkService.FindSeriesByLink(link);
 
-                if (series == null && calls < MaxIdCalls)
+                found.AddRange(series.Where(s => s.SeriesType != SeriesType.Novel).Select(s => new SeriesLink(s, link)));
+            }
+
+            return found;
+        }
+
+        private List<SeriesLink> FindRemote(List<ExternalLink> links, List<ExternalLink> folderLinks, List<string> isbns, Language language, ref int calls)
+        {
+            var found = Resolve(links.Where(l => !ComicMetadataLinks.IsComicVineIssue(l)), language, ref calls);
+
+            foreach (var isbn in isbns)
+            {
+                if (calls >= MaxIdCalls || found.Any(f => f.Link == null))
                 {
-                    calls++;
-                    series = Call(() => _externalLinkResolver.Resolve(link, language));
+                    break;
                 }
+
+                calls++;
+
+                var series = Call(() => _searchForNewSeries.SearchForNewSeriesByWorkId("isbn", isbn, language))?.FirstOrDefault(s => s.SeriesType != SeriesType.Novel);
+
+                if (series != null)
+                {
+                    found.Add(new SeriesLink(series, null));
+                }
+            }
+
+            if (found.Count == 0)
+            {
+                found = Resolve(folderLinks, language, ref calls);
+            }
+
+            if (found.Count == 0)
+            {
+                found = Resolve(links.Where(ComicMetadataLinks.IsComicVineIssue).Take(1), language, ref calls);
+            }
+
+            return found;
+        }
+
+        private List<SeriesLink> Resolve(IEnumerable<ExternalLink> links, Language language, ref int calls)
+        {
+            var found = new List<SeriesLink>();
+
+            foreach (var link in links.DistinctBy(LinkKey))
+            {
+                if (calls >= MaxIdCalls)
+                {
+                    break;
+                }
+
+                calls++;
+
+                var series = Call(() => _externalLinkResolver.Resolve(link, language));
 
                 if (series != null && series.SeriesType != SeriesType.Novel)
                 {

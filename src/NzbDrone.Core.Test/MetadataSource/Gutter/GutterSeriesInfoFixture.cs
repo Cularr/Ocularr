@@ -280,6 +280,17 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             info.Works.Single().Isbn.Should().Be(expected);
         }
 
+        [Test]
+        public void should_map_source_links_of_works()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"", ""externalLinks"": [ { ""name"": ""Comic Vine"", ""externalId"": ""140529"", ""url"": ""https://comicvine.gamespot.com/issue/4000-140529/"", ""relationshipType"": 1 }, { ""name"": ""OpenTome"", ""externalId"": ""abc-1"", ""relationshipType"": 1 }, { ""name"": ""Wikipedia"", ""externalId"": ""Issue"", ""url"": ""https://en.wikipedia.org/wiki/Issue"", ""relationshipType"": 0 } ] } ] }");
+
+            var links = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Works.Single().ExternalLinks;
+
+            links.Select(l => l.Name).Should().Equal("Comic Vine", "OpenTome");
+            links[1].Url.Should().BeNull();
+        }
+
         [TestCase(@"[ { ""language"": ""ja"", ""title"": ""Japanese"" }, { ""language"": ""en"", ""title"": ""English"" }, { ""language"": ""de"", ""title"": ""German"" } ]", "German")]
         [TestCase(@"[ { ""language"": ""ja"", ""title"": ""Japanese"" }, { ""language"": ""en"", ""title"": ""English"" } ]", "English")]
         [TestCase(@"[ { ""language"": ""de"", ""title"": "" "" }, { ""language"": ""ja"", ""title"": ""Japanese"" } ]", "Japanese")]
