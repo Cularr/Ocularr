@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Comic
         private readonly ISeriesService _seriesService;
         private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly ISeriesExternalLinkService _seriesExternalLinkService;
+        private readonly IWorkExternalLinkService _workExternalLinkService;
         private readonly IRefreshWorkService _refreshWorkService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
@@ -45,6 +46,7 @@ namespace NzbDrone.Core.Comic
                                     ISeriesService seriesService,
                                     ISeriesTranslationService seriesTranslationService,
                                     ISeriesExternalLinkService seriesExternalLinkService,
+                                    IWorkExternalLinkService workExternalLinkService,
                                     IRefreshWorkService refreshWorkService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
@@ -63,6 +65,7 @@ namespace NzbDrone.Core.Comic
             _seriesService = seriesService;
             _seriesTranslationService = seriesTranslationService;
             _seriesExternalLinkService = seriesExternalLinkService;
+            _workExternalLinkService = workExternalLinkService;
             _refreshWorkService = refreshWorkService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
@@ -148,6 +151,7 @@ namespace NzbDrone.Core.Comic
             series.Localize(info.Translations ?? _seriesTranslationService.GetTranslations(series.Id));
 
             var changedWorks = _refreshWorkService.RefreshWorks(series, info);
+            _workExternalLinkService.SyncLinks(_workService.GetWorksBySeries(series.Id), info.Works ?? []);
             _alternativeTitleService.UpdateTitles(info.AlternativeTitles, series);
 
             if (info.Translations != null)

@@ -43,6 +43,7 @@ namespace NzbDrone.Core.Works
         public int? PageCount { get; set; }
         public string Isbn { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
+        public List<ExternalLink> ExternalLinks { get; set; } = new();
         public bool Monitored { get; set; }
         public WorkFileState FileState { get; set; }
         public DateTime? LastSearchTime { get; set; }

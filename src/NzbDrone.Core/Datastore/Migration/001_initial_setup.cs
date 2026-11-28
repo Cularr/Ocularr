@@ -238,6 +238,14 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ExternalId").AsString().Nullable()
                 .WithColumn("RelationshipType").AsInt32().NotNullable().WithDefaultValue(0);
 
+            // WorkExternalLinks
+            Create.TableForModel("WorkExternalLinks")
+                .WithColumn("WorkId").AsInt32().NotNullable()
+                .WithColumn("Name").AsString().NotNullable()
+                .WithColumn("Url").AsString().Nullable()
+                .WithColumn("ExternalId").AsString().Nullable()
+                .WithColumn("RelationshipType").AsInt32().NotNullable().WithDefaultValue(0);
+
             // History
             Create.TableForModel("History")
                 .WithColumn("WorkId").AsInt32().NotNullable()
@@ -535,6 +543,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .OnColumn("SeriesId").Ascending()
                 .OnColumn("ForeignWorkId").Ascending()
                 .WithOptions().Unique();
+            Create.Index("IX_Works_Isbn").OnTable("Works").OnColumn("Isbn");
 
             Create.Index("IX_WorkBindings_SeriesId").OnTable("WorkBindings").OnColumn("SeriesId");
             Create.Index("IX_WorkBindings_ChildWorkId").OnTable("WorkBindings").OnColumn("ChildWorkId");
@@ -576,6 +585,9 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_SeriesExternalLinks_Name_ExternalId").OnTable("SeriesExternalLinks")
                 .OnColumn("Name").Ascending()
                 .OnColumn("ExternalId").Ascending();
+            Create.Index("IX_WorkExternalLinks_WorkId").OnTable("WorkExternalLinks").OnColumn("WorkId");
+            Create.Index("IX_WorkExternalLinks_ExternalId").OnTable("WorkExternalLinks").OnColumn("ExternalId");
+            Create.Index("IX_WorkExternalLinks_Url").OnTable("WorkExternalLinks").OnColumn("Url");
 
             Create.TableForModel("SourceCredits")
                 .WithColumn("Code").AsString().NotNullable().Unique()

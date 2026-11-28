@@ -21,6 +21,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
     {
         private readonly ISeriesService _seriesService;
         private readonly ISeriesExternalLinkService _seriesExternalLinkService;
+        private readonly IWorkExternalLinkService _workExternalLinkService;
         private readonly IAlternativeTitleService _alternativeTitleService;
         private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly IWorkCollectionRepository _workCollectionRepository;
@@ -30,6 +31,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         public SeriesCandidateService(ISeriesService seriesService,
                                       ISeriesExternalLinkService seriesExternalLinkService,
+                                      IWorkExternalLinkService workExternalLinkService,
                                       IAlternativeTitleService alternativeTitleService,
                                       ISeriesTranslationService seriesTranslationService,
                                       IWorkCollectionRepository workCollectionRepository,
@@ -39,6 +41,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         {
             _seriesService = seriesService;
             _seriesExternalLinkService = seriesExternalLinkService;
+            _workExternalLinkService = workExternalLinkService;
             _alternativeTitleService = alternativeTitleService;
             _seriesTranslationService = seriesTranslationService;
             _workCollectionRepository = workCollectionRepository;
@@ -49,13 +52,20 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         public List<CandidateSeries> GetLibraryCandidates(LocalSeriesGroup group, IdentificationConfig config)
         {
+            var workLinks = new Dictionary<int, List<ExternalLink>>();
             var series = config.OverrideSeries != null
                 ? new List<Series> { config.OverrideSeries }
-                : FindSeries(group, config).Where(s => s != null).DistinctBy(s => s.Id).ToList();
+                : FindSeries(group, config, workLinks).Where(s => s != null).DistinctBy(s => s.Id).ToList();
 
             _logger.Trace("Library candidates for {0}: {1}", group, string.Join(", ", series.Select(s => s.Title)));
 
-            return series.Select(s => ToCandidate(s, group.Files)).ToList();
+            return series.Select(s =>
+            {
+                var candidate = ToCandidate(s, group.Files);
+                candidate.Links.AddRange(workLinks.GetValueOrDefault(s.Id) ?? []);
+
+                return candidate;
+            }).ToList();
         }
 
         public CandidateSeries GetCandidate(Series series)
@@ -95,11 +105,19 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             return info;
         }
 
-        private IEnumerable<Series> FindSeries(LocalSeriesGroup group, IdentificationConfig config)
+        private IEnumerable<Series> FindSeries(LocalSeriesGroup group, IdentificationConfig config, Dictionary<int, List<ExternalLink>> workLinks)
         {
             foreach (var link in group.Files.SelectMany(f => f.Links.Concat(f.FolderLinks)).DistinctBy(l => new { l.Name, l.ExternalId, l.Url }))
             {
                 yield return _seriesExternalLinkService.FindSeriesByLink(link);
+
+                foreach (var series in _workExternalLinkService.FindSeriesByLink(link))
+                {
+                    workLinks.TryAdd(series.Id, new List<ExternalLink>());
+                    workLinks[series.Id].Add(link);
+
+                    yield return series;
+                }
             }
 
             var titles = SeriesDistanceCalculator.EvidenceTitles(group.Files);

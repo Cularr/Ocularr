@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.MetadataSource
 {
@@ -19,11 +20,13 @@ namespace NzbDrone.Core.MetadataSource
 
         private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly ISearchForNewSeries _seriesSearchService;
+        private readonly IWorkExternalLinkService _workExternalLinkService;
 
-        public ExternalLinkResolver(ISeriesExternalLinkService seriesExternalLinkService, ISearchForNewSeries seriesSearchService)
+        public ExternalLinkResolver(ISeriesExternalLinkService seriesExternalLinkService, ISearchForNewSeries seriesSearchService, IWorkExternalLinkService workExternalLinkService)
         {
             _seriesExternalLinkService = seriesExternalLinkService;
             _seriesSearchService = seriesSearchService;
+            _workExternalLinkService = workExternalLinkService;
         }
 
         public Series Resolve(ExternalLink link, Language language)
@@ -34,6 +37,11 @@ namespace NzbDrone.Core.MetadataSource
             if (_seriesExternalLinkService.FindSeriesByLink(link) is { } known)
             {
                 return known;
+            }
+
+            if (_workExternalLinkService.FindSeriesByLink(link).FirstOrDefault() is { } knownWork)
+            {
+                return knownWork;
             }
 
             if (hasId && ExternalIdRegex.IsMatch(link.ExternalId))

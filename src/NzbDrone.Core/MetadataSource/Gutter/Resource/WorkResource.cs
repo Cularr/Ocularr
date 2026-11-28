@@ -15,7 +15,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         int? PageCount,
         string Isbn,
         List<WorkTitleResource> Titles,
-        string ImageUrl);
+        string ImageUrl,
+        List<ExternalLinkResource> ExternalLinks = null);
 
     public record WorkTitleResource(
         string Language,

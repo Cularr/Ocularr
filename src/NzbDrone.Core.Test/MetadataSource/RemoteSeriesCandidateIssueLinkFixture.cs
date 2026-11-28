@@ -9,6 +9,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MetadataSource
 {
@@ -62,6 +63,94 @@ namespace NzbDrone.Core.Test.MetadataSource
             Subject.Identify(group, Language.English, "Folder");
 
             group.Candidate.Series.Should().BeSameAs(_saga);
+        }
+
+        [Test]
+        public void should_use_library_series_of_known_work_link_without_gutter_call()
+        {
+            var group = new LocalSeriesGroup("/library/Folder", new[] { IssueFile(1, 350000) }.ToList());
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()))
+                  .Returns(new List<Series> { _saga });
+
+            Subject.Identify(group, Language.English, "Folder");
+
+            group.Candidate.Series.Should().BeSameAs(_saga);
+            Mocker.GetMock<IExternalLinkResolver>().Verify(s => s.Resolve(It.IsAny<ExternalLink>(), It.IsAny<Language>()), Times.Never());
+        }
+
+        [Test]
+        public void should_score_every_library_series_holding_a_shared_work()
+        {
+            var monstress = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000002"), Title = "Monstress", Year = 2015 };
+            var file = new LocalWorkEvidence { Path = "/library/Folder/Monstress 001.cbz", FolderTitle = "Folder", SeriesTitle = "Monstress", Sources = EvidenceSources.Tags, FileInfo = Parser.Parser.ParsePath("Monstress 001.cbz") };
+            file.Links.Add(new ExternalLink { Url = "https://comicvine.gamespot.com/monstress-1/4000-350000/" });
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()))
+                  .Returns(new List<Series> { _saga, monstress });
+
+            var group = new LocalSeriesGroup("/library/Folder", new List<LocalWorkEvidence> { file });
+            Subject.Identify(group, Language.English, "Folder");
+
+            group.Candidate.Series.Should().BeSameAs(monstress);
+            Mocker.GetMock<IExternalLinkResolver>().Verify(s => s.Resolve(It.IsAny<ExternalLink>(), It.IsAny<Language>()), Times.Never());
+        }
+
+        [Test]
+        public void should_use_library_series_of_known_isbn_without_gutter_call()
+        {
+            var file = IssueFile(1, 350000);
+            file.Links.Clear();
+            file.Isbns.Add("9781607066019");
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByIsbn("9781607066019"))
+                  .Returns(new List<Series> { _saga });
+
+            var group = new LocalSeriesGroup("/library/Folder", new List<LocalWorkEvidence> { file });
+            Subject.Identify(group, Language.English, "Folder");
+
+            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.IsbnMatch.Should().BeTrue();
+            Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeriesByWorkId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
+        }
+
+        [Test]
+        public void should_finish_local_lookups_before_calling_gutter()
+        {
+            var file = IssueFile(1, 350000);
+            file.Links.Clear();
+            file.Links.Add(new ExternalLink { Url = "https://metron.cloud/issue/saga-2012-1/" });
+            file.Isbns.Add("9781607066019");
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByIsbn("9781607066019"))
+                  .Returns(new List<Series> { _saga });
+
+            var group = new LocalSeriesGroup("/library/Folder", new List<LocalWorkEvidence> { file });
+            Subject.Identify(group, Language.English, "Folder");
+
+            group.Candidate.Series.Should().BeSameAs(_saga);
+            Mocker.GetMock<IExternalLinkResolver>().Verify(s => s.Resolve(It.IsAny<ExternalLink>(), It.IsAny<Language>()), Times.Never());
+        }
+
+        [Test]
+        public void should_use_local_issue_link_before_remote_isbn()
+        {
+            var file = IssueFile(1, 350000);
+            file.Isbns.Add("9781607066019");
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(It.IsAny<ExternalLink>()))
+                  .Returns(new List<Series> { _saga });
+
+            var group = new LocalSeriesGroup("/library/Folder", new List<LocalWorkEvidence> { file });
+            Subject.Identify(group, Language.English, "Folder");
+
+            group.Candidate.Series.Should().BeSameAs(_saga);
+            Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeriesByWorkId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
         }
 
         [Test]

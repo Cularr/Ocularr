@@ -83,6 +83,34 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         }
 
         [Test]
+        public void should_find_series_by_work_link()
+        {
+            var file = File("Saga 001.cbz");
+            file.Links.Add(new ExternalLink { Url = "https://comicvine.gamespot.com/saga-1/4000-140529/" });
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(file.Links[0]))
+                  .Returns(new List<Series> { _saga });
+
+            Subject.GetLibraryCandidates(Group(file), new IdentificationConfig()).Should().ContainSingle(c => c.Series == _saga);
+        }
+
+        [Test]
+        public void should_count_work_link_as_id_agreement()
+        {
+            var file = File("Saga 001.cbz");
+            file.Links.Add(new ExternalLink { Url = "https://comicvine.gamespot.com/saga-1/4000-140529/" });
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Setup(s => s.FindSeriesByLink(file.Links[0]))
+                  .Returns(new List<Series> { _saga });
+
+            var candidate = Subject.GetLibraryCandidates(Group(file), new IdentificationConfig()).Single(c => c.Series == _saga);
+
+            SeriesDistanceCalculator.IdAgreement(file.Links, candidate).Should().BeTrue();
+        }
+
+        [Test]
         public void should_look_up_shared_link_once()
         {
             var files = Enumerable.Range(1, 3).Select(i => File($"Saga {i:000}.cbz")).ToArray();

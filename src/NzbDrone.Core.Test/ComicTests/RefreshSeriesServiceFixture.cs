@@ -93,6 +93,26 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_sync_work_external_links_when_series_refreshed()
+        {
+            var remoteWorks = new List<Work> { new Work { ForeignWorkId = new Guid("00000000-0000-0000-0000-000000000010") } };
+            var storedWorks = new List<Work> { new Work { Id = 7, ForeignWorkId = new Guid("00000000-0000-0000-0000-000000000010") } };
+
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(_series.ForeignSeriesId, Language.English))
+                  .Returns(new SeriesInfo { Series = _series.JsonClone(), Works = remoteWorks });
+
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksBySeries(_series.Id))
+                  .Returns(storedWorks);
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<IWorkExternalLinkService>()
+                  .Verify(v => v.SyncLinks(storedWorks, remoteWorks), Times.Once());
+        }
+
+        [Test]
         public void should_sync_tags_of_all_works_when_series_status_changes()
         {
             var newSeriesInfo = _series.JsonClone();
