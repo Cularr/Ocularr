@@ -45,6 +45,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Kaiju No. 8 - Chapter 129 (Digital) (MangaRead) (English)", "Kaiju No  8", 129, 0, 0)]
         [TestCase("Kaiju No. 8 Ch. 129", "Kaiju No  8", 129, 0, 0)]
         [TestCase("Mob Psycho 100 - Chapter 012 (Digital) (MangaRead) (English)", "Mob Psycho 100", 12, 0, 0)]
+        [TestCase("[Rose Squad] Romance 101 - Ch.037 [en]", "Romance 101", 37, 0, 0)]
+        [TestCase("Eyeshield 21 c026", "Eyeshield 21", 26, 0, 0)]
         [TestCase("Nano Machine c.332", "Nano Machine", 332, 0, 0)]
         [TestCase("Nano Machine - c.332", "Nano Machine", 332, 0, 0)]
         [TestCase("Nano_Machine_c.332", "Nano Machine", 332, 0, 0)]
