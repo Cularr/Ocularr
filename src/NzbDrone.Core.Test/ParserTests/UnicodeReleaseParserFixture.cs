@@ -142,6 +142,20 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeFalse();
         }
 
+        [TestCase("ロザリオとバンパイアseason2　第０５巻.zip", "ロザリオとバンパイアseason2", 5, 5)]
+        [TestCase("同棲レシピ  -　第０３巻.zip", "同棲レシピ", 3, 3)]
+        [TestCase("(一般コミック) [武井宏之] シャーマンキング 第０１巻～第３２巻 (完結)", "シャーマンキング", 1, 32)]
+        [TestCase("【田中芳樹】創竜伝 第０１巻～第０４巻 (一般txt小説).rar", "創竜伝", 1, 4)]
+        [TestCase("[20231016][一般コミック][7e] 妹に婚約者を取られたら見知らぬ公爵様に求婚されました 第１巻 [ＦＬＯＳ ＣＯＭＩＣ][AVIF][DL版] - MangaRoo", "妹に婚約者を取られたら見知らぬ公爵様に求婚されました", 1, 1)]
+        [TestCase("恋文と１３歳の女優 第03巻", "恋文と13歳の女優", 3, 3)]
+        public void should_parse_full_width_volume_numbers(string postTitle, string title, int firstVolume, int lastVolume)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be(title);
+            result.VolumeNumbers.Should().Equal(Enumerable.Range(firstVolume, lastVolume - firstVolume + 1));
+        }
+
         [TestCase("[BeanSub][Sequential_Series_Title][01][GB][Scan.1080P][CBZ]", "Sequential Series Title", "BeanSub", 1)]
         public void should_parse_false_positive_chinese_sequential_releases(string postTitle, string title, string subgroup, int absoluteChapterNumber)
         {

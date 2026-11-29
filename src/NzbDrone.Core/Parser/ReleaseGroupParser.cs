@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Parser;
 
 public static class ReleaseGroupParser
 {
-    private static readonly Regex ReleaseGroupRegex = new(@"-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?<part2>-[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)?(?!.+?(?:Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)))(?<!(?:-EN|-ES|-DE|-FR|-IT|-JP|-KR|-CN|-TW|-CAT|-GER|-FRA|-FRE|-ITA|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2})(?:\k<part2>)?)(?:\b|[-._ ]|$)|[-._ ]\[(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)\]$",
+    private static readonly Regex ReleaseGroupRegex = new(@"-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?<part2>-[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)?(?!.+?(?:Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)))(?<!(?:-EN|-ES|-DE|-FR|-IT|-JP|-KR|-CN|-TW|-CAT|-GER|-FRA|-FRE|-ITA|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2})(?:\k<part2>)?)(?:\b|[-._ ]|$)|[-._ ]\[(?!(?:EN|ENG|ES|DE|FR|IT|JP|KR|CN|TW|CAT|GER|FRA|FRE|ITA)\])(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)\]$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex InvalidReleaseGroupRegex = new(@"^([sevc]\d+|[0-9a-f]{8})$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -16,24 +16,28 @@ public static class ReleaseGroupParser
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex P2PComicReleaseGroupRegex = new(
-        @"(?:\(Digital(?:-Compilation)?\)\s*\((?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
+        @"(?:\(Digital(?:-Compilation)?\)\s*\((?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|\{Digital(?:-Compilation)?\}(?:\s*\{[^}]*\})*\s*\{(?<releasegroup>[^}]+)\}(?:\s*\[[^\]]*\])?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex CoverToCoverReleaseGroupRegex = new(@"\(c2c\)(?:[\s_]*\([^)]*\))*[\s_]*\((?<releasegroup>[^)]+)\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex RawReleaseGroupRegex = new(@"\][ ]-[ ](?<releasegroup>[A-Za-z0-9]+)$", RegexOptions.Compiled);
 
     private static readonly Regex QualityTermRegex = new(@"^(Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static readonly Regex FileFormatOrMonthRegex = new(@"^(cb[rz7t]|epub|pdf|jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private static readonly Regex ExceptionReleaseGroupRegexExact = new(@"(?:(?<releasegroup>Fight-BB|VARYG|E\.N\.D|KRaLiMaRKo|BluDragon|DarQ|KCRT|BEN[_. ]THE[_. ]MEN|TAoE|QxR|Vialle)\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex ExceptionReleaseGroupRegex = new(@"(?<=[._ \[])(?<releasegroup>(Joy|ImE|UTR|t3nzin|Anime Time|Project Angel|Hakata Ramen|HONE|Vyndros|SEV|Garshasp|Kappa|Natty|RCVR|SAMPA|YOGI|r00t|EDGE2020|Celdra)(?=\]|\)))", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private static readonly RegexReplace CleanReleaseGroupRegex = new(@"^(.*?[-._ ](S\d+E\d+|V\d+(?:[-._ ]?C(?:h(?:apter)?)?\.?\d+)?|C(?:h(?:apter)?)?\.?\d+|\d{3})(?=[-._ ]))|(-(RP|1|NZBGeek|\[N-Z-B\]|Obfuscated|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+$",
+    private static readonly RegexReplace CleanReleaseGroupRegex = new(@"^(.*?[-._ ](S\d+E\d+|V\d+(?:[-._ ]?C(?:h(?:apter)?)?\.?\d+)?|(?:Ch(?:apter)?\.?[ ]?|C\.?)\d+|\d{3})(?=[-._ ]|$))|(-(RP|1|NZBGeek|\[N-Z-B\]|Obfuscated|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+$",
         string.Empty,
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     public static bool HasRawReleaseGroup(string title)
     {
-        return GetRawReleaseGroup(FileExtensions.RemoveFileExtension(title.Trim())) != null;
+        return GetRawReleaseGroup(FileExtensions.RemoveFileExtension(ReleaseTitleNormalizer.NormalizeDigits(title.Trim()))) != null;
     }
 
     private static string GetRawReleaseGroup(string title)
@@ -42,7 +46,7 @@ public static class ReleaseGroupParser
 
         var group = match.Groups["releasegroup"].Value;
 
-        if (!match.Success || group.All(char.IsDigit) || InvalidReleaseGroupRegex.IsMatch(group) || QualityTermRegex.IsMatch(group))
+        if (!match.Success || group.All(char.IsDigit) || InvalidReleaseGroupRegex.IsMatch(group) || QualityTermRegex.IsMatch(group) || FileFormatOrMonthRegex.IsMatch(group))
         {
             return null;
         }
@@ -52,8 +56,16 @@ public static class ReleaseGroupParser
 
     public static string ParseReleaseGroup(string title)
     {
-        title = title.Trim();
-        title = Parser.RemoveReleaseMarkers(FileExtensions.RemoveFileExtension(title));
+        title = FileExtensions.RemoveFileExtension(ReleaseTitleNormalizer.NormalizeDigits(title.Trim()));
+
+        var coverToCoverMatch = CoverToCoverReleaseGroupRegex.Match(title);
+
+        if (coverToCoverMatch.Success)
+        {
+            return coverToCoverMatch.Groups["releasegroup"].Value;
+        }
+
+        title = Parser.RemoveReleaseMarkers(title);
 
         var p2pMatch = P2PComicReleaseGroupRegex.Match(title);
 
@@ -146,6 +158,11 @@ public static class ReleaseGroupParser
             }
 
             if (QualityTermRegex.IsMatch(group))
+            {
+                return null;
+            }
+
+            if (FileFormatOrMonthRegex.IsMatch(group))
             {
                 return null;
             }

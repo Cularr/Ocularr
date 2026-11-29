@@ -13,14 +13,16 @@ public sealed class ReleaseMarker
     private readonly Regex _removeRegex;
     private readonly Regex _wordRegex;
     private readonly Func<ParsedWorkInfo, bool> _parsedMarker;
+    private readonly Regex _notationRegex;
 
-    public ReleaseMarker(string pattern, Func<ParsedWorkInfo, bool> parsedMarker)
+    public ReleaseMarker(string pattern, Func<ParsedWorkInfo, bool> parsedMarker, Regex notationRegex = null)
     {
         _markerRegex = new Regex($@"\b(?:{pattern})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         _removeRegex = new Regex($@"[ ._-]*[(\[][^)\]]*?(?<![a-z0-9])(?:{pattern})(?![a-z0-9])[^)\]]*[)\]]|[ ._-]+(?<![a-z0-9])(?:{pattern})(?![a-z0-9])[ ._-]*$",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
         _wordRegex = new Regex($@"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         _parsedMarker = parsedMarker;
+        _notationRegex = notationRegex;
     }
 
     public bool IsMatch(string title)
@@ -30,7 +32,9 @@ public sealed class ReleaseMarker
             return false;
         }
 
-        return _markerRegex.IsMatch(FileExtensions.RemoveFileExtension(title).Replace('_', ' '));
+        title = FileExtensions.RemoveFileExtension(ReleaseTitleNormalizer.NormalizeDigits(title)).Replace('_', ' ');
+
+        return _markerRegex.IsMatch(title) || _notationRegex?.IsMatch(title) == true;
     }
 
     public bool IsInFolder(string path)

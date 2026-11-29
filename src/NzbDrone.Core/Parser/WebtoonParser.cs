@@ -1,10 +1,13 @@
+using System.Text.RegularExpressions;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Parser;
 
 public static class WebtoonParser
 {
-    internal static readonly ReleaseMarker Marker = new("webtoon", p => p.Webtoon);
+    private static readonly Regex LongStripNotationRegex = new(@"\{Digital(?:-Compilation)?\}", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    internal static readonly ReleaseMarker Marker = new("webtoon", p => p.Webtoon, LongStripNotationRegex);
 
     public static bool HasWebtoonMarker(LocalWork localWork)
     {
