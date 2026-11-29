@@ -25,6 +25,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         public void Setup()
         {
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));
+            Mocker.SetConstant<ICoverDownloader>(Mocker.Resolve<CoverDownloader>());
 
             _series = Builder<Series>.CreateNew()
                 .With(v => v.Id = 2)
