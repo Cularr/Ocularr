@@ -89,6 +89,26 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.ColorProfile.Should().Be(ComicColorProfile.StandardRGB);
         }
 
+        [TestCase("page.jp2", "JPEG 2000")]
+        [TestCase("page.j2k", "JPEG 2000")]
+        [TestCase("page.heic", "HEIC")]
+        [TestCase("page.jxl", "JPEG XL")]
+        [TestCase("page-container.jxl", "JPEG XL")]
+        public void should_read_size_of_pages_without_decoder_from_header(string name, string format)
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Comics", "Images", name));
+            using var stream = new MemoryStream(bytes);
+
+            ComicImageReader.HasImageSignature(bytes).Should().BeTrue();
+
+            var result = ComicImageReader.Read(stream);
+
+            result.Width.Should().Be(1988);
+            result.Height.Should().Be(3056);
+            result.ImageFormat.Should().Be(format);
+            result.ColorProfile.Should().Be(ComicColorProfile.Unknown);
+        }
+
         [Test]
         public void should_reject_svg_pages()
         {
