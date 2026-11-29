@@ -32,6 +32,25 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IsChronological.Should().BeFalse();
         }
 
+        [TestCase("X-23 003 (2011) (Digital) (2063px) (Zone-Empire) [CV244789].cbr", 2011)]
+        [TestCase("Thor 620.1 (2011) (Digital) (2063px) (TheHand-Empire) [CV266640].cbr", 2011)]
+        [TestCase("ODY-C 008 (2015) (Digital) (Zone-Empire).cbr", 2015)]
+        [TestCase("Red Cap 001 (2020) (Digital) (Zone-Empire)", 2020)]
+        [TestCase("Detective Comics No. 947 (2016) (Digital) (Zone-Empire)", 2016)]
+        [TestCase("All Star Batman 001 (2016) (Webrip) (The Last Kryptonian-DCP).cb", 2016)]
+        [TestCase("Warhammer 40,000- Fallen 001 (2018) (Digital) (2014px) (d'argh-Empire) [CV668827].cbr", 2018)]
+        public void should_parse_issue_cover_year(string postTitle, int year)
+        {
+            Parser.Parser.ParseTitle(postTitle).CoverYear.Should().Be(year);
+        }
+
+        [TestCase("Spider-Man 2099 v3 001 2016.cbz")]
+        [TestCase("Saga v01 (2012) (Digital).cbz")]
+        public void should_not_parse_cover_year_without_year_after_issue(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle)?.CoverYear.Should().BeNull();
+        }
+
         [TestCase("X-23 003 (2011) (Digital) (2063px) (Zone-Empire) [CV244789].cbr", "X-23", 3)]
         [TestCase("X-23- The Killing Dream 001 (2011) (Digital) (2063px) (Kileko-Empire) [CV269289].cbr", "X-23- The Killing Dream", 1)]
         [TestCase("Warhammer 40,000- Fallen 001 (2018) (Digital) (2014px) (d'argh-Empire) [CV668827].cbr", "Warhammer 40,000- Fallen", 1)]

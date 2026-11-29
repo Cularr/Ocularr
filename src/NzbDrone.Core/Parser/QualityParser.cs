@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Parser
                 return new QualityModel { Quality = Quality.Unknown };
             }
 
-            name = name.Trim();
+            name = ReleaseTitleNormalizer.NormalizeDigits(name.Trim());
 
             var result = ParseQualityName(name);
 

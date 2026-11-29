@@ -20,6 +20,7 @@ namespace NzbDrone.Core.Parser.Model
         public string IssueLabel { get; set; }
         public int? WorkId { get; set; }
         public string ReleaseDate { get; set; }
+        public int? CoverYear { get; set; }
         public List<Language> Languages { get; set; }
         public bool FullVolume { get; set; }
         public bool IsPartialVolume { get; set; }

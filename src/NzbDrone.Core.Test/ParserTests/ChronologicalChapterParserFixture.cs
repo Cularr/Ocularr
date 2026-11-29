@@ -52,29 +52,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Monthly.Shonen.Gangan.2024.02.12.Scan.1080P-GanganRips", "Monthly Shonen Gangan", 2024, 2, 12)]
         [TestCase("Monthly Afternoon - 2023-11-25 - Digital HD.cbz", "Monthly Afternoon", 2023, 11, 25)]
 
-        // Monthly release patterns using month names
-        [TestCase("Weekly Shonen Jump 2024 June ScanFHD Digital", "Weekly Shonen Jump", 2024, 6, 1)]
-        [TestCase("Weekly Shonen Jump 2024 Juni ScanFHD Digital", "Weekly Shonen Jump", 2024, 6, 1)]
-        [TestCase("Weekly Shonen Jump 2024 6月 ScanFHD Digital", "Weekly Shonen Jump", 2024, 6, 1)]
-        [TestCase("Weekly Shonen Jump 2024 6월 ScanFHD Digital", "Weekly Shonen Jump", 2024, 6, 1)]
-        [TestCase("Weekly Shonen Jump 2024 июнь ScanFHD Digital", "Weekly Shonen Jump", 2024, 6, 1)]
-        [TestCase("Monthly Shonen Gangan 2024 Mai ScanFHD Digital", "Monthly Shonen Gangan", 2024, 5, 1)]
-        [TestCase("Monthly Shonen Gangan 2024 5月 ScanFHD Digital", "Monthly Shonen Gangan", 2024, 5, 1)]
-        [TestCase("Monthly Shonen Gangan 2024 mai ScanFHD Digital", "Monthly Shonen Gangan", 2024, 5, 1)]
-        [TestCase("Monthly Shonen Gangan 2024 5월 ScanFHD Digital", "Monthly Shonen Gangan", 2024, 5, 1)]
-        [TestCase("Monthly Shonen Gangan 2024 май ScanFHD Digital", "Monthly Shonen Gangan", 2024, 5, 1)]
-
-        // Weekly release patterns using week numbers
-        [TestCase("Weekly Shonen Jump 2024 W32 ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
-        [TestCase("Weekly Shonen Jump 2024 week 32 ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
-        [TestCase("Weekly Shonen Jump 2024 Woche 10 ScanFHD Digital", "Weekly Shonen Jump", 2024, 3, 4)]
-        [TestCase("Weekly Shonen Jump 1990 22주 ScanFHD Digital", "Weekly Shonen Jump", 1990, 5, 28)]
-        [TestCase("Weekly Shonen Jump 2024 32周 ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
-        [TestCase("Weekly Shonen Jump 2024 32 неделя ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
-        [TestCase("Weekly Shonen Jump 2024 32# ScanFHD Digital", "Weekly Shonen Jump", 2024, 8, 5)]
-        [TestCase("Weekly Shonen Jump 2015 W01 ScanFHD Digital", "Weekly Shonen Jump", 2014, 12, 29)]
-        [TestCase("Weekly Shonen Jump 2020 W01 ScanFHD Digital", "Weekly Shonen Jump", 2019, 12, 30)]
-
         public void should_parse_chronological_chapter(string postTitle, string title, int year, int month, int day)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

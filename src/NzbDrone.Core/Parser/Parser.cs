@@ -27,11 +27,21 @@ namespace NzbDrone.Core.Parser
         private const string ChapterPrefixNumber = @"(?<absolutechapter>(?<!\d)\d{1,4}(?:\.\d{1,2})?)";
         private const string ChapterPrefixRange = @"(?:(?:[_. ]*[-–—~][_. ]*|[_. ]+(?:à|bis)[_. ]+)(?:(?:Chapitres?|Ch(?:ap(?:ters?)?)?|Cap(?:[íi]tulo)?|Kap(?:itel)?)\.?[_. ]?)?(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?(?:v\d)?";
         private const string ChapterPrefixEnd = @"(?=[-_. ]*(?:$|[(\[]|-[-_. ]|[–—](?![_. ]*\d)|\.(?:U?HQ|E?LQ|MQ|SD|F?HD|UHD)(?![a-z0-9])|\.[a-z0-9]{2,4}$))";
+        private const string MagazineMonth = @"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?!\p{L})";
+        private const string MagazineSeason = @"(?:Spring|Summer|Fall|Autumn|Winter)";
+        private const string MagazineTitle = @"(?<title>(?:(?!#\d|(?<![\p{L}\d])(?:Issues?|No|Number|Vol(?:ume)?)\.?[ ]?\d|(?<![\p{L}\d])\d{1,4}(?![\p{L}\d])|(?<![\p{L}\d])\d{1,2}(?:st|nd|rd|th)(?!\p{L})).)+?)";
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Parser));
 
         private static readonly Regex[] ReportTitleRegex =
             [
             NumberedSpecialRegex(),
+            JapaneseMagazineIssueRegex(),
+            JapaneseMagazineYearVolumeRegex(),
+            NumberedMagazineIssueRegex(),
+            MagazineIssueWithCoverDateRegex(),
+            MagazineCoverDateRegex(),
+            MagazineSeasonRegex(),
+            MagazineIssueOfYearRegex(),
             ComicIssueLabelRegex(),
             ComicNegativeIssueRegex(),
             ComicScanIssueYearRegex(),
@@ -250,8 +260,6 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex CjkMonthRegex = new(@"^(\d{1,2})[月월M]$", RegexOptions.Compiled);
 
-        private static readonly Regex WeekNumberRegex = new(@"^(?:W|week|Woche|semaine|неделя|周|주)?\s*(\d{1,2})(?:\s*(?:#|周|주|неделя))?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
         private static Dictionary<string, int> BuildMonthNameDictionary()
         {
             var dict = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -308,25 +316,108 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        private static DateTime? TryParseWeekNumber(int year, string weekStr)
+        private static int? GetCoverYear(ParsedWorkInfo result)
         {
-            if (string.IsNullOrWhiteSpace(weekStr))
+            if (result.ReleaseDate.IsNotNullOrWhiteSpace() || (result.AbsoluteChapterNumbers.Length != 1 && result.IssueLabel.IsNullOrWhiteSpace()))
             {
                 return null;
             }
 
-            var match = WeekNumberRegex.Match(weekStr.Trim());
-            if (!match.Success || !int.TryParse(match.Groups[1].Value, out var weekNumber))
+            var match = CoverYearRegex().Match(result.ReleaseTokens ?? string.Empty);
+
+            return match.Success ? int.Parse(match.Groups["year"].Value, CultureInfo.InvariantCulture) : null;
+        }
+
+        private static ParsedWorkInfo ParseMagazineIssue(Match match, string releaseTitle)
+        {
+            var year = ParseNumber(match.Groups["issueyear"].Value);
+            string label = null;
+            string releaseDate = null;
+
+            if (match.Groups["issueofyear"].Success)
             {
-                return null;
+                var issues = match.Groups["issueofyear"].Captures.Select(c => ParseNumber(c.Value)).ToList();
+
+                if (issues[0] < 1 || issues[^1] < issues[0])
+                {
+                    throw new InvalidDateException("Invalid magazine issue {0}", match.Groups["issueofyear"].Value);
+                }
+
+                label = issues.Count == 1 ? $"{issues[0]}/{year}" : $"{issues[0]}-{issues[^1]}/{year}";
+            }
+            else if (match.Groups["issueweek"].Success)
+            {
+                var week = ParseNumber(NumberRegex().Match(match.Groups["issueweek"].Value).Value);
+
+                if (week < 1 || week > ISOWeek.GetWeeksInYear(year))
+                {
+                    throw new InvalidDateException("Invalid week {0} in {1}", week, year);
+                }
+
+                label = $"{week}/{year}";
+            }
+            else if (match.Groups["issueseason"].Success)
+            {
+                label = $"{string.Join("/", match.Groups["issueseason"].Captures.Select(c => c.Value))} {string.Join("/", match.Groups["issueyear"].Captures.Select(c => c.Value))}";
+            }
+            else
+            {
+                var monthValue = match.Groups["issuemonth"].Value;
+                var month = TryParseMonthName(monthValue);
+
+                if (!month.HasValue)
+                {
+                    throw new InvalidDateException("Unable to determine release month from month name: {0}", monthValue);
+                }
+
+                if (match.Groups["issueday"].Success)
+                {
+                    releaseDate = GetMagazineReleaseDate(year, month.Value, ParseNumber(match.Groups["issueday"].Value));
+                }
+                else
+                {
+                    if (new DateTime(year, month.Value, 1) > DateTime.Today.AddYears(1))
+                    {
+                        throw new InvalidDateException("Invalid date found: {0}-{1}", true, year, month.Value);
+                    }
+
+                    releaseDate = $"{year:0000}-{month.Value:00}";
+                }
             }
 
-            if (weekNumber < 1 || weekNumber > ISOWeek.GetWeeksInYear(year))
+            if (match.Groups["issuedateyear"].Success)
             {
-                return null;
+                releaseDate = GetMagazineReleaseDate(ParseNumber(match.Groups["issuedateyear"].Value), ParseNumber(match.Groups["issuedatemonth"].Value), ParseNumber(match.Groups["issuedateday"].Value));
             }
 
-            return ISOWeek.ToDateTime(year, weekNumber, DayOfWeek.Monday);
+            return new ParsedWorkInfo
+            {
+                ReleaseTitle = releaseTitle,
+                VolumeNumbers = [0],
+                IssueLabel = label,
+                ReleaseDate = releaseDate
+            };
+        }
+
+        private static string GetMagazineReleaseDate(int year, int month, int day)
+        {
+            DateTime releaseDate;
+
+            try
+            {
+                releaseDate = new DateTime(year, month, day);
+            }
+            catch (Exception)
+            {
+                throw new InvalidDateException("Invalid date found: {0}-{1}-{2}", true, year, month, day);
+            }
+
+            if (releaseDate > DateTime.Now.AddDays(14).Date)
+            {
+                throw new InvalidDateException("Invalid date found: {0}", true, releaseDate);
+            }
+
+            return releaseDate.ToString(Work.RELEASE_DATE_FORMAT);
         }
 
         public static ParsedWorkInfo ParsePath(string path)
@@ -460,6 +551,8 @@ namespace NzbDrone.Core.Parser
                 {
                     return null;
                 }
+
+                title = ReleaseTitleNormalizer.NormalizeDigits(title);
 
                 Logger.Debug("Parsing string '{0}'", title);
 
@@ -625,6 +718,8 @@ namespace NzbDrone.Core.Parser
 
                                 Logger.Debug("Release Group parsed: {0}", result.ReleaseGroup);
 
+                                result.CoverYear = GetCoverYear(result);
+
                                 result.ReleaseHash = GetReleaseHash(match);
                                 if (!result.ReleaseHash.IsNullOrWhiteSpace())
                                 {
@@ -762,6 +857,8 @@ namespace NzbDrone.Core.Parser
                 return title;
             }
 
+            title = ReleaseTitleNormalizer.NormalizeWidth(title);
+
             // If Title only contains numbers return it as is.
             if (long.TryParse(title, out _))
             {
@@ -886,7 +983,12 @@ namespace NzbDrone.Core.Parser
 
             ParsedWorkInfo result;
 
-            if (releaseyear < 1900)
+            if (matchCollection[0].Groups["issueyear"].Success)
+            {
+                result = ParseMagazineIssue(matchCollection[0], releaseTitle);
+                lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, matchCollection[0].EndIndex());
+            }
+            else if (releaseyear < 1900)
             {
                 result = new ParsedWorkInfo
                 {
@@ -1188,37 +1290,6 @@ namespace NzbDrone.Core.Parser
                     else
                     {
                         throw new InvalidDateException("Unable to determine air month from month: {0}", shortMonthValue);
-                    }
-                }
-                else if (matchCollection[0].Groups["releasemonthname"].Success)
-                {
-                    var monthNameValue = matchCollection[0].Groups["releasemonthname"].Value;
-                    var parsedMonth = TryParseMonthName(monthNameValue);
-
-                    if (parsedMonth.HasValue)
-                    {
-                        releasemonth = parsedMonth.Value;
-                        releaseday = 1;
-                    }
-                    else
-                    {
-                        throw new InvalidDateException("Unable to determine release month from month name: {0}", monthNameValue);
-                    }
-                }
-                else if (matchCollection[0].Groups["releaseweeknumber"].Success)
-                {
-                    var weekValue = matchCollection[0].Groups["releaseweeknumber"].Value;
-                    var weekDate = TryParseWeekNumber(releaseyear, weekValue);
-
-                    if (weekDate.HasValue)
-                    {
-                        releaseyear = weekDate.Value.Year;
-                        releasemonth = weekDate.Value.Month;
-                        releaseday = weekDate.Value.Day;
-                    }
-                    else
-                    {
-                        throw new InvalidDateException("Unable to determine release date from week number: {0}", weekValue);
                     }
                 }
                 else
@@ -2167,12 +2238,44 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^(?<title>.+?)?\W*(?<releaseyear>\d{4})[-_. ]+(?<releasemonth>[0-1][0-9])[-_. ]+(?<releaseday>[0-3][0-9])(?![-_. ]+[0-3][0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ChaptersReleaseDateRegex();
 
+        // Cover year directly after a western issue number (X-23 003 (2011))
+        [GeneratedRegex(@"^[ ._]*\((?<year>(?:19|20)\d{2})\)", RegexOptions.Compiled)]
+        private static partial Regex CoverYearRegex();
+
+        // Japanese magazine issues (2017年9月号, 2018年36・37合併号, 2026年35号（2026年7月29日発売号）)
+        [GeneratedRegex(@"^(?:\[[^\]]+\][ ]*)?(?:デジタル版)?(?<title>(?:(?!(?:19|20)\d{2}[-.]\d).)+?)[-_. ]*(?<issueyear>[1１][9９]\d{2}|[2２][0０]\d{2})年[ ]*(?:(?:No\.?|#)[ ]*(?<issueofyear>\d{1,2})(?!\d)|(?<issueofyear>\d{1,2})(?:[-・](?<issueofyear>\d{1,2}))?(?:月号?|合併号|号)(?!号?増刊))(?:[ ]*[(（\[](?<issuedateyear>[1１][9９]\d{2}|[2２][0０]\d{2})年(?<issuedatemonth>\d{1,2})月(?<issuedateday>\d{1,2})日発売号?[)）\]])?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex JapaneseMagazineIssueRegex();
+
+        // Japanese magazine issues numbered by year and volume (月刊ビッグガンガン 2020 Vol.05)
+        [GeneratedRegex(@"^(?<title>.+?(?<=[\p{IsHiragana}\p{IsKatakana}\p{IsCJKUnifiedIdeographs}ー]))[ ]+(?<issueyear>(?:19|20)\d{2})[ ]+Vol\.?[ ]?(?<issueofyear>\d{1,2})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex JapaneseMagazineYearVolumeRegex();
+
+        // Scanned magazine issues with their release date and issue of the year ([2018-07-09] [No.32 2018])
+        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]*)?(?<title>.+?)(?:[ ]+-[ ]+Vol\.?[ ]?\d{1,4})?[ ]+\[(?<issuedateyear>(?:19|20)\d{2})-(?<issuedatemonth>\d{2})-(?<issuedateday>\d{2})\][ ]*\[No\.?[ ]?(?<issueofyear>\d{1,2})(?:-(?<issueofyear>\d{1,2}))?[ ]+(?<issueyear>(?:19|20)\d{2})\]", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex NumberedMagazineIssueRegex();
+
+        // Numbered magazine issues followed by their cover date (Number 548 - December 2017, Issue 280, March 2024)
+        [GeneratedRegex(@"^(?<title>.+?)(?:[ ]+-)?(?:[ ]+Vol\.?[ ]?\d{1,3},)?[ ]+(?:Number|Issue)[ ]+(?<absolutechapter>\d{1,4})(?:,|[ ]+-)?[ ]+\(?" + MagazineMonth + @"(?:[-/ ]" + MagazineMonth + @")?(?:[ ]\d{1,2},?)?[ ]+(?:19|20)\d{2}(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex MagazineIssueWithCoverDateRegex();
+
+        // Magazine cover dates (July 2024, Jul-Aug 2015, December 2023 - January 2024, January 14, 2024)
+        [GeneratedRegex(@"^" + MagazineTitle + @"[-_. –—]+\(?(?<issuemonth>" + MagazineMonth + @")(?:(?:[ ]?[-/][ ]?|[ ])" + MagazineMonth + @")?(?:[ ](?<issueday>\d{1,2}),?)?[ ]+(?<issueyear>(?:19|20)\d{2})(?:[ ]?-[ ]?" + MagazineMonth + @"[ ]+(?:19|20)\d{2})?(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex MagazineCoverDateRegex();
+
+        // Seasonal magazine issues (Spring 2024, Fall/Winter 2024, Winter 2024/2025)
+        [GeneratedRegex(@"^" + MagazineTitle + @"[-_. –—]+(?<issueseason>" + MagazineSeason + @")(?:/(?<issueseason>" + MagazineSeason + @"))?[ ]+(?<issueyear>(?:19|20)\d{2})(?:/(?<issueyear>(?:19|20)\d{2}))?(?=$|[-_. \[(])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex MagazineSeasonRegex();
+
+        // Magazine issue of the year (Young Gangan 2014-17, Uncut Magazine - 2013.02)
+        [GeneratedRegex(@"^(?<title>(?:(?!(?:19|20)\d{2}年|#\d).)+?)[ ]+(?:-[ ]+)?(?<issueyear>(?:19|20)\d{2})[-.](?<issueofyear>\d{1,2})(?![-.]?\d)(?=$|[ _\[(])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex MagazineIssueOfYearRegex();
+
         // Chapters with year and full month name (2024 June, 2024 Mai, 2024 5月, 2024 5월)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?<releaseyear>19[4-9]\d|20\d\d)[-_. ]+(?<releasemonthname>(?:\d{1,2}[月월M]|[A-Za-zА-Яа-яёЁ\u00C0-\u017F]+))(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?<issueyear>19[4-9]\d|20\d\d)[-_. ]+(?<issuemonth>(?:\d{1,2}[月월M]|[A-Za-zА-Яа-яёЁ\u00C0-\u017F]+))(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ChaptersReleaseMonthNameRegex();
 
         // Chapters with year and week number (2024 W32, 2024 week 32, 2024 Woche 10, 2024 32周, 2024 32#)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?<releaseyear>19[4-9]\d|20\d\d)[-_. ]+(?<releaseweeknumber>(?:W|week|Woche|semaine|неделя|semana)[-_. ]*\d{1,2}|\d{1,2}[-_. ]*(?:#|周|주|неделя))(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?<issueyear>19[4-9]\d|20\d\d)[-_. ]+(?<issueweek>(?:W|week|Woche|semaine|неделя|semana)[-_. ]*\d{1,2}|\d{1,2}[-_. ]*(?:#|周|주|неделя))(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         public static partial Regex ChaptersReleaseWeekNumberRegex();
 
         // Turkish tracker releases

@@ -950,6 +950,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [TestCase("B01", "B1")]
         [TestCase("007B", "7B")]
         [TestCase("½", "½")]
+        [TestCase("½", "1/2")]
+        [TestCase("1/2", "½")]
         public void should_match_issue_label(string parsed, string label)
         {
             GivenLabelledWork(_enChapters, 1, "1");

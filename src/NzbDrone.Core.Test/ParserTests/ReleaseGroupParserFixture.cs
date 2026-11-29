@@ -79,6 +79,18 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "MangaEpub")]
         [TestCase("[LuCaZ] Goblin Slayer [Digital] - 069", "LuCaZ")]
         [TestCase("[LuCaZ] Goblin Slayer [Digital] - 202101041200", "LuCaZ")]
+        [TestCase("Solo Leveling {2021-2023} {Digital} {Tapas} {4str0}", "4str0")]
+        [TestCase("A Returner's Magic Should Be Special {2021-2024} {Digital} {4str0}", "4str0")]
+        [TestCase("4 Cut Hero {2015-2024} {Digital} {Cobalt + lord_ne + 4str0} [Completed]", "Cobalt + lord_ne + 4str0")]
+        [TestCase("Mobile Suit Gundam - The Origin v01 (2013) (c2c) (Trite)", "Trite")]
+        [TestCase("Stop!! Hibari-kun v01 (2025) (c2c) (Trite)", "Trite")]
+        [TestCase("Mobile Suit Gundam Thunderbolt v01-25 (c2c) (phillywilly-Empire + Trite)", "phillywilly-Empire + Trite")]
+        [TestCase("Master Keaton v01-10 (c2c) (KickTheKitty + XRA-Empire + Trite)", "KickTheKitty + XRA-Empire + Trite")]
+        [TestCase("20th Century Boys (The Perfect Edition) v01 (2018) (c2c) (Trite).cbr", "Trite")]
+        [TestCase("Hulk 003 (2014) (2 covers) (c2c) (Digi-Hybrid) (SBK-EMPIRE-HD)", "SBK-EMPIRE-HD")]
+        [TestCase("Invincible 052 (c2c) (2008) (Minutemen-TheCouple)", "Minutemen-TheCouple")]
+        [TestCase("Futurama_Comics_028_(2006)_(c2c)_(TeamO-DCP).cbr", "TeamO-DCP")]
+        [TestCase("The Amazing Spider-Man No. 263 Facsimile Edition 001 (2025) (c2c) (digital) (Marika-Empire)", "Marika-Empire")]
         public void should_parse_release_group(string title, string expected)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
@@ -89,6 +101,19 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_subgroup_as_release_group(string title, string expected)
         {
             Parser.Parser.ParseTitle(title).ReleaseGroup.Should().Be(expected);
+        }
+
+        [TestCase("Artixxx Magazine Europe - July-August 2024")]
+        [TestCase("Playboy Magazine Jul-Aug 2009 Double Issue (SteRipper)")]
+        [TestCase("MAD Magazine #001 Oct-Nov 1952 PDF")]
+        [TestCase("Gatto Magazine - December 2023-January 2024 [Pdf] Italian")]
+        [TestCase("Win Magazine Speciale - La Guida Facile a Windows - September-October 2024 [Pdf]")]
+        [TestCase("New Scientist Magazine - August 17 2024 [true-pdf]")]
+        [TestCase("週刊少年サンデー 2026年35号（2026年7月29日発売号） [雑誌] [CBZ]")]
+        [TestCase("ゲッサン 2026年10月号(2026年9月11日発売) [雑誌] [EPUB]")]
+        public void should_not_parse_month_or_file_format_as_release_group(string title)
+        {
+            Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
         }
 
         [TestCase("【一般コミック】チェンソーマン vol 01-22")]
@@ -189,6 +214,30 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_not_include_language_in_release_group(string title, string expected)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
+        }
+
+        [TestCase("Kase-san - Chapter 338")]
+        [TestCase("Kaguya-sama wa Kokurasetai - Chapter 100")]
+        [TestCase("Uzaki-chan Wants to Hang Out! - Chapter 12")]
+        [TestCase("Komi-san wa, Komyushou desu - Chapter 5")]
+        [TestCase("Kaguya-sama - Ch.100")]
+        public void should_not_parse_title_honorific_as_release_group(string title)
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
+        }
+
+        [TestCase("Eyeshield 21 - Ch.026 [en]")]
+        [TestCase("Kaguya-sama - Ch.100 [en]")]
+        [TestCase("Kaguya-sama - Ch.100 [ENG]")]
+        public void should_not_parse_language_tag_as_release_group(string title)
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
+        }
+
+        [Test]
+        public void should_parse_trailing_bracketed_release_group()
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup("Eyeshield 21 - Ch.026 [Tritinia]").Should().Be("Tritinia");
         }
 
         [TestCase("Series.Title.v02.Ch.004.Digital.HD-EVL-RP", "EVL")]

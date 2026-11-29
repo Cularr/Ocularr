@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using NLog;
@@ -69,7 +70,9 @@ namespace NzbDrone.Core.Parser
 
             if (parsedWorkInfo.IssueLabel.IsNotNullOrWhiteSpace())
             {
-                return GetLabelWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
+                var labelWorks = GetLabelWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.IssueLabel, searchWorks);
+
+                return labelWorks.Any() || !parsedWorkInfo.IsChronological ? labelWorks : GetDailyWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
             }
 
             if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
@@ -188,9 +191,9 @@ namespace NzbDrone.Core.Parser
             return work == null ? new List<Work>() : new List<Work> { work };
         }
 
-        private List<Work> GetLabelWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
+        private List<Work> GetLabelWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, string label, List<Work> searchWorks)
         {
-            var candidates = seriesWorks.Works.Where(w => (w.Kind == WorkKind.Volume) == parsedWorkInfo.FullVolume && w.MatchesLabel(parsedWorkInfo.IssueLabel)).ToList();
+            var candidates = seriesWorks.Works.Where(w => (w.Kind == WorkKind.Volume) == parsedWorkInfo.FullVolume && w.MatchesLabel(label)).ToList();
 
             if (parsedWorkInfo.FullVolume)
             {
@@ -260,11 +263,18 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetDailyWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
         {
-            var candidates = seriesWorks.Works
-                .Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.ReleaseDate == parsedWorkInfo.ReleaseDate)
-                .ToList();
+            var releaseDate = parsedWorkInfo.ReleaseDate;
+            var inMonth = releaseDate.Length == 7 && !seriesWorks.Works.Any(w => IsDailyWork(w) && w.ReleaseDate == releaseDate);
+            bool OnReleaseDate(Work w) => IsDailyWork(w) && (w.ReleaseDate == releaseDate || (inMonth && w.ReleaseDate?.Length == 10 && w.ReleaseDate.StartsWith(releaseDate + "-")));
 
-            var searched = searchWorks?.Where(w => w.Kind is WorkKind.Chapter or WorkKind.Magazine && w.ReleaseDate == parsedWorkInfo.ReleaseDate).ToList();
+            var candidates = seriesWorks.Works.Where(OnReleaseDate).ToList();
+
+            if (candidates.Empty() && inMonth && parsedWorkInfo.IssueLabel.IsNullOrWhiteSpace())
+            {
+                return GetMonthWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
+            }
+
+            var searched = searchWorks?.Where(OnReleaseDate).ToList();
 
             if (searched?.Count == 1)
             {
@@ -288,6 +298,20 @@ namespace NzbDrone.Core.Parser
             }
 
             return new List<Work>();
+        }
+
+        private static bool IsDailyWork(Work work) => work.Kind is WorkKind.Chapter or WorkKind.Magazine;
+
+        private List<Work> GetMonthWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
+        {
+            var year = int.Parse(parsedWorkInfo.ReleaseDate[..4], CultureInfo.InvariantCulture);
+
+            if (seriesWorks.Works.Any(w => Work.ParseIssueOfYear(w.NumberLabel) is { } issues && issues.Year == year && issues.Last > 12))
+            {
+                return new List<Work>();
+            }
+
+            return GetLabelWorks(seriesWorks, series, parsedWorkInfo, $"{int.Parse(parsedWorkInfo.ReleaseDate[5..], CultureInfo.InvariantCulture)}/{year}", searchWorks);
         }
 
         private List<Work> GetPreferredEdition(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates)

@@ -17,7 +17,9 @@ namespace NzbDrone.Core.Works
         public const string RELEASE_DATE_FORMAT = "yyyy-MM-dd";
 
         private static readonly Regex LabelSeparatorRegex = new(@"(?<=\d)[ ._-]+(?=\p{L})|(?<=\p{L})[ ._-]+(?=\d)", RegexOptions.Compiled);
+        private static readonly Regex LabelFractionRegex = new(@"(?<![\d/])(?<fraction>1/2|1/4|3/4)(?![\d/])", RegexOptions.Compiled);
         private static readonly Regex LabelLeadingZerosRegex = new(@"(?<![\d.])0+(?=\d)", RegexOptions.Compiled);
+        private static readonly Regex IssueOfYearRegex = new(@"^(?<first>\d{1,2})(?:-(?<last>\d{1,2}))?/(?<year>\d{4})$", RegexOptions.Compiled);
 
         public Work()
         {
@@ -74,7 +76,30 @@ namespace NzbDrone.Core.Works
 
         public bool MatchesNumber(decimal number) => EffectiveNumber == number;
 
-        public bool MatchesLabel(string label) => NumberLabel.IsNotNullOrWhiteSpace() && label.IsNotNullOrWhiteSpace() && LabelsMatch(NumberLabel, label);
+        public bool MatchesLabel(string label) => NumberLabel.IsNotNullOrWhiteSpace() && label.IsNotNullOrWhiteSpace() && (LabelsMatch(NumberLabel, label) || CoversIssue(NumberLabel, label));
+
+        public static IssueOfYear? ParseIssueOfYear(string label)
+        {
+            var match = label.IsNullOrWhiteSpace() ? Match.Empty : IssueOfYearRegex.Match(label.Trim());
+
+            if (!match.Success)
+            {
+                return null;
+            }
+
+            var first = int.Parse(match.Groups["first"].Value, CultureInfo.InvariantCulture);
+            var last = match.Groups["last"].Success ? int.Parse(match.Groups["last"].Value, CultureInfo.InvariantCulture) : first;
+
+            return new IssueOfYear(first, last, int.Parse(match.Groups["year"].Value, CultureInfo.InvariantCulture));
+        }
+
+        private static bool CoversIssue(string range, string label)
+        {
+            var issues = ParseIssueOfYear(range);
+            var issue = ParseIssueOfYear(label);
+
+            return issues.HasValue && issue.HasValue && issue.Value.First == issue.Value.Last && issue.Value.Year == issues.Value.Year && issue.Value.First >= issues.Value.First && issue.Value.First <= issues.Value.Last;
+        }
 
         public static bool LabelsMatch(string label, string other)
         {
@@ -118,6 +143,7 @@ namespace NzbDrone.Core.Works
         private static string NormalizeLabel(string label)
         {
             var normalized = LabelSeparatorRegex.Replace(label.Trim().ToLowerInvariant(), "");
+            normalized = LabelFractionRegex.Replace(normalized, m => m.Groups["fraction"].Value switch { "1/2" => "½", "1/4" => "¼", _ => "¾" });
 
             return LabelLeadingZerosRegex.Replace(normalized, "");
         }

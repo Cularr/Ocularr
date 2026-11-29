@@ -84,6 +84,116 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.GetWorks(info, _series).Should().Equal(issue);
         }
 
+        private Work GivenLabeledIssue(decimal number, string label, string releaseDate = null)
+        {
+            var work = GivenIssue(number, releaseDate);
+            work.NumberLabel = label;
+
+            return work;
+        }
+
+        [Test]
+        public void should_match_magazine_issue_by_issue_of_the_year()
+        {
+            GivenLabeledIssue(231m, "14/2014", "2014-07-18");
+            var issue = GivenLabeledIssue(232m, "15/2014", "2014-08-01");
+
+            Subject.GetWorks(Parser.Parser.ParseTitle("Young Gangan 2014-15 [ヤングガンガン 2014年15月号 Complete]"), _series).Should().Equal(issue);
+        }
+
+        [Test]
+        public void should_match_undated_magazine_issue_by_label()
+        {
+            GivenLabeledIssue(279m, "8/2017");
+            var issue = GivenLabeledIssue(280m, "9/2017");
+
+            Subject.GetWorks(Parser.Parser.ParseTitle("(一般コミック・雑誌) 月刊少年エース 2017年9月号 (comic) monthly shonen ace 2017-9"), _series).Should().Equal(issue);
+        }
+
+        [TestCase("週刊ヤングマガジン 2019年36-37号 [Weekly Young Magazine 2019-36-37]")]
+        [TestCase("Weekly Young Magazine 2019 W36")]
+        public void should_match_double_issue_by_either_label(string postTitle)
+        {
+            GivenLabeledIssue(1465m, "35/2019", "2019-07-29");
+            var issue = GivenLabeledIssue(1466m, "36-37/2019", "2019-08-05");
+            GivenLabeledIssue(1467m, "38/2019", "2019-08-19");
+
+            Subject.GetWorks(Parser.Parser.ParseTitle(postTitle), _series).Should().Equal(issue);
+        }
+
+        [Test]
+        public void should_match_week_number_by_label_not_by_week_date()
+        {
+            var issue = GivenLabeledIssue(2679m, "32/2024");
+            GivenLabeledIssue(2683m, "36-37/2024", "2024-08-05");
+
+            Subject.GetWorks(Parser.Parser.ParseTitle("Weekly Shonen Jump 2024 32# ScanFHD Digital"), _series).Should().Equal(issue);
+        }
+
+        [Test]
+        public void should_match_issue_number_and_date_by_label_first()
+        {
+            var issue = GivenLabeledIssue(2393m, "32/2018");
+            GivenLabeledIssue(2392m, "31/2018", "2018-07-09");
+
+            Subject.GetWorks(Parser.Parser.ParseTitle("[Intervención] Weekly Shonen Jump - Vol. 334 [2018-07-09] [No.32 2018]"), _series).Should().Equal(issue);
+        }
+
+        [Test]
+        public void should_fall_back_to_release_date_when_label_is_unknown()
+        {
+            GivenIssue(1m, "2026-07-22");
+            var issue = GivenIssue(2m, "2026-07-29");
+
+            Subject.GetWorks(Parser.Parser.ParseTitle("週刊少年サンデー 2026年35号（2026年7月29日発売号） [雑誌] [CBZ]"), _series).Should().Equal(issue);
+        }
+
+        [Test]
+        public void should_match_magazine_issue_by_cover_month()
+        {
+            GivenLabeledIssue(327m, "317", "2022-05");
+            var issue = GivenLabeledIssue(328m, "318", "2022-06");
+
+            var info = Parsed();
+            info.ReleaseDate = "2022-06";
+
+            Subject.GetWorks(info, _series).Should().Equal(issue);
+        }
+
+        [Test]
+        public void should_match_single_dated_issue_within_cover_month()
+        {
+            GivenIssue(2m, "2018-06-20");
+            var issue = GivenIssue(3m, "2018-08-01");
+
+            Subject.GetWorks(Parser.Parser.ParseTitle("MAD Magazine - August 2018"), _series).Should().Equal(issue);
+        }
+
+        [Test]
+        public void should_not_guess_between_issues_within_cover_month()
+        {
+            GivenLabeledIssue(1466m, "36-37/2019", "2019-08-05");
+            GivenLabeledIssue(1467m, "38/2019", "2019-08-19");
+            GivenLabeledIssue(1405m, "8/2019", "2019-01-21");
+
+            var info = Parsed();
+            info.ReleaseDate = "2019-08";
+
+            Subject.GetWorks(info, _series).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_match_undated_monthly_issue_by_cover_month()
+        {
+            GivenLabeledIssue(279m, "8/2017");
+            var issue = GivenLabeledIssue(280m, "9/2017");
+
+            var info = Parsed();
+            info.ReleaseDate = "2017-09";
+
+            Subject.GetWorks(info, _series).Should().Equal(issue);
+        }
+
         private Work GivenChapter(decimal number)
         {
             var work = new Work { Id = ++_nextId, SeriesId = 1, Kind = WorkKind.Chapter, Number = number, CountType = WorkCountType.Main };
