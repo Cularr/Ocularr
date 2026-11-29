@@ -165,6 +165,28 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IComicArchiveService>().Verify(s => s.ReadEntries(ArchivePath, It.IsAny<IReadOnlyCollection<string>>()), Times.Once());
         }
 
+        [Test]
+        public void should_read_size_of_jpeg_2000_archive_pages()
+        {
+            var entries = Enumerable.Range(1, 10).Select(i => $"{i:000}.jp2").ToList();
+            var page = File.ReadAllBytes(Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Comics", "Images", "page.jp2"));
+
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(ArchivePath)).Returns(true);
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(ArchivePath)).Returns(new ComicMetadata());
+            Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(ArchivePath)).Returns(entries);
+            Mocker.GetMock<IComicArchiveService>()
+                .Setup(s => s.ReadEntries(ArchivePath, It.IsAny<IReadOnlyCollection<string>>()))
+                .Returns((string path, IReadOnlyCollection<string> names) => names.Select(n => new ComicArchiveData(n, new MemoryStream(page))));
+
+            var result = Subject.GetComicInfo(ArchivePath);
+
+            result.PageCount.Should().Be(10);
+            result.ImageWidth.Should().Be(1988);
+            result.ImageHeight.Should().Be(3056);
+            result.ImageFormat.Should().Be("JPEG 2000");
+            result.ColorProfile.Should().Be(ComicColorProfile.Unknown);
+        }
+
         private static byte[] GrayPng()
         {
             using var image = new Image<Rgb24>(300, 450, new Rgb24(128, 128, 128));

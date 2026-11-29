@@ -20,6 +20,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_list_jpeg_2000_and_heif_pages()
+        {
+            var path = GivenZip(".cbz", ("001.jp2", "page"), ("002.j2k", "page"), ("003.heic", "page"), ("004.heif", "page"), ("notes.txt", "text"));
+
+            Subject.GetImageEntries(path).Should().Equal("001.jp2", "002.j2k", "003.heic", "004.heif");
+        }
+
+        [Test]
         public void should_report_intact_zip()
         {
             var path = GivenZip(".cbz", ("001.jpg", "page one"), ("002.jpg", "page two"));
