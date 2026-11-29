@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Works;
@@ -25,8 +26,9 @@ namespace Ocularr.Api.V1.Calendar
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator,
-                            IMediaFileService mediaFileService)
-            : base(workService, seriesService, qualityUpgradableSpecification, formatCalculator, mediaFileService, signalR)
+                            IMediaFileService mediaFileService,
+                            IMapWorkCoversToLocal workCoverMapper)
+            : base(workService, seriesService, qualityUpgradableSpecification, formatCalculator, mediaFileService, workCoverMapper, signalR)
         {
             _tagService = tagService;
         }

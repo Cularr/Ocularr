@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
-using System.Threading;
 using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
@@ -12,7 +11,6 @@ using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.MediaCover
@@ -29,8 +27,7 @@ namespace NzbDrone.Core.MediaCover
         IMapCoversToLocal
     {
         private readonly IMediaCoverProxy _mediaCoverProxy;
-        private readonly IImageResizer _resizer;
-        private readonly IHttpClient _httpClient;
+        private readonly ICoverDownloader _coverDownloader;
         private readonly IDiskProvider _diskProvider;
         private readonly ICoverExistsSpecification _coverExistsSpecification;
         private readonly IConfigFileProvider _configFileProvider;
@@ -40,15 +37,10 @@ namespace NzbDrone.Core.MediaCover
         private readonly ICached<bool> _coverExistsCache;
         private readonly string _coverRootFolder;
 
-        // ImageSharp is slow on ARM (no hardware acceleration on mono yet)
-        // So limit the number of concurrent resizing tasks
-        private static readonly SemaphoreSlim Semaphore = new((int)Math.Ceiling(Environment.ProcessorCount / 2.0));
-
         private static readonly TimeSpan CoverExistsCheckWindow = TimeSpan.FromDays(1);
 
         public MediaCoverService(IMediaCoverProxy mediaCoverProxy,
-                                 IImageResizer resizer,
-                                 IHttpClient httpClient,
+                                 ICoverDownloader coverDownloader,
                                  IDiskProvider diskProvider,
                                  IAppFolderInfo appFolderInfo,
                                  ICoverExistsSpecification coverExistsSpecification,
@@ -58,8 +50,7 @@ namespace NzbDrone.Core.MediaCover
                                  Logger logger)
         {
             _mediaCoverProxy = mediaCoverProxy;
-            _resizer = resizer;
-            _httpClient = httpClient;
+            _coverDownloader = coverDownloader;
             _diskProvider = diskProvider;
             _coverExistsSpecification = coverExistsSpecification;
             _configFileProvider = configFileProvider;
@@ -157,7 +148,7 @@ namespace NzbDrone.Core.MediaCover
 
                     if (!alreadyExists)
                     {
-                        if (!DownloadCover(series, cover))
+                        if (!_coverDownloader.Download(cover, fileName, series))
                         {
                             continue;
                         }
@@ -186,91 +177,12 @@ namespace NzbDrone.Core.MediaCover
                 toResize.Add(Tuple.Create(cover, alreadyExists));
             }
 
-            try
+            foreach (var tuple in toResize)
             {
-                Semaphore.Wait();
-
-                foreach (var tuple in toResize)
-                {
-                    EnsureResizedCovers(series, tuple.Item1, !tuple.Item2);
-                }
-            }
-            finally
-            {
-                Semaphore.Release();
+                _coverDownloader.EnsureResized(tuple.Item1, GetCoverPath(series.Id, tuple.Item1.CoverType), height => GetCoverPath(series.Id, tuple.Item1.CoverType, height), !tuple.Item2, series);
             }
 
             return updated;
-        }
-
-        private bool DownloadCover(Series series, MediaCover cover)
-        {
-            var fileName = GetCoverPath(series.Id, cover.CoverType);
-
-            _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, series, cover.RemoteUrl);
-            _httpClient.DownloadFile(cover.RemoteUrl, fileName);
-
-            string contentType;
-
-            using (var stream = _diskProvider.OpenReadStream(fileName))
-            {
-                contentType = stream == null ? null : ComicImageReader.GetMimeType(stream);
-            }
-
-            if (contentType != null)
-            {
-                return true;
-            }
-
-            _logger.Warn("Downloaded {0} for {1} is not an image, removing {2}", cover.CoverType, series, cover.RemoteUrl);
-            _diskProvider.DeleteFile(fileName);
-
-            return false;
-        }
-
-        private void EnsureResizedCovers(Series series, MediaCover cover, bool forceResize)
-        {
-            int[] heights;
-
-            switch (cover.CoverType)
-            {
-                default:
-                    return;
-
-                case MediaCoverTypes.Poster:
-                case MediaCoverTypes.Headshot:
-                    heights = new[] { 500, 250 };
-                    break;
-
-                case MediaCoverTypes.Banner:
-                    heights = new[] { 70, 35 };
-                    break;
-
-                case MediaCoverTypes.Fanart:
-                case MediaCoverTypes.Screenshot:
-                    heights = new[] { 360, 180 };
-                    break;
-            }
-
-            foreach (var height in heights)
-            {
-                var mainFileName = GetCoverPath(series.Id, cover.CoverType);
-                var resizeFileName = GetCoverPath(series.Id, cover.CoverType, height);
-
-                if (forceResize || !_diskProvider.FileExists(resizeFileName) || _diskProvider.GetFileSize(resizeFileName) == 0)
-                {
-                    _logger.Debug("Resizing {0}-{1} for {2}", cover.CoverType, height, series);
-
-                    try
-                    {
-                        _resizer.Resize(mainFileName, resizeFileName, height);
-                    }
-                    catch
-                    {
-                        _logger.Debug("Couldn't resize media cover {0}-{1} for {2}, using full size image instead.", cover.CoverType, height, series);
-                    }
-                }
-            }
         }
 
         private static string GetExtension(MediaCoverTypes coverType)

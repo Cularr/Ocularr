@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Works;
 using NzbDrone.SignalR;
@@ -21,8 +22,9 @@ public class WorkController : WorkControllerWithSignalR
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IMediaFileService mediaFileService,
+                         IMapWorkCoversToLocal workCoverMapper,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(workService, seriesService, upgradableSpecification, formatCalculator, mediaFileService, signalRBroadcaster)
+        : base(workService, seriesService, upgradableSpecification, formatCalculator, mediaFileService, workCoverMapper, signalRBroadcaster)
     {
     }
 

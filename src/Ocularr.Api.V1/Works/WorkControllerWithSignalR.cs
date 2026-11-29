@@ -4,6 +4,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
@@ -20,6 +21,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
                                                      IHandle<ChapterGrabbedEvent>,
                                                      IHandle<ChapterImportedEvent>,
                                                      IHandle<WorkFileDeletedEvent>,
+                                                     IHandle<WorkCoversUpdatedEvent>,
                                                      IHandle<WorkFileStatesChangedEvent>
 {
     protected readonly IWorkService _workService;
@@ -27,6 +29,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
     protected readonly IMediaFileService _mediaFileService;
+    private readonly IMapWorkCoversToLocal _workCoverMapper;
     private readonly IBroadcastSignalRMessage _signalRBroadcaster;
 
     protected WorkControllerWithSignalR(IWorkService workService,
@@ -34,6 +37,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IMediaFileService mediaFileService,
+                                       IMapWorkCoversToLocal workCoverMapper,
                                        IBroadcastSignalRMessage signalRBroadcaster)
         : base(signalRBroadcaster)
     {
@@ -42,6 +46,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
         _mediaFileService = mediaFileService;
+        _workCoverMapper = workCoverMapper;
         _signalRBroadcaster = signalRBroadcaster;
     }
 
@@ -50,6 +55,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IMediaFileService mediaFileService,
+                                       IMapWorkCoversToLocal workCoverMapper,
                                        IBroadcastSignalRMessage signalRBroadcaster,
                                        string resource)
         : base(signalRBroadcaster)
@@ -59,6 +65,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
         _mediaFileService = mediaFileService;
+        _workCoverMapper = workCoverMapper;
         _signalRBroadcaster = signalRBroadcaster;
     }
 
@@ -152,7 +159,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
 
             if (includeImages)
             {
-                resource.Images = work.Images;
+                resource.Images = _workCoverMapper.ConvertToLocalUrls(work);
             }
         }
 
@@ -162,7 +169,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
     [NonAction]
     public void Handle(ChapterGrabbedEvent message)
     {
-        foreach (var resource in MapToResource(message.Chapter.Works, false, false, false))
+        foreach (var resource in MapToResource(message.Chapter.Works, false, false, true))
         {
             resource.Grabbed = true;
 
@@ -186,6 +193,12 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
     public void Handle(WorkFileStatesChangedEvent message)
     {
         BroadcastWorks(message.Works);
+    }
+
+    [NonAction]
+    public void Handle(WorkCoversUpdatedEvent message)
+    {
+        BroadcastWorks(_workService.GetWorkLinks(message.Works.Select(w => w.Id)).Select(l => new Work { Id = l.WorkId, SeriesId = l.SeriesId }));
     }
 
     private void BroadcastWorks(IEnumerable<Work> works)
