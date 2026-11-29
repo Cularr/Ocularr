@@ -136,5 +136,21 @@ namespace NzbDrone.Core.Test.AutoTagging
             result.TagsToAdd.Should().Contain(1);
             result.TagsToRemove.Should().BeEmpty();
         }
+
+        [Test]
+        public void should_add_tag_for_matching_creator()
+        {
+            _series.Creators = new List<Creator> { new Creator { Name = "Junji Ito" } };
+            _tag.Specifications = new List<IAutoTaggingSpecification>
+            {
+                new CreatorSpecification { Name = "Creator", Value = new List<string> { "Junji Ito" } }
+            };
+
+            GivenAutoTags(new List<AutoTag> { _tag });
+
+            var result = Subject.GetTagChanges(_series);
+
+            result.TagsToAdd.Should().Equal(1);
+        }
     }
 }
