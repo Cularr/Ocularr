@@ -369,6 +369,14 @@ namespace NzbDrone.Core.Parser
                 result.RevisionDetectionSource = QualityDetectionSource.Name;
             }
 
+            var fixedUploadRegexResult = FixedUploadRegex().Match(normalizedName);
+
+            if (fixedUploadRegexResult.Success)
+            {
+                result.Revision.Version = fixedUploadRegexResult.Groups["fixnum"].Success ? Convert.ToInt32(fixedUploadRegexResult.Groups["fixnum"].Value) + 1 : 2;
+                result.RevisionDetectionSource = QualityDetectionSource.Name;
+            }
+
             var repackRegexResult = RepackRegex().Match(normalizedName);
 
             if (repackRegexResult.Success)
@@ -447,6 +455,9 @@ namespace NzbDrone.Core.Parser
         // Proper/Repack/Version detection
         [GeneratedRegex(@"\b(?<proper>proper|fix)\b", RegexOptions.IgnoreCase)]
         private static partial Regex ProperRegex();
+
+        [GeneratedRegex(@"[(\[]f(?<fixnum>\d)?[)\]]", RegexOptions.IgnoreCase)]
+        private static partial Regex FixedUploadRegex();
 
         [GeneratedRegex(@"\b(?<repack>repack|rerip)(?<repacknum>\d)?\b", RegexOptions.IgnoreCase)]
         private static partial Regex RepackRegex();

@@ -943,6 +943,20 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.Version.Should().Be(version);
         }
 
+        [TestCase("Kaiju No. 8 v01 (2021) (Digital) (1r0n) (f).cbz", 2)]
+        [TestCase("My Unique Skill Makes Me OP Even at Level 1 v01 (2021) (Digital) (danke-Empire) (F).cbz", 2)]
+        [TestCase("Black Cat (2006-2009) (Digital) (Rillant) (f)", 2)]
+        [TestCase("Frieren - Beyond Journey's End v01 (2021) (Digital) (1r0n) (f2).cbz", 3)]
+        [TestCase("Ryuko (2019) (Digital) (XRA-Empire) [F2]", 3)]
+        [TestCase("[0v3r] Aposimz v05 (F2) (2020) (Digital) (0v3r)", 3)]
+        [TestCase("Kaiju No. 8 v01 (2021) (Digital) (1r0n).cbz", 1)]
+        public void should_parse_fixed_upload_as_revision(string title, int version)
+        {
+            var result = QualityParser.ParseQuality(title);
+            result.Revision.Version.Should().Be(version);
+            result.Revision.IsRepack.Should().BeFalse();
+        }
+
         private void ParseAndVerifyQuality(string title, Quality quality, bool proper)
         {
             var result = QualityParser.ParseQuality(title);
