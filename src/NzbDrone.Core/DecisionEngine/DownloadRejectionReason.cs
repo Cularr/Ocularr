@@ -81,5 +81,6 @@ public enum DownloadRejectionReason
     DiskNotUpgrade,
     BeforeReleaseDate,
     MultipleSeries,
-    NotComic
+    NotComic,
+    CoverYearMismatch
 }

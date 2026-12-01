@@ -536,7 +536,38 @@ namespace NzbDrone.Core.Parser
                 return CreateResult(SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries), SeriesMatchType.Title);
             }
 
-            return CreateResult(FindSeriesByTitles(parsedWorkInfo, ambiguousSeries), SeriesMatchType.Title);
+            return CreateResult(FindSeriesByTitles(parsedWorkInfo, ambiguousSeries) ?? SelectByCoverYear(parsedWorkInfo, ambiguousSeries), SeriesMatchType.Title);
+        }
+
+        private Series SelectByCoverYear(ParsedWorkInfo parsedWorkInfo, List<Series> ambiguousSeries)
+        {
+            var candidates = ambiguousSeries?.Where(s => CoverYearMatcher.Applies(parsedWorkInfo, s)).ToList() ?? new List<Series>();
+
+            if (candidates.Count < 2 || candidates.Count != ambiguousSeries.Count)
+            {
+                return null;
+            }
+
+            var coverYear = parsedWorkInfo.CoverYear.Value;
+            var fitting = candidates.Where(s => CoverYearMatcher.FitsSeries(coverYear, s) || CoverYearMatcher.ReleaseYears(GetParsedWorks(s, parsedWorkInfo)).Any(y => CoverYearMatcher.FitsReleaseYear(coverYear, y))).ToList();
+
+            if (fitting.Count != 1)
+            {
+                return null;
+            }
+
+            _logger.Debug("Selected {0} for {1} by cover year {2}", fitting[0], parsedWorkInfo.SeriesTitle, coverYear);
+
+            return fitting[0];
+        }
+
+        private IEnumerable<Work> GetParsedWorks(Series series, ParsedWorkInfo parsedWorkInfo)
+        {
+            var works = _workService.GetSeriesWorks(series.Id).Works.Where(w => w.Kind != WorkKind.Volume);
+
+            return parsedWorkInfo.IssueLabel.IsNotNullOrWhiteSpace()
+                ? works.Where(w => w.MatchesLabel(parsedWorkInfo.IssueLabel))
+                : works.Where(w => parsedWorkInfo.AbsoluteChapterNumbers.Any(w.MatchesNumber));
         }
 
         private Series FindSeriesByTitles(ParsedWorkInfo parsedWorkInfo, List<Series> ambiguousSeries)
@@ -976,6 +1007,13 @@ namespace NzbDrone.Core.Parser
 
             if (series == null && ambiguousSeries.Any())
             {
+                series = SelectByCoverYear(parsedWorkInfo, ambiguousSeries);
+
+                if (series != null)
+                {
+                    return new FindSeriesResult(series, SeriesMatchType.Title);
+                }
+
                 _logger.Debug("Unable to select a series for {0}, matches multiple series: {1}", parsedWorkInfo.SeriesTitle, string.Join(", ", ambiguousSeries));
                 return new FindSeriesResult(null, SeriesMatchType.Unknown) { AmbiguousSeries = ambiguousSeries };
             }
