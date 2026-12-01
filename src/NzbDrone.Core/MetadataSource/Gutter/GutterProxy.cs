@@ -559,6 +559,11 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 return new DateTime(year.Year, 12, 31, 0, 0, 0, DateTimeKind.Utc);
             }
 
+            if (DateTimeOffset.TryParseExact(value, ["yyyy-MM-ddTHH:mmK", "yyyy-MM-ddTHH:mm:ssK", "yyyy-MM-ddTHH:mm:ss.FFFFFFFK"], DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out var time))
+            {
+                return time.UtcDateTime;
+            }
+
             return null;
         }
 

@@ -100,6 +100,20 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             work.ReleaseDateUtc.Should().Be(expected == null ? null : DateTime.ParseExact(expected, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
         }
 
+        [TestCase("2024-05-01T15:00:00Z", "2024-05-01T15:00:00")]
+        [TestCase("2024-05-01T15:00:00+09:00", "2024-05-01T06:00:00")]
+        [TestCase("2024-05-01T15:00Z", "2024-05-01T15:00:00")]
+        public void should_release_dates_with_time_at_that_time(string releaseDate, string expected)
+        {
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""countType"": ""main"", ""releaseDate"": ""{releaseDate}"" }} ] }}");
+
+            var work = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Works.Single();
+
+            work.ReleaseDate.Should().Be(releaseDate);
+            work.ReleaseDateUtc.Should().Be(DateTime.SpecifyKind(DateTime.ParseExact(expected, "yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture), DateTimeKind.Utc));
+            work.ReleaseDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+        }
+
         [TestCase(@"""chapter""", WorkKind.Chapter)]
         [TestCase(@"""volume""", WorkKind.Volume)]
         [TestCase(@"""magazine""", WorkKind.Magazine)]
