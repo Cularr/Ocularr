@@ -1,13 +1,14 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
-import { Order } from 'Series/Series';
+import { Image, Order } from 'Series/Series';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import { setWorkQueryKey } from './useWork';
 import Work from './Work';
 import { useWorkOptions } from './workOptionsStore';
 
 const DEFAULT_WORKS: Work[] = [];
+const DEFAULT_COVERS: Image[] = [];
 
 interface SeriesWorks {
   seriesId: number | undefined;
@@ -82,6 +83,15 @@ export const getVolumeChapters = (
     (work) =>
       work.kind === 'chapter' && work.parentWorkIds.includes(volumeWorkId)
   );
+};
+
+export const useWorkCovers = (workId: number) => {
+  const { data } = useApiQuery<Work[]>({
+    path: '/work',
+    queryParams: { workIds: [workId], includeSubresources: ['images'] },
+  });
+
+  return data?.[0]?.images ?? DEFAULT_COVERS;
 };
 
 export const useVolumeChapters = (
