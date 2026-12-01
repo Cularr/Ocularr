@@ -3,7 +3,7 @@ import React, { memo, ReactNode, useCallback } from 'react';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
-import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
+import ReleaseDateCell from 'Components/Table/Cells/ReleaseDateCell';
 import VirtualTableRowCell, {
   VirtualTableRowCellProps,
 } from 'Components/Table/Cells/VirtualTableRowCell';
@@ -250,10 +250,11 @@ function WorkRow({
 
         if (name === 'releaseDateUtc') {
           return (
-            <RelativeDateCell
+            <ReleaseDateCell
               key={name}
               className={styles.cell}
-              date={releaseDateUtc}
+              releaseDate={releaseDate}
+              releaseDateUtc={releaseDateUtc}
               component={RowCell}
             />
           );

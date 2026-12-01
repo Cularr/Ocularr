@@ -1,10 +1,10 @@
-import moment from 'moment-timezone';
 import React, { useCallback } from 'react';
 import { useQueueDetails } from 'Activity/Queue/Details/QueueDetailsProvider';
 import CommandNames from 'Commands/CommandNames';
 import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
 import PageToolbarButton from 'Components/Page/Toolbar/PageToolbarButton';
 import { icons } from 'Helpers/Props';
+import getReleaseMoment from 'Utilities/Date/getReleaseMoment';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
 import useCalendar, {
@@ -19,12 +19,14 @@ const useMissingWorkIdsSelector = () => {
   const queueDetails = useQueueDetails();
 
   return data.reduce<number[]>((acc, work) => {
-    const releaseDateUtc = work.releaseDateUtc;
-
     if (
       !work.hasFile &&
-      moment(releaseDateUtc).isAfter(start) &&
-      moment(releaseDateUtc).isBefore(end) &&
+      getReleaseMoment(work.releaseDate, work.releaseDateUtc).isBetween(
+        start,
+        end,
+        'day',
+        '[]'
+      ) &&
       isBefore(work.releaseDateUtc) &&
       !queueDetails.some((details) => details.workIds?.includes(work.id))
     ) {

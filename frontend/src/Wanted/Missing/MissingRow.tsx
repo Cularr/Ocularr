@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
 import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
+import ReleaseDateCell from 'Components/Table/Cells/ReleaseDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
@@ -130,7 +131,13 @@ function MissingRow({
         }
 
         if (name === 'works.releaseDateUtc') {
-          return <RelativeDateCell key={name} date={releaseDateUtc} />;
+          return (
+            <ReleaseDateCell
+              key={name}
+              releaseDate={releaseDate}
+              releaseDateUtc={releaseDateUtc}
+            />
+          );
         }
 
         if (name === 'works.lastSearchTime') {

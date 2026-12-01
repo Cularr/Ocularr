@@ -7,6 +7,8 @@ import { useSingleSeries } from 'Series/useSeries';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
+import formatReleaseDate from 'Utilities/Date/formatReleaseDate';
+import getReleaseDatePrecision from 'Utilities/Date/getReleaseDatePrecision';
 import isBefore from 'Utilities/Date/isBefore';
 import { getPublisherNames } from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
@@ -71,6 +73,7 @@ function WorkSummary({
   const work = useWork(workId, workEntity) as Work;
 
   const {
+    releaseDate,
     releaseDateUtc,
     overview,
     kind,
@@ -81,6 +84,7 @@ function WorkSummary({
   } = work;
 
   const covers = useWorkCovers(workId);
+  const precision = getReleaseDatePrecision(releaseDate);
 
   const { shortDateFormat, showRelativeDates, timeFormat } =
     useUiSettingsValues();
@@ -123,19 +127,33 @@ function WorkSummary({
               <span className={styles.metaValue}>
                 {releaseDateUtc ? (
                   <>
-                    {formatDateTime(
-                      releaseDateUtc,
-                      shortDateFormat,
-                      timeFormat,
-                      {
-                        includeRelativeDay: showRelativeDates,
-                      }
-                    )}
+                    {precision === 'time'
+                      ? formatDateTime(
+                          releaseDateUtc,
+                          shortDateFormat,
+                          timeFormat,
+                          {
+                            includeRelativeDay: showRelativeDates,
+                          }
+                        )
+                      : formatReleaseDate(
+                          releaseDate,
+                          releaseDateUtc,
+                          shortDateFormat,
+                          timeFormat
+                        )}
 
-                    {showRelativeDates ? (
+                    {showRelativeDates &&
+                    (precision === 'day' || precision === 'time') ? (
                       <span className={styles.relative}>
                         {' '}
-                        ({moment(releaseDateUtc).fromNow()})
+                        (
+                        {moment(
+                          precision === 'time'
+                            ? releaseDateUtc
+                            : releaseDate ?? releaseDateUtc
+                        ).fromNow()}
+                        )
                       </span>
                     ) : null}
                   </>

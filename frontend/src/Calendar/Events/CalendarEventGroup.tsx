@@ -19,6 +19,7 @@ import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { CalendarItem } from 'typings/Calendar';
 import formatTime from 'Utilities/Date/formatTime';
+import getReleaseDatePrecision from 'Utilities/Date/getReleaseDatePrecision';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import CalendarEvent from './CalendarEvent';
@@ -52,7 +53,7 @@ function CalendarEventGroup({
 
   const firstChapter = events[0];
   const lastWork = events[events.length - 1];
-  const releaseDateUtc = firstChapter.releaseDateUtc;
+  const { releaseDate, releaseDateUtc } = firstChapter;
   const startTime = moment(releaseDateUtc);
   const volumeNumber = firstChapter.volumeNumber;
 
@@ -208,9 +209,11 @@ function CalendarEventGroup({
       </div>
 
       <div className={styles.releasingInfo}>
-        <div className={styles.releaseTime}>
-          {formatTime(releaseDateUtc, timeFormat)}
-        </div>
+        {getReleaseDatePrecision(releaseDate) === 'time' ? (
+          <div className={styles.releaseTime}>
+            {formatTime(releaseDateUtc, timeFormat)}
+          </div>
+        ) : null}
 
         {showWorkInformation ? (
           <div className={styles.chapterInfo}>
