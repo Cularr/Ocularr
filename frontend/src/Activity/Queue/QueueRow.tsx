@@ -5,6 +5,7 @@ import IconButton from 'Components/Link/IconButton';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import ProgressBar from 'Components/ProgressBar';
 import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
+import ReleaseDateCell from 'Components/Table/Cells/ReleaseDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
@@ -25,8 +26,8 @@ import Queue, {
   QueueTrackedDownloadStatus,
   StatusMessage,
 } from 'typings/Queue';
-import formatDateTime from 'Utilities/Date/formatDateTime';
-import getRelativeDate from 'Utilities/Date/getRelativeDate';
+import formatReleaseDate from 'Utilities/Date/formatReleaseDate';
+import getRelativeReleaseDate from 'Utilities/Date/getRelativeReleaseDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
@@ -262,43 +263,46 @@ function QueueRow(props: QueueRowProps) {
 
           if (works.length === 1) {
             return (
-              <RelativeDateCell key={name} date={works[0].releaseDateUtc} />
+              <ReleaseDateCell
+                key={name}
+                releaseDate={works[0].releaseDate}
+                releaseDateUtc={works[0].releaseDateUtc}
+              />
             );
           }
+
+          const firstWork = works[0];
+          const lastWork = works[works.length - 1];
 
           return (
             <TableRowCell key={name}>
               <span
-                title={`${formatDateTime(
-                  works[0].releaseDateUtc,
+                title={`${formatReleaseDate(
+                  firstWork.releaseDate,
+                  firstWork.releaseDateUtc,
                   longDateFormat,
-                  timeFormat,
-                  {
-                    includeRelativeDay: !showRelativeDates,
-                  }
-                )} - ${formatDateTime(
-                  works[works.length - 1].releaseDateUtc,
+                  timeFormat
+                )} - ${formatReleaseDate(
+                  lastWork.releaseDate,
+                  lastWork.releaseDateUtc,
                   longDateFormat,
-                  timeFormat,
-                  {
-                    includeRelativeDay: !showRelativeDates,
-                  }
+                  timeFormat
                 )}`}
               >
-                {getRelativeDate({
-                  date: works[0].releaseDateUtc,
+                {getRelativeReleaseDate({
+                  releaseDate: firstWork.releaseDate,
+                  releaseDateUtc: firstWork.releaseDateUtc,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
-                  timeForToday: true,
                 })}
                 {' - '}
-                {getRelativeDate({
-                  date: works[works.length - 1].releaseDateUtc,
+                {getRelativeReleaseDate({
+                  releaseDate: lastWork.releaseDate,
+                  releaseDateUtc: lastWork.releaseDateUtc,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
-                  timeForToday: true,
                 })}
               </span>
             </TableRowCell>

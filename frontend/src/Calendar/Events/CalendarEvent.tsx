@@ -10,8 +10,9 @@ import Link from 'Components/Link/Link';
 import { icons, kinds } from 'Helpers/Props';
 import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
-import formatDateTime from 'Utilities/Date/formatDateTime';
+import formatReleaseDate from 'Utilities/Date/formatReleaseDate';
 import formatTime from 'Utilities/Date/formatTime';
+import getReleaseDatePrecision from 'Utilities/Date/getReleaseDatePrecision';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import { WorkCountType, WorkKind } from 'Work/Work';
@@ -34,6 +35,7 @@ interface CalendarEventProps {
   number?: number;
   numberLabel?: string;
   absoluteNumber?: number;
+  releaseDate?: string;
   releaseDateUtc: string;
   monitored: boolean;
   hasFile: boolean;
@@ -53,6 +55,7 @@ function CalendarEvent(props: CalendarEventProps) {
     number,
     numberLabel,
     absoluteNumber,
+    releaseDate,
     releaseDateUtc,
     monitored,
     hasFile,
@@ -110,7 +113,12 @@ function CalendarEvent(props: CalendarEventProps) {
     series: series.title,
     work: workNumber,
     title: title ?? '',
-    releaseDate: formatDateTime(releaseDateUtc, longDateFormat, timeFormat),
+    releaseDate: formatReleaseDate(
+      releaseDate,
+      releaseDateUtc,
+      longDateFormat,
+      timeFormat
+    ),
     status: getCalendarStatusLabel(statusStyle),
   });
 
@@ -202,9 +210,11 @@ function CalendarEvent(props: CalendarEventProps) {
           </div>
         ) : null}
 
-        <div className={styles.releaseTime}>
-          {formatTime(releaseDateUtc, timeFormat)}
-        </div>
+        {getReleaseDatePrecision(releaseDate) === 'time' ? (
+          <div className={styles.releaseTime}>
+            {formatTime(releaseDateUtc, timeFormat)}
+          </div>
+        ) : null}
       </div>
 
       <WorkDetailsModal

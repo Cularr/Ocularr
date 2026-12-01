@@ -320,8 +320,8 @@ function getPopulatableRange(
       };
     default:
       return {
-        start: startDate,
-        end: endDate,
+        start: moment(startDate).subtract(1, 'day').toISOString(),
+        end: moment(endDate).add(1, 'day').toISOString(),
       };
   }
 }

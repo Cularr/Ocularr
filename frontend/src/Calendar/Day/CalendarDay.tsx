@@ -12,18 +12,22 @@ import {
   CalendarEventGroup as CalendarEventGroupModel,
   CalendarItem,
 } from 'typings/Calendar';
+import getReleaseMoment from 'Utilities/Date/getReleaseMoment';
 import translate from 'Utilities/String/translate';
 import styles from './CalendarDay.module.css';
 
 function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
   return items.sort((a, b) => {
-    const aDate = a.isGroup
-      ? moment(a.events[0].releaseDateUtc).unix()
-      : moment(a.releaseDateUtc).unix();
-
-    const bDate = b.isGroup
-      ? moment(b.events[0].releaseDateUtc).unix()
-      : moment(b.releaseDateUtc).unix();
+    const aEvent = a.isGroup ? a.events[0] : a;
+    const bEvent = b.isGroup ? b.events[0] : b;
+    const aDate = getReleaseMoment(
+      aEvent.releaseDate,
+      aEvent.releaseDateUtc
+    ).unix();
+    const bDate = getReleaseMoment(
+      bEvent.releaseDate,
+      bEvent.releaseDateUtc
+    ).unix();
 
     return aDate - bDate;
   });
@@ -36,7 +40,10 @@ const useCalendarEvents = (date: string) => {
   const momentDate = moment(date);
 
   const filtered = data.filter((item) => {
-    return momentDate.isSame(moment(item.releaseDateUtc), 'day');
+    return momentDate.isSame(
+      getReleaseMoment(item.releaseDate, item.releaseDateUtc),
+      'day'
+    );
   });
 
   if (!collapseMultipleWorks) {
@@ -73,7 +80,8 @@ const useCalendarEvents = (date: string) => {
         workIds: events.map((event) => event.id),
         events: events.sort(
           (a, b) =>
-            moment(a.releaseDateUtc).unix() - moment(b.releaseDateUtc).unix()
+            getReleaseMoment(a.releaseDate, a.releaseDateUtc).unix() -
+            getReleaseMoment(b.releaseDate, b.releaseDateUtc).unix()
         ),
       });
     }

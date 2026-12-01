@@ -11,7 +11,7 @@ import Column from 'Components/Table/Column';
 import VirtualTableRow from 'Components/Table/VirtualTableRow';
 import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
-import getRelativeDate from 'Utilities/Date/getRelativeDate';
+import getRelativeReleaseDate from 'Utilities/Date/getRelativeReleaseDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
@@ -146,14 +146,13 @@ function WorkTableSizer({
 
     const lines: Record<string, GetText> = {
       ...LINES,
-      releaseDateUtc: ({ releaseDateUtc }) =>
-        releaseDateUtc &&
-        getRelativeDate({
-          date: releaseDateUtc,
+      releaseDateUtc: ({ releaseDate, releaseDateUtc }) =>
+        getRelativeReleaseDate({
+          releaseDate,
+          releaseDateUtc,
           shortDateFormat,
           showRelativeDates,
           timeFormat,
-          timeForToday: true,
         }),
     };
 

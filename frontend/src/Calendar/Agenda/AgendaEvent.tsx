@@ -13,8 +13,9 @@ import { icons, kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
-import formatDateTime from 'Utilities/Date/formatDateTime';
+import formatReleaseDate from 'Utilities/Date/formatReleaseDate';
 import formatTime from 'Utilities/Date/formatTime';
+import getReleaseDatePrecision from 'Utilities/Date/getReleaseDatePrecision';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import { WorkCountType, WorkKind } from 'Work/Work';
@@ -34,6 +35,7 @@ interface AgendaEventProps {
   number?: number;
   numberLabel?: string;
   absoluteNumber?: number;
+  releaseDate?: string;
   releaseDateUtc: string;
   monitored: boolean;
   hasFile: boolean;
@@ -52,6 +54,7 @@ function AgendaEvent(props: AgendaEventProps) {
     number,
     numberLabel,
     absoluteNumber,
+    releaseDate,
     releaseDateUtc,
     monitored,
     hasFile,
@@ -93,7 +96,12 @@ function AgendaEvent(props: AgendaEventProps) {
     series: series.title,
     work: workNumber,
     title: title ?? '',
-    releaseDate: formatDateTime(releaseDateUtc, longDateFormat, timeFormat),
+    releaseDate: formatReleaseDate(
+      releaseDate,
+      releaseDateUtc,
+      longDateFormat,
+      timeFormat
+    ),
     status: getCalendarStatusLabel(statusStyle),
   });
 
@@ -126,7 +134,9 @@ function AgendaEvent(props: AgendaEventProps) {
       <div className={styles.overlay}>
         <div className={classNames(styles.eventWrapper, styles[statusStyle])}>
           <div className={styles.time}>
-            {formatTime(releaseDateUtc, timeFormat)}
+            {getReleaseDatePrecision(releaseDate) === 'time'
+              ? formatTime(releaseDateUtc, timeFormat)
+              : null}
           </div>
 
           <div className={styles.seriesTitle}>{series.title}</div>
