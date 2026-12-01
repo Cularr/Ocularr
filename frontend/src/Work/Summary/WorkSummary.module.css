@@ -1,3 +1,29 @@
+.summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+
+  padding-top: 11px;
+}
+
+.summary:not(:last-child) {
+  margin-bottom: 20px;
+}
+
+.cover {
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 120px;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45),
+    0 3px 8px -2px rgba(0, 0, 0, 0.25);
+}
+
+.details {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -27,7 +53,6 @@
 }
 
 .overview {
-  margin-bottom: 20px;
   max-width: 100ch;
   color: var(--inkSoft);
   text-wrap: pretty;
