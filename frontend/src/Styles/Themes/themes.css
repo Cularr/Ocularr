@@ -174,7 +174,7 @@
   --calendarDownloadingColor: var(--purple);
   --calendarOnReleaseColor: oklch(76% 0.140 84);
   --calendarMissingColor: oklch(56% 0.170 22);
-  --calendarUnairedColor: oklch(62% 0.085 235);
+  --calendarUnreleasedColor: oklch(62% 0.085 235);
   --calendarBackgroundColor: var(--paperCard);
   --calendarBorderColor: var(--hairline);
   --calendarTextDim: oklch(52% 0.010 260);
@@ -398,7 +398,7 @@
   --calendarDownloadedColor: oklch(66% 0.115 148);
   --calendarOnReleaseColor: oklch(78% 0.135 86);
   --calendarMissingColor: oklch(60% 0.165 22);
-  --calendarUnairedColor: oklch(68% 0.080 235);
+  --calendarUnreleasedColor: oklch(68% 0.080 235);
   --calendarBackgroundColor: oklch(27% 0.014 260);
   --calendarBorderColor: oklch(36% 0.016 260);
   --calendarTextDim: oklch(66% 0.011 260);

@@ -53,7 +53,7 @@
   }
 
   &.unreleased {
-    background-color: var(--calendarUnairedColor);
+    background-color: var(--calendarUnreleasedColor);
   }
 }
 

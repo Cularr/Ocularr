@@ -15,9 +15,6 @@ const fuseOptions = {
     'alternateTitles.title',
     'translations.title',
     'foreignSeriesId',
-    'tvMazeId',
-    'imdbId',
-    'tmdbId',
     'tags.label',
   ],
 };

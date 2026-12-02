@@ -27,7 +27,7 @@
 }
 
 .unreleased {
-  --labelKindColor: var(--calendarUnairedColor);
+  --labelKindColor: var(--calendarUnreleasedColor);
 }
 
 .progress {
