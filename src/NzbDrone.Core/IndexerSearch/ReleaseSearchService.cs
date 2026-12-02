@@ -128,14 +128,14 @@ namespace NzbDrone.Core.IndexerSearch
                 return new List<DownloadDecision>();
             }
 
-            return await SearchDailyVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+            return await SearchChronologicalVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
         private async Task<List<DownloadDecision>> SearchChapter(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, TitleSearchResult titleSearch = null)
         {
             if (series.Ordering == Order.Chronological && chapter.Kind != WorkKind.PartialChapter && chapter.ReleaseDate.IsNotNullOrWhiteSpace() && !chapter.HasPartialReleaseDate)
             {
-                return await SearchDaily(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
+                return await SearchChronological(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
             if (!chapter.HasNumber)
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (series.Ordering == Order.Chronological)
             {
-                return await SearchDailyVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+                return await SearchChronologicalVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
             var searchSpec = Get<VolumeSearchCriteria>(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
@@ -229,10 +229,10 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(decisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchDaily(Series series, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchChronological(Series series, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var releaseDate = DateTime.ParseExact(chapter.ReleaseDate, Work.RELEASE_DATE_FORMAT, CultureInfo.InvariantCulture);
-            var searchSpec = Get<DailyChapterSearchCriteria>(series, null, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<ChronologicalChapterSearchCriteria>(series, null, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.ReleaseDate = releaseDate;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
@@ -357,7 +357,7 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchDailyVolume(Series series, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchChronologicalVolume(Series series, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
 
@@ -373,14 +373,14 @@ namespace NzbDrone.Core.IndexerSearch
 
                 if (yearChapters.Count > 1)
                 {
-                    var searchSpec = Get<DailyVolumeSearchCriteria>(series, null, yearChapters, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    var searchSpec = Get<ChronologicalVolumeSearchCriteria>(series, null, yearChapters, monitoredOnly, userInvokedSearch, interactiveSearch);
                     searchSpec.Year = yearGroup.Key;
 
                     downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
                 }
                 else
                 {
-                    downloadDecisions.AddRange(await SearchDaily(series, yearChapters.First(), monitoredOnly, userInvokedSearch, interactiveSearch));
+                    downloadDecisions.AddRange(await SearchChronological(series, yearChapters.First(), monitoredOnly, userInvokedSearch, interactiveSearch));
                 }
             }
 

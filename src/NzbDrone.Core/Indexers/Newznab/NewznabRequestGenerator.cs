@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        // Used for standard/daily comic searches
+        // Used for standard/chronological comic searches
         private bool SupportsComicQuerySearch
         {
             get
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        // Used for standard/daily comic searches
+        // Used for standard/chronological comic searches
         private bool SupportsComicTitleSearch
         {
             get
@@ -276,20 +276,20 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyChapterSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(ChronologicalChapterSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
             if (!SupportsChapterSearch)
             {
-                _logger.Debug("Indexer capabilities lacking volume & ep query parameters, no Daily series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking volume & ep query parameters, no chronological series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
 
             if (!SupportsComicTextSearches && !SupportsComicIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no Daily series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no chronological series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
@@ -309,20 +309,20 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyVolumeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(ChronologicalVolumeSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
             if (!SupportsChapterSearch)
             {
-                _logger.Debug("Indexer capabilities lacking volume query parameter, no Daily series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking volume query parameter, no chronological series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
 
             if (!SupportsComicTextSearches && !SupportsComicIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no Daily series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no chronological series search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }

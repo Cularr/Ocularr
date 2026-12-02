@@ -235,7 +235,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         }
 
         [Test]
-        public void should_not_treat_daily_chapter_a_special()
+        public void should_not_treat_chronological_chapter_a_special()
         {
             GivenPageCount(25);
             _series.Ordering = Order.Chronological;

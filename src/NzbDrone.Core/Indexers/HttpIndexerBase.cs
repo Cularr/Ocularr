@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(DailyChapterSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(ChronologicalChapterSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(DailyVolumeSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(ChronologicalVolumeSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {

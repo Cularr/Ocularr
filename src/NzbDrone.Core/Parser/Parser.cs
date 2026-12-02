@@ -46,8 +46,8 @@ namespace NzbDrone.Core.Parser
             ComicNegativeIssueRegex(),
             ComicScanIssueYearRegex(),
             ComicRunShortIssueRegex(),
-            DailyChapterWithYearInTitleRegex(),
-            DailyChaptersWithoutTitleRegex(),
+            ChronologicalChapterWithYearInTitleRegex(),
+            ChronologicalChaptersWithoutTitleRegex(),
             MultiPartChaptersNoTitleVRegex(),
             MultiPartChaptersNoTitleXRegex(),
             ChaptersNoTitleMultiRegex(),
@@ -64,42 +64,42 @@ namespace NzbDrone.Core.Parser
             ChaptersNoTitleSingleRegex(),
             VolumeNumberedSubtitleRegex(),
             VolumeRangeChapterRangeRegex(),
-            AnimeSubGroupTitleAbsoluteVolumeChapterParenRegex(),
-            AnimeSubGroupTitleAbsoluteVolumeChapterDashRegex(),
-            AnimeSubGroupTitleVolumeChapterRegex(),
-            AnimeSubGroupTitleChapterAbsoluteRegex(),
-            AnimeSubGroupTitleAbsolutePlusVolumeChapterRegex(),
-            AnimeSubGroupTitleMultiChapterPlusAbsoluteRegex(),
-            AnimeSubGroupTitleVolumePlusAbsoluteRegex(),
-            AnimeSubGroupTitleBatchTildeRegex(),
-            AnimeSubGroupTitleVolumeBracketsRegex(),
-            AnimeSubGroupTitleTrailing3DigitSubtitleRegex(),
-            AnimeSubGroupTitleTrailingNumberAbsoluteRegex(),
+            SubGroupTitleAbsoluteVolumeChapterParenRegex(),
+            SubGroupTitleAbsoluteVolumeChapterDashRegex(),
+            SubGroupTitleVolumeChapterRegex(),
+            SubGroupTitleChapterAbsoluteRegex(),
+            SubGroupTitleAbsolutePlusVolumeChapterRegex(),
+            SubGroupTitleMultiChapterPlusAbsoluteRegex(),
+            SubGroupTitleVolumePlusAbsoluteRegex(),
+            SubGroupTitleBatchTildeRegex(),
+            SubGroupTitleVolumeBracketsRegex(),
+            SubGroupTitleTrailing3DigitSubtitleRegex(),
+            SubGroupTitleTrailingNumberAbsoluteRegex(),
             VolumePackWithChaptersRegex(),
             VolumeRangeListRegex(),
             CommaVolumeListRegex(),
             SubGroupMultiVolumePackRegex(),
             SubGroupPartialVolumePackRegex(),
-            AnimeSubGroupTitleFullVolumeRegex(),
+            SubGroupTitleFullVolumeRegex(),
             JapaneseMangaSubGroupChapterRangeRegex(),
             JapaneseMangaSubGroupSingleChapterRegex(),
-            AnimeSubGroupTitleTrailing3DigitAbsoluteRegex(),
-            AnimeSubGroupTitleDashAbsoluteRegex(),
-            AnimeSubGroupTitleBatchRangeRegex(),
+            SubGroupTitleTrailing3DigitAbsoluteRegex(),
+            SubGroupTitleDashAbsoluteRegex(),
+            SubGroupTitleBatchRangeRegex(),
             VolumeChapterNoTitleRegex(),
             ComicSubGroupIssueRegex(),
             ExplicitBracketedVolumeRegex(),
-            AnimeSubGroupTitleAbsoluteRegex(),
+            SubGroupTitleAbsoluteRegex(),
             MultiChapterRepeatedVRegex(),
             MultiChapterRepeatedXRegex(),
             SingleChapterSpecialPointFiveRegex(),
             SingleChapterTrailingSlashRegex(),
-            AnimeTitleVolumeChapterAbsoluteSubGroupRegex(),
+            FansubTitleVolumeChapterAbsoluteSubGroupRegex(),
             MultiChapterTrailingSlashRegex(),
-            AnimeTitleChapterSubGroupHashRegex(),
-            AnimeTitleAbsolute3DigitSubGroupHashRegex(),
-            AnimeTitleAbsoluteYearSubGroupRegex(),
-            AnimeTitleTrailingAbsoluteHashRegex(),
+            FansubTitleChapterSubGroupHashRegex(),
+            FansubTitleAbsolute3DigitSubGroupHashRegex(),
+            FansubTitleAbsoluteYearSubGroupRegex(),
+            FansubTitleTrailingAbsoluteHashRegex(),
             JapaneseVarietyShowRegex(),
             JapaneseVarietyShowAbsoluteRegex(),
             ComicIssueOfTotalRegex(),
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Parser
             ChaptersReleaseDateVolumeChapterOnlyRegex(),
             ChaptersReleaseDateVolumeChapterRegex(),
             ComicVolChRegex(),
-            AnimeTitleAbsoluteHashRegex(),
+            FansubTitleAbsoluteHashRegex(),
             ChaptersAbsoluteReleaseDateRegex(),
             MultiTitleVolumeChapterRegex(),
             MultiChapterTitleVCRangeRegex(),
@@ -123,12 +123,12 @@ namespace NzbDrone.Core.Parser
             CjkVolumeListRegex(),
             MultiVolumePackRegex(),
             PartialVolumePackRegex(),
-            Anime4DigitAbsoluteBatchRegex(),
-            Anime4DigitAbsoluteRegex(),
+            Fansub4DigitAbsoluteBatchRegex(),
+            Fansub4DigitAbsoluteRegex(),
             MiniSeriesChapterReleaseDateRegex(),
             ChaptersReleaseDatePartRegex(),
             ChaptersReleaseDateRegex(),
-            AnimeTitle4DigitAbsoluteSubGroupRegex(),
+            FansubTitle4DigitAbsoluteSubGroupRegex(),
             MiniSeriesYearInTitleRegex(),
             MiniSeriesMultiChapterCRegex(),
             ThreeDigitVolumeRegex(),
@@ -170,9 +170,9 @@ namespace NzbDrone.Core.Parser
             SeparatedVolumeChapterRegex(),
             SlashSeparatedVolumeRegex(),
             VolumeChapterSquareBracketsRegex(),
-            AnimeTitleVolumeAbsoluteEPRegex(),
-            AnimeFrenchTitleSingleChapterRegex(),
-            AnimeAbsoluteSquareBracketsRegex(),
+            FansubTitleVolumeAbsoluteEPRegex(),
+            FansubFrenchTitleSingleChapterRegex(),
+            FansubAbsoluteSquareBracketsRegex(),
             VolumeOnlyFollowedByYearRegex(),
             VolumeOnlyRegex(),
             FourDigitVolumeOnlyRegex(),
@@ -185,31 +185,31 @@ namespace NzbDrone.Core.Parser
             TurkishTrackerRegex(),
             ChaptersReleaseDateMDYRegex(),
             ChaptersReleaseDateDMYRegex(),
-            AnimeTitleAbsoluteC195Regex(),
-            DailyChaptersShortMonthRegex(),
+            FansubTitleAbsoluteC195Regex(),
+            ChronologicalChaptersShortMonthRegex(),
             DutchFlemishRegex(),
             ChaptersSingleDigitRegex(),
             ITunesVolumeRegex(),
             ITunesDashRegex(),
             MiniSeriesPartNumberRegex(),
             MiniSeriesPartWordRegex(),
-            AnimeRangeEpRegex(),
-            AnimeTitleAbsoluteE66Regex(),
+            FansubRangeEpRegex(),
+            FansubTitleAbsoluteE66Regex(),
             ChapterPrefixAbsoluteRegex(),
             EpisodePrefixAbsoluteRegex(),
-            AnimeTitleChapterAbsoluteRegex(),
-            AnimeRange1to10Regex(),
-            AnimeTitleChapitreAbsoluteRegex(),
-            AnimeAniLibriaTVRegex(),
+            FansubTitleChapterAbsoluteRegex(),
+            FansubRange1to10Regex(),
+            FansubTitleChapitreAbsoluteRegex(),
+            FansubAniLibriaTVRegex(),
             SimpleVolumeTemporadaRegex(),
             BareSplitChapterLetterRegex(),
             FacsimileEditionAbsoluteChapterRegex(),
-            AnimeTitleAbsoluteChapterRegex(),
-            AnimeTitleAbsoluteBracesRegex(),
+            FansubTitleAbsoluteChapterRegex(),
+            FansubTitleAbsoluteBracesRegex(),
             ExtantMultiChapterRegex(),
-            VolumeOnlyPoorlyNamedAnimeRegex(),
+            VolumeOnlyPoorlyNamedFansubRegex(),
             ChaptersNoTitleSingleDigitRegex(),
-            AnimeOVASpecialRegex(),
+            FansubOVASpecialRegex(),
             ChaptersTitleThreeDigitVolumeRegex()
             ];
 
@@ -498,7 +498,7 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            // TODO: Skip for anime specials
+            // TODO: Skip for fansub specials
 
             if (result == null)
             {
@@ -757,7 +757,7 @@ namespace NzbDrone.Core.Parser
         }
 
         [GeneratedRegex(@"\b(special|ova|ovd|ncop|nced)\b", RegexOptions.IgnoreCase)]
-        private static partial Regex AnimeSpecialMarkerRegex();
+        private static partial Regex FansubSpecialMarkerRegex();
 
         [GeneratedRegex(@"(?:^|[-_. (\[{])SP\d+(?:v\d)?(?=$|[-_. )\]}])", RegexOptions.IgnoreCase)]
         private static partial Regex NumberedSpecialMarkerRegex();
@@ -781,21 +781,21 @@ namespace NzbDrone.Core.Parser
         private static partial Regex RussianRepeatedChapterRegex();
 
         [GeneratedRegex(@"\[[^\[\]]+\]|\([^()]+\)|\{[^{}]+\}")]
-        private static partial Regex AnimeVolumeReleaseMetadataRegex();
+        private static partial Regex FansubVolumeReleaseMetadataRegex();
 
         public static ParsedWorkInfo ParseVolumeTitle(string title)
         {
             var releaseTitle = FileExtensions.RemoveFileExtension(title);
 
-            if (AnimeSpecialMarkerRegex().IsMatch(releaseTitle) || NumberedSpecialMarkerRegex().IsMatch(releaseTitle))
+            if (FansubSpecialMarkerRegex().IsMatch(releaseTitle) || NumberedSpecialMarkerRegex().IsMatch(releaseTitle))
             {
                 return null;
             }
 
-            // Anime volume packs are commonly named after the volume's own title with no volume or
+            // Fansub volume packs are commonly named after the volume's own title with no volume or
             // chapter numbers. ParsingService will determine the correct series and volume number
             // from scene mappings.
-            var seriesTitle = AnimeVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
+            var seriesTitle = FansubVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
             seriesTitle = ColoredEditionRegex().Replace(seriesTitle, " ");
             seriesTitle = RemoveReleaseMarkers(seriesTitle);
             seriesTitle = DuplicateSpacesRegex().Replace(seriesTitle, " ");
@@ -1261,7 +1261,7 @@ namespace NzbDrone.Core.Parser
             }
             else
             {
-                // Try to Parse as a daily show
+                // Try to Parse as a chronological release
 
                 var releasemonth = 0;
                 var releaseday = 0;

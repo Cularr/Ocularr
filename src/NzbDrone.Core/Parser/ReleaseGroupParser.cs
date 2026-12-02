@@ -12,7 +12,7 @@ public static class ReleaseGroupParser
 
     private static readonly Regex InvalidReleaseGroupRegex = new(@"^([sevc]\d+|[0-9a-f]{8})$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private static readonly Regex AnimeReleaseGroupRegex = new(@"^(?:\[(?!\d+\]|[^\]]*コミック\])(?<subgroup>(?!\s).+?(?<!\s))\](?:_|-|\s|\.)?)",
+    private static readonly Regex FansubReleaseGroupRegex = new(@"^(?:\[(?!\d+\]|[^\]]*コミック\])(?<subgroup>(?!\s).+?(?<!\s))\](?:_|-|\s|\.)?)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex P2PComicReleaseGroupRegex = new(
@@ -97,11 +97,11 @@ public static class ReleaseGroupParser
             return rawGroup;
         }
 
-        var earlyAnimeMatch = AnimeReleaseGroupRegex.Match(title);
+        var earlyFansubMatch = FansubReleaseGroupRegex.Match(title);
 
-        if (earlyAnimeMatch.Success)
+        if (earlyFansubMatch.Success)
         {
-            var subgroup = earlyAnimeMatch.Groups["subgroup"].Value;
+            var subgroup = earlyFansubMatch.Groups["subgroup"].Value;
 
             if (!subgroup.Contains("www.") && !Regex.IsMatch(subgroup, @"^[-a-z0-9]+\.(com|net|org|io|de)$", RegexOptions.IgnoreCase) && !PlatformReleaseGroupRegex.IsMatch(subgroup))
             {
@@ -120,11 +120,11 @@ public static class ReleaseGroupParser
         title = ParserCommon.WebsitePrefixRegex.Replace(title);
         title = ParserCommon.CleanTorrentSuffixRegex.Replace(title);
 
-        var animeMatch = AnimeReleaseGroupRegex.Match(title);
+        var fansubMatch = FansubReleaseGroupRegex.Match(title);
 
-        if (animeMatch.Success && !PlatformReleaseGroupRegex.IsMatch(animeMatch.Groups["subgroup"].Value))
+        if (fansubMatch.Success && !PlatformReleaseGroupRegex.IsMatch(fansubMatch.Groups["subgroup"].Value))
         {
-            return animeMatch.Groups["subgroup"].Value;
+            return fansubMatch.Groups["subgroup"].Value;
         }
 
         title = CleanReleaseGroupRegex.Replace(title);

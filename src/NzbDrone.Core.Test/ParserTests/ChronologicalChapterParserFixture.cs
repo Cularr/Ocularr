@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class ChronologicalChapterParserFixture : CoreTest
     {
-        // Daily release patterns
+        // Chronological release patterns
         [TestCase("Series Title 2011 04 18 Chapter Title Scan720p", "Series Title", 2011, 04, 18)]
         [TestCase("Weekly Series Series 2011 04 15 ScanFHD Digital", "Weekly Series Series", 2011, 04, 15)]
         [TestCase("Weekly.Series.Series.2010.10.11.Chapter.Title.Digital-MW", "Weekly Series Series", 2010, 10, 11)]

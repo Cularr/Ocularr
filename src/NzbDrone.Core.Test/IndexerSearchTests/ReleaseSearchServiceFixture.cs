@@ -118,8 +118,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Callback<SequentialVolumeSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailyChapterSearchCriteria>()))
-                .Callback<DailyChapterSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<ChronologicalChapterSearchCriteria>()))
+                .Callback<ChronologicalChapterSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialChapterSearchCriteria>()))
@@ -524,7 +524,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.VolumeSearch(volume, false, true, true, false);
 
-            allCriteria.Single().As<DailyChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
+            allCriteria.Single().As<ChronologicalChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
         }
 
         [Test]
@@ -539,7 +539,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.WorkSearch(chapter, true, false);
 
-            allCriteria.Single().As<DailyChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
+            allCriteria.Single().As<ChronologicalChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
         }
 
         [Test]
@@ -938,7 +938,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.WorkSearch(work, true, false);
 
-            allCriteria.Single().Should().BeOfType<DailyChapterSearchCriteria>();
+            allCriteria.Single().Should().BeOfType<ChronologicalChapterSearchCriteria>();
         }
 
         [Test]
@@ -956,7 +956,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.VolumeSearch(volume, false, true, true, false);
 
-            allCriteria.Single().As<DailyChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
+            allCriteria.Single().As<ChronologicalChapterSearchCriteria>().ReleaseDate.Should().Be(new DateTime(2024, 3, 5));
         }
 
         [Test]

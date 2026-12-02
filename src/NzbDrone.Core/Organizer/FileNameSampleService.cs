@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Organizer
                 Writers = "Writer Name"
             };
 
-            var mediaInfoAnime = new ComicMediaInfoModel
+            var mediaInfoSequential = new ComicMediaInfoModel
             {
                 ContainerFormat = "cbz",
                 ImageFormat = "PNG",
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Organizer
                 RelativePath = "[RlsGroup] The Series Title's! - 001 [FHD].cbz",
                 SceneName = "[RlsGroup] The Series Title's! - 001 [FHD]",
                 ReleaseGroup = "RlsGrp",
-                MediaInfo = mediaInfoAnime,
+                MediaInfo = mediaInfoSequential,
                 ReleaseType = ReleaseType.SingleChapter
             };
 
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Organizer
                 RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [FHD].cbz",
                 SceneName = "[RlsGroup] The Series Title's! - 001 - 103 [FHD]",
                 ReleaseGroup = "RlsGrp",
-                MediaInfo = mediaInfoAnime,
+                MediaInfo = mediaInfoSequential,
                 ReleaseType = ReleaseType.MultiChapter
             };
         }

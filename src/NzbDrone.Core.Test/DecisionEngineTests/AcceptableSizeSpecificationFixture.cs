@@ -253,7 +253,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_treat_daily_series_as_single_chapter()
+        public void should_treat_chronological_series_as_single_chapter()
         {
             _series.PagesPerChapter = 60;
             _parseResultSingle.Series = _series;

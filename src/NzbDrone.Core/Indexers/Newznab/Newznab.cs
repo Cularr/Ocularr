@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             };
         }
 
-        private NewznabSettings GetSettings(string url, string apiPath = null, int[] categories = null, int[] animeCategories = null)
+        private NewznabSettings GetSettings(string url, string apiPath = null, int[] categories = null, int[] mangaCategories = null)
         {
             var settings = new NewznabSettings { BaseUrl = url };
 
@@ -96,9 +96,9 @@ namespace NzbDrone.Core.Indexers.Newznab
                 settings.Categories = categories;
             }
 
-            if (animeCategories != null)
+            if (mangaCategories != null)
             {
-                settings.MangaCategories = animeCategories;
+                settings.MangaCategories = mangaCategories;
             }
 
             if (apiPath.IsNotNullOrWhiteSpace())

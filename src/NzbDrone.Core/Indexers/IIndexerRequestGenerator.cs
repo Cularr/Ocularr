@@ -7,8 +7,8 @@ namespace NzbDrone.Core.Indexers
         IndexerPageableRequestChain GetRecentRequests();
         IndexerPageableRequestChain GetSearchRequests(SingleChapterSearchCriteria searchCriteria);
         IndexerPageableRequestChain GetSearchRequests(VolumeSearchCriteria searchCriteria);
-        IndexerPageableRequestChain GetSearchRequests(DailyChapterSearchCriteria searchCriteria);
-        IndexerPageableRequestChain GetSearchRequests(DailyVolumeSearchCriteria searchCriteria);
+        IndexerPageableRequestChain GetSearchRequests(ChronologicalChapterSearchCriteria searchCriteria);
+        IndexerPageableRequestChain GetSearchRequests(ChronologicalVolumeSearchCriteria searchCriteria);
         IndexerPageableRequestChain GetSearchRequests(SequentialChapterSearchCriteria searchCriteria);
         IndexerPageableRequestChain GetSearchRequests(SequentialVolumeSearchCriteria searchCriteria);
         IndexerPageableRequestChain GetSearchRequests(SpecialChapterSearchCriteria searchCriteria);
