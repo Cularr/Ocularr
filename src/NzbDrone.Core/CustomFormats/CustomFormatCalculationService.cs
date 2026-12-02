@@ -82,7 +82,8 @@ namespace NzbDrone.Core.CustomFormats
                 TranslationType = Parser.TranslationParser.ParseTranslationType(blocklist.SourceTitle),
                 Upscaled = Parser.UpscaleParser.IsUpscaled(blocklist.SourceTitle),
                 Webtoon = Parser.WebtoonParser.IsWebtoon(blocklist.SourceTitle),
-                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(blocklist.SourceTitle)
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(blocklist.SourceTitle),
+                Edited = Parser.EditedParser.IsEdited(blocklist.SourceTitle)
             };
 
             var input = new CustomFormatInput
@@ -117,7 +118,8 @@ namespace NzbDrone.Core.CustomFormats
                 TranslationType = Parser.TranslationParser.ParseTranslationType(history.SourceTitle),
                 Upscaled = Parser.UpscaleParser.IsUpscaled(history.SourceTitle),
                 Webtoon = Parser.WebtoonParser.IsWebtoon(history.SourceTitle),
-                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(history.SourceTitle)
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(history.SourceTitle),
+                Edited = Parser.EditedParser.IsEdited(history.SourceTitle)
             };
 
             var input = new CustomFormatInput
@@ -148,7 +150,8 @@ namespace NzbDrone.Core.CustomFormats
                 TranslationType = Parser.TranslationParser.ParseTranslationType(releaseTitle),
                 Upscaled = Parser.UpscaleParser.IsUpscaled(releaseTitle) || Parser.UpscaleParser.HasUpscaleMarker(localWork),
                 Webtoon = Parser.WebtoonParser.IsWebtoon(releaseTitle) || Parser.WebtoonParser.HasWebtoonMarker(localWork),
-                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(releaseTitle) || Parser.CoverToCoverParser.HasCoverToCoverMarker(localWork)
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(releaseTitle) || Parser.CoverToCoverParser.HasCoverToCoverMarker(localWork),
+                Edited = Parser.EditedParser.IsEdited(releaseTitle) || Parser.EditedParser.HasEditedMarker(localWork)
             };
 
             var input = new CustomFormatInput
@@ -234,7 +237,8 @@ namespace NzbDrone.Core.CustomFormats
                 TranslationType = Parser.TranslationParser.ParseTranslationType(releaseTitle),
                 Upscaled = Parser.UpscaleParser.IsUpscaled(releaseTitle) || Parser.UpscaleParser.IsUpscaled(workFile.OriginalFilePath),
                 Webtoon = Parser.WebtoonParser.IsWebtoon(releaseTitle) || Parser.WebtoonParser.IsWebtoon(workFile.OriginalFilePath),
-                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(releaseTitle) || Parser.CoverToCoverParser.IsCoverToCover(workFile.OriginalFilePath)
+                CoverToCover = Parser.CoverToCoverParser.IsCoverToCover(releaseTitle) || Parser.CoverToCoverParser.IsCoverToCover(workFile.OriginalFilePath),
+                Edited = Parser.EditedParser.IsEdited(releaseTitle) || Parser.EditedParser.IsEdited(workFile.OriginalFilePath)
             };
 
             var input = new CustomFormatInput

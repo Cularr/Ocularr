@@ -205,6 +205,11 @@ public class CustomFormatController : RestController<CustomFormatResource>
             Name = "C2C"
         };
 
+        yield return new EditedSpecification
+        {
+            Name = "Edited"
+        };
+
         yield return new SeriesReleaseGroupSpecification
         {
             Name = "Same Release Group"

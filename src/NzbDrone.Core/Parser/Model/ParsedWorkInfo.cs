@@ -33,6 +33,7 @@ namespace NzbDrone.Core.Parser.Model
         public bool Upscaled { get; set; }
         public bool Webtoon { get; set; }
         public bool CoverToCover { get; set; }
+        public bool Edited { get; set; }
         public bool IsSplitChapter { get; set; }
         public bool IsDecimalSplit { get; set; }
         public int? SplitPartNumber => IsSplitChapter ? SplitPart : null;

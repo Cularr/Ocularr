@@ -842,6 +842,7 @@ namespace NzbDrone.Core.Parser
                 Upscaled = UpscaleParser.IsUpscaled(releaseTitle),
                 Webtoon = WebtoonParser.IsWebtoon(releaseTitle),
                 CoverToCover = CoverToCoverParser.IsCoverToCover(releaseTitle),
+                Edited = EditedParser.IsEdited(releaseTitle),
                 CollectedEdition = Parser.CollectedEditionRegex().IsMatch(releaseTitle),
                 Special = true
             };

@@ -700,6 +700,7 @@ namespace NzbDrone.Core.Parser
                                 result.Upscaled = UpscaleParser.IsUpscaled(title);
                                 result.Webtoon = WebtoonParser.IsWebtoon(title);
                                 result.CoverToCover = CoverToCoverParser.IsCoverToCover(title);
+                                result.Edited = EditedParser.IsEdited(title);
                                 result.Languages = LanguageParser.ParseReleaseLanguages(result.ReleaseTokens, title);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
@@ -826,6 +827,7 @@ namespace NzbDrone.Core.Parser
                 Upscaled = UpscaleParser.IsUpscaled(releaseTitle),
                 Webtoon = WebtoonParser.IsWebtoon(releaseTitle),
                 CoverToCover = CoverToCoverParser.IsCoverToCover(releaseTitle),
+                Edited = EditedParser.IsEdited(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
                 Quality = QualityParser.ParseQuality(title),
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle)
