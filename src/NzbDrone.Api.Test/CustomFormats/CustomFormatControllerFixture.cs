@@ -33,7 +33,8 @@ namespace NzbDrone.Api.Test.CustomFormats
                 new TranslationSpecification(),
                 new UpscaleSpecification(),
                 new WebtoonSpecification(),
-                new CoverToCoverSpecification()
+                new CoverToCoverSpecification(),
+                new EditedSpecification()
             });
 
             Mocker.GetMock<ICustomFormatService>().Setup(s => s.All()).Returns(new List<CustomFormat>());
@@ -62,7 +63,8 @@ namespace NzbDrone.Api.Test.CustomFormats
                 new { Name = "Machine Translation", Implementation = nameof(TranslationSpecification) },
                 new { Name = "Upscaled", Implementation = nameof(UpscaleSpecification) },
                 new { Name = "Webtoon", Implementation = nameof(WebtoonSpecification) },
-                new { Name = "C2C", Implementation = nameof(CoverToCoverSpecification) }
+                new { Name = "C2C", Implementation = nameof(CoverToCoverSpecification) },
+                new { Name = "Edited", Implementation = nameof(EditedSpecification) }
             });
 
             GetValue("English").Should().Be(Language.English.Id);
