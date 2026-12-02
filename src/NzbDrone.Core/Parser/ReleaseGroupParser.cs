@@ -16,7 +16,7 @@ public static class ReleaseGroupParser
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex P2PComicReleaseGroupRegex = new(
-        @"(?:\(Digital(?:-Compilation)?\)\s*\((?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|\{Digital(?:-Compilation)?\}(?:\s*\{[^}]*\})*\s*\{(?<releasegroup>[^}]+)\}(?:\s*\[[^\]]*\])?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
+        @"(?:\(Digital(?:-Compilation)?\)\s*(?:\(PRE2?\)\s*)?\((?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|\{Digital(?:-Compilation)?\}(?:\s*\{[^}]*\})*\s*\{(?<releasegroup>[^}]+)\}(?:\s*\[[^\]]*\])?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex CoverToCoverReleaseGroupRegex = new(@"\(c2c\)(?:[\s_]*\([^)]*\))*[\s_]*\((?<releasegroup>[^)]+)\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);

@@ -957,6 +957,17 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.IsRepack.Should().BeFalse();
         }
 
+        [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE) (LuCaZ)")]
+        [TestCase("Sensei, Ore ni Kamawazu Itte Kudasai!! / Don't Mind Me, Sensei! Give Yourself a Hand! v01 (2023) (PRE) (Digital) [nao]")]
+        [TestCase("Food Wars Shokugeki no Soma v33 (2019) (PRE) (digital) (aKraa)")]
+        [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE2) (LuCaZ)")]
+        public void should_parse_pre_release_below_final_release(string title)
+        {
+            var result = QualityParser.ParseQuality(title);
+            result.Revision.Version.Should().Be(0);
+            result.Revision.Should().BeLessThan(new Revision());
+        }
+
         private void ParseAndVerifyQuality(string title, Quality quality, bool proper)
         {
             var result = QualityParser.ParseQuality(title);
