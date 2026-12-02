@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_not_include_current_filename_if_including_release_date_token_for_daily_series()
+        public void should_not_include_current_filename_if_including_release_date_token_for_chronological_series()
         {
             _series.Ordering = Order.Chronological;
             _chapter.ReleaseDate = "2022-04-28";
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_include_current_filename_for_new_file_if_including_release_date_token_for_daily_series()
+        public void should_include_current_filename_for_new_file_if_including_release_date_token_for_chronological_series()
         {
             _series.Ordering = Order.Chronological;
             _chapter.ReleaseDate = "2022-04-28";

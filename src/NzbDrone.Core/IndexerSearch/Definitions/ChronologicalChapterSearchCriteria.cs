@@ -2,7 +2,7 @@ using System;
 
 namespace NzbDrone.Core.IndexerSearch.Definitions
 {
-    public class DailyChapterSearchCriteria : SearchCriteriaBase
+    public class ChronologicalChapterSearchCriteria : SearchCriteriaBase
     {
         public DateTime ReleaseDate { get; set; }
 

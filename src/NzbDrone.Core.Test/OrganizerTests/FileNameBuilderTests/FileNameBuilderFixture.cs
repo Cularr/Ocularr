@@ -378,7 +378,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_use_standard_if_series_isDaily_special()
+        public void should_use_standard_if_series_is_chronological_special()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - V{volume:00}C{chapter:00} - {Chapter Title}";
 

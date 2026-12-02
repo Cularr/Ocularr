@@ -77,8 +77,8 @@ namespace NzbDrone.Core.Indexers
         public abstract Task<IList<ReleaseInfo>> FetchRecent();
         public abstract Task<IList<ReleaseInfo>> Fetch(VolumeSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(SingleChapterSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(DailyChapterSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(DailyVolumeSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(ChronologicalChapterSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(ChronologicalVolumeSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(SequentialChapterSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(SequentialVolumeSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(SpecialChapterSearchCriteria searchCriteria);

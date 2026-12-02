@@ -39,12 +39,12 @@ namespace NzbDrone.Core.Indexers.FileList
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(DailyChapterSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(ChronologicalChapterSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(DailyVolumeSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(ChronologicalVolumeSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }

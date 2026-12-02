@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Parser
             {
                 var labelWorks = GetLabelWorks(seriesWorks, series, parsedWorkInfo, parsedWorkInfo.IssueLabel, searchWorks);
 
-                return labelWorks.Any() || !parsedWorkInfo.IsChronological ? labelWorks : GetDailyWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
+                return labelWorks.Any() || !parsedWorkInfo.IsChronological ? labelWorks : GetChronologicalWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
             }
 
             if (parsedWorkInfo.AbsoluteChapterNumbers.Any())
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Parser
 
             if (parsedWorkInfo.IsChronological)
             {
-                return GetDailyWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
+                return GetChronologicalWorks(seriesWorks, series, parsedWorkInfo, searchWorks);
             }
 
             if (parsedWorkInfo.IsVolumeTitle && series.SeriesType == SeriesType.OneShot)
@@ -261,11 +261,11 @@ namespace NzbDrone.Core.Parser
             return new List<Work> { PickWork(seriesWorks, series, parsedWorkInfo, candidates) };
         }
 
-        private List<Work> GetDailyWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
+        private List<Work> GetChronologicalWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
         {
             var releaseDate = parsedWorkInfo.ReleaseDate;
-            var inMonth = releaseDate.Length == 7 && !seriesWorks.Works.Any(w => IsDailyWork(w) && w.ReleaseDate == releaseDate);
-            bool OnReleaseDate(Work w) => IsDailyWork(w) && (w.ReleaseDate == releaseDate || (inMonth && w.ReleaseDate?.Length == 10 && w.ReleaseDate.StartsWith(releaseDate + "-")));
+            var inMonth = releaseDate.Length == 7 && !seriesWorks.Works.Any(w => IsChronologicalWork(w) && w.ReleaseDate == releaseDate);
+            bool OnReleaseDate(Work w) => IsChronologicalWork(w) && (w.ReleaseDate == releaseDate || (inMonth && w.ReleaseDate?.Length == 10 && w.ReleaseDate.StartsWith(releaseDate + "-")));
 
             var candidates = seriesWorks.Works.Where(OnReleaseDate).ToList();
 
@@ -300,7 +300,7 @@ namespace NzbDrone.Core.Parser
             return new List<Work>();
         }
 
-        private static bool IsDailyWork(Work work) => work.Kind is WorkKind.Chapter or WorkKind.Magazine;
+        private static bool IsChronologicalWork(Work work) => work.Kind is WorkKind.Chapter or WorkKind.Magazine;
 
         private List<Work> GetMonthWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> searchWorks)
         {

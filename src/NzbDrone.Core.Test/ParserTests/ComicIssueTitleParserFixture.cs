@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("[UTW] Naruto 01 (2002) [ABCDEF12].mkv", "UTW", "ABCDEF12")]
         [TestCase("Naruto 01 (2002) [HorribleSubs].mkv", "HorribleSubs", "")]
-        public void should_keep_anime_group_and_hash_after_year(string postTitle, string group, string hash)
+        public void should_keep_fansub_group_and_hash_after_year(string postTitle, string group, string hash)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
 

@@ -1,6 +1,6 @@
 namespace NzbDrone.Core.IndexerSearch.Definitions
 {
-    public class DailyVolumeSearchCriteria : SearchCriteriaBase
+    public class ChronologicalVolumeSearchCriteria : SearchCriteriaBase
     {
         public int Year { get; set; }
 
