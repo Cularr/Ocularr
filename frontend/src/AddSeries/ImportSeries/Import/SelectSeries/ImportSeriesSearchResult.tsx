@@ -77,11 +77,11 @@ function ImportSeriesSearchResult({
         </Link>
       </div>
 
-      <div className={styles.tvdbLinkCell} role="gridcell">
+      <div className={styles.sourceLinkCell} role="gridcell">
         {link ? (
           <IconButton
-            className={styles.tvdbLink}
-            iconClassName={styles.tvdbLinkIcon}
+            className={styles.sourceLink}
+            iconClassName={styles.sourceLinkIcon}
             name={icons.EXTERNAL_LINK}
             size={16}
             to={link.url}

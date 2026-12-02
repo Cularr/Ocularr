@@ -149,7 +149,6 @@ interface Series extends ModelBase {
   lastReleased?: string;
   genres: string[];
   images: Image[];
-  imdbId?: string;
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
   publishers?: SeriesPublisher[];
@@ -181,8 +180,6 @@ interface Series extends ModelBase {
   originalTitle?: string;
   titleSlug: string;
   foreignSeriesId: Guid;
-  tvMazeId: number;
-  tmdbId: number;
   translations: Translation[];
   year: number;
   addOptions: SeriesAddOptions;

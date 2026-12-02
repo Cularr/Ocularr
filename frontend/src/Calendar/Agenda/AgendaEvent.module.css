@@ -92,7 +92,7 @@
   }
 
   &.unreleased::before {
-    background-color: var(--calendarUnairedColor);
+    background-color: var(--calendarUnreleasedColor);
   }
 }
 

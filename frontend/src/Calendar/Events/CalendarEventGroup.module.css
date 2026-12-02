@@ -174,15 +174,15 @@
   background-image: var(--calendarColorImpairedPattern);
 
   &::before {
-    background-color: var(--calendarUnairedColor);
+    background-color: var(--calendarUnreleasedColor);
   }
 
   &:global(.fullColor) {
-    background-color: color-mix(in oklch, var(--calendarUnairedColor) 16%, transparent);
+    background-color: color-mix(in oklch, var(--calendarUnreleasedColor) 16%, transparent);
     background-image: var(--calendarColorImpairedFullColorPattern);
 
     &:hover {
-      background-color: color-mix(in oklch, var(--calendarUnairedColor) 26%, transparent);
+      background-color: color-mix(in oklch, var(--calendarUnreleasedColor) 26%, transparent);
     }
   }
 }
