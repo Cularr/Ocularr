@@ -85,6 +85,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE) (LuCaZ)", "LuCaZ")]
         [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE2) (LuCaZ)", "LuCaZ")]
         [TestCase("Food Wars Shokugeki no Soma v33 (2019) (PRE) (digital) (aKraa)", "aKraa")]
+        [TestCase("[Dalte] Deathwish Covenant (2019) (Digital) (Lezhin)", "Dalte")]
+        [TestCase("[Dalte] Farewell, My First Love (2022) (Digital) (Lezhin)", "Dalte")]
+        [TestCase("[Dalte] Charlotte and Her 5 Disciples S1-2 (2019) (Digital) (Tapas) | Ongoing", "Dalte")]
+        [TestCase("[Dalte] Coffin Jackson (2015) (Digital) (LINE Webtoon)", "Dalte")]
+        [TestCase("Soul Land 3 | Soul Land III: Legend of the Dragon King 000-310 (2021-2023) (Digital) (INKR) (AntsyLich)", "AntsyLich")]
+        [TestCase("Asahina Wakaba & Her Chubby-Chubby Boyfriend Ch1.1-4.2 [Comikey] [Pa1n]", "Pa1n")]
         [TestCase("Mobile Suit Gundam - The Origin v01 (2013) (c2c) (Trite)", "Trite")]
         [TestCase("Stop!! Hibari-kun v01 (2025) (c2c) (Trite)", "Trite")]
         [TestCase("Mobile Suit Gundam Thunderbolt v01-25 (c2c) (phillywilly-Empire + Trite)", "phillywilly-Empire + Trite")]
@@ -117,6 +123,14 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_not_parse_month_or_file_format_as_release_group(string title)
         {
             Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
+        }
+
+        [TestCase("My Daddy Hid His Power | 아빠가 힘을 숨김 Season 1 - Season 2 (Ongoing) [Official] [Tapas]")]
+        [TestCase("[MANGA Plus] Blue Flag (Ao no Flag)")]
+        [TestCase("[MANGA Plus] Summertime Rendering (Summer Time Render) (Complete)")]
+        public void should_not_parse_platform_as_release_group(string title)
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }
 
         [TestCase("【一般コミック】チェンソーマン vol 01-22")]
