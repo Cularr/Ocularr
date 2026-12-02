@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Parser
             }
 
             // Publisher name detection (indicates Digital source)
-            if (PublisherRegex().IsMatch(normalizedName))
+            if (PublisherRegex().IsMatch(normalizedName) || PlatformRegex().IsMatch(normalizedName))
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
                 result.Quality = tier switch
@@ -413,7 +413,7 @@ namespace NzbDrone.Core.Parser
                                                                 \b(?<retail>Retail|Einzelhandel|公式版|리테일|正版|ขายปลีก)[\s._-]*(?:COMiC|Comic)?|
                                                                 \b(?<scan>SCAN(?:lation)?|スキャン|扫描|掃描|스캔|สแกน|Numérisation)[\s._-]*(?:COMIC)?|
                                                                 \b(?<digital>Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?|\(Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?\)|DL版|電子版|デジタル|数字版|數位版|디지털|ดิจิทัล|Numérique|Digitale)|
-                                                                \b(?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaPlus|MangaStream|ウェブリップ|网络版|웹립|เว็บริป)|
+                                                                \b(?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaStream|ウェブリップ|网络版|웹립|เว็บริป)|
                                                                 \b(?<master>Master|Publisher[\s._-]Source|RAW[\s._-]Source|マスター|原版|마스터|มาสเตอร์)
                                                                 )(?:\b|$|[\s._-]|(?=(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ|ELQ|Vector|SVG)))", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
         private static partial Regex SourceRegex();
@@ -437,6 +437,9 @@ namespace NzbDrone.Core.Parser
         // Publisher indicators (help identify Digital releases)
         [GeneratedRegex(@"\b(?<publisher>Viz|Kodansha|Crunchyroll|ComiXology|Kindle|BookWalker|Seven[\s._-]Seas|Yen[\s._-]Press|Square[\s._-]Enix|Dark[\s._-]Horse|Image[\s._-]Comics|Marvel|DC[\s._-]Comics|Fantagraphics|TOKYOPOP|Denpa)\b", RegexOptions.IgnoreCase)]
         private static partial Regex PublisherRegex();
+
+        [GeneratedRegex(@"[(\[](?:" + ParserCommon.OfficialPlatforms + @")[)\]]", RegexOptions.IgnoreCase)]
+        private static partial Regex PlatformRegex();
 
         [GeneratedRegex(@"[\s._-]+")]
         private static partial Regex SeparatorRegex();

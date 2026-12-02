@@ -7,6 +7,8 @@ namespace NzbDrone.Core.Parser;
 // they are not intended to be used outside of them parsing.
 internal static class ParserCommon
 {
+    internal const string OfficialPlatforms = @"Manga[\s._-]?Plus|Comikey|INKR|Tapas|Lezhin|Tappytoon";
+
     internal static readonly Regex PlaceholderTitleRegex = new(@"^\s*(?:vol(?:ume)?|ch(?:apter)?|issue|book|part|tome|band|episode|#)?\.?\s*#?\s*[0-9]+(?:[.,][0-9]+)?\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     internal static readonly RegexReplace[] PreSubstitutionRegex = new[]

@@ -968,6 +968,16 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.Should().BeLessThan(new Revision());
         }
 
+        [TestCase("Summer Time Rendering - Chapter 1-117 (Manga Plus)")]
+        [TestCase("MAD (OOTORI Yuusuke) - Ch. 01-46 (2024) [MANGA Plus]")]
+        [TestCase("Asahina Wakaba & Her Chubby-Chubby Boyfriend Ch1.1-4.2 [Comikey] [Pa1n]")]
+        [TestCase("My Daddy Hid His Power | 아빠가 힘을 숨김 Season 1 - Season 2 (Ongoing) [Official] [Tapas]")]
+        [TestCase("Danzi [Lezhin] [Complete]")]
+        public void should_parse_official_platform_as_digital(string title)
+        {
+            QualityParser.ParseQuality(title).Quality.Source.Should().Be(QualitySource.Digital);
+        }
+
         private void ParseAndVerifyQuality(string title, Quality quality, bool proper)
         {
             var result = QualityParser.ParseQuality(title);

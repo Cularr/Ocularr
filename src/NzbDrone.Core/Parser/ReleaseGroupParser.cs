@@ -16,10 +16,12 @@ public static class ReleaseGroupParser
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex P2PComicReleaseGroupRegex = new(
-        @"(?:\(Digital(?:-Compilation)?\)\s*(?:\(PRE2?\)\s*)?\((?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|\{Digital(?:-Compilation)?\}(?:\s*\{[^}]*\})*\s*\{(?<releasegroup>[^}]+)\}(?:\s*\[[^\]]*\])?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
+        @"(?:\(Digital(?:-Compilation)?\)\s*(?:\((?:PRE2?|" + ParserCommon.OfficialPlatforms + @")\)\s*)?\((?!(?:" + ParserCommon.OfficialPlatforms + @")\))(?<releasegroup>[^)]+)\)(?:\s*\[(?<bracketed>[^\]]+)\])?(?:\s*\([^)]*\))?$|\{Digital(?:-Compilation)?\}(?:\s*\{[^}]*\})*\s*\{(?<releasegroup>[^}]+)\}(?:\s*\[[^\]]*\])?$|___digital___(?<underscoregroup>[\w][\w-]*[\w])_$)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex CoverToCoverReleaseGroupRegex = new(@"\(c2c\)(?:[\s_]*\([^)]*\))*[\s_]*\((?<releasegroup>[^)]+)\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex PlatformReleaseGroupRegex = new(@"^(?:" + ParserCommon.OfficialPlatforms + @")$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex RawReleaseGroupRegex = new(@"\][ ]-[ ](?<releasegroup>[A-Za-z0-9]+)$", RegexOptions.Compiled);
 
@@ -101,7 +103,7 @@ public static class ReleaseGroupParser
         {
             var subgroup = earlyAnimeMatch.Groups["subgroup"].Value;
 
-            if (!subgroup.Contains("www.") && !Regex.IsMatch(subgroup, @"^[-a-z0-9]+\.(com|net|org|io|de)$", RegexOptions.IgnoreCase))
+            if (!subgroup.Contains("www.") && !Regex.IsMatch(subgroup, @"^[-a-z0-9]+\.(com|net|org|io|de)$", RegexOptions.IgnoreCase) && !PlatformReleaseGroupRegex.IsMatch(subgroup))
             {
                 return subgroup;
             }
@@ -120,7 +122,7 @@ public static class ReleaseGroupParser
 
         var animeMatch = AnimeReleaseGroupRegex.Match(title);
 
-        if (animeMatch.Success)
+        if (animeMatch.Success && !PlatformReleaseGroupRegex.IsMatch(animeMatch.Groups["subgroup"].Value))
         {
             return animeMatch.Groups["subgroup"].Value;
         }
@@ -162,7 +164,7 @@ public static class ReleaseGroupParser
                 return null;
             }
 
-            if (FileFormatOrMonthRegex.IsMatch(group))
+            if (FileFormatOrMonthRegex.IsMatch(group) || PlatformReleaseGroupRegex.IsMatch(group))
             {
                 return null;
             }
