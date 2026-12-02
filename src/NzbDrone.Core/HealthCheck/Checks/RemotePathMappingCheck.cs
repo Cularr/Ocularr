@@ -200,7 +200,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                     {
                         return new HealthCheck(GetType(),
                             HealthCheckResult.Error,
-                            HealthCheckReason.RemotePathMappingDownloadPermissionsEpisode,
+                            HealthCheckReason.RemotePathMappingDownloadPermissionsWork,
                             _localizationService.GetLocalizedString(
                                 "RemotePathMappingDownloadPermissionsWorkHealthCheckMessage",
                                 new Dictionary<string, object>

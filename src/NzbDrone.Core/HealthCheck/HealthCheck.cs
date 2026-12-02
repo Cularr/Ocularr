@@ -99,7 +99,7 @@ namespace NzbDrone.Core.HealthCheck
         RecycleBinUnableToWrite,
         RemotePathMappingBadDockerPath,
         RemotePathMappingDockerFolderMissing,
-        RemotePathMappingDownloadPermissionsEpisode,
+        RemotePathMappingDownloadPermissionsWork,
         RemotePathMappingFileRemoved,
         RemotePathMappingFilesBadDockerPath,
         RemotePathMappingFilesGenericPermissions,
