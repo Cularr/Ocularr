@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using Newtonsoft.Json;
 using NLog;
@@ -11,7 +9,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists.Exceptions;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
-using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.ImportLists.MangaUpdates
 {
@@ -38,19 +35,6 @@ namespace NzbDrone.Core.ImportLists.MangaUpdates
                 Settings = Settings,
                 SessionToken = Login()
             };
-        }
-
-        protected override IList<ImportListItemInfo> CleanupListItems(IEnumerable<ImportListItemInfo> releases)
-        {
-            var result = releases.DistinctBy(r => r.ExternalLinks.Single().ExternalId).ToList();
-
-            result.ForEach(c =>
-            {
-                c.ImportListId = Definition.Id;
-                c.ImportList = Definition.Name;
-            });
-
-            return result;
         }
 
         private string Login()

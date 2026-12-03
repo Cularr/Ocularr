@@ -8,6 +8,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Test.ImportListTests
@@ -67,6 +68,56 @@ namespace NzbDrone.Core.Test.ImportListTests
             var result = Subject.Fetch();
 
             result.Series.Single().ForeignSeriesId.Should().Be(new Guid("00000000-0000-0000-0000-000000000002"));
+        }
+
+        [Test]
+        public void should_resolve_by_original_title()
+        {
+            WithTitleList(true, "チェンソーマン");
+            GivenTitleSearch("チェンソーマン", GivenChainsawManResults());
+
+            var result = Subject.Fetch();
+
+            result.Series.Single().ForeignSeriesId.Should().Be(new Guid("6a90bbdb-7c24-87e1-b4a8-bc1d5e6d5e15"));
+            result.Series.Single().Title.Should().Be("Chainsaw Man");
+        }
+
+        [Test]
+        public void should_resolve_by_translated_title()
+        {
+            WithTitleList(true, "체인쏘맨");
+            GivenTitleSearch("체인쏘맨", GivenChainsawManResults());
+
+            var result = Subject.Fetch();
+
+            result.Series.Single().ForeignSeriesId.Should().Be(new Guid("6a90bbdb-7c24-87e1-b4a8-bc1d5e6d5e15"));
+        }
+
+        private static Series[] GivenChainsawManResults()
+        {
+            return
+            [
+                new Series
+                {
+                    ForeignSeriesId = new Guid("bb79da61-3986-837e-ac4a-31813327bd0b"),
+                    Title = "チェンソーマン [Chainsaw Man]",
+                    Translations = []
+                },
+                new Series
+                {
+                    ForeignSeriesId = new Guid("a009d1b9-07e8-83e8-b166-2ad76bf99ddf"),
+                    Title = "Chainsaw Man: Buddy Stories",
+                    CleanOriginalTitle = "チェンソーマン バディ・ストーリーズ".CleanSeriesTitle(),
+                    Translations = [new SeriesTranslation { Language = Language.Korean, Title = "체인소 맨 버디 스토리즈", CleanTitle = "체인소 맨 버디 스토리즈".CleanSeriesTitle() }]
+                },
+                new Series
+                {
+                    ForeignSeriesId = new Guid("6a90bbdb-7c24-87e1-b4a8-bc1d5e6d5e15"),
+                    Title = "Chainsaw Man",
+                    CleanOriginalTitle = "チェンソーマン".CleanSeriesTitle(),
+                    Translations = [new SeriesTranslation { Language = Language.Korean, Title = "체인쏘맨", CleanTitle = "체인쏘맨".CleanSeriesTitle() }]
+                }
+            ];
         }
 
         [Test]

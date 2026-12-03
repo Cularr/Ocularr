@@ -48,19 +48,6 @@ namespace NzbDrone.Core.ImportLists.Kitsu
             return _parser != null && _parser.LastEntryCount >= PageSize;
         }
 
-        protected override IList<ImportListItemInfo> CleanupListItems(IEnumerable<ImportListItemInfo> releases)
-        {
-            var result = releases.DistinctBy(r => r.ExternalLinks.Single().ExternalId).ToList();
-
-            result.ForEach(c =>
-            {
-                c.ImportListId = Definition.Id;
-                c.ImportList = Definition.Name;
-            });
-
-            return result;
-        }
-
         private string GetUserId()
         {
             var request = new HttpRequestBuilder(Settings.BaseUrl.Trim())
