@@ -123,6 +123,22 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             return dist;
         }
 
+        public static bool CoverYearConflicts(LocalWorkEvidence file, List<Work> works, Series series)
+        {
+            var workYear = WorkYear(works);
+
+            if (!file.Year.HasValue || !workYear.HasValue || Math.Abs(file.Year.Value - workYear.Value) <= 1)
+            {
+                return false;
+            }
+
+            var language = (file.Language.IsNotNullOrWhiteSpace() ? IsoLanguages.Find(file.Language)?.Language : null) ??
+                           file.FileInfo?.Languages?.FirstOrDefault(l => l != Languages.Language.Unknown) ??
+                           Languages.Language.English;
+
+            return language == series.OriginalLanguage;
+        }
+
         public static string MatchedWorkTitle(LocalWorkEvidence file, List<Work> works)
         {
             if (!ParserCommon.IsRealTitle(file.WorkTitle) || works.Count != 1)

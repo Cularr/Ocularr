@@ -5,6 +5,7 @@ using System.Net;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
@@ -54,6 +55,53 @@ namespace NzbDrone.Core.Test.MetadataSource
 
             group.Mixed.Should().BeTrue();
             group.Decision.Should().NotBe(IdentificationDecision.Automatic);
+        }
+
+        [Test]
+        public void should_load_works_of_automatic_candidate_when_files_have_cover_years()
+        {
+            var group = Group("Saga 001 (2012) (Digital).cbz");
+            group.Files[0].Year = 2012;
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(_saga.ForeignSeriesId, Language.English))
+                  .Returns(new SeriesInfo { Series = _saga, Works = new List<Work> { new Work { Number = 1, ReleaseDate = "2012-03-14" } } });
+            Mocker.GetMock<ISeriesCandidateService>()
+                  .Setup(s => s.MapWorks(It.IsAny<CandidateSeries>(), It.IsAny<IEnumerable<LocalWorkEvidence>>(), It.IsAny<SeriesWorks>()))
+                  .Callback<CandidateSeries, IEnumerable<LocalWorkEvidence>, SeriesWorks>((c, f, w) => c.MappedWorks = f.ToDictionary(e => e.Path, _ => w.Works));
+
+            Subject.Identify(group, Language.English, "Saga");
+
+            group.Decision.Should().Be(IdentificationDecision.Automatic);
+            Mocker.GetMock<IProvideSeriesInfo>().Verify(s => s.GetSeriesInfo(_saga.ForeignSeriesId, Language.English), Times.Once());
+        }
+
+        [Test]
+        public void should_load_works_of_review_candidate_when_files_have_cover_years()
+        {
+            var group = Group("Saga 001 (2012) (Digital).cbz");
+            group.Files[0].Year = 2012;
+            Mocker.GetMock<ISearchForNewSeries>()
+                  .Setup(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
+                  .Returns(new List<Series> { _saga, new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000002"), Title = "Saga", Year = 2012 } });
+
+            Subject.Identify(group, Language.English, "Saga");
+
+            group.Decision.Should().Be(IdentificationDecision.NeedsReview);
+            Mocker.GetMock<IProvideSeriesInfo>().Verify(s => s.GetSeriesInfo(It.IsAny<Guid>(), Language.English), Times.Once());
+        }
+
+        [Test]
+        public void should_not_be_automatic_when_works_for_cover_years_cannot_be_loaded()
+        {
+            var group = Group("Saga 001 (2012) (Digital).cbz");
+            group.Files[0].Year = 2012;
+            Mocker.GetMock<IProvideSeriesInfo>()
+                  .Setup(s => s.GetSeriesInfo(_saga.ForeignSeriesId, Language.English))
+                  .Throws(new HttpException(new HttpRequest("https://gutter.test"), new HttpResponse(new HttpRequest("https://gutter.test"), new HttpHeader(), "", HttpStatusCode.ServiceUnavailable)));
+
+            Subject.Identify(group, Language.English, "Saga");
+
+            group.Decision.Should().Be(IdentificationDecision.NeedsReview);
         }
 
         [Test]

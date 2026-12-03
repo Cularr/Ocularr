@@ -62,6 +62,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 Decision = IdentificationDecision.Automatic
             };
 
+            _seriesCandidateService.MapWorks(candidate, match.Files);
+
             foreach (var file in match.Files)
             {
                 if (TagConflict(file, candidate) is { } tagSeries)
@@ -148,6 +150,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 group.Reasons.Add("series is excluded");
             }
 
+            var coverYearConflict = group.Files.Select(f => SeriesMatchReasons.CoverYearConflict(group, f.Path)).FirstOrDefault(c => c != null);
+
+            if (coverYearConflict != null && !group.Reasons.Contains(coverYearConflict))
+            {
+                group.Reasons.Add(coverYearConflict);
+            }
+
             if (!corroborated)
             {
                 group.Reasons.Add("no second agreeing fact");
@@ -157,7 +166,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             {
                 group.Decision = IdentificationDecision.Unknown;
             }
-            else if (distance <= AutomaticThreshold && gap && corroborated && !disagree && !yearConflict && !best.Candidate.Excluded)
+            else if (distance <= AutomaticThreshold && gap && corroborated && !disagree && !yearConflict && coverYearConflict == null && !best.Candidate.Excluded)
             {
                 group.Decision = IdentificationDecision.Automatic;
             }

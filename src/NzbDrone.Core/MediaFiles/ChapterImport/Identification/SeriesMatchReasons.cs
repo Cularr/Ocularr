@@ -51,9 +51,26 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 "page_count" => $"page count {SeriesDistanceCalculator.LocalPageCount(file)} vs {SeriesDistanceCalculator.StoredPageCount(works)}",
                 "work_number" => $"number {file.Number ?? file.Volume?.ToString()} in tags vs file name",
                 "work_title" => $"work title {file.WorkTitle} vs {SeriesDistanceCalculator.MatchedWorkTitle(file, works)}",
-                "work_date" => $"release year {file.Year} vs {SeriesDistanceCalculator.WorkYear(works)}",
+                "work_date" => DescribeWorkDate(file, works),
                 _ => key.Replace('_', ' ')
             };
+        }
+
+        public static string CoverYearConflict(LocalSeriesGroup group, string path)
+        {
+            var file = group.Files.FirstOrDefault(f => f.Path == path);
+
+            if (file == null || group.Candidate?.MappedWorks == null || !group.Candidate.MappedWorks.TryGetValue(path, out var works) || works.Count == 0)
+            {
+                return null;
+            }
+
+            return SeriesDistanceCalculator.CoverYearConflicts(file, works, group.Candidate.Series) ? DescribeWorkDate(file, works) : null;
+        }
+
+        private static string DescribeWorkDate(LocalWorkEvidence file, List<Work> works)
+        {
+            return $"release year {file.Year} vs {SeriesDistanceCalculator.WorkYear(works)}";
         }
 
         public static Dictionary<string, Distance> WorkDistances(LocalSeriesGroup group)

@@ -3,6 +3,7 @@ using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
@@ -122,6 +123,46 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             decisions.Single().Rejections.Should().ContainSingle(r => r.Reason == ImportRejectionReason.SeriesMatchNotClose);
             decisions.Single().LocalWork.SeriesMatch.Should().BeSameAs(_match);
             decisions.Single().LocalWork.Evidence.Should().BeNull();
+        }
+
+        private void GivenBatman2016FileMatchedToBatman1940()
+        {
+            const string path = "/comics/.unsorted/Batman (2016)/Batman 002 (2016) (Digital).cbz";
+
+            var series = new Series { Id = 2, Title = "Batman", Year = 1940, OriginalLanguage = Language.English };
+            var file = new LocalWorkEvidence { Path = path, Year = 2016, PageCount = 68, FileInfo = Parser.Parser.ParsePath("Batman 002 (2016) (Digital).cbz") };
+
+            _match = new LocalSeriesGroup("title:batman", new List<LocalWorkEvidence> { file })
+            {
+                Candidate = new CandidateSeries(series)
+                {
+                    MappedWorks = new Dictionary<string, List<Work>> { { path, new List<Work> { new Work { Number = 2, PageCount = 68, ReleaseDate = "1940-07" } } } }
+                },
+                Distance = new Distance(),
+                Decision = IdentificationDecision.Automatic
+            };
+
+            _localWork = new LocalWork { Path = path, Series = series, SeriesMatch = _match };
+        }
+
+        [Test]
+        public void should_reject_issue_whose_cover_year_conflicts_with_mapped_work()
+        {
+            GivenBatman2016FileMatchedToBatman1940();
+            GivenWorkDistances();
+
+            var decision = Subject.IsSatisfiedBy(_localWork, null);
+
+            decision.Reason.Should().Be(ImportRejectionReason.SeriesMatchNotClose);
+            decision.Message.Should().Be("release year 2016 vs 1940");
+        }
+
+        [Test]
+        public void should_reject_cover_year_conflict_of_named_series_match()
+        {
+            GivenBatman2016FileMatchedToBatman1940();
+
+            Subject.IsSatisfiedBy(_localWork, null).Reason.Should().Be(ImportRejectionReason.SeriesMatchNotClose);
         }
     }
 }
