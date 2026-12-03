@@ -52,6 +52,7 @@ public class SeriesResource : RestResource
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
+    public List<string> FolderOptions { get; set; } = [];
     public List<SeriesFolderResource> Folders { get; set; } = [];
     public string? ContentRating { get; set; }
     public List<string>? Genres { get; set; }

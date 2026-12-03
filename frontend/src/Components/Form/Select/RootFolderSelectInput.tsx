@@ -18,6 +18,7 @@ export interface RootFolderSelectInputValue
   extends EnhancedSelectInputValue<string> {
   freeSpace?: number;
   isMissing?: boolean;
+  seriesFolder?: string;
 }
 
 export interface RootFolderSelectInputProps
@@ -30,13 +31,21 @@ export interface RootFolderSelectInputProps
   includeMissingValue?: boolean;
   includeNoChange?: boolean;
   includeNoChangeDisabled?: boolean;
+  seriesFolderOptions?: string[];
+}
+
+function joinPath(rootFolderPath: string, folder: string) {
+  const separator = rootFolderPath.includes('\\') ? '\\' : '/';
+
+  return `${rootFolderPath.replace(/[\\/]+$/, '')}${separator}${folder}`;
 }
 
 const useRootFolderOptions = (
   value: string | undefined,
   includeMissingValue: boolean,
   includeNoChange: boolean,
-  includeNoChangeDisabled: boolean
+  includeNoChangeDisabled: boolean,
+  seriesFolderOptions?: string[]
 ) => {
   const { data } = useRootFolders();
 
@@ -50,6 +59,18 @@ const useRootFolderOptions = (
         freeSpace: rootFolder.freeSpace,
         isMissing: false,
       };
+    });
+
+    (seriesFolderOptions ?? []).slice(1).forEach((seriesFolder) => {
+      sorted.forEach((rootFolder) => {
+        values.push({
+          key: joinPath(rootFolder.path, seriesFolder),
+          value: rootFolder.path,
+          freeSpace: rootFolder.freeSpace,
+          isMissing: false,
+          seriesFolder,
+        });
+      });
     });
 
     if (includeNoChange) {
@@ -93,6 +114,7 @@ const useRootFolderOptions = (
     includeMissingValue,
     includeNoChange,
     includeNoChangeDisabled,
+    seriesFolderOptions,
   ]);
 };
 
@@ -102,6 +124,7 @@ function RootFolderSelectInput({
   includeMissingValue = true,
   includeNoChange = false,
   includeNoChangeDisabled = true,
+  seriesFolderOptions,
   onChange,
   ...otherProps
 }: RootFolderSelectInputProps) {
@@ -109,7 +132,8 @@ function RootFolderSelectInput({
     value,
     includeMissingValue,
     includeNoChange,
-    includeNoChangeDisabled
+    includeNoChangeDisabled,
+    seriesFolderOptions
   );
 
   const { addRootFolder, isAdding, addError, newRootFolder } =
