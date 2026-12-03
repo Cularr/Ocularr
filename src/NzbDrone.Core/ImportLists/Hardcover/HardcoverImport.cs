@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using NLog;
 using NzbDrone.Common.Cloud;
@@ -77,19 +76,6 @@ namespace NzbDrone.Core.ImportLists.Hardcover
         protected override bool IsFullPage(IList<ImportListItemInfo> page)
         {
             return _parser != null && _parser.LastEntryCount >= PageSize;
-        }
-
-        protected override IList<ImportListItemInfo> CleanupListItems(IEnumerable<ImportListItemInfo> releases)
-        {
-            var result = releases.DistinctBy(r => r.ExternalLinks.Last().ExternalId).ToList();
-
-            result.ForEach(c =>
-            {
-                c.ImportListId = Definition.Id;
-                c.ImportList = Definition.Name;
-            });
-
-            return result;
         }
 
         public override IParseImportListResponse GetParser()

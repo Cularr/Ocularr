@@ -258,10 +258,17 @@ namespace NzbDrone.Core.ImportLists
 
             var cleanTitle = item.Title.CleanSeriesTitle();
             var matches = _seriesSearchService.SearchForNewSeries(item.Title, language)
-                .Where(s => s.Title.IsNotNullOrWhiteSpace() && s.Title.CleanSeriesTitle() == cleanTitle)
+                .Where(s => MatchesTitle(s, cleanTitle))
                 .ToList();
 
             return matches.FirstOrDefault(s => item.Year > 0 && s.Year == item.Year) ?? matches.FirstOrDefault();
+        }
+
+        private static bool MatchesTitle(Series series, string cleanTitle)
+        {
+            return (series.Title.IsNotNullOrWhiteSpace() && series.Title.CleanSeriesTitle() == cleanTitle) ||
+                   series.CleanOriginalTitle == cleanTitle ||
+                   series.Translations?.Any(t => t.CleanTitle == cleanTitle) == true;
         }
     }
 }

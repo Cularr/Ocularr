@@ -120,19 +120,6 @@ namespace NzbDrone.Core.ImportLists.Comick
             return page;
         }
 
-        protected override IList<ImportListItemInfo> CleanupListItems(IEnumerable<ImportListItemInfo> releases)
-        {
-            var result = releases.DistinctBy(r => r.ExternalLinks.Last().ExternalId).ToList();
-
-            result.ForEach(c =>
-            {
-                c.ImportListId = Definition.Id;
-                c.ImportList = Definition.Name;
-            });
-
-            return result;
-        }
-
         private HashSet<string> GetResolvedHids()
         {
             if (Definition.Id <= 0)

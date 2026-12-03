@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using NLog;
 using NzbDrone.Common.Cloud;
@@ -8,7 +7,6 @@ using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.ImportLists.MangaBaka
@@ -68,19 +66,6 @@ namespace NzbDrone.Core.ImportLists.MangaBaka
             }
 
             return new { };
-        }
-
-        protected override IList<ImportListItemInfo> CleanupListItems(IEnumerable<ImportListItemInfo> releases)
-        {
-            var result = releases.DistinctBy(r => r.ExternalLinks.Single().ExternalId).ToList();
-
-            result.ForEach(c =>
-            {
-                c.ImportListId = Definition.Id;
-                c.ImportList = Definition.Name;
-            });
-
-            return result;
         }
 
         public override IParseImportListResponse GetParser()

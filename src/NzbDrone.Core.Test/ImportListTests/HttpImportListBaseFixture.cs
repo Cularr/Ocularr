@@ -6,6 +6,7 @@ using Moq;
 using NLog;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.ImportLists.Kitsu;
@@ -48,6 +49,19 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Items = new List<ImportListItemInfo> { new(), new() { Title = "Series Title" } };
 
             Subject.Test().Errors.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_remove_duplicate_items_by_title_and_links()
+        {
+            ImportListItemInfo Item(string title, string id)
+            {
+                return new ImportListItemInfo { Title = title, ExternalLinks = new List<ExternalLink> { new() { Name = "Kitsu", ExternalId = id } } };
+            }
+
+            Subject.Items = new List<ImportListItemInfo> { Item("Series", "1"), Item("Series", "1"), Item("Series", "2") };
+
+            Subject.Fetch().Series.Select(s => s.ExternalLinks.Single().ExternalId).Should().Equal("1", "2");
         }
 
         public class TestImportList : HttpImportListBase<KitsuSettings>
