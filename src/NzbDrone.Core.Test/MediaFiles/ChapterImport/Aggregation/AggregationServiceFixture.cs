@@ -5,7 +5,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
 using NzbDrone.Core.MediaFiles.MediaInfo;

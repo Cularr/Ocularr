@@ -49,6 +49,10 @@ export const useImportSeries = () => {
           removeImportSeriesItemByPath(series.path);
         });
       },
+      onError: () => {
+        invalidateRootFolders(queryClient);
+        queryClient.invalidateQueries({ queryKey: ['/series'] });
+      },
     },
   });
 

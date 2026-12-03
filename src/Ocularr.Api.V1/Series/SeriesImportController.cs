@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -49,7 +50,14 @@ namespace Ocularr.Api.V1.Series
                 existing.Add(series);
             }
 
-            return TypedResults.Ok(existing.Concat(_addSeriesService.AddSeries(newSeries.ToModel())).ToList().ToResource());
+            var result = _addSeriesService.AddSeries(newSeries.ToModel(), true);
+
+            if (result.Refused.Any())
+            {
+                throw new ValidationException(result.Refused);
+            }
+
+            return TypedResults.Ok(existing.Concat(result.Added).ToList().ToResource());
         }
     }
 }

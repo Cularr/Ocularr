@@ -8,6 +8,7 @@ using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.Test.WorkTests
 {

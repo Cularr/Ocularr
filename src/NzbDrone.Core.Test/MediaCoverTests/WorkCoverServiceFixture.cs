@@ -14,6 +14,7 @@ using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaCoverTests

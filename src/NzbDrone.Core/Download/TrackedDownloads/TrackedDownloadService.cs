@@ -13,7 +13,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.Download.TrackedDownloads
 {

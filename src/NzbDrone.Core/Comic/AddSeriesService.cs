@@ -14,13 +14,14 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Validation.Paths;
 
 namespace NzbDrone.Core.Comic
 {
     public interface IAddSeriesService
     {
         Series AddSeries(Series newSeries);
-        List<Series> AddSeries(List<Series> newSeries, bool ignoreErrors = false);
+        AddSeriesResult AddSeries(List<Series> newSeries, bool ignoreErrors = false);
     }
 
     public class AddSeriesService : IAddSeriesService
@@ -29,18 +30,21 @@ namespace NzbDrone.Core.Comic
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly IBuildFileNames _fileNameBuilder;
         private readonly IAddSeriesValidator _addSeriesValidator;
+        private readonly ISeriesPathClashService _seriesPathClashService;
         private readonly Logger _logger;
 
         public AddSeriesService(ISeriesService seriesService,
                                 IProvideSeriesInfo seriesInfo,
                                 IBuildFileNames fileNameBuilder,
                                 IAddSeriesValidator addSeriesValidator,
+                                ISeriesPathClashService seriesPathClashService,
                                 Logger logger)
         {
             _seriesService = seriesService;
             _seriesInfo = seriesInfo;
             _fileNameBuilder = fileNameBuilder;
             _addSeriesValidator = addSeriesValidator;
+            _seriesPathClashService = seriesPathClashService;
             _logger = logger;
         }
 
@@ -66,10 +70,11 @@ namespace NzbDrone.Core.Comic
             return newSeries;
         }
 
-        public List<Series> AddSeries(List<Series> newSeries, bool ignoreErrors = false)
+        public AddSeriesResult AddSeries(List<Series> newSeries, bool ignoreErrors = false)
         {
             var added = DateTime.UtcNow;
             var seriesToAdd = new List<Series>();
+            var refused = new List<ValidationFailure>();
             var existingSeriesForeignSeriesIds = _seriesService.AllSeriesForeignSeriesIds();
 
             foreach (var s in newSeries)
@@ -101,6 +106,13 @@ namespace NzbDrone.Core.Comic
                         continue;
                     }
 
+                    var clash = _seriesPathClashService.FindClash(series, seriesToAdd);
+
+                    if (clash != null)
+                    {
+                        throw new ValidationException(new List<ValidationFailure> { clash });
+                    }
+
                     seriesToAdd.Add(series);
                 }
                 catch (ValidationException ex)
@@ -111,10 +123,15 @@ namespace NzbDrone.Core.Comic
                     }
 
                     _logger.Debug("Series {0} with Gutter ID {1} was not added due to validation failures. {2}", s, s.ForeignSeriesId, ex.Message);
+                    refused.AddRange(ex.Errors);
                 }
             }
 
-            return _seriesService.AddSeries(seriesToAdd);
+            return new AddSeriesResult
+            {
+                Added = _seriesService.AddSeries(seriesToAdd),
+                Refused = refused
+            };
         }
 
         private Series AddGutterData(Series newSeries)

@@ -12,7 +12,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
+namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
 {
     [TestFixture]
     public class ClearStalePendingPathFixture : CoreTest<SeriesService>

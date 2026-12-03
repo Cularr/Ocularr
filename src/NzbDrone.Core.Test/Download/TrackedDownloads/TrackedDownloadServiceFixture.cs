@@ -17,6 +17,7 @@ using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.Test.Download.TrackedDownloads
 {

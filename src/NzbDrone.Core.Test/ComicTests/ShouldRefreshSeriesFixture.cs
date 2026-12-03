@@ -7,7 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.TvTests
+namespace NzbDrone.Core.Test.ComicTests
 {
     [TestFixture]
     public class ShouldRefreshSeriesFixture : TestBase<ShouldRefreshSeries>

@@ -3,7 +3,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 
-namespace NzbDrone.Core.Test.TvTests
+namespace NzbDrone.Core.Test.ComicTests
 {
     [TestFixture]
     public class SeriesTitleNormalizerFixture

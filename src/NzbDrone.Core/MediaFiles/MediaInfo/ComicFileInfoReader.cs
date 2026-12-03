@@ -5,10 +5,9 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser;
 
-namespace NzbDrone.Core.MediaFiles
+namespace NzbDrone.Core.MediaFiles.MediaInfo
 {
     public interface IComicFileInfoReader
     {

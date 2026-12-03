@@ -7,7 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
-namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
+namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
 {
     [TestFixture]
     public class UpdateSeriesEditionFixture : CoreTest<SeriesService>
