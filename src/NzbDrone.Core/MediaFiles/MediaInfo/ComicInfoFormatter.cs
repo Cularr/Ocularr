@@ -1,8 +1,7 @@
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 
-namespace NzbDrone.Core.MediaFiles
+namespace NzbDrone.Core.MediaFiles.MediaInfo
 {
     public static class ComicInfoFormatter
     {

@@ -11,6 +11,7 @@ using NzbDrone.Core.Extras.Others;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles

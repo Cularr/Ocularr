@@ -7,6 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.Works
 {

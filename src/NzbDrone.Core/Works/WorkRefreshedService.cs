@@ -8,6 +8,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.Works
 {

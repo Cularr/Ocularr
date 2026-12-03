@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 
 namespace NzbDrone.Core.Notifications.Webhook
 {

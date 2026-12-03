@@ -4,7 +4,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;

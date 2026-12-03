@@ -3,17 +3,18 @@ using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using FluentValidation;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Messaging.Commands;
-using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
+namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
 {
     [TestFixture]
     public class UpdateMultipleSeriesFixture : CoreTest<SeriesService>
@@ -40,6 +41,10 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
             Mocker.GetMock<IManageCommandQueue>()
                 .Setup(s => s.All())
                 .Returns(new List<CommandModel>());
+
+            GivenSavedPaths(new Dictionary<int, string>());
+
+            Mocker.SetConstant<ISeriesPathClashService>(Mocker.Resolve<SeriesPathClashService>());
         }
 
         private void GivenPendingMove(IEnumerable<int> seriesIds)
@@ -123,9 +128,9 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
             var newRoot = @"C:\Test\Series2".AsOsAgnostic();
             series.ForEach(s => s.RootFolderPath = newRoot);
 
-            Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetSeriesFolder(It.IsAny<Series>(), null))
-                  .Returns<Series, NamingConfig>((s, n) => s.Title);
+            Mocker.GetMock<IBuildSeriesPaths>()
+                  .Setup(s => s.BuildPath(It.IsAny<Series>(), true))
+                  .Returns<Series, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
             Subject.UpdateSeries(series, false);
         }
@@ -255,6 +260,97 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
 
             result.Should().OnlyContain(s => s.Path == originalPaths[s.Id] && s.PendingPath == pendingPath);
             result[0].Tags.Should().Contain(2);
+        }
+
+        private List<Series> GivenBatmanSeries()
+        {
+            var series = new List<Series>
+            {
+                new Series { Id = 1, Title = "Batman", Year = 1940, Path = @"C:\Comics\Batman".AsOsAgnostic() },
+                new Series { Id = 2, Title = "Batman", Year = 2016, Path = @"C:\Other\Batman (2016)".AsOsAgnostic() }
+            };
+
+            Mocker.GetMock<IBuildSeriesPaths>()
+                  .Setup(s => s.BuildPath(It.IsAny<Series>(), It.IsAny<bool>()))
+                  .Returns<Series, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
+
+            return series;
+        }
+
+        private void GivenSavedPaths(Dictionary<int, string> paths)
+        {
+            Mocker.GetMock<ISeriesRepository>()
+                  .Setup(s => s.AllSeriesPaths())
+                  .Returns(paths);
+        }
+
+        [Test]
+        public void should_refuse_two_series_moving_to_same_path()
+        {
+            var series = GivenBatmanSeries();
+            var newRoot = @"C:\New".AsOsAgnostic();
+            series.ForEach(s => s.RootFolderPath = newRoot);
+            GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
+
+            Assert.Throws<ValidationException>(() => Subject.UpdateSeries(series, true))
+                  .Message.Should().Contain($"Path '{Path.Combine(newRoot, "Batman")}' is already configured for another series");
+
+            Mocker.GetMock<ISeriesRepository>().Verify(v => v.UpdateMany(It.IsAny<List<Series>>()), Times.Never());
+            Mocker.GetMock<IManageCommandQueue>().Verify(v => v.Push(It.IsAny<BulkMoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_refuse_path_of_saved_series_outside_request(bool moveFiles)
+        {
+            var series = GivenBatmanSeries();
+            var newRoot = @"C:\Comics".AsOsAgnostic();
+            series[1].RootFolderPath = newRoot;
+            GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
+
+            Assert.Throws<ValidationException>(() => Subject.UpdateSeries(new List<Series> { series[1] }, moveFiles));
+
+            Mocker.GetMock<ISeriesRepository>().Verify(v => v.UpdateMany(It.IsAny<List<Series>>()), Times.Never());
+        }
+
+        [Test]
+        public void should_refuse_path_still_used_by_other_selected_series()
+        {
+            var series = GivenBatmanSeries();
+            var newRoot = @"C:\New".AsOsAgnostic();
+            series[1].Title = "Batman Rebirth";
+            series[1].Path = Path.Combine(newRoot, "Batman");
+            series.ForEach(s => s.RootFolderPath = newRoot);
+            GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
+
+            Assert.Throws<ValidationException>(() => Subject.UpdateSeries(series, true));
+        }
+
+        [Test]
+        public void should_refuse_path_reserved_by_pending_move()
+        {
+            var series = GivenBatmanSeries();
+            var newRoot = @"C:\New".AsOsAgnostic();
+            var moving = new Series { Id = 1, Title = "Batman", Path = series[0].Path, PendingPath = Path.Combine(newRoot, "Batman") };
+            series[1].RootFolderPath = newRoot;
+            GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
+            GivenPendingMove(new[] { 1 });
+            Mocker.GetMock<ISeriesRepository>().Setup(s => s.Get(It.IsAny<IEnumerable<int>>())).Returns(new List<Series> { moving });
+
+            Assert.Throws<ValidationException>(() => Subject.UpdateSeries(new List<Series> { series[1] }, true));
+        }
+
+        [Test]
+        public void should_not_check_series_without_root_folder_change()
+        {
+            var series = GivenBatmanSeries();
+            series[1].Path = series[0].Path;
+            series[1].RootFolderPath = "";
+            GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
+
+            Subject.UpdateSeries(new List<Series> { series[1] }, false);
+
+            Mocker.GetMock<ISeriesRepository>().Verify(v => v.UpdateMany(It.IsAny<List<Series>>()), Times.Once());
         }
     }
 }

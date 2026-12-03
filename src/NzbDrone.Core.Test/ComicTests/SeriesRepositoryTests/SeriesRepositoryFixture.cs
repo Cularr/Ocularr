@@ -9,7 +9,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
+namespace NzbDrone.Core.Test.ComicTests.SeriesRepositoryTests
 {
     [TestFixture]
 

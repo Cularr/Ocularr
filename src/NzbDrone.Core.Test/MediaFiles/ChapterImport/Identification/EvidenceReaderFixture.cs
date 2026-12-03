@@ -10,6 +10,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;

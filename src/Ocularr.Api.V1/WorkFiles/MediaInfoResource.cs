@@ -1,4 +1,3 @@
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using Ocularr.Http.REST;
 

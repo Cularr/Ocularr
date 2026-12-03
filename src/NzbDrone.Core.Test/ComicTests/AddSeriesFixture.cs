@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -15,9 +16,10 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.TvTests
+namespace NzbDrone.Core.Test.ComicTests
 {
     [TestFixture]
     public class AddSeriesFixture : CoreTest<AddSeriesService>
@@ -306,6 +308,65 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.AddSeries(It.IsAny<Series>()), Times.Never());
+        }
+
+        private List<Series> GivenBatmanRows()
+        {
+            var ids = new[] { new Guid("c2c53544-4cd2-8bd5-9fca-4c883f97e7a2"), new Guid("d87ae2ab-d178-85a5-a4fe-78ba11e951c6") };
+            var years = new[] { 1940, 2016 };
+
+            for (var i = 0; i < ids.Length; i++)
+            {
+                var id = ids[i];
+                var info = new Series { ForeignSeriesId = id, Title = "Batman", Year = years[i] };
+
+                Mocker.GetMock<IProvideSeriesInfo>()
+                      .Setup(s => s.GetSeriesInfo(id, Language.English))
+                      .Returns(new SeriesInfo { Series = info });
+            }
+
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.AllSeriesForeignSeriesIds())
+                  .Returns(new Dictionary<int, Guid>());
+
+            GivenValidPath();
+            Mocker.SetConstant<ISeriesPathClashService>(Mocker.Resolve<SeriesPathClashService>());
+
+            return ids.Select(id => new Series { ForeignSeriesId = id, Path = @"C:\Comics\Batman".AsOsAgnostic(), Language = Language.English }).ToList();
+        }
+
+        [Test]
+        public void should_refuse_second_series_with_same_path_in_one_request()
+        {
+            var rows = GivenBatmanRows();
+
+            Assert.Throws<ValidationException>(() => Subject.AddSeries(rows))
+                  .Message.Should().Contain($"Path '{@"C:\Comics\Batman".AsOsAgnostic()}' is already configured for another series");
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.AddSeries(It.IsAny<List<Series>>()), Times.Never());
+        }
+
+        [Test]
+        public void should_skip_second_series_with_same_path_when_ignoring_errors()
+        {
+            var rows = GivenBatmanRows();
+
+            Subject.AddSeries(rows, true);
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.AddSeries(It.Is<List<Series>>(l => l.Count == 1 && l[0].Year == 1940)), Times.Once());
+        }
+
+        [Test]
+        public void should_add_other_rows_when_one_path_is_refused()
+        {
+            var rows = GivenBatmanRows();
+            var result = Subject.AddSeries(rows, true);
+
+            result.Refused.Should().ContainSingle(f => f.ErrorMessage.Contains("is already configured for another series"));
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.AddSeries(It.Is<List<Series>>(l => l.Count == 1)), Times.Once());
         }
     }
 }

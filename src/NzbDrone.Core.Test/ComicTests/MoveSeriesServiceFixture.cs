@@ -11,7 +11,7 @@ using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.TvTests
+namespace NzbDrone.Core.Test.ComicTests
 {
     [TestFixture]
     public class MoveSeriesServiceFixture : CoreTest<MoveSeriesService>

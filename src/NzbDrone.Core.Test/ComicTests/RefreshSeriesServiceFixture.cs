@@ -18,7 +18,7 @@ using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
-namespace NzbDrone.Core.Test.TvTests
+namespace NzbDrone.Core.Test.ComicTests
 {
     [TestFixture]
     public class RefreshSeriesServiceFixture : CoreTest<RefreshSeriesService>

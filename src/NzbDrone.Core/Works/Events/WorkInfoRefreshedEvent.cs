@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using NzbDrone.Common.Messaging;
 using NzbDrone.Core.Comic;
 
-namespace NzbDrone.Core.Works
+namespace NzbDrone.Core.Works.Events
 {
     public class WorkInfoRefreshedEvent : IEvent
     {

@@ -7,7 +7,7 @@ using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
+namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
 {
     [TestFixture]
     public class UpdateSeriesFixture : CoreTest<SeriesService>

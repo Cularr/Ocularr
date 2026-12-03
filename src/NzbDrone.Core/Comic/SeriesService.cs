@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using FluentValidation;
+using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
@@ -11,6 +13,7 @@ using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Comic
@@ -53,6 +56,7 @@ namespace NzbDrone.Core.Comic
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IWorkCollectionRepository _collectionRepository;
+        private readonly ISeriesPathClashService _seriesPathClashService;
         private readonly Logger _logger;
 
         public SeriesService(ISeriesRepository seriesRepository,
@@ -61,6 +65,7 @@ namespace NzbDrone.Core.Comic
                              IAutoTaggingService autoTaggingService,
                              IManageCommandQueue commandQueueManager,
                              IWorkCollectionRepository collectionRepository,
+                             ISeriesPathClashService seriesPathClashService,
                              Logger logger)
         {
             _seriesRepository = seriesRepository;
@@ -69,6 +74,7 @@ namespace NzbDrone.Core.Comic
             _autoTaggingService = autoTaggingService;
             _commandQueueManager = commandQueueManager;
             _collectionRepository = collectionRepository;
+            _seriesPathClashService = seriesPathClashService;
             _logger = logger;
         }
 
@@ -242,6 +248,7 @@ namespace NzbDrone.Core.Comic
 
             var pendingMoveSeriesIds = GetSeriesIdsWithPendingMove();
             var moveQueue = new List<BulkMoveSeries>();
+            var newPaths = new Dictionary<int, string>();
             string destinationRootFolder = null;
 
             foreach (var s in series)
@@ -257,6 +264,7 @@ namespace NzbDrone.Core.Comic
                     else
                     {
                         var updatedPath = _seriesPathBuilder.BuildPath(s, !moveFiles);
+                        newPaths[s.Id] = updatedPath;
 
                         if (moveFiles)
                         {
@@ -281,6 +289,13 @@ namespace NzbDrone.Core.Comic
                 }
 
                 UpdateAutoTaggingTags(s);
+            }
+
+            var clash = _seriesPathClashService.FindClash(series, newPaths, pendingMoveSeriesIds);
+
+            if (clash != null)
+            {
+                throw new ValidationException(new List<ValidationFailure> { clash });
             }
 
             _seriesRepository.UpdateMany(series);

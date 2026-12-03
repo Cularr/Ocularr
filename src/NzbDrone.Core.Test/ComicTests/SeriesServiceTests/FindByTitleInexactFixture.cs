@@ -5,7 +5,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Test.Framework;
 
-namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
+namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
 {
     [TestFixture]
     public class FindByTitleInexactFixture : CoreTest<SeriesService>

@@ -13,6 +13,7 @@ using NzbDrone.Core.Extras;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Works;
+using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.MediaFiles
 {
