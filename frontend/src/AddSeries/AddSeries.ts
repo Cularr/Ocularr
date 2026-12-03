@@ -5,10 +5,12 @@ import { SeriesMatchDecision } from 'Utilities/Series/formatSeriesMatch';
 interface Folder {
   language: Language;
   folder: string;
+  folderOptions: string[];
 }
 
 interface AddSeries extends Series {
   folder: string;
+  folderOptions: string[];
   folders: Folder[];
   mainTitle?: string;
   isExcluded: boolean;

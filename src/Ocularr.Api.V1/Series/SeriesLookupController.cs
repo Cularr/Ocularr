@@ -31,6 +31,7 @@ public class SeriesLookupController : Controller
     private readonly IFolderPresampleService _folderPresampleService;
     private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly ISeriesExternalLinkService _seriesExternalLinkService;
+    private readonly INamingConfigService _namingConfigService;
 
     public SeriesLookupController(ISearchForNewSeries searchProxy,
                                   IBuildFileNames fileNameBuilder,
@@ -40,7 +41,8 @@ public class SeriesLookupController : Controller
                                   IRootFolderService rootFolderService,
                                   IFolderPresampleService folderPresampleService,
                                   ISeriesTranslationService seriesTranslationService,
-                                  ISeriesExternalLinkService seriesExternalLinkService)
+                                  ISeriesExternalLinkService seriesExternalLinkService,
+                                  INamingConfigService namingConfigService)
     {
         _searchProxy = searchProxy;
         _fileNameBuilder = fileNameBuilder;
@@ -51,6 +53,7 @@ public class SeriesLookupController : Controller
         _folderPresampleService = folderPresampleService;
         _seriesTranslationService = seriesTranslationService;
         _seriesExternalLinkService = seriesExternalLinkService;
+        _namingConfigService = namingConfigService;
     }
 
     [HttpGet]
@@ -104,6 +107,8 @@ public class SeriesLookupController : Controller
 
     private IEnumerable<SeriesResource> MapToResource(IEnumerable<NzbDrone.Core.Comic.Series> series)
     {
+        var suggestionConfigs = SuggestionConfigs();
+
         foreach (var currentSeries in series)
         {
             var resource = currentSeries.ToResource();
@@ -126,20 +131,47 @@ public class SeriesLookupController : Controller
             }
 
             resource.Folder = currentSeries.MainTitle.IsNotNullOrWhiteSpace() ? _fileNameBuilder.GetSeriesFolder(currentSeries, currentSeries.MainTitle) : _fileNameBuilder.GetSeriesFolder(currentSeries);
+            resource.FolderOptions = FolderOptions(currentSeries, currentSeries.MainTitle.IsNotNullOrWhiteSpace() ? currentSeries.MainTitle : currentSeries.Title, resource.Folder, suggestionConfigs);
             resource.Folders = [];
             resource.Statistics = new SeriesStatistics().ToResource(resource.Volumes);
             resource.IsExcluded = _importListExclusionService.FindByForeignSeriesId(currentSeries.ForeignSeriesId) is not null;
 
             foreach (var translation in translations.Where(t => t.Title.IsNotNullOrWhiteSpace()))
             {
+                var folder = _fileNameBuilder.GetSeriesFolder(currentSeries, translation.Title);
+
                 resource.Folders.Add(new SeriesFolderResource
                 {
                     Language = translation.Language,
-                    Folder = _fileNameBuilder.GetSeriesFolder(currentSeries, translation.Title)
+                    Folder = folder,
+                    FolderOptions = FolderOptions(currentSeries, translation.Title, folder, suggestionConfigs)
                 });
             }
 
             yield return resource;
         }
+    }
+
+    private List<NamingConfig> SuggestionConfigs()
+    {
+        var config = _namingConfigService.GetConfig();
+
+        if (config == null)
+        {
+            return [];
+        }
+
+        return new[] { "{Series Title}", "{Series TitleYear}" }.Select(format =>
+        {
+            var suggestion = config.JsonClone();
+            suggestion.SeriesFolderFormat = format;
+
+            return suggestion;
+        }).ToList();
+    }
+
+    private List<string> FolderOptions(NzbDrone.Core.Comic.Series series, string title, string folder, List<NamingConfig> configs)
+    {
+        return configs.Select(c => _fileNameBuilder.GetSeriesFolder(series, title, c)).Prepend(folder).Distinct().ToList();
     }
 }

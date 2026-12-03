@@ -250,5 +250,44 @@ namespace NzbDrone.Api.Test.Series
             Mocker.GetMock<ISearchForNewSeries>()
                   .Verify(s => s.SearchForNewSeries("Saga", It.IsAny<Language>(), It.Is<IReadOnlyCollection<string>>(r => r.SequenceEqual(new[] { "erotica" }))), Times.Once());
         }
+
+        private void GivenFolderFormats(string template, string templateDe)
+        {
+            _saga.Year = 2012;
+            _saga.Translations = new List<SeriesTranslation> { new SeriesTranslation { Language = Language.German, Title = "Saga DE" } };
+
+            Mocker.GetMock<INamingConfigService>().Setup(s => s.GetConfig()).Returns(new NamingConfig { SeriesFolderFormat = "{Series Title} [{Series Year}]" });
+            Mocker.GetMock<IBuildFileNames>().Setup(s => s.GetSeriesFolder(_saga, null)).Returns(template);
+            Mocker.GetMock<IBuildFileNames>().Setup(s => s.GetSeriesFolder(_saga, "Saga DE", null)).Returns(templateDe);
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.GetSeriesFolder(_saga, It.IsAny<string>(), It.Is<NamingConfig>(c => c != null && c.SeriesFolderFormat == "{Series Title}")))
+                  .Returns<NzbDrone.Core.Comic.Series, string, NamingConfig>((_, t, _) => t);
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.GetSeriesFolder(_saga, It.IsAny<string>(), It.Is<NamingConfig>(c => c != null && c.SeriesFolderFormat == "{Series TitleYear}")))
+                  .Returns<NzbDrone.Core.Comic.Series, string, NamingConfig>((_, t, _) => $"{t} (2012)");
+        }
+
+        [Test]
+        public void should_send_folder_options_with_template_first()
+        {
+            GivenFolderFormats("Saga [2012]", "Saga DE [2012]");
+
+            var resource = Subject.Search("Saga", Language.English.Id, null).Value.First();
+
+            resource.Folder.Should().Be("Saga [2012]");
+            resource.FolderOptions.Should().Equal("Saga [2012]", "Saga", "Saga (2012)");
+            resource.Folders.Single().FolderOptions.Should().Equal("Saga DE [2012]", "Saga DE", "Saga DE (2012)");
+        }
+
+        [Test]
+        public void should_not_repeat_folder_options()
+        {
+            GivenFolderFormats("Saga", "Saga DE");
+
+            var resource = Subject.Search("Saga", Language.English.Id, null).Value.First();
+
+            resource.FolderOptions.Should().Equal("Saga", "Saga (2012)");
+            resource.Folders.Single().FolderOptions.Should().Equal("Saga DE", "Saga DE (2012)");
+        }
     }
 }

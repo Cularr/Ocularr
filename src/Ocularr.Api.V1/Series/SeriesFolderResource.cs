@@ -6,4 +6,5 @@ public class SeriesFolderResource
 {
     public required Language Language { get; set; }
     public required string Folder { get; set; }
+    public List<string> FolderOptions { get; set; } = [];
 }

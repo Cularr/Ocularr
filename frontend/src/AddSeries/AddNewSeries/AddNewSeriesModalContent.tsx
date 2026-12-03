@@ -27,6 +27,7 @@ import Popover from 'Components/Tooltip/Popover';
 import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
+import useRootFolders from 'RootFolder/useRootFolders';
 import { Order } from 'Series/Series';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
@@ -59,6 +60,7 @@ function AddNewSeriesModalContent({
     creators,
     translations,
     folder: originalFolder,
+    folderOptions: originalFolderOptions,
     folders,
   } = series;
   const options = useAddSeriesOptions();
@@ -110,15 +112,41 @@ function AddNewSeriesModalContent({
   const translation = translations.find((t) => t.language.id === language.id);
   const title = translation?.title ?? mainTitle ?? lookupTitle;
   const overview = translation?.overview ?? lookupOverview;
-  const folder =
-    folders.find((f) => f.language.id === language.id)?.folder ??
-    originalFolder;
+  const languageFolder = folders.find((f) => f.language.id === language.id);
+  const folderOptions = languageFolder?.folderOptions ?? originalFolderOptions;
+  const { data: rootFolders } = useRootFolders();
+  const [chosen, setChosen] = useState<{ path: string; folder: string }>();
+  const templateFolder = languageFolder?.folder ?? originalFolder;
+  const folder = chosen?.folder ?? templateFolder;
+
+  useEffect(() => {
+    setChosen(undefined);
+  }, [folderOptions]);
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged<string | number | boolean | number[]>) => {
       setAddSeriesOption(name as keyof AddSeriesOptions, value);
     },
     []
+  );
+
+  const handleRootFolderChange = useCallback(
+    ({ value }: InputChanged<string>) => {
+      const getFolder = (rootPath: string) =>
+        value.startsWith(rootPath)
+          ? value.slice(rootPath.length).replace(/^[\\/]+/, '')
+          : '';
+
+      const root = rootFolders.find(
+        (r) => value !== r.path && folderOptions.includes(getFolder(r.path))
+      );
+
+      setChosen(
+        root ? { path: value, folder: getFolder(root.path) } : undefined
+      );
+      setAddSeriesOption('rootFolderPath', root ? root.path : value);
+    },
+    [folderOptions, rootFolders]
   );
 
   const handleOrderingChange = useCallback(
@@ -140,6 +168,7 @@ function AddNewSeriesModalContent({
     addSeries({
       ...series,
       rootFolderPath: rootFolderPath.value,
+      ...(chosen ? { path: chosen.path } : {}),
       addOptions: {
         monitor: monitor.value,
         searchForMissingChapters: searchForMissingChapters.value,
@@ -155,6 +184,7 @@ function AddNewSeriesModalContent({
     series,
     ordering,
     rootFolderPath,
+    chosen,
     language,
     monitor,
     qualityProfileId,
@@ -212,15 +242,17 @@ function AddNewSeriesModalContent({
                   type={inputTypes.ROOT_FOLDER_SELECT}
                   name="rootFolderPath"
                   valueOptions={{
-                    seriesFolder: folder,
+                    seriesFolder: templateFolder,
                     isWindows,
                   }}
                   selectedValueOptions={{
                     seriesFolder: folder,
                     isWindows,
                   }}
-                  onChange={handleInputChange}
+                  seriesFolderOptions={folderOptions}
+                  onChange={handleRootFolderChange}
                   {...rootFolderPath}
+                  value={chosen?.path ?? rootFolderPath.value}
                 />
               </FormRow>
 
