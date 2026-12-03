@@ -273,6 +273,36 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         }
 
         [Test]
+        public void should_not_be_automatic_when_cover_year_conflicts_with_mapped_work()
+        {
+            var batman = new Series { Id = 2, Title = "Batman", Year = 1940, FirstReleased = new DateTime(1940, 4, 24), LastReleased = new DateTime(2011, 10, 26) };
+            var file = File("Batman 002 (2016) (Digital).cbz", 68);
+            file.Year = 2016;
+            file.Number = "2";
+            var candidate = new CandidateSeries(batman)
+            {
+                MappedWorks = new Dictionary<string, List<Work>> { { file.Path, new List<Work> { new Work { Number = 2, PageCount = 68, ReleaseDate = "1940-07" } } } }
+            };
+
+            var group = Decide(file, candidate);
+
+            group.Decision.Should().Be(IdentificationDecision.NeedsReview);
+            group.Reasons.Should().Contain("release year 2016 vs 1940");
+        }
+
+        [Test]
+        public void should_map_works_of_named_series_match()
+        {
+            var file = File("A Centaur's Life v01.cbz");
+            var candidate = Candidate(_centaur);
+            Mocker.GetMock<ISeriesCandidateService>().Setup(s => s.GetCandidate(_centaur)).Returns(candidate);
+
+            Subject.MatchNamedSeries(new List<LocalSeriesGroup> { Decide(file, Candidate(_centaur)) }, _centaur);
+
+            Mocker.GetMock<ISeriesCandidateService>().Verify(s => s.MapWorks(candidate, It.Is<IEnumerable<LocalWorkEvidence>>(f => f.Single() == file), null), Times.Once());
+        }
+
+        [Test]
         public void should_flag_files_whose_tags_contradict_named_series()
         {
             var tagged = Tagged("Monstress 001.cbz", "Monstress", "Image");

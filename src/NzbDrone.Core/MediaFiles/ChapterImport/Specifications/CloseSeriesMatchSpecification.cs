@@ -67,6 +67,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Reject(match.Ambiguous ? ImportRejectionReason.SeriesAmbiguous : ImportRejectionReason.SeriesMatchNotClose, match.Reason ?? "Series match needs review");
             }
 
+            if (SeriesMatchReasons.CoverYearConflict(match, path) is { } yearConflict)
+            {
+                return ImportSpecDecision.Reject(ImportRejectionReason.SeriesMatchNotClose, yearConflict);
+            }
+
             if (match.WorkDistances.TryGetValue(path, out var distance) && distance.NormalizedDistance() > SeriesIdentificationService.WorkThreshold)
             {
                 return ImportSpecDecision.Reject(ImportRejectionReason.SeriesMatchNotClose, SeriesMatchReasons.DescribeWork(match, path));

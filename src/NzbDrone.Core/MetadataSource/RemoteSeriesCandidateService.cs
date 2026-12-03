@@ -81,11 +81,17 @@ namespace NzbDrone.Core.MetadataSource
 
             _seriesIdentificationService.Decide(group, candidates);
 
-            if (group.Decision != IdentificationDecision.Automatic && group.Candidate != null && group.Candidate.MappedWorks == null &&
-                group.Files.Any(f => SeriesDistanceCalculator.LocalPageCount(f) > 0) && calls < MaxCalls)
+            if (group.Candidate != null && group.Candidate.MappedWorks == null && calls < MaxCalls &&
+                group.Files.Any(f => f.Year > 0 || (group.Decision != IdentificationDecision.Automatic && SeriesDistanceCalculator.LocalPageCount(f) > 0)))
             {
                 LoadWorks(group.Candidate, group.Files, language);
                 _seriesIdentificationService.Decide(group, candidates);
+            }
+
+            if (group.Decision == IdentificationDecision.Automatic && group.Candidate?.MappedWorks == null && group.Files.Any(f => f.Year > 0))
+            {
+                group.Decision = IdentificationDecision.NeedsReview;
+                group.Reasons.Add("works of the series could not be loaded");
             }
 
             if (group.Mixed)
