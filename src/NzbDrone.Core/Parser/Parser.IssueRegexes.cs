@@ -51,8 +51,11 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^[-_.]?(?!C2C(?:\b|_))C\d", RegexOptions.IgnoreCase)]
         private static partial Regex ChapterMarkerSuffixRegex();
 
-        [GeneratedRegex(@"[ ._]*[(\[]?\b(?:The[ ._]|L')?(?:(?:Omnibus|Kanzenban|[2-9][ ._-]?in[ ._-]?1|Int[ée]grale|Doppelband)(?:[ ._]Edition)?|(?:Deluxe|Perfect|Collector'?s|Ultimate)[ ._]Edition)\b[)\]]?", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"[ ._]*[(\[]?\b(?:The[ ._]|L')?(?:(?:Omnibus|Kanzenban|[2-9][ ._-]?in[ ._-]?1|Int[ée]grale|Doppelband)(?:[ ._]Edition)?|(?:Deluxe|Perfect|Collector'?s|Ultimate)[ ._]Edition)\b[)\]]?|[ ._]*(?:[(\[]完全版[)\]]|完全版)", RegexOptions.IgnoreCase)]
         internal static partial Regex CollectedEditionRegex();
+
+        [GeneratedRegex(@"[ ._]*(?:[(\[](?:豪華|デジタル)?(?:愛蔵版|文庫版|新装版|ワイド版)[)\]]|[(\[](?:Aizou?ban|Bunkoban|Shinsou?ban|Wide-?ban)[)\]]|(?:愛蔵版|文庫版|新装版|ワイド版)|\b(?:Aizou?ban|Bunkoban|Shinsou?ban|Wide-?ban)\b)", RegexOptions.IgnoreCase)]
+        private static partial Regex ReprintEditionRegex();
 
         [GeneratedRegex(@"[ ._]*(?:-[ ._]*)?[(\[]?\b(?:(?:Digital[ ._])?(?:Official[ ._])?(?:Full[ ._-]?)?Colou?r(?:ed)?[ ._](?:Comics|Edition|Version)|(?:Official[ ._]Colou?red|Full[ ._-]?Colou?r(?:ed)?)(?=[)\]]|[ ._-]*(?:$|[(\[]|v(?:ol(?:ume)?)?\.?[-_. ]?\d|第|\d)))\b[)\]]?|[ ._]*(?:セミ|フル)?カラー版", RegexOptions.IgnoreCase)]
         internal static partial Regex ColoredEditionRegex();

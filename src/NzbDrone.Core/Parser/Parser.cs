@@ -967,6 +967,7 @@ namespace NzbDrone.Core.Parser
         {
             var seriesName = title.Replace('.', ' ').Replace('_', ' ');
             seriesName = CollectedEditionRegex().Replace(seriesName, "");
+            seriesName = ReprintEditionRegex().Replace(seriesName, "");
             seriesName = ColoredEditionRegex().Replace(seriesName, "");
             seriesName = RemoveReleaseMarkers(seriesName);
             seriesName = CompiledChapterRangeRegex().Replace(seriesName, "");
