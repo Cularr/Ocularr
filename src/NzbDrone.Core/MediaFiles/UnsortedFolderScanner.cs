@@ -11,7 +11,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
-using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.RootFolders;
@@ -42,6 +41,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IAddSeriesService _addSeriesService;
         private readonly IQualityProfileService _qualityProfileService;
         private readonly IConfigService _configService;
+        private readonly IImportSeriesMatchService _importSeriesMatchService;
         private readonly Logger _logger;
 
         public UnsortedFolderScanner(IRootFolderService rootFolderService,
@@ -56,6 +56,7 @@ namespace NzbDrone.Core.MediaFiles
                                      IAddSeriesService addSeriesService,
                                      IQualityProfileService qualityProfileService,
                                      IConfigService configService,
+                                     IImportSeriesMatchService importSeriesMatchService,
                                      Logger logger)
         {
             _rootFolderService = rootFolderService;
@@ -70,6 +71,7 @@ namespace NzbDrone.Core.MediaFiles
             _addSeriesService = addSeriesService;
             _qualityProfileService = qualityProfileService;
             _configService = configService;
+            _importSeriesMatchService = importSeriesMatchService;
             _logger = logger;
         }
 
@@ -102,11 +104,13 @@ namespace NzbDrone.Core.MediaFiles
                 return new List<UnsortedItem>();
             }
 
-            var groups = _seriesIdentificationService.Identify(files, new IdentificationConfig());
+            var language = PreferredLanguage();
+            var groups = IdentifyLocal(files).SelectMany(g => g.Decision == IdentificationDecision.Automatic ? new List<LocalSeriesGroup> { g } : _folderPresampleService.SplitGroup(unsorted, g, language))
+                                             .ToList();
 
             _folderPresampleService.RememberGroups(unsorted, groups);
 
-            return groups.Select(g => ToItem(rootFolderPath, unsorted, g)).ToList();
+            return groups.Select(g => ToItem(rootFolderPath, unsorted, g, groups.Count(o => SeriesGroupSplitter.BaseKey(o.Key) == SeriesGroupSplitter.BaseKey(g.Key)) > 1)).ToList();
         }
 
         public void ImportFiles(Series series, string rootFolderPath, IEnumerable<string> relativeFiles)
@@ -132,7 +136,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static UnsortedItem ToItem(string rootFolderPath, string unsorted, LocalSeriesGroup group)
+        private static UnsortedItem ToItem(string rootFolderPath, string unsorted, LocalSeriesGroup group, bool split)
         {
             var paths = group.Files.Select(f => f.Path).OrderBy(p => p, StringComparer.Ordinal).ToList();
             var common = paths.Select(Path.GetDirectoryName).Distinct().Count() == 1 ? Path.GetDirectoryName(paths[0]) : unsorted;
@@ -140,6 +144,11 @@ namespace NzbDrone.Core.MediaFiles
                        MostCommon(group.Files.Select(f => f.ParsedTitle)) ??
                        MostCommon(group.Files.Select(f => f.FolderTitle)) ??
                        Path.GetFileNameWithoutExtension(paths[0]);
+
+            if (split)
+            {
+                name = $"{name} ({(group.Candidate?.Series.Year > 0 ? group.Candidate.Series.Year : group.Files.Min(f => f.Year))})";
+            }
 
             return new UnsortedItem
             {
@@ -199,7 +208,7 @@ namespace NzbDrone.Core.MediaFiles
 
             using var keptOpen = _comicPdfReader.KeepOpen();
 
-            foreach (var group in _seriesIdentificationService.Identify(files, new IdentificationConfig()))
+            foreach (var group in IdentifyLocal(files))
             {
                 if (group.Decision != IdentificationDecision.Automatic && remoteRootFolder != null)
                 {
@@ -217,14 +226,35 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
+        private List<LocalSeriesGroup> IdentifyLocal(List<string> files)
+        {
+            var config = new IdentificationConfig();
+
+            return _seriesIdentificationService.Identify(files, config)
+                                               .SelectMany(g => SeriesGroupSplitter.Split(g, p => _seriesIdentificationService.Identify(p, config)))
+                                               .ToList();
+        }
+
+        private Language PreferredLanguage()
+        {
+            return Language.All.FirstOrDefault(l => l.Id == _configService.PreferredMetadataLanguage) ?? Language.English;
+        }
+
         private void IdentifyRemote(string unsorted, LocalSeriesGroup group, RootFolder rootFolder)
         {
-            var folder = Path.GetDirectoryName(group.Files[0].Path);
-            var folderName = folder.PathEquals(unsorted) ? null : Path.GetFileName(folder);
-            var language = Language.All.FirstOrDefault(l => l.Id == _configService.PreferredMetadataLanguage) ?? Language.English;
+            var language = PreferredLanguage();
+            Action<LocalSeriesGroup> identify = g => _remoteSeriesCandidateService.Identify(g, language, FolderPresampleService.FolderName(unsorted, g.Files));
 
-            _remoteSeriesCandidateService.Identify(group, language, folderName);
+            identify(group);
 
+            foreach (var part in SeriesGroupSplitter.Split(group, identify))
+            {
+                AddOrImport(unsorted, part, rootFolder, language);
+            }
+        }
+
+        private void AddOrImport(string unsorted, LocalSeriesGroup group, RootFolder rootFolder, Language language)
+        {
             var series = group.Candidate?.Series;
 
             if (group.Decision != IdentificationDecision.Automatic || series == null || series.SeriesType == SeriesType.Novel)
@@ -284,9 +314,9 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static IEnumerable<string> Eligible(LocalSeriesGroup group)
+        private IEnumerable<string> Eligible(LocalSeriesGroup group)
         {
-            return group.Files.Select(f => f.Path).Where(p => CloseSeriesMatchSpecification.Evaluate(group, p).Accepted);
+            return group.Files.Select(f => f.Path).Where(p => _importSeriesMatchService.Evaluate(group, p).Accepted);
         }
 
         private bool IsRecent(string path)

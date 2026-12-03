@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             mocker.SetConstant<IDownloadSeriesResolver>(mocker.Resolve<DownloadSeriesResolver>());
             mocker.SetConstant<IImportFileCheck>(mocker.Resolve<ImportFileCheck>());
             mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(mocker.Resolve<Logger>()));
+            mocker.SetConstant<IImportSeriesMatchService>(mocker.Resolve<ImportSeriesMatchService>());
             mocker.SetConstant<IChapterBatchImporter>(mocker.Resolve<ChapterBatchImporter>());
 
             mocker.GetMock<ISeriesIdentificationService>()

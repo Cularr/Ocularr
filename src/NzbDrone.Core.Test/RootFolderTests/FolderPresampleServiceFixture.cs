@@ -199,5 +199,18 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             _read.Should().HaveCount(5).And.OnlyContain(p => saga.Any(f => f.Path == p));
         }
+
+        [Test]
+        public void should_reuse_split_of_same_files()
+        {
+            var unsorted = Path.Combine(_folder, ".unsorted");
+            var files = new List<LocalWorkEvidence> { new() { Path = Path.Combine(unsorted, "Batman (2016)", "Batman 002 (2016) (Digital).cbz") } };
+
+            Subject.SplitGroup(unsorted, new LocalSeriesGroup("title:batman", files), Language.English);
+            Subject.SplitGroup(unsorted, new LocalSeriesGroup("title:batman", files.ToList()), Language.English);
+
+            Mocker.GetMock<IRemoteSeriesCandidateService>()
+                  .Verify(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Batman (2016)"), Times.Once());
+        }
     }
 }

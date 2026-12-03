@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
-using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
@@ -20,11 +19,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
         private readonly IParsingService _parsingService;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
+        private readonly IImportSeriesMatchService _importSeriesMatchService;
 
-        public ManualImportSeriesResolver(IParsingService parsingService, ISeriesIdentificationService seriesIdentificationService)
+        public ManualImportSeriesResolver(IParsingService parsingService, ISeriesIdentificationService seriesIdentificationService, IImportSeriesMatchService importSeriesMatchService)
         {
             _parsingService = parsingService;
             _seriesIdentificationService = seriesIdentificationService;
+            _importSeriesMatchService = importSeriesMatchService;
         }
 
         public Series FindSeries(string title)
@@ -46,7 +47,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
         public List<ImportDecision> ApplyMatch(List<ImportDecision> decisions, LocalSeriesGroup match)
         {
-            return match == null ? decisions : CloseSeriesMatchSpecification.Apply(decisions, match);
+            return match == null ? decisions : _importSeriesMatchService.Apply(decisions, match);
         }
     }
 }

@@ -10,6 +10,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -36,6 +37,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<ISeriesIdentificationService>()
                   .Setup(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>()))
                   .Returns(() => _groups);
+            Mocker.GetMock<IFolderPresampleService>()
+                  .Setup(s => s.SplitGroup(It.IsAny<string>(), It.IsAny<LocalSeriesGroup>(), It.IsAny<Language>()))
+                  .Returns<string, LocalSeriesGroup, Language>((_, g, _) => new List<LocalSeriesGroup> { g });
         }
 
         private LocalSeriesGroup GivenGroup(string key, IdentificationDecision decision, params LocalWorkEvidence[] files)
