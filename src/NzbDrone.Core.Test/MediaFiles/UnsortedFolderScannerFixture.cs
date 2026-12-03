@@ -29,6 +29,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
             _series = new Series { Id = 1, Title = "Saga", Path = @"D:\Other Root\Saga".AsOsAgnostic() };
             _files = new List<string>();
 
@@ -187,6 +188,32 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IDownloadedChaptersImportService>().Verify(s => s.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), null), Times.Never());
             Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(It.IsAny<List<string>>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Never());
+        }
+
+        [Test]
+        public void should_leave_file_whose_cover_year_conflicts()
+        {
+            var first = GivenFile("Batman 001 (1940).cbz");
+            var other = GivenFile("Batman 002 (2016) (Digital).cbz");
+            var group = GivenGroup(IdentificationDecision.Automatic, first, other);
+            group.Files[0].Year = 1940;
+            group.Files[1].Year = 2016;
+            group.Candidate.MappedWorks = new Dictionary<string, List<Work>>
+            {
+                { first, new List<Work> { new Work { Number = 1, ReleaseDate = "1940-04" } } },
+                { other, new List<Work> { new Work { Number = 2, ReleaseDate = "1940-07" } } }
+            };
+            Mocker.GetMock<ISeriesIdentificationService>()
+                  .Setup(s => s.Identify(It.IsAny<LocalSeriesGroup>(), It.IsAny<IdentificationConfig>()))
+                  .Callback<LocalSeriesGroup, IdentificationConfig>((g, _) =>
+                  {
+                      g.Candidate = g.Files.All(f => f.Year == 1940) ? group.Candidate : null;
+                      g.Decision = g.Candidate == null ? IdentificationDecision.Unknown : IdentificationDecision.Automatic;
+                  });
+
+            Subject.ScanAll();
+
+            Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(It.Is<List<string>>(l => l.SequenceEqual(new[] { first })), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Once());
         }
 
         [Test]

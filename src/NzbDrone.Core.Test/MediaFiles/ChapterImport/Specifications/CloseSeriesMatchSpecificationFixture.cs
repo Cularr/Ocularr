@@ -24,6 +24,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
+
             var series = new Series { Id = 1, Title = "A Centaur's Life" };
             var file = new LocalWorkEvidence { Path = FilePath, PageCount = 182, FileInfo = Parser.Parser.ParsePath("A Centaur's Life v01.cbz") };
             var candidate = new CandidateSeries(series)
@@ -118,7 +120,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             _match.Decision = IdentificationDecision.NeedsReview;
             _match.Reasons = new List<string> { "no second agreeing fact" };
 
-            var decisions = CloseSeriesMatchSpecification.Apply(new List<ImportDecision> { new ImportDecision(_localWork) }, _match);
+            var decisions = Mocker.Resolve<IImportSeriesMatchService>().Apply(new List<ImportDecision> { new ImportDecision(_localWork) }, _match);
 
             decisions.Single().Rejections.Should().ContainSingle(r => r.Reason == ImportRejectionReason.SeriesMatchNotClose);
             decisions.Single().LocalWork.SeriesMatch.Should().BeSameAs(_match);

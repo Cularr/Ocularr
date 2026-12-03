@@ -31,6 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
             Mocker.SetConstant<IManualImportSeriesResolver>(Mocker.Resolve<ManualImportSeriesResolver>());
 
             _series = new Series { Id = 1, Title = "Saga", Path = @"C:\Test\Comic\Saga".AsOsAgnostic() };

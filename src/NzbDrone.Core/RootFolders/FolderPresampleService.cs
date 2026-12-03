@@ -18,6 +18,7 @@ namespace NzbDrone.Core.RootFolders
         LocalSeriesGroup Presample(string folder, Language language);
         LocalSeriesGroup PresampleGroup(string unsortedFolder, string groupKey, Language language);
         void RememberGroups(string unsortedFolder, IEnumerable<LocalSeriesGroup> groups);
+        List<LocalSeriesGroup> SplitGroup(string unsortedFolder, LocalSeriesGroup group, Language language);
     }
 
     public class FolderPresampleService : IFolderPresampleService
@@ -33,6 +34,7 @@ namespace NzbDrone.Core.RootFolders
         private readonly ILibraryIdReader _libraryIdReader;
         private readonly IRemoteSeriesCandidateService _remoteSeriesCandidateService;
         private readonly ICached<List<string>> _groupCache;
+        private readonly ICached<List<LocalSeriesGroup>> _splitCache;
         private readonly Logger _logger;
 
         public FolderPresampleService(IDiskProvider diskProvider,
@@ -49,6 +51,7 @@ namespace NzbDrone.Core.RootFolders
             _libraryIdReader = libraryIdReader;
             _remoteSeriesCandidateService = remoteSeriesCandidateService;
             _groupCache = cacheManager.GetCache<List<string>>(GetType(), "unsortedGroups");
+            _splitCache = cacheManager.GetCache<List<LocalSeriesGroup>>(GetType(), "unsortedSplits");
             _logger = logger;
         }
 
@@ -92,12 +95,34 @@ namespace NzbDrone.Core.RootFolders
                 return null;
             }
 
-            var folder = samples.Select(f => Path.GetDirectoryName(f.Path)).Distinct().Count() == 1 ? Path.GetDirectoryName(samples[0].Path) : unsortedFolder;
             var group = new LocalSeriesGroup(groupKey, samples);
 
-            _remoteSeriesCandidateService.Identify(group, language, folder.PathEquals(unsortedFolder) ? null : Path.GetFileName(folder));
+            _remoteSeriesCandidateService.Identify(group, language, FolderName(unsortedFolder, samples));
 
             return group;
+        }
+
+        public List<LocalSeriesGroup> SplitGroup(string unsortedFolder, LocalSeriesGroup group, Language language)
+        {
+            var key = $"{GroupCacheKey(unsortedFolder, group.Key)}|{language.Id}|{string.Join("|", group.Files.Select(f => f.Path).OrderBy(p => p, StringComparer.Ordinal))}";
+
+            return _splitCache.Get(key, Split, GroupLifetime);
+
+            List<LocalSeriesGroup> Split()
+            {
+                Action<LocalSeriesGroup> identify = g => _remoteSeriesCandidateService.Identify(g, language, FolderName(unsortedFolder, g.Files));
+
+                identify(group);
+
+                return SeriesGroupSplitter.Split(group, identify);
+            }
+        }
+
+        public static string FolderName(string unsortedFolder, IEnumerable<LocalWorkEvidence> files)
+        {
+            var folders = files.Select(f => Path.GetDirectoryName(f.Path)).Distinct().ToList();
+
+            return folders.Count != 1 || folders[0].PathEquals(unsortedFolder) ? null : Path.GetFileName(folders[0]);
         }
 
         public void RememberGroups(string unsortedFolder, IEnumerable<LocalSeriesGroup> groups)

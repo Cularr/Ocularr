@@ -32,6 +32,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
             _file = Path.Combine(_unsorted, "Saga 001.cbz");
             _rootFolder = new RootFolder
             {

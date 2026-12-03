@@ -29,6 +29,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IUnsortedUpgradeSpecification _unsortedUpgradeSpecification;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
         private readonly ISplitChapterGroupingService _splitChapterGroupingService;
+        private readonly IImportSeriesMatchService _importSeriesMatchService;
         private readonly Logger _logger;
 
         public ChapterBatchImporter(IDiskProvider diskProvider,
@@ -39,6 +40,7 @@ namespace NzbDrone.Core.MediaFiles
                                     IUnsortedUpgradeSpecification unsortedUpgradeSpecification,
                                     ISeriesIdentificationService seriesIdentificationService,
                                     ISplitChapterGroupingService splitChapterGroupingService,
+                                    IImportSeriesMatchService importSeriesMatchService,
                                     Logger logger)
         {
             _diskProvider = diskProvider;
@@ -49,6 +51,7 @@ namespace NzbDrone.Core.MediaFiles
             _unsortedUpgradeSpecification = unsortedUpgradeSpecification;
             _seriesIdentificationService = seriesIdentificationService;
             _splitChapterGroupingService = splitChapterGroupingService;
+            _importSeriesMatchService = importSeriesMatchService;
             _logger = logger;
         }
 
@@ -86,14 +89,14 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private static List<ImportDecision> ApplySeriesMatch(List<ImportDecision> decisions, LocalSeriesGroup match, LocalSeriesGroup packMatch)
+        private List<ImportDecision> ApplySeriesMatch(List<ImportDecision> decisions, LocalSeriesGroup match, LocalSeriesGroup packMatch)
         {
             if (match == null)
             {
                 return decisions;
             }
 
-            return decisions.Select(d => CloseSeriesMatchSpecification.Apply(new List<ImportDecision> { d }, packMatch != null && packMatch.Files.Any(f => f.Path == d.LocalWork?.Path) ? packMatch : match)[0]).ToList();
+            return decisions.Select(d => _importSeriesMatchService.Apply(new List<ImportDecision> { d }, packMatch != null && packMatch.Files.Any(f => f.Path == d.LocalWork?.Path) ? packMatch : match)[0]).ToList();
         }
 
         private List<LocalSeriesGroup> IdentifyPackMembers(List<string> members, LocalSeriesGroup match)
