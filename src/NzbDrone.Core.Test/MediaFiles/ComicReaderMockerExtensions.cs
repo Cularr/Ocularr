@@ -42,6 +42,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             mocker.SetConstant<IComicTagReader>(new ComicTagReader());
             mocker.SetConstant<IComicEbookInfoReader>(new ComicEbookInfoReader(mocker.Resolve<IDiskProvider>(), mocker.Resolve<Logger>()));
+            mocker.SetConstant<IComicBookReader>(new ComicBookReader(mocker.Resolve<IDiskProvider>(), mocker.Resolve<IComicReadCache>(), new EpubMetadataReader(mocker.Resolve<Logger>()), new MobiMetadataReader(mocker.Resolve<Logger>()), mocker.Resolve<IComicEbookInfoReader>(), mocker.Resolve<Logger>()));
         }
     }
 }

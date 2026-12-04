@@ -49,5 +49,57 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.TryGet<string>(_path, "pages", out _).Should().BeFalse();
         }
+
+        private string GivenFolder(params string[] pages)
+        {
+            var folder = @"C:\Comics\Saga\Saga 002".AsOsAgnostic();
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(folder)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(folder, true)).Returns(pages);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderGetLastWrite(folder)).Returns(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+            return folder;
+        }
+
+        [Test]
+        public void should_return_cached_value_for_unchanged_folder()
+        {
+            var folder = GivenFolder("001.jpg", "ComicInfo.xml");
+            Subject.Set(folder, "metadata", "cached");
+
+            Subject.TryGet<string>(folder, "metadata", out var value).Should().BeTrue();
+            value.Should().Be("cached");
+        }
+
+        [Test]
+        public void should_not_return_cached_value_for_folder_with_removed_page()
+        {
+            var folder = GivenFolder("001.jpg", "002.jpg");
+            Subject.Set(folder, "metadata", "cached");
+            GivenFolder("001.jpg");
+
+            Subject.TryGet<string>(folder, "metadata", out _).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_return_cached_value_for_folder_with_renamed_file()
+        {
+            var folder = GivenFolder("001.jpg", "ComicInfo.xml");
+            Subject.Set(folder, "metadata", "cached");
+            GivenFolder("001.jpg", "ComicInfo.xml.bak");
+
+            Subject.TryGet<string>(folder, "metadata", out _).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_return_cached_value_for_folder_with_replaced_file()
+        {
+            var folder = GivenFolder("001.jpg", "ComicInfo.xml");
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFileSize("ComicInfo.xml")).Returns(100);
+            Subject.Set(folder, "metadata", "cached");
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFileSize("ComicInfo.xml")).Returns(120);
+
+            Subject.TryGet<string>(folder, "metadata", out _).Should().BeFalse();
+        }
     }
 }

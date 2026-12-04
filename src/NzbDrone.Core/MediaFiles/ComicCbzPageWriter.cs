@@ -272,12 +272,14 @@ namespace NzbDrone.Core.MediaFiles
 
         private int WriteEpub(string path, ZipOutput output)
         {
-            if (!ComicEpubLayout.IsWithinLimits(_diskProvider.OpenReadStream(path), output.MaxBytes))
+            using var stream = _diskProvider.OpenReadStream(path);
+
+            if (!ComicEpubLayout.IsWithinLimits(stream, output.MaxBytes))
             {
                 return 0;
             }
 
-            using var stream = _diskProvider.OpenReadStream(path);
+            stream.Position = 0;
             using var epub = EpubReader.OpenBook(stream);
             var readingOrder = epub.GetReadingOrder();
             var styles = epub.Content?.Css?.Local ?? [];

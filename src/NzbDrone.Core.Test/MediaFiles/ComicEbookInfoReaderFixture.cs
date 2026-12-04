@@ -2,6 +2,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
@@ -35,17 +36,16 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_read_epub_through_disk_provider()
+        public void should_read_epub_from_given_stream()
         {
             var stored = Path.Combine(TempFolder, "stored.epub");
             var path = Path.Combine(TempFolder, "missing", "book.epub");
             File.WriteAllBytes(stored, GivenEpub("Provider Book"));
 
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.OpenReadStream(path))
-                  .Returns(() => File.OpenRead(stored));
+            using var stream = File.OpenRead(stored);
 
-            Subject.ReadEpub(path).Title.Should().Be("Provider Book");
+            Subject.ReadEpub(path, stream).Title.Should().Be("Provider Book");
+            Mocker.GetMock<IDiskProvider>().Verify(s => s.OpenReadStream(It.IsAny<string>()), Times.Never());
         }
 
         [TestCase("kcc-manga.mobi", true)]
@@ -53,9 +53,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_read_reading_direction_from_kindle_page_progression(string name, bool rightToLeft)
         {
             var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Comics", "Kindle", name);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(path)).Returns(() => File.OpenRead(path));
 
-            Subject.ReadMobi(path).IsRightToLeft.Should().Be(rightToLeft);
+            using var stream = File.OpenRead(path);
+
+            Subject.ReadMobi(path, stream).IsRightToLeft.Should().Be(rightToLeft);
         }
     }
 }

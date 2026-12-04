@@ -247,22 +247,21 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             var path = GivenFile("Book.epub");
 
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(d => d.OpenReadStream(path))
-                  .Returns(() => GivenStream());
-
-            Mocker.GetMock<IEpubMetadataReader>()
-                  .Setup(r => r.Read(It.IsAny<Stream>()))
-                  .Returns(new BookMetadataModel
+            Mocker.GetMock<IComicBookReader>()
+                  .Setup(r => r.Read(path, false))
+                  .Returns(new ComicBookRead
                   {
-                      Title = "Volume Two",
-                      Authors = new List<string> { "Writer One" },
-                      Publisher = "Seven Seas",
-                      Year = 2014,
-                      Isbn = "9781626920194",
-                      Series = "Monster Musume",
-                      SeriesIndex = "2",
-                      PageCount = 190
+                      Metadata = new BookMetadataModel
+                      {
+                          Title = "Volume Two",
+                          Authors = new List<string> { "Writer One" },
+                          Publisher = "Seven Seas",
+                          Year = 2014,
+                          Isbn = "9781626920194",
+                          Series = "Monster Musume",
+                          SeriesIndex = "2",
+                          PageCount = 190
+                      }
                   });
 
             var evidence = Subject.Read(path);

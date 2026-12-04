@@ -56,6 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.SetConstant<IMetronInfoXmlWriter>(Mocker.Resolve<MetronInfoXmlWriter>());
             Mocker.SetConstant<IComicTagReader>(Mocker.Resolve<ComicTagReader>());
             Mocker.SetConstant<IComicEbookInfoReader>(Mocker.Resolve<ComicEbookInfoReader>());
+            Mocker.SetConstant<IComicBookReader>(Mocker.Resolve<ComicBookReader>());
             Mocker.SetConstant<IPdfMetadataReader>(Mocker.Resolve<PdfMetadataReader>());
             Mocker.SetConstant<IComicPdfStreamDecoder>(Mocker.Resolve<ComicPdfStreamDecoder>());
             Mocker.SetConstant<IComicPdfTokenizer>(Mocker.Resolve<ComicPdfTokenizer>());

@@ -23,10 +23,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            Mocker.GivenComicInfoReaders();
-
             Mocker.SetConstant<ICacheManager>(new CacheManager());
             Mocker.SetConstant<IComicReadCache>(Mocker.Resolve<ComicReadCache>());
+            Mocker.GivenComicInfoReaders();
             Mocker.GivenPdfReader();
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);

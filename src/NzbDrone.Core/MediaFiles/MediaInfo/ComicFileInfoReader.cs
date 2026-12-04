@@ -23,15 +23,13 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IComicArchiveMetadataReader _comicArchiveMetadataReader;
         private readonly IComicTagReader _comicTagReader;
-        private readonly IComicEbookInfoReader _comicEbookInfoReader;
+        private readonly IComicBookReader _comicBookReader;
         private readonly IComicReadCache _comicReadCache;
         private readonly IComicPdfReader _comicPdfReader;
         private readonly Logger _logger;
 
         public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
         public const int CURRENT_COMIC_INFO_SCHEMA_REVISION = 1;
-        internal const long MaxEpubFileSize = 10L * 1024 * 1024 * 1024;
-        private const long MaxMobiFileSize = 10L * 1024 * 1024 * 1024;
 
         private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -59,7 +57,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             IComicArchiveService comicArchiveService,
             IComicArchiveMetadataReader comicArchiveMetadataReader,
             IComicTagReader comicTagReader,
-            IComicEbookInfoReader comicEbookInfoReader,
+            IComicBookReader comicBookReader,
             IComicReadCache comicReadCache,
             IComicPdfReader comicPdfReader,
             Logger logger)
@@ -69,7 +67,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             _comicArchiveService = comicArchiveService;
             _comicArchiveMetadataReader = comicArchiveMetadataReader;
             _comicTagReader = comicTagReader;
-            _comicEbookInfoReader = comicEbookInfoReader;
+            _comicBookReader = comicBookReader;
             _comicReadCache = comicReadCache;
             _comicPdfReader = comicPdfReader;
             _logger = logger;
@@ -94,7 +92,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
                 if (_diskProvider.FolderExists(filename))
                 {
-                    return GetComicInfoFromFolder(filename, previous);
+                    return previous == null ? Cached(filename, () => GetComicInfoFromFolder(filename, null)) : GetComicInfoFromFolder(filename, previous);
                 }
 
                 if (ArchiveExtensions.Contains(format))
@@ -107,24 +105,9 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                     return _comicPdfReader.Read(filename, true).MediaInfo.JsonClone();
                 }
 
-                if (EpubExtensions.Contains(format))
+                if (EpubExtensions.Contains(format) || MobiExtensions.Contains(format))
                 {
-                    if (!ValidateFileSize(filename, MaxEpubFileSize, "EPUB"))
-                    {
-                        return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
-                    }
-
-                    return _comicEbookInfoReader.ReadEpub(filename);
-                }
-
-                if (MobiExtensions.Contains(format))
-                {
-                    if (!ValidateFileSize(filename, MaxMobiFileSize, "MOBI"))
-                    {
-                        return new ComicMediaInfoModel { SchemaRevision = CURRENT_COMIC_INFO_SCHEMA_REVISION };
-                    }
-
-                    return _comicEbookInfoReader.ReadMobi(filename);
+                    return _comicBookReader.Read(filename, true).MediaInfo.JsonClone();
                 }
 
                 _logger.Debug("Unsupported comic format: {0}", format);
@@ -191,7 +174,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 ContainerFormat = "folder"
             };
 
-            var metadata = _comicArchiveMetadataReader.ExtractMetadata(folderPath);
+            var metadata = _comicReadCache.ExtractMetadata(_comicArchiveMetadataReader, folderPath);
 
             _comicTagReader.Apply(model, metadata);
 
@@ -257,27 +240,6 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             }
 
             return ext;
-        }
-
-        private bool ValidateFileSize(string path, long maxBytes, string formatName)
-        {
-            try
-            {
-                var fileSize = _diskProvider.GetFileSize(path);
-
-                if (fileSize > maxBytes)
-                {
-                    _logger.Warn("{0} file exceeds maximum allowed size of {1} GB: {2} ({3} bytes)", formatName, maxBytes / (1024 * 1024 * 1024), path, fileSize);
-                    return false;
-                }
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex, "Failed to check file size for {0}", path);
-                return false;
-            }
         }
     }
 }

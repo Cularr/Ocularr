@@ -12,8 +12,8 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IComicEbookInfoReader
     {
-        ComicMediaInfoModel ReadEpub(string filename);
-        ComicMediaInfoModel ReadMobi(string filename);
+        ComicMediaInfoModel ReadEpub(string filename, Stream stream);
+        ComicMediaInfoModel ReadMobi(string filename, Stream stream);
     }
 
     public class ComicEbookInfoReader : IComicEbookInfoReader
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public ComicMediaInfoModel ReadEpub(string filename)
+        public ComicMediaInfoModel ReadEpub(string filename, Stream stream)
         {
             var model = new ComicMediaInfoModel
             {
@@ -38,13 +38,13 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                if (!ComicEpubLayout.IsWithinLimits(_diskProvider.OpenReadStream(filename), ComicFileInfoReader.MaxEpubFileSize))
+                if (!ComicEpubLayout.IsWithinLimits(stream, ComicBookReader.MaxEpubFileSize))
                 {
                     _logger.Warn("EPUB has entries that are too large to read safely: {0}", filename);
                     return model;
                 }
 
-                using var stream = _diskProvider.OpenReadStream(filename);
+                stream.Position = 0;
                 using var epub = EpubReader.OpenBook(stream);
                 model.Title = epub.Title;
 
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.MediaFiles
             return model;
         }
 
-        public ComicMediaInfoModel ReadMobi(string filename)
+        public ComicMediaInfoModel ReadMobi(string filename, Stream stream)
         {
             var model = new ComicMediaInfoModel
             {
@@ -89,7 +89,6 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                using var stream = _diskProvider.OpenReadStream(filename);
                 var metadata = new MobiMetadata.MobiMetadata();
                 metadata.ReadMetadataAsync(stream).GetAwaiter().GetResult();
 
