@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Notifications
           IHandleAsync<DeleteCompletedEvent>,
           IHandleAsync<DownloadsProcessedEvent>,
           IHandleAsync<RenameCompletedEvent>,
+          IHandleAsync<RetagCompletedEvent>,
           IHandleAsync<HealthCheckCompleteEvent>
     {
         private readonly INotificationFactory _notificationFactory;
@@ -587,6 +588,11 @@ namespace NzbDrone.Core.Notifications
         }
 
         public void HandleAsync(RenameCompletedEvent message)
+        {
+            ProcessQueue();
+        }
+
+        public void HandleAsync(RetagCompletedEvent message)
         {
             ProcessQueue();
         }

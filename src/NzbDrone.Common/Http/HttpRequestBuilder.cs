@@ -362,9 +362,9 @@ namespace NzbDrone.Common.Http
 
         public virtual HttpRequestBuilder AddFormParameter(string key, object value)
         {
-            if (Method != HttpMethod.Post)
+            if (Method != HttpMethod.Post && Method != HttpMethod.Put)
             {
-                throw new NotSupportedException("HttpRequest Method must be POST to add FormParameter.");
+                throw new NotSupportedException("HttpRequest Method must be POST or PUT to add FormParameter.");
             }
 
             FormData.Add(new HttpFormData

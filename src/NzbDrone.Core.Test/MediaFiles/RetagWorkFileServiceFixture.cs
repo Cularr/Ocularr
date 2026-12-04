@@ -9,8 +9,10 @@ using NLog.Targets;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Commands;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -75,6 +77,27 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.Execute(new RetagWorkFilesCommand { SeriesId = 1, Files = files.Select(f => f.Id).ToList() });
 
             Mocker.GetMock<IComicArchiveWriter>().Verify(v => v.WriteMetadata(It.IsAny<string>(), It.IsAny<ComicInfoModel>(), It.IsAny<MetronInfoModel>()), Times.Exactly(3));
+        }
+
+        [Test]
+        public void should_publish_retag_completed_after_series_retag()
+        {
+            GivenRetag(2);
+
+            Subject.Execute(new RetagSeriesCommand { SeriesIds = new List<int> { 1 } });
+
+            Mocker.GetMock<IEventAggregator>().Verify(v => v.PublishEvent(It.IsAny<RetagCompletedEvent>()), Times.Once());
+        }
+
+        [Test]
+        public void should_publish_retag_completed_when_a_file_fails()
+        {
+            var files = GivenRetag(3, 2);
+
+            Assert.Throws<CommandFailedException>(() => Subject.Execute(new RetagWorkFilesCommand { SeriesId = 1, Files = files.Select(f => f.Id).ToList() }));
+
+            Mocker.GetMock<IEventAggregator>().Verify(v => v.PublishEvent(It.IsAny<RetagCompletedEvent>()), Times.Once());
+            ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]

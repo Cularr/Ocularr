@@ -8,6 +8,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
@@ -135,6 +136,18 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             Grab(new Work { Kind = WorkKind.Volume, Title = "Torment" })
                 .Should().Be("Chainsaw Man - Torment [Unknown]");
+        }
+
+        [Test]
+        public void should_process_connection_queues_after_retag()
+        {
+            var notification = new Mock<INotification>();
+            notification.SetupGet(s => s.Definition).Returns(new NotificationDefinition { Name = "LANraragi" });
+            Mocker.GetMock<INotificationFactory>().Setup(s => s.GetAvailableProviders()).Returns([notification.Object]);
+
+            Subject.HandleAsync(new RetagCompletedEvent());
+
+            notification.Verify(v => v.ProcessQueue(), Times.Once());
         }
     }
 }
