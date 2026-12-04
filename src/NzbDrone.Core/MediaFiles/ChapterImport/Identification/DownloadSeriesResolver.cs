@@ -41,7 +41,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         public DownloadSeriesResolution Resolve(List<string> files, params string[] names)
         {
             var fallbacks = names.Where(n => n.IsNotNullOrWhiteSpace()).Distinct().ToList();
-            var groups = files.Count == 0 ? new List<LocalSeriesGroup>() : _seriesIdentificationService.Identify(files, new IdentificationConfig { Names = fallbacks, ForImport = true });
+            var groups = files.Count == 0 ? new List<LocalSeriesGroup>() : _seriesIdentificationService.Identify(files, new IdentificationConfig { Names = fallbacks, ForImport = true, Purpose = EvidencePurpose.NewDownload });
             var group = groups.Count == 1 ? groups[0] : null;
             var evidence = groups.ToEvidence();
             var linked = group?.Files.SelectMany(f => f.Links).Select(_seriesExternalLinkService.FindSeriesByLink).FirstOrDefault(s => s != null);

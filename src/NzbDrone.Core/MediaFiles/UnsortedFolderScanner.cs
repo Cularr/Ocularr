@@ -33,6 +33,8 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskScanService _diskScanService;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
+        private readonly IEvidenceReader _evidenceReader;
+        private readonly IEvidenceConsumerService _evidenceConsumerService;
         private readonly IUnsortedFilesImportService _unsortedFilesImportService;
         private readonly IRemoteSeriesCandidateService _remoteSeriesCandidateService;
         private readonly IFolderPresampleService _folderPresampleService;
@@ -48,6 +50,8 @@ namespace NzbDrone.Core.MediaFiles
                                      IDiskProvider diskProvider,
                                      IDiskScanService diskScanService,
                                      ISeriesIdentificationService seriesIdentificationService,
+                                     IEvidenceReader evidenceReader,
+                                     IEvidenceConsumerService evidenceConsumerService,
                                      IUnsortedFilesImportService unsortedFilesImportService,
                                      IRemoteSeriesCandidateService remoteSeriesCandidateService,
                                      IFolderPresampleService folderPresampleService,
@@ -63,6 +67,8 @@ namespace NzbDrone.Core.MediaFiles
             _diskProvider = diskProvider;
             _diskScanService = diskScanService;
             _seriesIdentificationService = seriesIdentificationService;
+            _evidenceReader = evidenceReader;
+            _evidenceConsumerService = evidenceConsumerService;
             _unsortedFilesImportService = unsortedFilesImportService;
             _remoteSeriesCandidateService = remoteSeriesCandidateService;
             _folderPresampleService = folderPresampleService;
@@ -105,7 +111,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var language = PreferredLanguage();
-            var groups = IdentifyLocal(files).SelectMany(g => g.Decision == IdentificationDecision.Automatic ? new List<LocalSeriesGroup> { g } : _folderPresampleService.SplitGroup(unsorted, g, language))
+            var groups = IdentifyLocal(files, EvidencePurpose.Browse).SelectMany(g => g.Decision == IdentificationDecision.Automatic ? new List<LocalSeriesGroup> { g } : _folderPresampleService.SplitGroup(unsorted, g, language))
                                              .ToList();
 
             _folderPresampleService.RememberGroups(unsorted, groups);
@@ -132,7 +138,9 @@ namespace NzbDrone.Core.MediaFiles
 
             if (paths.Count > 0)
             {
-                _unsortedFilesImportService.ProcessFiles(paths, ImportMode.Move, series, null);
+                var evidence = _evidenceConsumerService.Read(_evidenceReader.Read(paths), EvidencePurpose.ExistingFile);
+
+                _unsortedFilesImportService.ProcessFiles(paths, ImportMode.Move, series, evidence.DistinctBy(e => e.Path).ToDictionary(e => e.Path));
             }
         }
 
@@ -208,7 +216,7 @@ namespace NzbDrone.Core.MediaFiles
 
             using var keptOpen = _comicPdfReader.KeepOpen();
 
-            foreach (var group in IdentifyLocal(files))
+            foreach (var group in IdentifyLocal(files, EvidencePurpose.ExistingFile))
             {
                 if (group.Decision != IdentificationDecision.Automatic && remoteRootFolder != null)
                 {
@@ -226,9 +234,9 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private List<LocalSeriesGroup> IdentifyLocal(List<string> files)
+        private List<LocalSeriesGroup> IdentifyLocal(List<string> files, EvidencePurpose purpose)
         {
-            var config = new IdentificationConfig();
+            var config = new IdentificationConfig { Purpose = purpose };
 
             return _seriesIdentificationService.Identify(files, config)
                                                .SelectMany(g => SeriesGroupSplitter.Split(g, p => _seriesIdentificationService.Identify(p, config)))

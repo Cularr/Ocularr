@@ -35,6 +35,9 @@ namespace NzbDrone.Core.Test.RootFolderTests
                   .Setup(s => s.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
                   .Returns<string, IEnumerable<string>, bool>((_, f, _) => f.ToList());
             Mocker.GetMock<ILibraryIdReader>().Setup(s => s.ReadSidecars(It.IsAny<string>())).Returns(new List<ExternalLink>());
+            Mocker.GetMock<IEvidenceConsumerService>()
+                  .Setup(s => s.Read(It.IsAny<List<LocalWorkEvidence>>(), It.IsAny<EvidencePurpose>()))
+                  .Returns<List<LocalWorkEvidence>, EvidencePurpose>((f, _) => f);
             Mocker.GetMock<IEvidenceReader>()
                   .Setup(s => s.Read(It.IsAny<IEnumerable<string>>()))
                   .Callback<IEnumerable<string>>(p => _read = p.ToList())
@@ -58,6 +61,16 @@ namespace NzbDrone.Core.Test.RootFolderTests
             Subject.Presample(_folder, Language.English);
 
             _read.Should().BeEquivalentTo(files);
+        }
+
+        [Test]
+        public void should_let_consumers_add_evidence_while_browsing()
+        {
+            GivenFiles(_folder, 4);
+
+            Subject.Presample(_folder, Language.English);
+
+            Mocker.GetMock<IEvidenceConsumerService>().Verify(s => s.Read(It.IsAny<List<LocalWorkEvidence>>(), EvidencePurpose.Browse), Times.Once());
         }
 
         [Test]
@@ -211,6 +224,27 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             Mocker.GetMock<IRemoteSeriesCandidateService>()
                   .Verify(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Batman (2016)"), Times.Once());
+        }
+
+        [Test]
+        public void should_let_consumers_remove_folder_sidecar_ids()
+        {
+            var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
+            GivenFiles(_folder, 2);
+            Mocker.GetMock<ILibraryIdReader>().Setup(s => s.ReadSidecars(_folder)).Returns(new List<ExternalLink> { link });
+            Mocker.GetMock<IEvidenceConsumerService>()
+                  .Setup(s => s.Read(It.IsAny<List<LocalWorkEvidence>>(), EvidencePurpose.Browse))
+                  .Returns<List<LocalWorkEvidence>, EvidencePurpose>((f, _) => f.Select(e => new LocalWorkEvidence { Path = e.Path }).ToList());
+
+            LocalSeriesGroup identified = null;
+            Mocker.GetMock<IRemoteSeriesCandidateService>()
+                  .Setup(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Saga"))
+                  .Callback<LocalSeriesGroup, Language, string>((g, _, _) => identified = g);
+
+            Subject.Presample(_folder, Language.English);
+
+            identified.Files.Should().OnlyContain(f => f.FolderLinks.Count == 0);
+            identified.FolderLinks.Should().BeEmpty();
         }
     }
 }

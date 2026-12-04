@@ -1,5 +1,6 @@
 using NLog;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
@@ -16,6 +17,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
         public ImportSpecDecision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
             var fileInfo = localWork.FileChapterInfo;
+
+            if (localWork.Evidence?.Overrides.HasFlag(EvidenceOverrides.Number) == true)
+            {
+                _logger.Debug("Number set by a metadata consumer, skipping check");
+                return ImportSpecDecision.Accept();
+            }
 
             if (fileInfo == null || !Parser.Parser.TryParseTagNumber(localWork.MediaInfo?.Number, out var tagNumber))
             {

@@ -3,6 +3,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
@@ -26,6 +27,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
         {
             if (localWork.ExistingFile)
             {
+                return ImportSpecDecision.Accept();
+            }
+
+            if (localWork.Evidence.HasOverrides())
+            {
+                _logger.Debug("Numbers set by a metadata consumer, skipping folder check");
                 return ImportSpecDecision.Accept();
             }
 

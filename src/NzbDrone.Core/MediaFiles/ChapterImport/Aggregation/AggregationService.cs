@@ -7,6 +7,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 
@@ -51,6 +52,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation
                 localWork.FolderChapterInfo == null &&
                 localWork.FileChapterInfo == null &&
                 localWork.MediaInfo?.Number == null &&
+                !localWork.Evidence.HasOverrides() &&
                 localWork.Works.Empty())
             {
                 if (isMediaFile)

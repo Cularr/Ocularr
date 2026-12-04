@@ -26,6 +26,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
+            Mocker.GetMock<IEvidenceConsumerService>()
+                  .Setup(s => s.Read(It.IsAny<List<LocalWorkEvidence>>(), It.IsAny<EvidencePurpose>()))
+                  .Returns<List<LocalWorkEvidence>, EvidencePurpose>((f, _) => f);
+            Mocker.GetMock<IEvidenceReader>()
+                  .Setup(s => s.Read(It.IsAny<IEnumerable<string>>()))
+                  .Returns<IEnumerable<string>>(p => p.Select(f => new LocalWorkEvidence { Path = f }).ToList());
             _groups = new List<LocalSeriesGroup>();
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_root)).Returns(true);
@@ -115,6 +121,22 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(new List<string> { Path.Combine(_unsorted, "Saga 001.cbz") }, NzbDrone.Core.MediaFiles.ChapterImport.ImportMode.Move, series, It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Once());
             ExceptionVerification.IgnoreWarns();
+        }
+
+        [Test]
+        public void should_let_consumers_add_evidence_to_listed_files()
+        {
+            var series = new Series { Id = 1, Title = "Saga" };
+            var path = Path.Combine(_unsorted, "Saga 001.cbz");
+            var evidence = new LocalWorkEvidence { Path = path, Volume = 12 };
+            Mocker.GetMock<IEvidenceConsumerService>()
+                  .Setup(s => s.Read(It.IsAny<List<LocalWorkEvidence>>(), EvidencePurpose.ExistingFile))
+                  .Returns(new List<LocalWorkEvidence> { evidence });
+
+            Subject.ImportFiles(series, _root, new List<string> { Path.Combine(".unsorted", "Saga 001.cbz") });
+
+            Mocker.GetMock<IUnsortedFilesImportService>()
+                  .Verify(s => s.ProcessFiles(It.IsAny<List<string>>(), NzbDrone.Core.MediaFiles.ChapterImport.ImportMode.Move, series, It.Is<IReadOnlyDictionary<string, LocalWorkEvidence>>(e => e[path] == evidence)), Times.Once());
         }
     }
 }

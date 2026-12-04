@@ -35,6 +35,7 @@ namespace NzbDrone.Core.MediaFiles
         public int? SplitPart { get; set; }
         public int? SplitTotal { get; set; }
         public bool IsDamaged { get; set; }
+        public Dictionary<int, string> ConsumerData { get; set; }
 
         public override string ToString()
         {

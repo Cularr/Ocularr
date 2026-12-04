@@ -67,8 +67,8 @@ namespace NzbDrone.Core.MediaFiles
                 foreach (var (folderInfo, files) in batches)
                 {
                     var unpacked = UnpackPacks(files, extractions);
-                    var memberGroups = IdentifyPackMembers(unpacked.Except(files).ToList(), match);
-                    var packMatch = memberGroups.Count == 0 ? null : _seriesIdentificationService.MatchNamedSeries(memberGroups, series);
+                    var memberGroups = IdentifyPackMembers(unpacked.Except(files).ToList(), match != null || evidence != null, files.Any(f => ReservedFolders.IsInside(f, ReservedFolders.Unsorted)) ? EvidencePurpose.ExistingFile : EvidencePurpose.NewDownload);
+                    var packMatch = match == null || memberGroups.Count == 0 ? null : _seriesIdentificationService.MatchNamedSeries(memberGroups, series);
                     var batchEvidence = memberGroups.ToEvidence(evidence);
                     var batch = ApplySeriesMatch(_importDecisionMaker.GetImportDecisions(unpacked, series, downloadClientItem, downloadClientItemInfo, folderInfo, true, true, batchEvidence) ?? [], match, packMatch);
 
@@ -99,14 +99,14 @@ namespace NzbDrone.Core.MediaFiles
             return decisions.Select(d => _importSeriesMatchService.Apply(new List<ImportDecision> { d }, packMatch != null && packMatch.Files.Any(f => f.Path == d.LocalWork?.Path) ? packMatch : match)[0]).ToList();
         }
 
-        private List<LocalSeriesGroup> IdentifyPackMembers(List<string> members, LocalSeriesGroup match)
+        private List<LocalSeriesGroup> IdentifyPackMembers(List<string> members, bool identified, EvidencePurpose purpose)
         {
-            if (match == null || members.Count == 0)
+            if (!identified || members.Count == 0)
             {
                 return new List<LocalSeriesGroup>();
             }
 
-            return _seriesIdentificationService.Identify(members, new IdentificationConfig { ForImport = true });
+            return _seriesIdentificationService.Identify(members, new IdentificationConfig { ForImport = true, Purpose = purpose });
         }
 
         private List<string> UnpackPacks(IEnumerable<string> mediaFiles, List<ArchivePackExtraction> extractions)

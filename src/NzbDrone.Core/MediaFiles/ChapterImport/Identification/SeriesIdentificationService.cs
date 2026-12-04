@@ -26,24 +26,29 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         private readonly IEvidenceReader _evidenceReader;
         private readonly IWorkGroupingService _workGroupingService;
         private readonly ISeriesCandidateService _seriesCandidateService;
+        private readonly IEvidenceConsumerService _evidenceConsumerService;
         private readonly Logger _logger;
 
         public SeriesIdentificationService(IEvidenceReader evidenceReader,
                                            IWorkGroupingService workGroupingService,
                                            ISeriesCandidateService seriesCandidateService,
+                                           IEvidenceConsumerService evidenceConsumerService,
                                            Logger logger)
         {
             _evidenceReader = evidenceReader;
             _workGroupingService = workGroupingService;
             _seriesCandidateService = seriesCandidateService;
+            _evidenceConsumerService = evidenceConsumerService;
             _logger = logger;
         }
 
         public List<LocalSeriesGroup> Identify(List<string> paths, IdentificationConfig config)
         {
-            var groups = _workGroupingService.GroupFiles(config.ForImport ? _evidenceReader.ReadForImport(paths) : _evidenceReader.Read(paths));
+            var files = config.ForImport ? _evidenceReader.ReadForImport(paths) : _evidenceReader.Read(paths);
+            var groups = _workGroupingService.GroupFiles(_evidenceConsumerService.Read(files, config.Purpose));
 
             groups.ForEach(g => Identify(g, config));
+            groups.Where(g => _evidenceConsumerService.Recheck(g, config.Purpose)).ToList().ForEach(g => Identify(g, config));
 
             return groups;
         }

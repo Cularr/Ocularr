@@ -286,7 +286,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         private static bool? NumberDisagrees(LocalWorkEvidence file)
         {
-            var info = file.FileInfo;
+            var info = file.HasOverrides() ? file.FileInfo?.JsonClone().ApplyOverrides(file) : file.FileInfo;
 
             if (info == null)
             {
