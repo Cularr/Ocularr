@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
+using NUnit.Framework;
 using SharpCompress.Archives;
 using SharpCompress.Common;
 
@@ -15,9 +16,22 @@ namespace NzbDrone.Core.Test.MediaFiles
     internal static class MediaFixtureStore
     {
         // A complete local set never downloads; an incomplete one fails instead of downloading.
-        public const string ReleaseUrl = "https://github.com/Cularr/OcularrMediaFileFixtures/releases/download/v0.0.3/Ocularr-Media-Files.7z";
+        public const string ReleaseUrl = "https://github.com/Cularr/OcularrMediaFileFixtures/releases/download/v0.0.4/Ocularr-Media-Files.7z";
 
         private static readonly ConcurrentDictionary<string, ExceptionDispatchInfo> FailedInstalls = new(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly string[] PageFolders = { "ColorDetection/Pages", "ImageFormats/Pages", "QualityFormats/JpegQuality", "Webtoon/Pages" };
+
+        private static readonly Lazy<Task> PagesAvailable = new(() => EnsureAvailable(MediaRoot, PageFolders, DownloadRelease));
+
+        private static string MediaRoot => Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Media");
+
+        public static byte[] ReadPage(string path)
+        {
+            PagesAvailable.Value.GetAwaiter().GetResult();
+
+            return File.ReadAllBytes(SafePath(MediaRoot, path));
+        }
 
         public static async Task EnsureAvailable(string root, IReadOnlyCollection<string> files, Func<Task<Stream>> download)
         {

@@ -12,8 +12,6 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
 using SharpCompress.Archives;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 using UglyToad.PdfPig.Core;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -110,11 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         protected static byte[] Jpeg(int width, int height, byte shade)
         {
-            using var image = new Image<Rgb24>(width, height, new Rgb24(shade, 120, 40));
-            using var stream = new MemoryStream();
-            image.SaveAsJpeg(stream);
-
-            return stream.ToArray();
+            return MediaFixtureStore.ReadPage($"ImageFormats/Pages/rgb_{shade}-120-40_{width}x{height}.jpg");
         }
 
         protected string GivenTar(string name, params (string Key, byte[] Data)[] entries)

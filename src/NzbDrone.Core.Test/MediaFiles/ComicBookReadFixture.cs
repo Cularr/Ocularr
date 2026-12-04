@@ -16,8 +16,6 @@ using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.MediaFiles.BookMetadata;
 using NzbDrone.Test.Common;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -82,11 +80,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static byte[] Jpeg(byte red)
         {
-            using var image = new Image<Rgb24>(140, 200, new Rgb24(red, 40, 80));
-            using var stream = new MemoryStream();
-            image.SaveAsJpeg(stream);
-
-            return stream.ToArray();
+            return MediaFixtureStore.ReadPage($"ImageFormats/Pages/rgb_{red}-40-80_140x200.jpg");
         }
 
         private static byte[] Page(string image)

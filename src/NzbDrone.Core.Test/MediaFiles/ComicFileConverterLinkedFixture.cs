@@ -14,8 +14,6 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 using SharpCompress.Archives;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -72,10 +70,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static void GivenTar(string path)
         {
-            using var image = new Image<Rgb24>(10, 10, new Rgb24(1, 120, 40));
-            using var jpeg = new MemoryStream();
-            image.SaveAsJpeg(jpeg);
-            var data = jpeg.ToArray();
+            var data = MediaFixtureStore.ReadPage("ImageFormats/Pages/rgb_1-120-40_10x10.jpg");
 
             using var archive = SharpCompress.Archives.Tar.TarArchive.CreateArchive();
             archive.AddEntry("001.jpg", new MemoryStream(data), true, data.Length);
