@@ -32,8 +32,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         private readonly IDiskProvider _diskProvider;
         private readonly IComicArchiveService _comicArchiveService;
         private readonly IComicArchiveMetadataReader _comicArchiveMetadataReader;
-        private readonly IEpubMetadataReader _epubMetadataReader;
-        private readonly IMobiMetadataReader _mobiMetadataReader;
+        private readonly IComicBookReader _comicBookReader;
         private readonly IComicPdfReader _comicPdfReader;
         private readonly IComicReadCache _comicReadCache;
         private readonly ILibraryIdReader _libraryIdReader;
@@ -42,8 +41,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         public EvidenceReader(IDiskProvider diskProvider,
                               IComicArchiveService comicArchiveService,
                               IComicArchiveMetadataReader comicArchiveMetadataReader,
-                              IEpubMetadataReader epubMetadataReader,
-                              IMobiMetadataReader mobiMetadataReader,
+                              IComicBookReader comicBookReader,
                               IComicPdfReader comicPdfReader,
                               IComicReadCache comicReadCache,
                               ILibraryIdReader libraryIdReader,
@@ -52,8 +50,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             _diskProvider = diskProvider;
             _comicArchiveService = comicArchiveService;
             _comicArchiveMetadataReader = comicArchiveMetadataReader;
-            _epubMetadataReader = epubMetadataReader;
-            _mobiMetadataReader = mobiMetadataReader;
+            _comicBookReader = comicBookReader;
             _comicPdfReader = comicPdfReader;
             _comicReadCache = comicReadCache;
             _libraryIdReader = libraryIdReader;
@@ -135,17 +132,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 {
                     ReadComic(evidence, path, isFolder);
                 }
-                else if (extension.Equals(".epub", StringComparison.OrdinalIgnoreCase))
-                {
-                    ReadBook(evidence, ReadStream(path, _epubMetadataReader.Read));
-                }
                 else if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
                 {
                     ReadBook(evidence, _comicPdfReader.Read(path, forImport).Metadata);
                 }
-                else if (extension.ToLowerInvariant() is ".mobi" or ".azw" or ".azw3")
+                else if (extension.ToLowerInvariant() is ".epub" or ".mobi" or ".azw" or ".azw3")
                 {
-                    ReadBook(evidence, ReadStream(path, _mobiMetadataReader.Read));
+                    ReadBook(evidence, _comicBookReader.Read(path, forImport).Metadata);
                 }
             }
             catch (Exception ex)
@@ -243,13 +236,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 MetronInfoMapper.MapMetronCreditsToComicInfo(info, credits);
                 evidence.Creators = Creators(credits.Writer, credits.Penciller, credits.Inker);
             }
-        }
-
-        private BookMetadataModel ReadStream(string path, Func<Stream, BookMetadataModel> read)
-        {
-            using var stream = _diskProvider.OpenReadStream(path);
-
-            return read(stream);
         }
 
         private void ReadBook(LocalWorkEvidence evidence, BookMetadataModel book)

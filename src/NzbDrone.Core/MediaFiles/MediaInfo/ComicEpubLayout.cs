@@ -85,7 +85,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
         public static bool IsWithinLimits(Stream archive, long maxBytes)
         {
-            using var zip = new ZipArchive(archive, ZipArchiveMode.Read);
+            using var zip = new ZipArchive(archive, ZipArchiveMode.Read, true);
 
             if (zip.Entries.Count > ArchiveLimits.MaxEntries)
             {

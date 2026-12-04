@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
 
@@ -50,11 +53,28 @@ namespace NzbDrone.Core.MediaFiles
 
         public string Version(string path)
         {
-            if (path == null || !_diskProvider.FileExists(path))
+            if (path == null)
             {
                 return null;
             }
 
+            if (_diskProvider.FileExists(path))
+            {
+                return FileVersion(path);
+            }
+
+            if (!_diskProvider.FolderExists(path))
+            {
+                return null;
+            }
+
+            var files = string.Join("\n", _diskProvider.GetFiles(path, true).Order(StringComparer.Ordinal).Select(f => $"{f}|{FileVersion(f)}"));
+
+            return $"folder|{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(files)))}";
+        }
+
+        private string FileVersion(string path)
+        {
             return $"{_diskProvider.GetFileSize(path)}|{_diskProvider.FileGetLastWrite(path).Ticks}|{_diskProvider.FileGetCreationTime(path).Ticks}";
         }
 
