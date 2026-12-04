@@ -94,6 +94,16 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_identify_unsorted_files_as_existing_files()
+        {
+            GivenGroup(IdentificationDecision.Automatic, GivenFile("Saga 001.cbz"));
+
+            Subject.ScanAll();
+
+            Mocker.GetMock<ISeriesIdentificationService>().Verify(s => s.Identify(It.IsAny<List<string>>(), It.Is<IdentificationConfig>(c => c.Purpose == EvidencePurpose.ExistingFile)), Times.Once());
+        }
+
+        [Test]
         public void should_import_whole_group_without_folder_cleanup()
         {
             var first = GivenFile(@"Saga\Saga 001.cbz");

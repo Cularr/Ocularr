@@ -142,7 +142,8 @@ namespace NzbDrone.Core.Datastore
                   .LazyLoad(x => x.Works,
                             (db, parent) => GetWorksForFile(db, parent),
                             t => t.Id > 0)
-                  .Ignore(f => f.Path);
+                  .Ignore(f => f.Path)
+                  .Ignore(f => f.ConsumerData);
 
             Mapper.Entity<WorkFileWork>("WorkFileWorks").RegisterModel();
 

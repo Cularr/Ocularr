@@ -75,7 +75,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         public void MapWorks(CandidateSeries candidate, IEnumerable<LocalWorkEvidence> files, SeriesWorks seriesWorks = null)
         {
-            var parsed = files.Where(f => f.FileInfo != null || Parser.Parser.TryParseTagNumber(f.Number, out _)).ToList();
+            var parsed = files.Where(f => f.FileInfo != null || f.HasOverrides() || Parser.Parser.TryParseTagNumber(f.Number, out _)).ToList();
 
             if (parsed.Count == 0)
             {
@@ -97,7 +97,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 info.Languages = new List<Languages.Language> { language };
             }
 
-            if ((info.ChapterNumbers?.Length ?? 0) + (info.AbsoluteChapterNumbers?.Length ?? 0) == 0 && !info.VolumeNumbers.Any(v => v > 0) && Parser.Parser.TryParseTagNumber(file.Number, out var number))
+            info.ApplyOverrides(file);
+
+            if ((info.ChapterNumbers?.Length ?? 0) + (info.AbsoluteChapterNumbers?.Length ?? 0) == 0 && !info.VolumeNumbers.Any(v => v > 0) && !(file.HasOverrides() && info.FullVolume) && Parser.Parser.TryParseTagNumber(file.Number, out var number))
             {
                 info.AbsoluteChapterNumbers = [number];
             }

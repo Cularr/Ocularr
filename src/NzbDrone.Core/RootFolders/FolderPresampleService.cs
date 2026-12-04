@@ -31,6 +31,7 @@ namespace NzbDrone.Core.RootFolders
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskScanService _diskScanService;
         private readonly IEvidenceReader _evidenceReader;
+        private readonly IEvidenceConsumerService _evidenceConsumerService;
         private readonly ILibraryIdReader _libraryIdReader;
         private readonly IRemoteSeriesCandidateService _remoteSeriesCandidateService;
         private readonly ICached<List<string>> _groupCache;
@@ -40,6 +41,7 @@ namespace NzbDrone.Core.RootFolders
         public FolderPresampleService(IDiskProvider diskProvider,
                                       IDiskScanService diskScanService,
                                       IEvidenceReader evidenceReader,
+                                      IEvidenceConsumerService evidenceConsumerService,
                                       ILibraryIdReader libraryIdReader,
                                       IRemoteSeriesCandidateService remoteSeriesCandidateService,
                                       ICacheManager cacheManager,
@@ -48,6 +50,7 @@ namespace NzbDrone.Core.RootFolders
             _diskProvider = diskProvider;
             _diskScanService = diskScanService;
             _evidenceReader = evidenceReader;
+            _evidenceConsumerService = evidenceConsumerService;
             _libraryIdReader = libraryIdReader;
             _remoteSeriesCandidateService = remoteSeriesCandidateService;
             _groupCache = cacheManager.GetCache<List<string>>(GetType(), "unsortedGroups");
@@ -66,11 +69,12 @@ namespace NzbDrone.Core.RootFolders
                 return null;
             }
 
-            var evidence = _evidenceReader.Read(samples);
+            var read = _evidenceReader.Read(samples);
 
-            evidence.ForEach(e => e.FolderLinks = e.FolderLinks.Concat(sidecars).Distinct().ToList());
+            read.ForEach(e => e.FolderLinks = e.FolderLinks.Concat(sidecars).Distinct().ToList());
 
-            var group = new LocalSeriesGroup(folder, evidence) { FolderLinks = sidecars };
+            var evidence = _evidenceConsumerService.Read(read, EvidencePurpose.Browse);
+            var group = new LocalSeriesGroup(folder, evidence) { FolderLinks = evidence.Count == 0 ? sidecars : new List<Comic.ExternalLink>() };
 
             _remoteSeriesCandidateService.Identify(group, language, Path.GetFileName(folder));
             _logger.Debug("Presampled {0} files of {1}: {2} {3}", samples.Count, folder, group.Decision, group.Candidate);
@@ -88,7 +92,7 @@ namespace NzbDrone.Core.RootFolders
                 return null;
             }
 
-            var samples = _evidenceReader.Read(Sample(members.OrderBy(p => unsortedFolder.GetRelativePath(p), ComicPageComparer.Instance).ToList()));
+            var samples = _evidenceConsumerService.Read(_evidenceReader.Read(Sample(members.OrderBy(p => unsortedFolder.GetRelativePath(p), ComicPageComparer.Instance).ToList())), EvidencePurpose.Browse);
 
             if (samples.Count == 0)
             {

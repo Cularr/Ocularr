@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser.Model;
@@ -15,7 +16,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         Book = 4,
         Container = 8,
         FileName = 16,
-        Folder = 32
+        Folder = 32,
+        Consumer = 64
+    }
+
+    [Flags]
+    public enum EvidenceOverrides
+    {
+        None = 0,
+        Volume = 1,
+        Number = 2
     }
 
     public class LocalWorkEvidence
@@ -46,6 +56,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         public string FolderTitle { get; set; }
         public List<ExternalLink> FolderLinks { get; set; } = new();
         public EvidenceSources Sources { get; set; }
+        public Dictionary<int, string> ConsumerData { get; set; } = new();
+        public EvidenceOverrides Overrides { get; set; }
 
         public bool HasTagSeries => SeriesTitle.IsNotNullOrWhiteSpace();
         public bool HasTags => (Sources & (EvidenceSources.Tags | EvidenceSources.Book)) != 0;
@@ -55,6 +67,21 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                                     (FileInfo.ChapterNumbers == null || FileInfo.ChapterNumbers.Length == 0) &&
                                     (FileInfo.AbsoluteChapterNumbers == null || FileInfo.AbsoluteChapterNumbers.Length == 0);
         public int? ParsedYear => FileInfo?.SeriesTitleInfo?.Year > 0 ? FileInfo.SeriesTitleInfo.Year : null;
+
+        public LocalWorkEvidence Copy()
+        {
+            var copy = (LocalWorkEvidence)MemberwiseClone();
+
+            copy.Links = Links.JsonClone();
+            copy.FileInfo = FileInfo?.JsonClone();
+            copy.Isbns = Isbns.ToList();
+            copy.AlternativeSeriesTitles = AlternativeSeriesTitles.ToList();
+            copy.Creators = Creators.ToList();
+            copy.FolderLinks = FolderLinks.JsonClone();
+            copy.ConsumerData = new Dictionary<int, string>(ConsumerData);
+
+            return copy;
+        }
 
         public static string Cap(string value)
         {

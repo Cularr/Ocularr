@@ -108,6 +108,7 @@ namespace NzbDrone.Core.Parser.Model
                 Languages = Languages,
                 LanguageDetected = LanguageDetected,
                 IndexerFlags = IndexerFlags,
+                ConsumerData = Evidence?.ConsumerData,
                 ReleaseType = ReleaseType,
                 SceneName = SceneName,
                 OriginalFilePath = GetOriginalFilePath()

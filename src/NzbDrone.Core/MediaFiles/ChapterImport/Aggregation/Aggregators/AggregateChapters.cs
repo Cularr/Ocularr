@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
@@ -32,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
             var downloadClientChapterInfo = localWork.DownloadClientChapterInfo;
             var folderChapterInfo = localWork.FolderChapterInfo;
 
-            if (!localWork.OtherMediaFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localWork.Path)))
+            if (!localWork.OtherMediaFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localWork.Path)) && !localWork.Evidence.HasOverrides())
             {
                 if (downloadClientChapterInfo != null &&
                     !downloadClientChapterInfo.FullVolume &&

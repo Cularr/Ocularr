@@ -304,5 +304,62 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             Subject.GetLibraryCandidates(Group(file), new IdentificationConfig()).Single().MappedWorks.Should().NotContainKey(file.Path);
             Mocker.GetMock<IParsingService>().Verify(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>(), It.IsAny<SeriesWorks>()), Times.Never());
         }
+
+        private ParsedWorkInfo MapWithOverride(LocalWorkEvidence file)
+        {
+            ParsedWorkInfo mapped = null;
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _saga, It.IsAny<SeriesWorks>()))
+                  .Callback<ParsedWorkInfo, Series, SeriesWorks>((info, _, _) => mapped = info)
+                  .Returns(new List<Work>());
+
+            Subject.MapWorks(new CandidateSeries(_saga), new[] { file });
+
+            return mapped;
+        }
+
+        [Test]
+        public void should_map_works_from_volume_of_consumer_over_file_name()
+        {
+            var file = File("Saga v03.cbz", "Saga");
+            file.Volume = 12;
+            file.Overrides = EvidenceOverrides.Volume;
+
+            MapWithOverride(file).VolumeNumbers.Should().Equal(12);
+        }
+
+        [Test]
+        public void should_map_works_from_number_of_consumer_over_file_name()
+        {
+            var file = File("Saga 005.cbz", "Saga");
+            file.Number = "7";
+            file.Overrides = EvidenceOverrides.Number;
+
+            var mapped = MapWithOverride(file);
+
+            mapped.ChapterNumbers.Should().Equal(7m);
+            mapped.AbsoluteChapterNumbers.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_map_works_of_unparsed_file_from_consumer_volume()
+        {
+            var file = new LocalWorkEvidence { Path = "/unsorted/scan_xyz.cbz", SeriesTitle = "Saga", Volume = 10, Overrides = EvidenceOverrides.Volume };
+
+            MapWithOverride(file).VolumeNumbers.Should().Equal(10);
+        }
+
+        [Test]
+        public void should_map_consumer_volume_zero_as_volume_despite_tag_number()
+        {
+            var file = new LocalWorkEvidence { Path = "/unsorted/scan_xyz.cbz", SeriesTitle = "Saga", Volume = 0, Number = "1", Overrides = EvidenceOverrides.Volume };
+
+            var mapped = MapWithOverride(file);
+
+            mapped.VolumeNumbers.Should().Equal(0);
+            mapped.FullVolume.Should().BeTrue();
+            mapped.AbsoluteChapterNumbers.Should().BeEmpty();
+        }
     }
 }

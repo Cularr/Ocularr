@@ -64,5 +64,37 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IMakeImportDecision>()
                   .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), _series, null, null, null, true, true, It.Is<IReadOnlyDictionary<string, LocalWorkEvidence>>(e => e[file] == evidence[file])), Times.Once());
         }
+
+        [Test]
+        public void should_identify_pack_members_of_identified_import_without_series_match()
+        {
+            var pack = @"C:\Comics\One Piece\One Piece v01-v02.zip".AsOsAgnostic();
+            var member = @"C:\Temp\unpack\One Piece v01.cbz".AsOsAgnostic();
+            var extraction = new ArchivePackExtraction { PackPath = pack, StagingFolder = @"C:\Temp\unpack".AsOsAgnostic() };
+            extraction.Files.Add(member);
+            Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.IsPack(pack)).Returns(true);
+            Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.Extract(pack)).Returns(extraction);
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>())).Returns<string, IEnumerable<string>, bool>((_, f, _) => f.ToList());
+            Mocker.GetMock<ISeriesIdentificationService>().Setup(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>())).Returns(new List<LocalSeriesGroup>());
+
+            Subject.Import(new[] { new ChapterImportBatch(null, new List<string> { pack }) }, ImportMode.Auto, _series, null, null, new Dictionary<string, LocalWorkEvidence> { { pack, new LocalWorkEvidence { Path = pack } } });
+
+            Mocker.GetMock<ISeriesIdentificationService>().Verify(s => s.Identify(It.Is<List<string>>(l => l.Contains(member)), It.IsAny<IdentificationConfig>()), Times.Once());
+        }
+
+        [Test]
+        public void should_not_identify_pack_members_of_import_without_identification()
+        {
+            var pack = @"C:\Comics\One Piece\One Piece v01-v02.zip".AsOsAgnostic();
+            var extraction = new ArchivePackExtraction { PackPath = pack, StagingFolder = @"C:\Temp\unpack".AsOsAgnostic() };
+            extraction.Files.Add(@"C:\Temp\unpack\One Piece v01.cbz".AsOsAgnostic());
+            Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.IsPack(pack)).Returns(true);
+            Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.Extract(pack)).Returns(extraction);
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>())).Returns<string, IEnumerable<string>, bool>((_, f, _) => f.ToList());
+
+            Subject.Import(new[] { new ChapterImportBatch(null, new List<string> { pack }) }, ImportMode.Auto, _series, null, null, null);
+
+            Mocker.GetMock<ISeriesIdentificationService>().Verify(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>()), Times.Never());
+        }
     }
 }

@@ -37,6 +37,7 @@ namespace NzbDrone.Core.MetadataSource
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
         private readonly ISeriesCandidateService _seriesCandidateService;
+        private readonly IEvidenceConsumerService _evidenceConsumerService;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
@@ -48,6 +49,7 @@ namespace NzbDrone.Core.MetadataSource
                                             IImportListExclusionService importListExclusionService,
                                             ISeriesIdentificationService seriesIdentificationService,
                                             ISeriesCandidateService seriesCandidateService,
+                                            IEvidenceConsumerService evidenceConsumerService,
                                             IConfigService configService,
                                             Logger logger)
         {
@@ -59,11 +61,23 @@ namespace NzbDrone.Core.MetadataSource
             _importListExclusionService = importListExclusionService;
             _seriesIdentificationService = seriesIdentificationService;
             _seriesCandidateService = seriesCandidateService;
+            _evidenceConsumerService = evidenceConsumerService;
             _configService = configService;
             _logger = logger;
         }
 
         public void Identify(LocalSeriesGroup group, Language language, string folderName)
+        {
+            IdentifyOnce(group, language, folderName);
+
+            if (_evidenceConsumerService.Recheck(group, EvidencePurpose.Browse))
+            {
+                group.Mixed = false;
+                IdentifyOnce(group, language, folderName);
+            }
+        }
+
+        private void IdentifyOnce(LocalSeriesGroup group, Language language, string folderName)
         {
             var calls = 0;
             var candidates = FindByIds(group, language, ref calls);

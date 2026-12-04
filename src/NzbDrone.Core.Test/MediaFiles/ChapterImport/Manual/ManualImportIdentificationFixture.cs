@@ -102,6 +102,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         }
 
         [Test]
+        public void should_identify_listed_files_for_browsing()
+        {
+            GivenIdentification(IdentificationDecision.Automatic);
+
+            Subject.GetMediaFiles(_folder, null, null, false);
+
+            Mocker.GetMock<ISeriesIdentificationService>().Verify(s => s.Identify(It.IsAny<List<string>>(), It.Is<IdentificationConfig>(c => c.Purpose == EvidencePurpose.Browse)), Times.Once());
+        }
+
+        [Test]
         public void should_return_review_row_with_one_series_and_reason()
         {
             GivenIdentification(IdentificationDecision.NeedsReview, "page count 96 vs 180");

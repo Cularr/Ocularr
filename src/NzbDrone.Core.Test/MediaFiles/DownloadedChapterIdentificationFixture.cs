@@ -292,6 +292,16 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_identify_downloads_as_new_downloads()
+        {
+            GivenIdentification(_saga, IdentificationDecision.Automatic);
+
+            Subject.ProcessPath(_folder);
+
+            Mocker.GetMock<ISeriesIdentificationService>().Verify(s => s.Identify(It.IsAny<List<string>>(), It.Is<IdentificationConfig>(c => c.Purpose == EvidencePurpose.NewDownload)), Times.Once());
+        }
+
+        [Test]
         public void should_not_depend_on_metadata_source()
         {
             var parameters = typeof(DownloadedChaptersImportService).GetConstructors().SelectMany(c => c.GetParameters()).Select(p => p.ParameterType).ToList();

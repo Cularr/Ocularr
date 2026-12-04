@@ -50,6 +50,21 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_not_store_consumer_data()
+        {
+            var file = Builder<WorkFile>.CreateNew()
+                .With(c => c.Id = 0)
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .With(c => c.Quality = new QualityModel(Quality.HybridMQ))
+                .With(c => c.ConsumerData = new Dictionary<int, string> { { 7, "fingerprint" } })
+                .Build();
+
+            Subject.Insert(file);
+
+            Subject.All().Single().ConsumerData.Should().BeNullOrEmpty();
+        }
+
+        [Test]
         public void should_store_and_find_damaged_files()
         {
             var files = Builder<WorkFile>.CreateListOfSize(3)
