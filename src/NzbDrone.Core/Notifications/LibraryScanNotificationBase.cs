@@ -85,6 +85,11 @@ namespace NzbDrone.Core.Notifications
             });
         }
 
+        protected void Requeue(Series series)
+        {
+            _updateQueue.Add(QueueKey, series, "Scan");
+        }
+
         protected List<Series> FilterVolumeFolderSeries(IEnumerable<Series> series)
         {
             return series.Where(s => s.VolumeFolder && (Definition.Tags.Empty() || Definition.Tags.Intersect(s.Tags).Any())).ToList();

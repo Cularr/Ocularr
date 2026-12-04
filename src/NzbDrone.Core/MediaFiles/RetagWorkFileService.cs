@@ -5,7 +5,9 @@ using NLog;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles.Commands;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -17,13 +19,15 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IComicTagService _comicTagService;
         private readonly ISeriesService _seriesService;
         private readonly IMediaFileService _mediaFileService;
+        private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        public RetagWorkFileService(IComicTagService comicTagService, ISeriesService seriesService, IMediaFileService mediaFileService, Logger logger)
+        public RetagWorkFileService(IComicTagService comicTagService, ISeriesService seriesService, IMediaFileService mediaFileService, IEventAggregator eventAggregator, Logger logger)
         {
             _comicTagService = comicTagService;
             _seriesService = seriesService;
             _mediaFileService = mediaFileService;
+            _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
@@ -35,6 +39,8 @@ namespace NzbDrone.Core.MediaFiles
             _logger.ProgressInfo("Tagging {0} for {1}", Files(files.Count), series.Title);
 
             var failed = ReportRetag(series, RetagFiles(files));
+
+            _eventAggregator.PublishEvent(new RetagCompletedEvent());
 
             if (failed > 0)
             {
@@ -57,6 +63,8 @@ namespace NzbDrone.Core.MediaFiles
 
                 failed += ReportRetag(series, RetagFiles(files));
             }
+
+            _eventAggregator.PublishEvent(new RetagCompletedEvent());
 
             if (failed > 0)
             {
