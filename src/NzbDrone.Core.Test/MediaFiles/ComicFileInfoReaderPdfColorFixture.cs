@@ -7,8 +7,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.MediaFiles.MediaInfo;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
 using UglyToad.PdfPig.Writer;
@@ -131,11 +129,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static byte[] RgbJpeg(byte red, byte green, byte blue)
         {
-            using var image = new Image<Rgb24>(600, 900, new Rgb24(red, green, blue));
-            using var stream = new MemoryStream();
-            image.SaveAsJpeg(stream);
-
-            return stream.ToArray();
+            return MediaFixtureStore.ReadPage($"ColorDetection/Pages/rgb_{red}-{green}-{blue}_600x900.jpg");
         }
 
         private void GivenSingleImagePdf(string image, string data)

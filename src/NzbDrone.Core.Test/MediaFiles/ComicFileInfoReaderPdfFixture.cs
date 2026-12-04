@@ -9,8 +9,6 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.MediaFiles.MediaInfo;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
@@ -62,11 +60,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static byte[] Jpeg(int width, int height)
         {
-            using var image = new Image<Rgb24>(width, height, new Rgb24(200, 120, 40));
-            using var stream = new MemoryStream();
-            image.SaveAsJpeg(stream);
-
-            return stream.ToArray();
+            return MediaFixtureStore.ReadPage($"ImageFormats/Pages/rgb_200-120-40_{width}x{height}.jpg");
         }
 
         private static void Tiled(PdfPageBuilder page, int width, int height, int columns, int rows)

@@ -12,8 +12,6 @@ using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.MediaFiles.BookMetadata;
 using NzbDrone.Test.Common;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -56,11 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static byte[] Jpeg()
         {
-            using var image = new Image<L8>(140, 200);
-            using var stream = new MemoryStream();
-            image.SaveAsJpeg(stream);
-
-            return stream.ToArray();
+            return MediaFixtureStore.ReadPage("ImageFormats/Pages/gray_140x200.jpg");
         }
 
         private string GivenArchive(bool readablePages = true)

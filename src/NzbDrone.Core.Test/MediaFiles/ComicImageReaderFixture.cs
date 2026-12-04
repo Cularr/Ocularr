@@ -7,7 +7,6 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Tiff;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -33,10 +32,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase(220, 30, 60, ComicColorProfile.StandardRGB)]
         public void should_detect_color_from_pixels_instead_of_rgb_encoding(byte red, byte green, byte blue, ComicColorProfile color)
         {
-            using var image = new Image<Rgb24>(16, 24, new Rgb24(red, green, blue));
-            using var stream = new MemoryStream();
-            image.SaveAsPng(stream);
-            stream.Position = 0;
+            using var stream = new MemoryStream(MediaFixtureStore.ReadPage($"ColorDetection/Pages/rgb_{red}-{green}-{blue}_16x24.png"));
 
             var result = ComicImageReader.Read(stream);
 
@@ -48,10 +44,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase(95)]
         public void should_read_jpeg_quality(int quality)
         {
-            using var image = new Image<Rgb24>(64, 96, new Rgb24(120, 80, 40));
-            using var stream = new MemoryStream();
-            image.SaveAsJpeg(stream, new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder { Quality = quality });
-            stream.Position = 0;
+            using var stream = new MemoryStream(MediaFixtureStore.ReadPage($"QualityFormats/JpegQuality/rgb_120-80-40_64x96_q{quality}.jpg"));
 
             var result = ComicImageReader.Read(stream);
 
@@ -61,10 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_read_jpeg_quality_from_png()
         {
-            using var image = new Image<Rgb24>(64, 96, new Rgb24(120, 80, 40));
-            using var stream = new MemoryStream();
-            image.SaveAsPng(stream);
-            stream.Position = 0;
+            using var stream = new MemoryStream(MediaFixtureStore.ReadPage("QualityFormats/JpegQuality/rgb_120-80-40_64x96.png"));
 
             ComicImageReader.Read(stream).JpegQuality.Should().BeNull();
         }

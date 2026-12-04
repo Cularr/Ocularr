@@ -9,9 +9,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Test.Framework;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -100,76 +97,27 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         protected static byte[][] SliceStrip(int width, params int[] heights)
         {
-            using var strip = new Image<Rgb24>(width, heights.Sum());
-            strip.ProcessPixelRows(accessor =>
-            {
-                for (var y = 0; y < accessor.Height; y++)
-                {
-                    var row = accessor.GetRowSpan(y);
-
-                    for (var x = 0; x < row.Length; x++)
-                    {
-                        var shade = (byte)(x * 255 / width);
-                        row[x] = new Rgb24(shade, shade, (byte)((y / 8) % 256));
-                    }
-                }
-            });
-
-            var top = 0;
-            return heights.Select(height =>
-            {
-                using var page = strip.Clone(c => c.Crop(new Rectangle(0, top, width, height)));
-                top += height;
-                using var ms = new MemoryStream();
-                page.SaveAsPng(ms);
-                return ms.ToArray();
-            }).ToArray();
+            return heights.Select((_, i) => MediaFixtureStore.ReadPage($"Webtoon/Pages/strip_{width}_{string.Join("-", heights)}_{i:00}.png")).ToArray();
         }
 
         protected static byte[] CreatePageBytes(int width, int height, bool mirrored)
         {
-            using var image = new Image<Rgb24>(width, height);
-            image.ProcessPixelRows(accessor =>
-            {
-                for (var y = 0; y < accessor.Height; y++)
-                {
-                    var row = accessor.GetRowSpan(y);
-
-                    for (var x = 0; x < row.Length; x++)
-                    {
-                        var shade = (byte)(x * 255 / width);
-                        row[x] = new Rgb24(mirrored ? (byte)(255 - shade) : shade, 0, 0);
-                    }
-                }
-            });
-
-            using var ms = new MemoryStream();
-            image.SaveAsPng(ms);
-            return ms.ToArray();
+            return MediaFixtureStore.ReadPage($"Webtoon/Pages/gradient_{width}x{height}{(mirrored ? "_mirrored" : "")}.png");
         }
 
         protected static byte[] CreateGrayscaleJpegBytes(int width = 100, int height = 100)
         {
-            using var image = new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.L8>(width, height);
-            using var ms = new MemoryStream();
-            image.SaveAsJpeg(ms, new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder { ColorType = SixLabors.ImageSharp.Formats.Jpeg.JpegEncodingColor.Luminance });
-            return ms.ToArray();
+            return MediaFixtureStore.ReadPage($"ImageFormats/Pages/luminance_{width}x{height}.jpg");
         }
 
         protected static byte[] CreateColorJpegBytes(int width = 100, int height = 100)
         {
-            using var image = new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgb24>(width, height, new SixLabors.ImageSharp.PixelFormats.Rgb24(220, 40, 80));
-            using var ms = new MemoryStream();
-            image.SaveAsJpeg(ms);
-            return ms.ToArray();
+            return MediaFixtureStore.ReadPage($"ImageFormats/Pages/rgb_220-40-80_{width}x{height}.jpg");
         }
 
         protected static byte[] CreateColorPngBytes(int width = 100, int height = 100)
         {
-            using var image = new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgb24>(width, height, new SixLabors.ImageSharp.PixelFormats.Rgb24(220, 40, 80));
-            using var ms = new MemoryStream();
-            image.SaveAsPng(ms);
-            return ms.ToArray();
+            return MediaFixtureStore.ReadPage($"ImageFormats/Pages/rgb_220-40-80_{width}x{height}.png");
         }
     }
 }

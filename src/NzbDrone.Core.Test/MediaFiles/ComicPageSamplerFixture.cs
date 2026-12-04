@@ -8,8 +8,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Test.Framework;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -189,11 +187,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static byte[] GrayPng()
         {
-            using var image = new Image<Rgb24>(300, 450, new Rgb24(128, 128, 128));
-            using var stream = new MemoryStream();
-            image.SaveAsPng(stream);
-
-            return stream.ToArray();
+            return MediaFixtureStore.ReadPage("ColorDetection/Pages/rgb_128-128-128_300x450.png");
         }
     }
 }
