@@ -148,7 +148,7 @@ jobs:
 
               if (isBlank(logs) || DISMISSIVE_LOGS.includes(logsText)) {
                 reasons.push(
-                  "The **Trace Logs** section is missing or dismissive (e.g. \"N/A\"). Please attach trace logs as text (not a screenshot). See https://wiki.servarr.com/ocularr/troubleshooting#logging-and-log-files."
+                  "The **Trace Logs** section is missing or dismissive (e.g. \"N/A\"). Please attach trace logs as text (not a screenshot). See https://wiki.servarr.com/sonarr/troubleshooting#logging-and-log-files."
                 );
               }
             }

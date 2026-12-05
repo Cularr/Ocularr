@@ -1,14 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Support via Discord
-    url: https://discord.gg/M6BvZn5
-    about: Chat with users and devs on support and setup related topics.
-  - name: Support via Reddit
-    url: https://reddit.com/r/Ocularr
-    about: Discuss and search through support topics.
-  - name: Support via Forums
-    url: https://forums.ocularr.ink/
-    about: Discuss and search through support topics.
-  - name: Support via IRC
-    url: https://web.libera.chat/?channels=#ocularr
-    about: Chat with users and devs on support and setup related topics.
+  - name: Servarr Wiki
+    url: https://wiki.servarr.com/
+    about: Ocularr works like Sonarr, so most guides apply.
+  - name: Servarr Discord
+    url: https://radarr.video/discord
+    about: Not supported by the Servarr team. Only ask general *arr questions there, not about Ocularr problems.
+  - name: Servarr Reddit
+    url: https://www.reddit.com/r/servarr
+    about: Talk about the *arr stack with other users.

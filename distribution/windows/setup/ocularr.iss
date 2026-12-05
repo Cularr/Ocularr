@@ -4,7 +4,7 @@
 #define AppName "Ocularr"
 #define AppPublisher "Team Ocularr"
 #define AppURL "https://ocularr.ink/"
-#define ForumsURL "https://forums.ocularr.ink/"
+#define SupportURL "https://ocularr.ink/#support"
 #define AppExeName "Ocularr.exe"
 #define BuildNumber "4.0"
 #define BuildNumber GetEnv('OCULARR_VERSION')
@@ -22,7 +22,7 @@ AppName={#AppName}
 AppVersion={#MajorVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
-AppSupportURL={#ForumsURL}
+AppSupportURL={#SupportURL}
 AppUpdatesURL={#AppURL}
 UsePreviousAppDir=no
 DefaultDirName={commonappdata}\Ocularr\bin
@@ -37,7 +37,7 @@ UninstallDisplayIcon={app}\Ocularr.exe
 DisableReadyPage=True
 CompressionThreads=2
 Compression=lzma2/normal
-AppContact={#ForumsURL}
+AppContact={#SupportURL}
 VersionInfoVersion={#MajorVersion}
 SetupLogging=yes
 OutputDir="..\..\..\_artifacts"

@@ -4,7 +4,7 @@ We're always looking for people to help make Ocularr even better, there are a nu
 
 ## Documentation
 
-Setup guides, [FAQ](https://wiki.servarr.com/ocularr/faq), the more information we have on the [wiki](https://wiki.servarr.com/ocularr) the better.
+Ocularr has no wiki of its own. It works like Sonarr, so most guides and the [FAQ](https://wiki.servarr.com/sonarr/faq) on the [Servarr wiki](https://wiki.servarr.com/sonarr) apply.
 
 ## Development
 
@@ -33,7 +33,7 @@ All issues must follow the provided templates, these templates help us triage an
 - We expect that all issues are opened by a human selecting the appropriate issue template while opening the issue
 - Issues opened automatically or by other means may be closed automatically
 - We also expect discussions on issues to be conducted by humans, we are not interested in conversing with AI or triaging AI hallucinations
-- Bug reports for issues that generate logs must contain a link to the appropriate trace logs. See the [Wiki](https://wiki.servarr.com/ocularr/troubleshooting#logging-and-log-files) for more information
+- Bug reports for issues that generate logs must contain a link to the appropriate trace logs. See the [Wiki](https://wiki.servarr.com/sonarr/troubleshooting#logging-and-log-files) for more information
 
 ### How to Contribute
 

@@ -23,15 +23,6 @@ function MoreInfo() {
         </DescriptionListItemDescription>
 
         <DescriptionListItemTitle>
-          {translate('Discussions')}
-        </DescriptionListItemTitle>
-        <DescriptionListItemDescription>
-          <Link to="https://github.com/Cularr/ocularr/discussions">
-            github.com/Cularr/ocularr/discussions
-          </Link>
-        </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>
           {translate('Discord')}
         </DescriptionListItemTitle>
         <DescriptionListItemDescription>

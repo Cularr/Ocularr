@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - develop
+      - main
     paths-ignore:
       - "src/Ocularr.Api.*/openapi.json"
   pull_request:
@@ -12,6 +13,7 @@ on:
     paths-ignore:
       - "src/NzbDrone.Core/Localization/Core/**"
       - "src/Ocularr.Api.*/openapi.json"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -20,8 +22,8 @@ concurrency:
 env:
   FRAMEWORK: net10.0
   RAW_BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
-  OCULARR_MAJOR_VERSION: 5
-  VERSION: 5.0.0
+  OCULARR_MAJOR_VERSION: 0
+  VERSION: 0.1.0
 
 jobs:
   prepare:
@@ -31,15 +33,24 @@ jobs:
       major_version: ${{ steps.variables.outputs.major_version }}
       version: ${{ steps.variables.outputs.version }}
       branch: ${{ steps.variables.outputs.branch }}
+      channel: ${{ steps.variables.outputs.channel }}
     steps:
       - name: Setup Environment Variables
         id: variables
         shell: bash
         run: |
+          case "$GITHUB_EVENT_NAME/$GITHUB_REF_NAME" in
+            push/develop) channel=nightly ;;
+            workflow_dispatch/develop) channel=develop ;;
+            workflow_dispatch/main) channel=main ;;
+            *) channel= ;;
+          esac
+
           echo "framework=${{ env.FRAMEWORK }}" >> "$GITHUB_OUTPUT"
           echo "major_version=${{ env.OCULARR_MAJOR_VERSION }}" >> "$GITHUB_OUTPUT"
           echo "version=${{ env.VERSION }}.$((${{ github.run_number }}))" >> "$GITHUB_OUTPUT"
-          echo "branch=${RAW_BRANCH_NAME//\//-}" >> "$GITHUB_OUTPUT"
+          echo "branch=${channel:-${RAW_BRANCH_NAME//\//-}}" >> "$GITHUB_OUTPUT"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
 
   backend:
     needs: prepare
@@ -212,7 +223,7 @@ jobs:
           binary_path: ${{ matrix.binary_path }}
 
   deploy:
-    if: ${{ github.repository == 'Cularr/Ocularr' && github.ref_name == 'develop' }}
+    if: ${{ github.repository == 'Cularr/Ocularr' && needs.prepare.outputs.channel != '' }}
     needs:
       [
         prepare,
@@ -228,37 +239,7 @@ jobs:
       contents: write
     with:
       framework: ${{ needs.prepare.outputs.framework }}
-      branch: ${{ github.ref_name }}
+      branch: ${{ needs.prepare.outputs.branch }}
+      channel: ${{ needs.prepare.outputs.channel }}
       major_version: ${{ needs.prepare.outputs.major_version }}
       version: ${{ needs.prepare.outputs.version }}
-
-  notify:
-    name: Discord Notification
-    needs:
-      [
-        prepare,
-        backend,
-        frontend,
-        unit_test,
-        unit_test_postgres,
-        integration_test,
-        deploy,
-      ]
-    if: ${{ !cancelled() && github.repository == 'Cularr/Ocularr' && github.ref_name == 'develop' }}
-    env:
-      STATUS: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Notify
-        uses: tsickert/discord-webhook@v7.0.0
-        with:
-          webhook-url: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          username: "GitHub Actions"
-          avatar-url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
-          embed-title: "${{ github.workflow }}: ${{ env.STATUS == 'success' && 'Success' || 'Failure' }}"
-          embed-url: "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          embed-description: |
-            **Branch** ${{ github.ref }}
-            **Build** ${{ needs.prepare.outputs.version }}
-          embed-color: ${{ env.STATUS == 'success' && '3066993' || '15158332' }}

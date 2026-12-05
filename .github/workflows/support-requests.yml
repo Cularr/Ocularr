@@ -18,10 +18,10 @@ jobs:
           issue-comment: >
             :wave: @{issue-author}, we use the issue tracker exclusively
             for bug reports and feature requests. However, this issue appears
-            to be a support request. Please use one of the support channels: 
-            [forums](https://forums.ocularr.ink/), [subreddit](https://www.reddit.com/r/ocularr/), 
-            [discord](https://discord.gg/Ex7FmFK), or [IRC](https://web.libera.chat/?channels=#ocularr) 
-            for support/questions.
+            to be a support request. The [Servarr wiki](https://wiki.servarr.com/) covers most setup questions,
+            as Ocularr works like Sonarr. General questions about the *arr stack can be asked on the
+            [Servarr Discord](https://radarr.video/discord) or on [r/servarr](https://www.reddit.com/r/servarr).
+            The Servarr team does not support Ocularr, so please do not ask them about Ocularr problems.
           close-issue: true
           issue-close-reason: 'not planned'
           lock-issue: false

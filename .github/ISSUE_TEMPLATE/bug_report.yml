@@ -1,5 +1,5 @@
 name: Bug Report
-description: 'Only bug reports for v4 will be accepted, older versions are no longer receiving bug fixes and support issues will be closed immediately.'
+description: 'Only bug reports for the latest version will be accepted. Support issues will be closed immediately.'
 labels: ['needs-triage']
 body:
 - type: checkboxes
@@ -66,7 +66,7 @@ body:
   attributes:
     label: Trace Logs
     description: |
-      Trace Logs (https://wiki.servarr.com/ocularr/troubleshooting#logging-and-log-files) 
+      Trace Logs (https://wiki.servarr.com/sonarr/troubleshooting#logging-and-log-files) 
       ***All bug reports must have trace logs provided, unless it's limited to a UI issue, in that case, logs from the development console are acceptable.***
       *** Info Logs are not trace logs. If the logs do not say trace and are not from a file like `*.trace.*.txt` they are not trace logs.***
   validations:
