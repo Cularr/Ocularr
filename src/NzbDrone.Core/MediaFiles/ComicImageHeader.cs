@@ -5,98 +5,90 @@ namespace NzbDrone.Core.MediaFiles
 {
     public static class ComicImageHeader
     {
-        private static readonly int[] JxlDimensionBits = { 9, 13, 18, 30 };
         private static readonly JxlRatio[] JxlRatios = { new(1, 1), new(1, 1), new(12, 10), new(4, 3), new(3, 2), new(16, 9), new(5, 4), new(2, 1) };
 
         public static bool TryReadSize(ReadOnlySpan<byte> data, out int width, out int height, out string format)
         {
-            width = 0;
-            height = 0;
-            format = null;
+            var size = ReadJpeg2000(data) ?? ReadJxl(data) ?? ReadHeif(data) ?? ReadBmp(data) ?? ReadJpeg(data) ?? ReadPng(data) ?? ReadGif(data) ?? ReadTiff(data) ?? ReadWebp(data);
+            var valid = size is { Width: > 0 and <= int.MaxValue, Height: > 0 and <= int.MaxValue };
 
-            uint w;
-            uint h;
+            width = valid ? (int)size.Value.Width : 0;
+            height = valid ? (int)size.Value.Height : 0;
+            format = valid ? size.Value.Format : null;
 
-            if (data.Length >= 24 && data[0] == 0xFF && data[1] == 0x4F && data[2] == 0xFF && data[3] == 0x51)
-            {
-                var x = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(8));
-                var y = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(12));
-                var xOffset = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(16));
-                var yOffset = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(20));
+            return valid;
+        }
 
-                if (x <= xOffset || y <= yOffset)
-                {
-                    return false;
-                }
-
-                w = x - xOffset;
-                h = y - yOffset;
-                format = "JPEG 2000";
-            }
-            else if (data.Length >= 12 && IsType(data.Slice(4), "jP  "))
-            {
-                if (!TryFindBox(data, "jp2h", out var header) || !TryFindBox(header, "ihdr", out var ihdr) || ihdr.Length < 8)
-                {
-                    return false;
-                }
-
-                h = BinaryPrimitives.ReadUInt32BigEndian(ihdr);
-                w = BinaryPrimitives.ReadUInt32BigEndian(ihdr.Slice(4));
-                format = "JPEG 2000";
-            }
-            else if (data.Length >= 2 && data[0] == 0xFF && data[1] == 0x0A)
-            {
-                if (!TryReadJxlSize(data.Slice(2), out w, out h))
-                {
-                    return false;
-                }
-
-                format = "JPEG XL";
-            }
-            else if (data.Length >= 12 && IsType(data.Slice(4), "JXL "))
-            {
-                if (!TryFindJxlCodestream(data, out var codestream) || codestream.Length < 2 || codestream[0] != 0xFF || codestream[1] != 0x0A ||
-                    !TryReadJxlSize(codestream.Slice(2), out w, out h))
-                {
-                    return false;
-                }
-
-                format = "JPEG XL";
-            }
-            else if (data.Length >= 12 && IsType(data.Slice(4), "ftyp"))
-            {
-                if (!TryReadHeifSize(data, out w, out h))
-                {
-                    return false;
-                }
-
-                format = IsType(data.Slice(8), "avif") || IsType(data.Slice(8), "avis") ? "AVIF" : "HEIC";
-            }
-            else
+        internal static bool Matches(ReadOnlySpan<byte> data, int offset, string signature)
+        {
+            if (data.Length < offset + signature.Length)
             {
                 return false;
             }
 
-            if (w == 0 || h == 0 || w > int.MaxValue || h > int.MaxValue)
+            for (var i = 0; i < signature.Length; i++)
             {
-                format = null;
-                return false;
+                if (data[offset + i] != signature[i])
+                {
+                    return false;
+                }
             }
-
-            width = (int)w;
-            height = (int)h;
 
             return true;
         }
 
-        private static bool TryReadHeifSize(ReadOnlySpan<byte> data, out uint width, out uint height)
+        private static HeaderDimensions? ReadJpeg2000(ReadOnlySpan<byte> data)
         {
-            width = 0;
-            height = 0;
-
-            if (!TryFindBox(data, "meta", out var meta) || meta.Length < 4)
+            if (Matches(data, 0, "\u00FF\u004F\u00FF\u0051") && data.Length >= 24)
             {
-                return false;
+                var x = ReadUInt32(data, 8);
+                var y = ReadUInt32(data, 12);
+                var xOffset = ReadUInt32(data, 16);
+                var yOffset = ReadUInt32(data, 20);
+
+                return x > xOffset && y > yOffset ? new HeaderDimensions(x - xOffset, y - yOffset, "JPEG 2000") : null;
+            }
+
+            return Matches(data, 4, "jP  ") && TryFindBox(data, "jp2h", out var header) && TryFindBox(header, "ihdr", out var ihdr) && ihdr.Length >= 8
+                ? new HeaderDimensions(ReadUInt32(ihdr, 4), ReadUInt32(ihdr, 0), "JPEG 2000")
+                : null;
+        }
+
+        private static HeaderDimensions? ReadJxl(ReadOnlySpan<byte> data)
+        {
+            var codestream = data;
+
+            if (Matches(data, 4, "JXL "))
+            {
+                codestream = TryFindBox(data, "jxlc", out var whole) ? whole : TryFindBox(data, "jxlp", out var part) && part.Length > 4 ? part.Slice(4) : default;
+            }
+
+            var reader = new JxlBitReader(Matches(codestream, 0, "\u00FF\u000A") ? codestream.Slice(2) : default);
+
+            if (!reader.TryRead(1, out var small) || !reader.TryReadDimension(small == 1, out var height) || !reader.TryRead(3, out var ratio))
+            {
+                return null;
+            }
+
+            var width = height * JxlRatios[ratio].Numerator / JxlRatios[ratio].Denominator;
+
+            if (ratio == 0 && !reader.TryReadDimension(small == 1, out width))
+            {
+                return null;
+            }
+
+            var rotated = reader.TryRead(1, out var allDefault) && allDefault == 0 &&
+                          reader.TryRead(1, out var extraFields) && extraFields == 1 &&
+                          reader.TryRead(3, out var orientation) && orientation >= 4;
+
+            return rotated ? new HeaderDimensions(height, width, "JPEG XL") : new HeaderDimensions(width, height, "JPEG XL");
+        }
+
+        private static HeaderDimensions? ReadHeif(ReadOnlySpan<byte> data)
+        {
+            if (!Matches(data, 4, "ftyp") || !TryFindBox(data, "meta", out var meta) || meta.Length < 4)
+            {
+                return null;
             }
 
             meta = meta.Slice(4);
@@ -106,156 +98,198 @@ namespace NzbDrone.Core.MediaFiles
                 !TryFindBox(iprp, "ipco", out var ipco) ||
                 !TryFindBox(iprp, "ipma", out var ipma) || ipma.Length < 8)
             {
-                return false;
+                return null;
             }
 
-            var primary = pitm[0] == 0 ? BinaryPrimitives.ReadUInt16BigEndian(pitm.Slice(4)) : pitm.Length >= 8 ? BinaryPrimitives.ReadUInt32BigEndian(pitm.Slice(4)) : 0u;
-            var version = ipma[0];
-            var wideIndex = (ipma[3] & 1) != 0;
-            var count = BinaryPrimitives.ReadUInt32BigEndian(ipma.Slice(4));
+            var primary = pitm[0] == 0 ? ReadUInt16(pitm, 4) : pitm.Length >= 8 ? ReadUInt32(pitm, 4) : 0;
+            var idLength = ipma[0] < 1 ? 2 : 4;
+            var indexLength = (ipma[3] & 1) != 0 ? 2 : 1;
+            var count = ReadUInt32(ipma, 4);
             var offset = 8;
-            var rotation = 0;
-            var found = false;
 
-            for (uint i = 0; i < count; i++)
+            for (ulong i = 0; i < count; i++)
             {
-                var idLength = version < 1 ? 2 : 4;
-
                 if (offset + idLength + 1 > ipma.Length)
                 {
-                    return false;
+                    return null;
                 }
 
-                var itemId = version < 1 ? BinaryPrimitives.ReadUInt16BigEndian(ipma.Slice(offset)) : BinaryPrimitives.ReadUInt32BigEndian(ipma.Slice(offset));
-                int associations = ipma[offset + idLength];
+                var itemId = idLength == 2 ? ReadUInt16(ipma, offset) : ReadUInt32(ipma, offset);
+                var associations = ipma[offset + idLength] * indexLength;
                 offset += idLength + 1;
 
-                var indexLength = wideIndex ? 2 : 1;
-
-                if (offset + (associations * indexLength) > ipma.Length)
+                if (offset + associations > ipma.Length)
                 {
-                    return false;
+                    return null;
                 }
 
-                if (itemId != primary)
+                if (itemId == primary)
                 {
-                    offset += associations * indexLength;
+                    return ReadHeifProperties(data, ipco, ipma.Slice(offset, associations), indexLength);
+                }
+
+                offset += associations;
+            }
+
+            return null;
+        }
+
+        private static HeaderDimensions? ReadBmp(ReadOnlySpan<byte> data)
+        {
+            if (!Matches(data, 0, "BM") || data.Length < 26)
+            {
+                return null;
+            }
+
+            return ReadUInt32(data, 14, true) == 12
+                ? new HeaderDimensions(ReadUInt16(data, 18, true), ReadUInt16(data, 20, true), "BMP")
+                : new HeaderDimensions((ulong)Math.Abs((long)BinaryPrimitives.ReadInt32LittleEndian(data.Slice(18))), (ulong)Math.Abs((long)BinaryPrimitives.ReadInt32LittleEndian(data.Slice(22))), "BMP");
+        }
+
+        private static HeaderDimensions? ReadJpeg(ReadOnlySpan<byte> data)
+        {
+            var segments = new JpegSegmentReader(data);
+
+            while (segments.TryRead(out var marker, out var segment))
+            {
+                if (marker is >= 0xC0 and <= 0xCF and not 0xC4 and not 0xC8 and not 0xCC)
+                {
+                    return segment.Length >= 5 ? new HeaderDimensions(ReadUInt16(segment, 3), ReadUInt16(segment, 1), "JPEG") : null;
+                }
+            }
+
+            return null;
+        }
+
+        private static HeaderDimensions? ReadPng(ReadOnlySpan<byte> data)
+        {
+            return Matches(data, 0, "\u0089PNG\r") && Matches(data, 12, "IHDR") && data.Length >= 24 ? new HeaderDimensions(ReadUInt32(data, 16), ReadUInt32(data, 20), "PNG") : null;
+        }
+
+        private static HeaderDimensions? ReadGif(ReadOnlySpan<byte> data)
+        {
+            return (Matches(data, 0, "GIF87a") || Matches(data, 0, "GIF89a")) && data.Length >= 10 ? new HeaderDimensions(ReadUInt16(data, 6, true), ReadUInt16(data, 8, true), "GIF") : null;
+        }
+
+        private static HeaderDimensions? ReadTiff(ReadOnlySpan<byte> data)
+        {
+            var littleEndian = Matches(data, 0, "II");
+
+            if ((!littleEndian && !Matches(data, 0, "MM")) || data.Length < 8)
+            {
+                return null;
+            }
+
+            var version = ReadUInt16(data, 2, littleEndian);
+            var big = version == 43;
+
+            if ((version != 42 && !big) || (big && data.Length < 16))
+            {
+                return null;
+            }
+
+            var countSize = big ? 8 : 2;
+            var entrySize = big ? 20 : 12;
+            var valueOffset = big ? 12 : 8;
+            var offset = big ? ReadUInt64(data, 8, littleEndian) : ReadUInt32(data, 4, littleEndian);
+
+            if (offset > (ulong)(data.Length - countSize))
+            {
+                return null;
+            }
+
+            var ifd = data.Slice((int)offset);
+            var count = big ? ReadUInt64(ifd, 0, littleEndian) : ReadUInt16(ifd, 0, littleEndian);
+
+            if (count > (ulong)((ifd.Length - countSize) / entrySize))
+            {
+                return null;
+            }
+
+            ulong width = 0;
+            ulong height = 0;
+
+            for (var i = 0; i < (int)count; i++)
+            {
+                var entry = ifd.Slice(countSize + (i * entrySize), entrySize);
+                var value = ReadUInt16(entry, 2, littleEndian) switch
+                {
+                    3 => ReadUInt16(entry, valueOffset, littleEndian),
+                    4 => ReadUInt32(entry, valueOffset, littleEndian),
+                    16 when big => ReadUInt64(entry, valueOffset, littleEndian),
+                    _ => 0ul
+                };
+
+                switch (ReadUInt16(entry, 0, littleEndian))
+                {
+                    case 256:
+                        width = value;
+                        break;
+                    case 257:
+                        height = value;
+                        break;
+                }
+            }
+
+            return new HeaderDimensions(width, height, "TIFF");
+        }
+
+        private static HeaderDimensions? ReadWebp(ReadOnlySpan<byte> data)
+        {
+            if (!Matches(data, 0, "RIFF") || !Matches(data, 8, "WEBP") || data.Length < 30)
+            {
+                return null;
+            }
+
+            if (Matches(data, 12, "VP8X"))
+            {
+                return new HeaderDimensions(1 + (ReadUInt16(data, 24, true) | ((ulong)data[26] << 16)), 1 + (ReadUInt16(data, 27, true) | ((ulong)data[29] << 16)), "Webp");
+            }
+
+            if (Matches(data, 12, "VP8 ") && Matches(data, 23, "\u009D\u0001\u002A"))
+            {
+                return new HeaderDimensions(ReadUInt16(data, 26, true) & 0x3FFF, ReadUInt16(data, 28, true) & 0x3FFF, "Webp");
+            }
+
+            var bits = ReadUInt32(data, 21, true);
+
+            return Matches(data, 12, "VP8L") && data[20] == 0x2F ? new HeaderDimensions((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1, "Webp") : null;
+        }
+
+        private static HeaderDimensions? ReadHeifProperties(ReadOnlySpan<byte> data, ReadOnlySpan<byte> ipco, ReadOnlySpan<byte> indices, int indexLength)
+        {
+            HeaderDimensions? size = null;
+            var rotated = false;
+
+            for (var offset = 0; offset < indices.Length; offset += indexLength)
+            {
+                var index = indexLength == 2 ? (int)ReadUInt16(indices, offset) & 0x7FFF : indices[offset] & 0x7F;
+
+                if (!TryGetBox(ipco, index, out var type, out var property))
+                {
                     continue;
                 }
 
-                for (var a = 0; a < associations; a++)
+                if (Matches(type, 0, "ispe") && property.Length >= 12)
                 {
-                    var index = wideIndex ? BinaryPrimitives.ReadUInt16BigEndian(ipma.Slice(offset)) & 0x7FFF : ipma[offset] & 0x7F;
-                    offset += indexLength;
-
-                    if (!TryGetBox(ipco, index, out var type, out var property))
-                    {
-                        continue;
-                    }
-
-                    if (type == "ispe" && property.Length >= 12)
-                    {
-                        width = BinaryPrimitives.ReadUInt32BigEndian(property.Slice(4));
-                        height = BinaryPrimitives.ReadUInt32BigEndian(property.Slice(8));
-                        found = true;
-                    }
-                    else if (type == "irot" && property.Length >= 1)
-                    {
-                        rotation = property[0] & 3;
-                    }
+                    size = new HeaderDimensions(ReadUInt32(property, 4), ReadUInt32(property, 8), Matches(data, 8, "avif") || Matches(data, 8, "avis") ? "AVIF" : "HEIC");
                 }
-
-                break;
-            }
-
-            if (found && rotation % 2 == 1)
-            {
-                (width, height) = (height, width);
-            }
-
-            return found;
-        }
-
-        private static bool TryFindJxlCodestream(ReadOnlySpan<byte> data, out ReadOnlySpan<byte> codestream)
-        {
-            if (TryFindBox(data, "jxlc", out codestream))
-            {
-                return true;
-            }
-
-            if (TryFindBox(data, "jxlp", out var part) && part.Length > 4)
-            {
-                codestream = part.Slice(4);
-                return true;
-            }
-
-            codestream = default;
-            return false;
-        }
-
-        private static bool TryReadJxlSize(ReadOnlySpan<byte> data, out uint width, out uint height)
-        {
-            width = 0;
-            height = 0;
-
-            var reader = new JxlBitReader(data);
-
-            if (!reader.TryRead(1, out var small) || !TryReadJxlDimension(ref reader, small == 1, out height) || !reader.TryRead(3, out var ratio))
-            {
-                return false;
-            }
-
-            if (ratio == 0)
-            {
-                if (!TryReadJxlDimension(ref reader, small == 1, out width))
+                else if (Matches(type, 0, "irot") && property.Length >= 1)
                 {
-                    return false;
+                    rotated = (property[0] & 1) == 1;
                 }
             }
-            else
-            {
-                width = (uint)((ulong)height * JxlRatios[ratio].Numerator / JxlRatios[ratio].Denominator);
-            }
 
-            if (reader.TryRead(1, out var allDefault) && allDefault == 0 &&
-                reader.TryRead(1, out var extraFields) && extraFields == 1 &&
-                reader.TryRead(3, out var orientation) && orientation >= 4)
-            {
-                (width, height) = (height, width);
-            }
-
-            return true;
-        }
-
-        private static bool TryReadJxlDimension(ref JxlBitReader reader, bool small, out uint value)
-        {
-            value = 0;
-
-            if (small)
-            {
-                if (!reader.TryRead(5, out var div8))
-                {
-                    return false;
-                }
-
-                value = (div8 + 1) * 8;
-                return true;
-            }
-
-            if (!reader.TryRead(2, out var selector) || !reader.TryRead(JxlDimensionBits[selector], out var minusOne))
-            {
-                return false;
-            }
-
-            value = minusOne + 1;
-            return true;
+            return rotated && size is { } rotatedSize ? new HeaderDimensions(rotatedSize.Height, rotatedSize.Width, rotatedSize.Format) : size;
         }
 
         private static bool TryFindBox(ReadOnlySpan<byte> data, string type, out ReadOnlySpan<byte> body)
         {
-            for (var index = 1; TryGetBox(data, index, out var boxType, out body); index++)
+            var boxes = new BoxReader(data);
+
+            while (boxes.TryRead(out var boxType, out body))
             {
-                if (boxType == type)
+                if (Matches(boxType, 0, type))
                 {
                     return true;
                 }
@@ -265,85 +299,40 @@ namespace NzbDrone.Core.MediaFiles
             return false;
         }
 
-        private static bool TryGetBox(ReadOnlySpan<byte> data, int index, out string type, out ReadOnlySpan<byte> body)
+        private static bool TryGetBox(ReadOnlySpan<byte> data, int index, out ReadOnlySpan<byte> type, out ReadOnlySpan<byte> body)
         {
-            type = null;
+            var boxes = new BoxReader(data);
+            type = default;
             body = default;
 
-            var offset = 0;
-
-            for (var i = 1; index >= 1 && offset + 8 <= data.Length; i++)
+            for (var i = 0; i < index; i++)
             {
-                var size = (long)BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset));
-                var header = 8;
-
-                if (size == 1)
-                {
-                    if (offset + 16 > data.Length)
-                    {
-                        return false;
-                    }
-
-                    size = (long)Math.Min(BinaryPrimitives.ReadUInt64BigEndian(data.Slice(offset + 8)), long.MaxValue);
-                    header = 16;
-                }
-                else if (size == 0)
-                {
-                    size = data.Length - offset;
-                }
-
-                if (size < header || size > data.Length - offset)
+                if (!boxes.TryRead(out type, out body))
                 {
                     return false;
                 }
-
-                if (i == index)
-                {
-                    type = System.Text.Encoding.ASCII.GetString(data.Slice(offset + 4, 4));
-                    body = data.Slice(offset + header, (int)size - header);
-                    return true;
-                }
-
-                offset += (int)size;
             }
 
-            return false;
+            return index >= 1;
         }
 
-        private static bool IsType(ReadOnlySpan<byte> data, string type)
+        private static ulong ReadUInt16(ReadOnlySpan<byte> data, int offset, bool littleEndian = false)
         {
-            return data[0] == type[0] && data[1] == type[1] && data[2] == type[2] && data[3] == type[3];
+            return littleEndian ? BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(offset)) : BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset));
         }
+
+        private static ulong ReadUInt32(ReadOnlySpan<byte> data, int offset, bool littleEndian = false)
+        {
+            return littleEndian ? BinaryPrimitives.ReadUInt32LittleEndian(data.Slice(offset)) : BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset));
+        }
+
+        private static ulong ReadUInt64(ReadOnlySpan<byte> data, int offset, bool littleEndian = false)
+        {
+            return littleEndian ? BinaryPrimitives.ReadUInt64LittleEndian(data.Slice(offset)) : BinaryPrimitives.ReadUInt64BigEndian(data.Slice(offset));
+        }
+
+        private readonly record struct HeaderDimensions(ulong Width, ulong Height, string Format);
 
         private sealed record JxlRatio(uint Numerator, uint Denominator);
-    }
-
-    internal ref struct JxlBitReader
-    {
-        private readonly ReadOnlySpan<byte> _data;
-        private int _position;
-
-        public JxlBitReader(ReadOnlySpan<byte> data)
-        {
-            _data = data;
-            _position = 0;
-        }
-
-        public bool TryRead(int count, out uint value)
-        {
-            value = 0;
-
-            if (_position + count > _data.Length * 8)
-            {
-                return false;
-            }
-
-            for (var i = 0; i < count; i++, _position++)
-            {
-                value |= (uint)((_data[_position >> 3] >> (_position & 7)) & 1) << i;
-            }
-
-            return true;
-        }
     }
 }

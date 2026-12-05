@@ -86,7 +86,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public static List<ComicPageSampleModel> Decode(string source, IEnumerable<ComicPageData> pages)
+        public static List<ComicPageSampleModel> Decode(IVipsImageService vipsImageService, string source, IEnumerable<ComicPageData> pages)
         {
             var samples = new ConcurrentBag<ComicPageSampleModel>();
 
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.MediaFiles
 
                     try
                     {
-                        var sample = ComicImageReader.Read(data);
+                        var sample = vipsImageService.ReadPage(data);
                         sample.PageIndex = page.Index;
                         samples.Add(sample);
                     }
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.MediaFiles
             return samples.OrderBy(s => s.PageIndex).ToList();
         }
 
-        public static void SampleArchive(IComicReadCache cache, IComicArchiveService archiveService, string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages, ComicMediaInfoModel previous)
+        public static void SampleArchive(IComicReadCache cache, IComicArchiveService archiveService, IVipsImageService vipsImageService, string archivePath, ComicMediaInfoModel model, List<ComicPageInfo> pages, ComicMediaInfoModel previous)
         {
             var entries = cache.GetImageEntries(archiveService, archivePath);
             model.PageCount = entries.Count;
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var positions = GetSampleIndices(entries.Count).DistinctBy(i => entries[i]).ToDictionary(i => entries[i], StringComparer.Ordinal);
-            var samples = Decode("archive", archiveService.ReadEntries(archivePath, positions.Keys)
+            var samples = Decode(vipsImageService, "archive", archiveService.ReadEntries(archivePath, positions.Keys)
                 .Where(e => positions.ContainsKey(e.Entry))
                 .Select(e => new ComicPageData(positions[e.Entry], e.Data)));
 

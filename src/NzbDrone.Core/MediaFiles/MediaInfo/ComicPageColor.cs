@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace NzbDrone.Core.MediaFiles.MediaInfo
 {
@@ -16,9 +14,9 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         private const double GrayscaleShare = 2;
         private const double ColorShare = 6;
 
-        public static ComicColorProfile Classify(Image<Rgba32> image)
+        public static ComicColorProfile Classify(byte[] rgba, int width, int height)
         {
-            var share = GetOffTintShare(image);
+            var share = GetOffTintShare(rgba, width, height);
 
             if (share == null)
             {
@@ -46,66 +44,62 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             return color * 4 > (gray + color) * 3 ? ComicColorProfile.StandardRGB : ComicColorProfile.PartialColor;
         }
 
-        private static double? GetOffTintShare(Image<Rgba32> image)
+        private static double? GetOffTintShare(byte[] rgba, int width, int height)
         {
-            var block = image.Width / BlockSize < MinimumBlocks || image.Height / BlockSize < MinimumBlocks ? 1 : BlockSize;
-            var columns = image.Width / block;
-            var rows = image.Height / block;
+            var block = width / BlockSize < MinimumBlocks || height / BlockSize < MinimumBlocks ? 1 : BlockSize;
+            var columns = width / block;
+            var rows = height / block;
             var cb = new double[columns * rows];
             var cr = new double[columns * rows];
             var count = 0;
+            var red = new long[columns];
+            var green = new long[columns];
+            var blue = new long[columns];
+            var opaque = new int[columns];
 
-            image.ProcessPixelRows(accessor =>
+            for (var row = 0; row < rows; row++)
             {
-                var red = new long[columns];
-                var green = new long[columns];
-                var blue = new long[columns];
-                var opaque = new int[columns];
+                Array.Clear(red);
+                Array.Clear(green);
+                Array.Clear(blue);
+                Array.Clear(opaque);
 
-                for (var row = 0; row < rows; row++)
+                for (var y = row * block; y < (row + 1) * block; y++)
                 {
-                    Array.Clear(red);
-                    Array.Clear(green);
-                    Array.Clear(blue);
-                    Array.Clear(opaque);
+                    var offset = y * width * 4;
 
-                    for (var y = row * block; y < (row + 1) * block; y++)
+                    for (var x = 0; x < columns * block; x++)
                     {
-                        var span = accessor.GetRowSpan(y);
+                        var pixel = offset + (x * 4);
 
-                        for (var x = 0; x < columns * block; x++)
+                        if (rgba[pixel + 3] > 0)
                         {
-                            var pixel = span[x];
-
-                            if (pixel.A > 0)
-                            {
-                                var column = x / block;
-                                red[column] += pixel.R;
-                                green[column] += pixel.G;
-                                blue[column] += pixel.B;
-                                opaque[column]++;
-                            }
+                            var column = x / block;
+                            red[column] += rgba[pixel];
+                            green[column] += rgba[pixel + 1];
+                            blue[column] += rgba[pixel + 2];
+                            opaque[column]++;
                         }
-                    }
-
-                    for (var column = 0; column < columns; column++)
-                    {
-                        if (opaque[column] == 0)
-                        {
-                            continue;
-                        }
-
-                        var r = (double)red[column] / opaque[column];
-                        var g = (double)green[column] / opaque[column];
-                        var b = (double)blue[column] / opaque[column];
-                        var luma = (0.299 * r) + (0.587 * g) + (0.114 * b);
-
-                        cb[count] = 0.564 * (b - luma);
-                        cr[count] = 0.713 * (r - luma);
-                        count++;
                     }
                 }
-            });
+
+                for (var column = 0; column < columns; column++)
+                {
+                    if (opaque[column] == 0)
+                    {
+                        continue;
+                    }
+
+                    var r = (double)red[column] / opaque[column];
+                    var g = (double)green[column] / opaque[column];
+                    var b = (double)blue[column] / opaque[column];
+                    var luma = (0.299 * r) + (0.587 * g) + (0.114 * b);
+
+                    cb[count] = 0.564 * (b - luma);
+                    cr[count] = 0.713 * (r - luma);
+                    count++;
+                }
+            }
 
             if (count == 0)
             {

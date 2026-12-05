@@ -16,8 +16,7 @@ namespace NzbDrone.Core.MediaCover
 
     public class CoverDownloader : ICoverDownloader
     {
-        // ImageSharp is slow on ARM (no hardware acceleration on mono yet)
-        // So limit the number of concurrent resizing tasks
+        // Limit the number of concurrent resizing tasks
         private static readonly SemaphoreSlim Semaphore = new((int)Math.Ceiling(Environment.ProcessorCount / 2.0));
 
         private readonly IImageResizer _resizer;

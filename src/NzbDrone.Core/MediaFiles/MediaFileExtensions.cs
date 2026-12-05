@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public static HashSet<string> ArchiveExtensions => new([".cbz", ".zip", ".cbr", ".rar", ".cb7", ".7z", ".cbt", ".tar", ".cba"], StringComparer.OrdinalIgnoreCase);
 
-        public static HashSet<string> ImageExtensions => new([".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".bmp", ".tiff", ".tif", ".jxl", ".jp2", ".j2k", ".heic", ".heif"], StringComparer.OrdinalIgnoreCase);
+        public static HashSet<string> ImageExtensions => new([".jpg", ".jpeg", ".jfif", ".jpe", ".png", ".gif", ".webp", ".avif", ".bmp", ".tiff", ".tif", ".jxl", ".jp2", ".j2k", ".heic", ".heif"], StringComparer.OrdinalIgnoreCase);
 
         public static Quality GetQualityForExtension(string extension)
         {

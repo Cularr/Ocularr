@@ -26,6 +26,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         private readonly IComicBookReader _comicBookReader;
         private readonly IComicReadCache _comicReadCache;
         private readonly IComicPdfReader _comicPdfReader;
+        private readonly IVipsImageService _vipsImageService;
         private readonly Logger _logger;
 
         public const int MINIMUM_COMIC_INFO_SCHEMA_REVISION = 1;
@@ -60,6 +61,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             IComicBookReader comicBookReader,
             IComicReadCache comicReadCache,
             IComicPdfReader comicPdfReader,
+            IVipsImageService vipsImageService,
             Logger logger)
         {
             _diskProvider = diskProvider;
@@ -70,6 +72,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             _comicBookReader = comicBookReader;
             _comicReadCache = comicReadCache;
             _comicPdfReader = comicPdfReader;
+            _vipsImageService = vipsImageService;
             _logger = logger;
         }
 
@@ -160,7 +163,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
             _comicTagReader.Apply(model, metadata);
 
-            ComicPageSampler.SampleArchive(_comicReadCache, _comicArchiveService, filename, model, metadata.ComicInfo?.Pages, previous);
+            ComicPageSampler.SampleArchive(_comicReadCache, _comicArchiveService, _vipsImageService, filename, model, metadata.ComicInfo?.Pages, previous);
             _comicTagReader.ApplyBlackAndWhite(model, metadata.ComicInfo);
 
             return model;
@@ -198,7 +201,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         private void SampleFolderImages(List<string> imageFiles, ComicMediaInfoModel model)
         {
             imageFiles.Sort(ComicPageComparer.Instance);
-            var samples = ComicPageSampler.Decode("folder", ComicPageSampler.ReadPages("folder", ComicPageSampler.GetSampleIndices(imageFiles.Count), idx => _diskProvider.OpenReadStream(imageFiles[idx])));
+            var samples = ComicPageSampler.Decode(_vipsImageService, "folder", ComicPageSampler.ReadPages("folder", ComicPageSampler.GetSampleIndices(imageFiles.Count), idx => _diskProvider.OpenReadStream(imageFiles[idx])));
 
             ComicPageSampler.ProcessSamples(samples, model);
         }

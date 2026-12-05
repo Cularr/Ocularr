@@ -21,6 +21,11 @@ namespace NzbDrone.Core.Test.MediaFiles
             mocker.SetConstant<IComicContainerInspector>(new ComicContainerInspector(disk.Object));
         }
 
+        public static void GivenVipsImageService(this AutoMoqer mocker)
+        {
+            mocker.SetConstant<IVipsImageService>(new VipsImageService(mocker.Resolve<Logger>()));
+        }
+
         public static void GivenCbzPageWriter(this AutoMoqer mocker)
         {
             mocker.SetConstant<IComicCbzPageWriter>(new ComicCbzPageWriter(mocker.Resolve<IComicArchiveService>(), mocker.Resolve<IComicInfoXmlWriter>(), mocker.Resolve<IDiskProvider>(), mocker.Resolve<IComicContainerInspector>(), mocker.Resolve<IComicPdfReader>(), mocker.Resolve<IComicPdfPageImages>(), mocker.Resolve<Logger>()));
@@ -31,8 +36,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             var decoder = new ComicPdfStreamDecoder();
             var inspector = new ComicPdfImageInspector(decoder);
 
+            mocker.GivenVipsImageService();
+
             mocker.SetConstant<IComicPdfSafety>(new ComicPdfSafety(decoder, new ComicPdfTokenizer()));
-            mocker.SetConstant<IComicPdfPageSampler>(new ComicPdfPageSampler(new ComicPdfColor(inspector)));
+            mocker.SetConstant<IComicPdfPageSampler>(new ComicPdfPageSampler(new ComicPdfColor(inspector, mocker.Resolve<IVipsImageService>())));
             mocker.SetConstant<IComicPdfPageImages>(new ComicPdfPageImages(inspector));
             mocker.SetConstant<IPdfMetadataReader>(mocker.Resolve<PdfMetadataReader>());
             mocker.SetConstant<IComicPdfReader>(mocker.Resolve<ComicPdfReader>());
@@ -40,8 +47,9 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         public static void GivenComicInfoReaders(this AutoMoqer mocker)
         {
+            mocker.GivenVipsImageService();
             mocker.SetConstant<IComicTagReader>(new ComicTagReader());
-            mocker.SetConstant<IComicEbookInfoReader>(new ComicEbookInfoReader(mocker.Resolve<IDiskProvider>(), mocker.Resolve<Logger>()));
+            mocker.SetConstant<IComicEbookInfoReader>(new ComicEbookInfoReader(mocker.Resolve<IDiskProvider>(), mocker.Resolve<IVipsImageService>(), mocker.Resolve<Logger>()));
             mocker.SetConstant<IComicBookReader>(new ComicBookReader(mocker.Resolve<IDiskProvider>(), mocker.Resolve<IComicReadCache>(), new EpubMetadataReader(mocker.Resolve<Logger>()), new MobiMetadataReader(mocker.Resolve<Logger>()), mocker.Resolve<IComicEbookInfoReader>(), mocker.Resolve<Logger>()));
         }
     }
