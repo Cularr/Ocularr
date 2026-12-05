@@ -15,10 +15,12 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
     public class ComicPdfColor : IComicPdfColor
     {
         private readonly IComicPdfImageInspector _imageInspector;
+        private readonly IVipsImageService _vipsImageService;
 
-        public ComicPdfColor(IComicPdfImageInspector imageInspector)
+        public ComicPdfColor(IComicPdfImageInspector imageInspector, IVipsImageService vipsImageService)
         {
             _imageInspector = imageInspector;
+            _vipsImageService = vipsImageService;
         }
 
         public ComicColorProfile Classify(IPdfImage image)
@@ -39,7 +41,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
                 using var stream = new MemoryStream(data);
 
-                return ComicImageReader.Read(stream).ColorProfile;
+                return _vipsImageService.ReadPage(stream).ColorProfile;
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {

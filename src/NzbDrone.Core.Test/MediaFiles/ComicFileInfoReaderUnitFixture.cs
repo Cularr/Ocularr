@@ -10,7 +10,6 @@ using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Test.Common;
-using SixLabors.ImageSharp;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {

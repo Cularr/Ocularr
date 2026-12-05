@@ -28,6 +28,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_list_jfif_and_jpe_pages()
+        {
+            var path = GivenZip(".cbz", ("001.jfif", "page"), ("002.JPE", "page"), ("notes.txt", "text"));
+
+            Subject.GetImageEntries(path).Should().Equal("001.jfif", "002.JPE");
+        }
+
+        [Test]
         public void should_report_intact_zip()
         {
             var path = GivenZip(".cbz", ("001.jpg", "page one"), ("002.jpg", "page two"));

@@ -19,11 +19,13 @@ namespace NzbDrone.Core.MediaFiles
     public class ComicEbookInfoReader : IComicEbookInfoReader
     {
         private readonly IDiskProvider _diskProvider;
+        private readonly IVipsImageService _vipsImageService;
         private readonly Logger _logger;
 
-        public ComicEbookInfoReader(IDiskProvider diskProvider, Logger logger)
+        public ComicEbookInfoReader(IDiskProvider diskProvider, IVipsImageService vipsImageService, Logger logger)
         {
             _diskProvider = diskProvider;
+            _vipsImageService = vipsImageService;
             _logger = logger;
         }
 
@@ -176,14 +178,14 @@ namespace NzbDrone.Core.MediaFiles
 
             model.PageCount = images.Count;
 
-            var samples = ComicPageSampler.Decode("MOBI", ComicPageSampler.ReadPages("MOBI", ComicPageSampler.GetSampleIndices(images.Count), metadata.OpenImageStream));
+            var samples = ComicPageSampler.Decode(_vipsImageService, "MOBI", ComicPageSampler.ReadPages("MOBI", ComicPageSampler.GetSampleIndices(images.Count), metadata.OpenImageStream));
 
             ComicPageSampler.ProcessSamples(samples, model);
         }
 
         private void SampleEpubImages(IReadOnlyList<EpubLocalByteContentFileRef> imageRefs, ComicMediaInfoModel model)
         {
-            var samples = ComicPageSampler.Decode("EPUB", ComicPageSampler.ReadPages("EPUB", ComicPageSampler.GetSampleIndices(imageRefs.Count), idx => imageRefs[idx].GetContentStream()));
+            var samples = ComicPageSampler.Decode(_vipsImageService, "EPUB", ComicPageSampler.ReadPages("EPUB", ComicPageSampler.GetSampleIndices(imageRefs.Count), idx => imageRefs[idx].GetContentStream()));
 
             ComicPageSampler.ProcessSamples(samples, model);
         }

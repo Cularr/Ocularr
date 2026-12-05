@@ -46,6 +46,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.GivenRealDisk();
             Mocker.GetMock<IDiskProvider>().Setup(x => x.GetFileSize(It.IsAny<string>())).Returns((string p) => new FileInfo(p).Length);
+            Mocker.GivenVipsImageService();
 
             Mocker.SetConstant<IComicContainerInspector>(Mocker.Resolve<ComicContainerInspector>());
             Mocker.SetConstant<IComicInfoXmlParser>(Mocker.Resolve<ComicInfoXmlParser>());
