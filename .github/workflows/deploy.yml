@@ -11,6 +11,10 @@ on:
         description: "Git branch used for this build"
         type: string
         required: true
+      channel:
+        description: "Release channel"
+        type: string
+        required: true
       major_version:
         description: "Ocularr major version"
         type: string
@@ -24,7 +28,48 @@ on:
         required: true
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.new-commits.outputs.result }}
+      previous_tag: ${{ steps.previous-release.outputs.tag_name }}
+    steps:
+      - name: Get Previous Release
+        id: previous-release
+        uses: cardinalby/git-get-release-action@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          releaseNameRegEx: '^${{ inputs.major_version }}\.'
+          prerelease: ${{ inputs.channel != 'master' }}
+          doNotFailIfNotFound: true
+
+      - name: Check New Commits
+        id: new-commits
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ github.token }}
+          result-encoding: string
+          script: |
+            const previousTagName = '${{ steps.previous-release.outputs.tag_name }}'
+
+            if ('${{ inputs.channel }}' === 'nightly' || !previousTagName) {
+              return 'true'
+            }
+
+            const { data } = await github.rest.repos.compareCommitsWithBasehead({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              basehead: `${previousTagName}...${{ github.sha }}`,
+              per_page: 1,
+            })
+            return String(data.ahead_by > 0)
+
   package:
+    needs: gate
+    if: ${{ needs.gate.outputs.release == 'true' }}
     strategy:
       matrix:
         include:
@@ -65,7 +110,7 @@ jobs:
           version: ${{ inputs.version }}
 
   release:
-    needs: package
+    needs: [gate, package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,16 +125,6 @@ jobs:
           pattern: release-*
           merge-multiple: true
 
-      - name: Get Previous Release
-        id: previous-release
-        uses: cardinalby/git-get-release-action@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          releaseNameRegEx: '^${{ inputs.major_version }}\.'
-          prerelease: ${{ inputs.branch != 'main' }}
-          doNotFailIfNotFound: true
-
       - name: Generate Release Notes
         id: generate-release-notes
         uses: actions/github-script@v7
@@ -97,16 +132,61 @@ jobs:
           github-token: ${{ github.token }}
           result-encoding: string
           script: |
-            const previousTagName = '${{ steps.previous-release.outputs.tag_name }}'
+            const previousTagName = '${{ needs.gate.outputs.previous_tag }}'
+            const url = 'https://github.com/${{ github.repository }}'
+            const target = '${{ inputs.channel }}' === 'nightly' ? '${{ github.sha }}' : 'v${{ inputs.version }}'
 
-            const { data } = await github.rest.repos.generateReleaseNotes({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              tag_name: 'v${{ inputs.version }}',
-              target_commitish: '${{ github.sha }}',
-              ...(previousTagName && { previous_tag_name: previousTagName }),
-            })
-            return data.body
+            if (!previousTagName) {
+              return `**Full Changelog**: ${url}/commits/${target}`
+            }
+
+            const commits = []
+
+            for (let page = 1; ; page++) {
+              const { data } = await github.rest.repos.compareCommitsWithBasehead({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                basehead: `${previousTagName}...${{ github.sha }}`,
+                per_page: 100,
+                page,
+              })
+
+              commits.push(...data.commits)
+
+              if (data.commits.length < 100) {
+                break
+              }
+            }
+
+            const lines = commits
+              .filter((commit) => commit.parents.length < 2)
+              .reverse()
+              .map((commit) => `* ${commit.sha} ${commit.commit.message.split(/\n\s*\n/)[0].split('\n').map((line) => line.trimEnd()).join(' ')}`)
+
+            const link = `**Full Changelog**: ${url}/compare/${previousTagName}...${target}`
+
+            return lines.length ? `${lines.join('\n')}\n\n${link}` : link
+
+      - name: Remove Previous Nightly
+        if: ${{ inputs.channel == 'nightly' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! output=$(gh release delete nightly --cleanup-tag --yes 2>&1); then
+            if [[ "$output" != *"release not found"* ]]; then
+              echo "$output"
+              exit 1
+            fi
+          fi
+
+          if output=$(gh api "repos/$GH_REPO/git/ref/tags/nightly" 2>&1); then
+            gh api -X DELETE "repos/$GH_REPO/git/refs/tags/nightly"
+          elif [[ "$output" != *"(HTTP 404)"* ]]; then
+            echo "$output"
+            exit 1
+          fi
 
       - name: Create release
         uses: ncipollo/release-action@v1
@@ -115,16 +195,17 @@ jobs:
           commit: ${{ github.sha }}
           generateReleaseNotes: false
           body: ${{ steps.generate-release-notes.outputs.result }}
-          name: ${{ inputs.version }}
-          prerelease: ${{ inputs.branch != 'main' }}
+          name: ${{ inputs.channel == 'nightly' && format('Nightly {0}', inputs.version) || inputs.version }}
+          prerelease: ${{ inputs.channel != 'master' }}
           skipIfReleaseExists: true
-          tag: v${{ inputs.version }}
+          tag: ${{ inputs.channel == 'nightly' && 'nightly' || format('v{0}', inputs.version) }}
 
       - name: Publish to Services
+        if: ${{ inputs.channel != 'nightly' }}
         shell: bash
         working-directory: _artifacts
         run: |
-          branch=${{ inputs.branch }}
+          branch=${{ inputs.channel }}
           version=${{ inputs.version }}
           lastCommit=${{ github.sha }}
 
@@ -172,3 +253,17 @@ jobs:
           echo "$json"
 
           curl -H "Content-Type: application/json" -H "X-Api-Key: ${{ secrets.SERVICES_API_KEY }}" -X POST -d "$json" --fail-with-body $url
+
+      - name: Remove Old Develop Releases
+        if: ${{ inputs.channel == 'develop' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.prerelease and (.draft | not) and (.tag_name | startswith("v"))) | [.created_at, .tag_name] | @tsv' |
+            sort -r | tail -n +6 | cut -f2 |
+            while read -r tag; do
+              gh release delete "$tag" --cleanup-tag --yes
+            done

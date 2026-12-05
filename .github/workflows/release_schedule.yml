@@ -1,0 +1,29 @@
+name: Release Schedule
+
+on:
+  schedule:
+    - cron: "0 6 * * 0"
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    if: github.repository == 'Cularr/Ocularr'
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch Builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for branch in develop master; do
+            if output=$(gh api "repos/$GH_REPO/branches/$branch" 2>&1); then
+              gh workflow run build.yml --ref "$branch"
+            elif [[ "$output" == *"(HTTP 404)"* ]]; then
+              echo "Skipping $branch"
+            else
+              echo "$output"
+              exit 1
+            fi
+          done
