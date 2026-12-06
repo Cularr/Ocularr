@@ -1,0 +1,92 @@
+using System.Linq;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.ParserTests
+{
+    [TestFixture]
+    public class MarkedDecimalChapterParserFixture : CoreTest
+    {
+        [TestCase("Series Title v01.Ch.011.1 [SP]-The Poppies Bloom Red on the Battlefield", "Series Title", 1, 11.1)]
+        [TestCase("Comic.Book v02 - Ch.25.2 [Extra]", "Comic Book", 2, 25.2)]
+        [TestCase("Manga-Name_v03_Ch.42.3[Omake]", "Manga-Name", 3, 42.3)]
+        [TestCase("Graphic_Novel.v04.Ch.5.4[SP]", "Graphic Novel", 4, 5.4)]
+        [TestCase("Drama.Series v11 - Ch.7.1 [Extra]", "Drama Series", 11, 7.1)]
+        public void should_parse_marked_decimal_chapter_as_special_not_split_part(string postTitle, string title, int volumeNumber, decimal chapterNumber)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be(title);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
+            result.ChapterNumbers.Should().Equal(chapterNumber);
+            result.AbsoluteChapterNumbers.Should().BeEmpty();
+            result.Special.Should().BeTrue();
+            result.IsSplitChapter.Should().BeFalse();
+            result.IsDecimalSplit.Should().BeFalse();
+            result.SplitPart.Should().BeNull();
+        }
+
+        [TestCase("Series Title - Ch.10.1 [Extra].cbz", "Series Title", 10.1)]
+        [TestCase("One Piece - c010.1 [Extra].cbz", "One Piece", 10.1)]
+        [TestCase("Choujin X - Ch.12.3 [Omake]", "Choujin X", 12.3)]
+        [TestCase("Series Title - Chapter 24.4 [SP]", "Series Title", 24.4)]
+        [TestCase("One Piece - Ch.10.5 [Extra].cbz", "One Piece", 10.5)]
+        [TestCase("One Piece - Ch.10.0 [SP].cbz", "One Piece", 10)]
+        public void should_parse_marked_decimal_without_volume_as_special(string postTitle, string title, decimal number)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be(title);
+            result.ChapterNumbers.Concat(result.AbsoluteChapterNumbers).Should().Equal(number);
+            result.Special.Should().BeTrue();
+            result.IsSplitChapter.Should().BeFalse();
+            result.IsDecimalSplit.Should().BeFalse();
+            result.SplitPart.Should().BeNull();
+        }
+
+        [TestCase("HeroTales_v06 Ch.100.2[Omake]", "HeroTales", 6, 100.2)]
+        [TestCase("Horror_Tales v13-Ch.200.1[Extra]", "Horror Tales", 13, 200.1)]
+        public void should_parse_high_marked_decimal_as_absolute_special(string postTitle, string title, int volumeNumber, decimal absoluteChapterNumber)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be(title);
+            result.VolumeNumbers.Should().Equal(volumeNumber);
+            result.AbsoluteChapterNumbers.Should().Equal(absoluteChapterNumber);
+            result.ChapterNumbers.Should().BeEmpty();
+            result.Special.Should().BeTrue();
+            result.IsSplitChapter.Should().BeFalse();
+            result.SplitPart.Should().BeNull();
+        }
+
+        [Test]
+        public void should_keep_numbered_special_split_part_with_marker()
+        {
+            var result = Parser.Parser.ParseTitle("Choujin X - SP05.2 [Extra].cbz");
+
+            result.Should().NotBeNull();
+            result.NumberedSpecial.Should().BeTrue();
+            result.ChapterNumbers.Should().Equal(5m);
+            result.IsSplitChapter.Should().BeTrue();
+            result.SplitPart.Should().Be(2);
+        }
+
+        [TestCase("Comic.Book v02 - Ch.25.2", 25, 2)]
+        [TestCase("Manga-Name_v03_Ch.42.3", 42, 3)]
+        public void should_keep_unmarked_decimal_chapter_as_split_part(string postTitle, decimal chapterNumber, int splitPart)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.Should().NotBeNull();
+            result.ChapterNumbers.Should().Equal(chapterNumber);
+            result.Special.Should().BeFalse();
+            result.IsSplitChapter.Should().BeTrue();
+            result.IsDecimalSplit.Should().BeTrue();
+            result.SplitPart.Should().Be(splitPart);
+        }
+    }
+}

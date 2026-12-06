@@ -718,6 +718,8 @@ namespace NzbDrone.Core.Parser
                                     result.Special = true;
                                 }
 
+                                KeepMarkedDecimal(result, releaseTitle);
+
                                 result.CollectedEdition = CollectedEditionRegex().IsMatch(releaseTitle);
                                 result.ColoredEdition = IsColoredEdition(releaseTitle);
                                 result.TranslationType = TranslationParser.ParseTranslationType(releaseTitle);
@@ -797,6 +799,9 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"\d+\.\d+[ ]?[巻권卷册]")]
         private static partial Regex FractionalNativeVolumeRegex();
+
+        [GeneratedRegex(@"(?<!\d)(?<!\d\.)(?<number>\d{1,4}\.\d)(?!\d)[-_. \u3000]*\[(?:SP|Extra|Omake)\]", RegexOptions.IgnoreCase)]
+        private static partial Regex MarkedDecimalRegex();
 
         [GeneratedRegex(@"(?:^|[-_. ]|(?<=\d))C(?:h(?:ap(?:ter)?)?)?\.?[-_ ]*\d{1,4}(?:-\d{1,4})?x\d+(?=$|[-_. ()\[\]])", RegexOptions.IgnoreCase)]
         private static partial Regex ScanlationChapterSuffixRegex();
@@ -1533,6 +1538,54 @@ namespace NzbDrone.Core.Parser
         }
 
         private static decimal TrimTrailingZeros(decimal number) => number / 1.000000000000000000000000000000000m;
+
+        public static bool IsMarkedDecimal(string title)
+        {
+            return MarkedDecimalRegex().IsMatch(title.Replace("【", "[").Replace("】", "]"));
+        }
+
+        private static void KeepMarkedDecimal(ParsedWorkInfo result, string title)
+        {
+            var marked = MarkedDecimalRegex().Match(title);
+
+            if (result.NumberedSpecial || !marked.Success)
+            {
+                return;
+            }
+
+            var number = TrimTrailingZeros(decimal.Parse(marked.Groups["number"].Value, CultureInfo.InvariantCulture));
+            var whole = decimal.Truncate(number);
+
+            if (!result.IsDecimalSplit)
+            {
+                if (!result.ChapterNumbers.Concat(result.AbsoluteChapterNumbers).SequenceEqual([number]))
+                {
+                    return;
+                }
+            }
+            else if ((number - whole) * 10 != result.SplitPart)
+            {
+                return;
+            }
+            else if (result.ChapterNumbers.SequenceEqual([whole]))
+            {
+                result.ChapterNumbers = [number];
+            }
+            else if (result.AbsoluteChapterNumbers.SequenceEqual([whole]))
+            {
+                result.AbsoluteChapterNumbers = [number];
+            }
+            else
+            {
+                return;
+            }
+
+            result.IsSplitChapter = false;
+            result.IsDecimalSplit = false;
+            result.SplitPart = null;
+            result.SplitTotal = null;
+            result.Special = true;
+        }
 
         private static decimal GetWorkNumber(decimal number, ParsedWorkInfo result)
         {

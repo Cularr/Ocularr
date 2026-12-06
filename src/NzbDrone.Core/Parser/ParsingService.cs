@@ -368,8 +368,10 @@ namespace NzbDrone.Core.Parser
         private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers, List<Work> searchWorks, int volumeNumber)
         {
             var specialIds = parsedWorkInfo.NumberedSpecial ? GetSpecialVolumeChapterIds(seriesWorks) : null;
-            var chapters = seriesWorks.Works.Where(w => w.Kind is WorkKind.Chapter or WorkKind.PartialChapter or WorkKind.Magazine && w.EffectiveNumber.HasValue && (specialIds == null || w.VolumeNumber == 0 || specialIds.Contains(w.Id))).ToList();
+            var markedExtra = parsedWorkInfo.Special && !parsedWorkInfo.NumberedSpecial && !parsedWorkInfo.IsSplitChapter;
+            var chapters = seriesWorks.Works.Where(w => (w.Kind is WorkKind.Chapter or WorkKind.Magazine || (w.Kind == WorkKind.PartialChapter && !markedExtra)) && w.EffectiveNumber.HasValue && (specialIds == null || w.VolumeNumber == 0 || specialIds.Contains(w.Id))).ToList();
             searchWorks = specialIds != null ? searchWorks?.Where(w => w.VolumeNumber == 0 || specialIds.Contains(w.Id)).ToList() : searchWorks;
+            searchWorks = markedExtra ? searchWorks?.Where(w => w.Kind != WorkKind.PartialChapter).ToList() : searchWorks;
             var isRange = numbers.Count > 1 && numbers.All(n => n % 1 == 0) && numbers.Last() - numbers.First() == numbers.Count - 1;
 
             var candidates = isRange
@@ -379,7 +381,7 @@ namespace NzbDrone.Core.Parser
             var works = candidates
                 .GroupBy(w => w.EffectiveNumber.Value)
                 .OrderBy(g => g.Key)
-                .Select(g => PickSearchedWork(seriesWorks, series, parsedWorkInfo, g.ToList(), FindInSearchCriteria(searchWorks, volumeNumber, g.Key)))
+                .Select(g => PickNumberedWork(seriesWorks, series, parsedWorkInfo, g.ToList(), FindInSearchCriteria(searchWorks, volumeNumber, g.Key)))
                 .ToList();
 
             if (numbers.Count == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
@@ -405,11 +407,18 @@ namespace NzbDrone.Core.Parser
                     parsedWorkInfo.SplitPart = null;
                     parsedWorkInfo.SplitTotal = null;
 
-                    return [PickSearchedWork(seriesWorks, series, parsedWorkInfo, decimalWorks, FindInSearchCriteria(searchWorks, volumeNumber, decimalNumber))];
+                    return [PickNumberedWork(seriesWorks, series, parsedWorkInfo, decimalWorks, FindInSearchCriteria(searchWorks, volumeNumber, decimalNumber))];
                 }
             }
 
             return works;
+        }
+
+        private Work PickNumberedWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> works, Work searched)
+        {
+            var candidates = !parsedWorkInfo.NumberedSpecial && works.Any(w => w.CountType == WorkCountType.Extra) ? works.Where(w => w.Kind != WorkKind.PartialChapter).ToList() : works;
+
+            return PickSearchedWork(seriesWorks, series, parsedWorkInfo, candidates, candidates.Any(w => w.Id == searched?.Id) ? searched : null);
         }
 
         private static Work FindInSearchCriteria(List<Work> searchWorks, int volumeNumber, decimal number)
@@ -818,6 +827,11 @@ namespace NzbDrone.Core.Parser
 
         public ParsedWorkInfo ParseSpecialChapterTitle(ParsedWorkInfo parsedWorkInfo, string releaseTitle, Series series)
         {
+            if (parsedWorkInfo is { Special: true, NumberedSpecial: false } && Parser.IsMarkedDecimal(releaseTitle) && GetWorks(parsedWorkInfo, series).Any())
+            {
+                return null;
+            }
+
             var work = _workService.FindWorkByTitle(series.Id, releaseTitle);
 
             if (work == null)
