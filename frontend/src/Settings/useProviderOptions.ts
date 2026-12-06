@@ -9,6 +9,11 @@ export interface ProviderOptions extends ModelBaseSetting {
   fields?: Field[];
 }
 
+interface ProviderOptionsResponse {
+  options?: FieldSelectOption<unknown>[];
+  value?: unknown;
+}
+
 export interface ProviderOptionsDevice {
   id: string;
   name: string;
@@ -71,36 +76,32 @@ export default function useProviderOptions({
   );
 
   // TODO: This should be updated to use `useApiQuery`
-  const result = useQuery<{ options?: FieldSelectOption<unknown>[] }, ApiError>(
-    {
-      queryKey: [
-        `/${provider}/action/${action}`,
-        providerData.id?.value,
-        getProviderDataKey(providerData),
-      ],
-      enabled: !!(provider && action && providerData),
-      queryFn: async ({ signal }) => {
-        return fetchJson<
-          { options?: FieldSelectOption<unknown>[] },
-          typeof flattenedData
-        >({
-          path: getQueryPath(`/${provider}/action/${action}`),
-          method: 'POST',
-          body: flattenedData,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Api-Key': window.Ocularr.apiKey,
-            'X-Ocularr-Client': 'Ocularr',
-          },
-          signal,
-        });
-      },
-      placeholderData: keepPreviousData,
-    }
-  );
+  const result = useQuery<ProviderOptionsResponse, ApiError>({
+    queryKey: [
+      `/${provider}/action/${action}`,
+      providerData.id?.value,
+      getProviderDataKey(providerData),
+    ],
+    enabled: !!(provider && action && providerData),
+    queryFn: async ({ signal }) => {
+      return fetchJson<ProviderOptionsResponse, typeof flattenedData>({
+        path: getQueryPath(`/${provider}/action/${action}`),
+        method: 'POST',
+        body: flattenedData,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Api-Key': window.Ocularr.apiKey,
+          'X-Ocularr-Client': 'Ocularr',
+        },
+        signal,
+      });
+    },
+    placeholderData: keepPreviousData,
+  });
 
   return {
     ...result,
     data: result.data?.options || [],
+    value: result.data?.value,
   };
 }

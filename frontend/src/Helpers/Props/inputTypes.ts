@@ -1,3 +1,4 @@
+export const ACTION = 'action';
 export const AUTO_COMPLETE = 'autoComplete';
 export const CAPTCHA = 'captcha';
 export const CHECK = 'check';
@@ -28,6 +29,7 @@ export const TAG_SELECT = 'tagSelect';
 export const UMASK = 'umask';
 
 export const all = [
+  ACTION,
   AUTO_COMPLETE,
   CAPTCHA,
   CHECK,
@@ -58,6 +60,7 @@ export const all = [
 ];
 
 export type InputType =
+  | 'action'
   | 'autoComplete'
   | 'captcha'
   | 'check'

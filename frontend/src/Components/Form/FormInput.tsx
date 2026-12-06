@@ -3,6 +3,7 @@ import React, { ElementType, ReactNode, useMemo, useState } from 'react';
 import { inputTypes } from 'Helpers/Props';
 import { InputType } from 'Helpers/Props/inputTypes';
 import { ValidationError, ValidationWarning } from 'typings/pending';
+import ActionInput, { ActionInputProps } from './ActionInput';
 import AutoCompleteInput, { AutoCompleteInputProps } from './AutoCompleteInput';
 import CaptchaInput, { CaptchaInputProps } from './CaptchaInput';
 import CheckInput, { CheckInputProps } from './CheckInput';
@@ -59,6 +60,7 @@ import TextInput, { TextInputProps } from './TextInput';
 import styles from './FormInput.module.css';
 
 const componentMap: Record<InputType, ElementType> = {
+  action: ActionInput,
   autoComplete: AutoCompleteInput,
   captcha: CaptchaInput,
   check: CheckInput,
@@ -91,7 +93,9 @@ const componentMap: Record<InputType, ElementType> = {
   umask: UMaskInput,
 } as const;
 
-type PickProps<V, C extends InputType> = C extends 'autoComplete'
+type PickProps<V, C extends InputType> = C extends 'action'
+  ? ActionInputProps
+  : C extends 'autoComplete'
   ? AutoCompleteInputProps
   : C extends 'captcha'
   ? CaptchaInputProps

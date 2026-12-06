@@ -227,6 +227,7 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useMemo(() => isMobileUtil(), []);
   const typeAheadQuery = useRef('');
+  const shouldScrollToSelected = useRef(false);
   const typeAheadTimeout = useRef<ReturnType<typeof setTimeout>>();
 
   const isMultiSelect = Array.isArray(value);
@@ -386,6 +387,10 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
         );
 
         if (nextSelectedIndex !== null) {
+          if (nextSelectedIndex !== selectedIndex) {
+            shouldScrollToSelected.current = true;
+          }
+
           setIsOpen(true);
           setSelectedIndex(nextSelectedIndex);
         }
@@ -416,6 +421,10 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
         }
 
         if (nextSelectedIndex !== null) {
+          if (nextSelectedIndex !== selectedIndex) {
+            shouldScrollToSelected.current = true;
+          }
+
           setSelectedIndex(nextSelectedIndex);
         }
 
@@ -455,6 +464,10 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
       }
 
       if (nextSelectedIndex !== null) {
+        if (nextSelectedIndex !== selectedIndex) {
+          shouldScrollToSelected.current = true;
+        }
+
         setSelectedIndex(nextSelectedIndex);
       }
     },
@@ -482,6 +495,7 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
 
   useEffect(() => {
     if (isOpen) {
+      shouldScrollToSelected.current = true;
       onOpen?.();
     } else {
       clearTimeout(typeAheadTimeout.current);
@@ -490,7 +504,9 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
   }, [isOpen, onOpen]);
 
   useEffect(() => {
-    if (isPositioned) {
+    if (isPositioned && shouldScrollToSelected.current) {
+      shouldScrollToSelected.current = false;
+
       refs.floating.current?.children[selectedIndex]?.scrollIntoView({
         block: 'nearest',
       });

@@ -53,6 +53,8 @@ function ProviderFieldFormGroup<T>({
 }: ProviderFieldFormGroupProps<T>) {
   const type = useMemo(() => {
     switch (providerType) {
+      case 'action':
+        return 'action';
       case 'captcha':
         return 'captcha';
       case 'checkbox':

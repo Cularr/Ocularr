@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import useProviderOptions, {
   ProviderOptions,
 } from 'Settings/useProviderOptions';
@@ -49,21 +49,45 @@ function ProviderOptionSelectInput({
   provider,
   providerData,
   selectOptionsProviderAction,
+  name,
+  onChange,
   ...otherProps
 }: ProviderOptionSelectInputProps) {
-  const { data, isFetching } = useProviderOptions({
-    provider,
-    action: selectOptionsProviderAction,
-    providerData,
-  });
+  const isFirstResponseHandled = useRef(false);
+
+  const { data, value, isSuccess, isFetching, isPlaceholderData } =
+    useProviderOptions({
+      provider,
+      action: selectOptionsProviderAction,
+      providerData,
+    });
 
   const values = useMemo(() => getSelectOptions(data), [data]);
+
+  useEffect(() => {
+    if (
+      !isSuccess ||
+      isFetching ||
+      isPlaceholderData ||
+      isFirstResponseHandled.current
+    ) {
+      return;
+    }
+
+    isFirstResponseHandled.current = true;
+
+    if (value !== undefined) {
+      onChange({ name, value });
+    }
+  }, [name, value, isSuccess, isFetching, isPlaceholderData, onChange]);
 
   return (
     <EnhancedSelectInput
       {...otherProps}
+      name={name}
       isFetching={isFetching}
       values={values}
+      onChange={onChange}
     />
   );
 }
