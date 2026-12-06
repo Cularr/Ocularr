@@ -29,9 +29,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Path = @"C:\Test\One Piece".AsOsAgnostic(), Monitored = true, Added = new DateTime(2020, 1, 1) };
-            _other = new Series { Id = 3, Path = @"C:\Test\One Piece Colored".AsOsAgnostic(), Monitored = true, Added = new DateTime(2021, 1, 1) };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Shonen Jump".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
+            _series = new Series { Id = 1, Path = @"C:\Test\Series Title".AsOsAgnostic(), Monitored = true, Added = new DateTime(2020, 1, 1) };
+            _other = new Series { Id = 3, Path = @"C:\Test\Series Title Colored".AsOsAgnostic(), Monitored = true, Added = new DateTime(2021, 1, 1) };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
             _chapter = new Work { Id = 823, SeriesId = 2, Kind = WorkKind.Chapter, Monitored = true };
             _files = new List<WorkFile> { GivenFile(10, _series) };
 
@@ -56,13 +56,13 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private WorkFile GivenFile(int id, Series series)
         {
-            return new WorkFile { Id = id, SeriesId = series.Id, RelativePath = "One Piece - c823.cbz", Works = new List<Work> { new() { Id = 823, SeriesId = series.Id } } };
+            return new WorkFile { Id = id, SeriesId = series.Id, RelativePath = "Series Title - c823.cbz", Works = new List<Work> { new() { Id = 823, SeriesId = series.Id } } };
         }
 
         private void VerifyLinkedFrom(Series series, Times times)
         {
             Mocker.GetMock<IMoveWorkFiles>()
-                  .Verify(v => v.LinkWorkFile(It.Is<WorkFile>(f => f.SeriesId == 2 && f.Path == Path.Combine(series.Path, "One Piece - c823.cbz")), _magazine, It.IsAny<List<Work>>(), TransferMode.HardLink), times);
+                  .Verify(v => v.LinkWorkFile(It.Is<WorkFile>(f => f.SeriesId == 2 && f.Path == Path.Combine(series.Path, "Series Title - c823.cbz")), _magazine, It.IsAny<List<Work>>(), TransferMode.HardLink), times);
         }
 
         private void VerifyNotLinked()
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_load_the_series_works_once()
         {
             var second = new Work { Id = 824, SeriesId = 2, Kind = WorkKind.Chapter, Monitored = true };
-            _files.Add(new WorkFile { Id = 12, SeriesId = 1, RelativePath = "One Piece - c824.cbz", Works = new List<Work> { new() { Id = 824, SeriesId = 1 } } });
+            _files.Add(new WorkFile { Id = 12, SeriesId = 1, RelativePath = "Series Title - c824.cbz", Works = new List<Work> { new() { Id = 824, SeriesId = 1 } } });
             Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(2)).Returns(() => new SeriesWorks { Works = new List<Work> { _chapter, second } });
 
             Subject.Handle(new SeriesScannedEvent(_magazine, new List<string>()));

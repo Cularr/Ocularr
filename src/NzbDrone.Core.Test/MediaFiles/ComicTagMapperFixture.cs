@@ -18,12 +18,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var comicInfo = new ComicInfoModel
             {
-                Series = "Saga",
+                Series = "Series Title",
                 Number = "3",
                 Volume = 1,
                 Title = "Chapter 3",
                 Summary = "Summary",
-                Writer = "Brian K. Vaughan",
+                Writer = "Moon K. Avenue",
                 LanguageISO = "en",
                 GTIN = "9781607066019",
                 Count = 9,
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 OtherElements = new List<XElement> { new("Custom", "value") }
             };
 
-            var result = Subject.ToComicInfo(new ComicTag { Series = "Saga" }, existing, ComicTagMapper.SpaceSeparator);
+            var result = Subject.ToComicInfo(new ComicTag { Series = "Series Title" }, existing, ComicTagMapper.SpaceSeparator);
 
             result.Pages.Should().BeSameAs(existing.Pages);
             result.OtherElements.Should().BeSameAs(existing.OtherElements);
@@ -99,12 +99,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
             Mocker.SetConstant<IMarkdownTextConverter>(new MarkdownTextConverter());
-            var tag = new ComicTag { Series = "Saga", Links = new() { "https://a.example/1", "https://b.example/2" } };
+            var tag = new ComicTag { Series = "Series Title", Links = new() { "https://a.example/1", "https://b.example/2" } };
 
-            var metronInfo = Subject.ToMetronInfo(tag, new Series { Overview = "**Saga** is a story." });
+            var metronInfo = Subject.ToMetronInfo(tag, new Series { Overview = "**Series Title** is a story." });
 
             metronInfo.Urls.Select(u => (u.Url, u.IsPrimary)).Should().Equal(("https://a.example/1", true), ("https://b.example/2", false));
-            metronInfo.Series.Summary.Should().Be("Saga is a story.");
+            metronInfo.Series.Summary.Should().Be("Series Title is a story.");
         }
     }
 }

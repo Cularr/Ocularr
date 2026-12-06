@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_open_pdf_through_shared_reader()
         {
             var path = Path.Combine(TempFolder, "chapter.pdf");
-            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Saga)", null));
+            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Series Title)", null));
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(path)).Returns(true);
             Mocker.GivenCbzPageWriter();
 

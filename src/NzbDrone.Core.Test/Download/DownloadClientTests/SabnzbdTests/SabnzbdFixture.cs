@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
                             Timeleft = TimeSpan.FromSeconds(10),
                             Category = "comic",
                             Id = "sabnzbd_nzb12345",
-                            Title = "One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam"
+                            Title = "Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam"
                         }
                     }
             };
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
                             Size = 1000,
                             Category = "comic",
                             Id = "sabnzbd_nzb12345",
-                            Title = "One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam"
+                            Title = "Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam"
                         }
                     }
             };
@@ -85,8 +85,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
                             Size = 1000,
                             Category = "comic",
                             Id = "sabnzbd_nzb12345",
-                            Title = "One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam",
-                            Storage = "/remote/mount/One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam"
+                            Title = "Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam",
+                            Storage = "/remote/mount/Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam"
                         }
                     }
             };
@@ -300,7 +300,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
             Subject.GetItems().Should().BeEmpty();
         }
 
-        [TestCase("[ TOWN ]-[ http://www.town.ag ]-[ MANGA ]-[Usenet Provider >> http://www.ssl- <<] - [ScanTeam] One Piece 1000 [234C8FC7]", "[ TOWN ]-[ http-++www.town.ag ]-[ MANGA ]-[Usenet Provider  http-++www.ssl- ] - [ScanTeam] One Piece 1000 [234C8FC7].nzb")]
+        [TestCase("[ TOWN ]-[ http://www.town.ag ]-[ MANGA ]-[Usenet Provider >> http://www.ssl- <<] - [ScanTeam] Series Title 1000 [234C8FC7]", "[ TOWN ]-[ http-++www.town.ag ]-[ MANGA ]-[Usenet Provider  http-++www.ssl- ] - [ScanTeam] Series Title 1000 [234C8FC7].nzb")]
         public async Task Download_should_use_clean_title(string title, string filename)
         {
             GivenSuccessfulDownload();
@@ -373,10 +373,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
                   .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), (int)SabnzbdPriority.High, It.IsAny<SabnzbdSettings>()), Times.Once());
         }
 
-        [TestCase(@"One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam", @"One.Piece.Ch.1000_The.New.Emperor_1080p_Digital-ScanTeam.cbz")]
-        [TestCase(@"One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam", @"SubDir\One.Piece.Ch.1000_The.New.Emperor_1080p_Digital-ScanTeam.cbz")]
-        [TestCase(@"One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam.cbz", @"SubDir\One.Piece.Ch.1000_The.New.Emperor_1080p_Digital-ScanTeam.cbz")]
-        [TestCase(@"One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam.cbz", @"SubDir\SubDir\One.Piece.Ch.1000_The.New.Emperor_1080p_Digital-ScanTeam.cbz")]
+        [TestCase(@"Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam", @"Series.Title.Ch.1000_The.Chapter.Title_1080p_Digital-ScanTeam.cbz")]
+        [TestCase(@"Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam", @"SubDir\Series.Title.Ch.1000_The.Chapter.Title_1080p_Digital-ScanTeam.cbz")]
+        [TestCase(@"Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam.cbz", @"SubDir\Series.Title.Ch.1000_The.Chapter.Title_1080p_Digital-ScanTeam.cbz")]
+        [TestCase(@"Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam.cbz", @"SubDir\SubDir\Series.Title.Ch.1000_The.Chapter.Title_1080p_Digital-ScanTeam.cbz")]
         public void should_return_path_to_jobfolder(string title, string storage)
         {
             _completed.Items.First().Title = title;
@@ -395,14 +395,14 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         {
             Mocker.GetMock<IRemotePathMappingService>()
                 .Setup(v => v.RemapRemoteToLocal("127.0.0.1", It.IsAny<OsPath>()))
-                .Returns(new OsPath(@"O:\mymount\One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam".AsOsAgnostic()));
+                .Returns(new OsPath(@"O:\mymount\Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam".AsOsAgnostic()));
 
             GivenQueue(null);
             GivenHistory(_completed);
 
             var result = Subject.GetItems().Single();
 
-            result.OutputPath.Should().Be(@"O:\mymount\One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam".AsOsAgnostic());
+            result.OutputPath.Should().Be(@"O:\mymount\Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam".AsOsAgnostic());
         }
 
         [Test]
@@ -693,7 +693,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_remove_output_path_folder_when_deleting_a_completed_item_and_delete_data_is_true()
         {
-            var path = @"C:\Test\One.Piece.Ch.1000.The.New.Emperor".AsOsAgnostic();
+            var path = @"C:\Test\Series.Title.Ch.1000.The.Chapter.Title".AsOsAgnostic();
             _downloadClientItem.OutputPath = new OsPath(path);
 
             Mocker.GetMock<IDiskProvider>()
@@ -717,7 +717,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_true()
         {
-            var path = @"C:\Test\One.Piece.Ch.1000.The.New.Emperor.cbz".AsOsAgnostic();
+            var path = @"C:\Test\Series.Title.Ch.1000.The.Chapter.Title.cbz".AsOsAgnostic();
             _downloadClientItem.OutputPath = new OsPath(path);
 
             Mocker.GetMock<IDiskProvider>()
@@ -745,7 +745,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_not_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_true_if_it_does_not_exist()
         {
-            var path = @"C:\Test\One.Piece.Ch.1000.The.New.Emperor.cbz".AsOsAgnostic();
+            var path = @"C:\Test\Series.Title.Ch.1000.The.Chapter.Title.cbz".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(path))
@@ -772,7 +772,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_not_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_false()
         {
-            var path = @"C:\Test\One.Piece.Ch.1000.The.New.Emperor.cbz".AsOsAgnostic();
+            var path = @"C:\Test\Series.Title.Ch.1000.The.Chapter.Title.cbz".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(path))

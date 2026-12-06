@@ -25,8 +25,8 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             _notifications = new List<INotification>();
             _series = new List<Series>
             {
-                new Series { Id = 1, Title = "Frieren", VolumeFolder = true },
-                new Series { Id = 2, Title = "Dandadan", VolumeFolder = true }
+                new Series { Id = 1, Title = "Series Title", VolumeFolder = true },
+                new Series { Id = 2, Title = "Other Series", VolumeFolder = true }
             };
 
             Mocker.GetMock<INotificationFactory>()
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             Subject.Check().ShouldBeWarning(wikiFragment: "media-server-volume-folders");
 
             Mocker.GetMock<ILocalizationService>()
-                  .Verify(s => s.GetLocalizedString("MediaServerVolumeFolderHealthCheckMessage", It.Is<Dictionary<string, object>>(d => (string)d["series"] == "Dandadan" && (string)d["serviceName"] == "Komga")), Times.Once());
+                  .Verify(s => s.GetLocalizedString("MediaServerVolumeFolderHealthCheckMessage", It.Is<Dictionary<string, object>>(d => (string)d["series"] == "Other Series" && (string)d["serviceName"] == "Komga")), Times.Once());
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             Subject.Check().ShouldBeWarning();
 
             Mocker.GetMock<ILocalizationService>()
-                  .Verify(s => s.GetLocalizedString("MediaServerVolumeFolderHealthCheckMessage", It.Is<Dictionary<string, object>>(d => (string)d["series"] == "Frieren, Dandadan" && (string)d["serviceName"] == "Komga, Stump")), Times.Once());
+                  .Verify(s => s.GetLocalizedString("MediaServerVolumeFolderHealthCheckMessage", It.Is<Dictionary<string, object>>(d => (string)d["series"] == "Series Title, Other Series" && (string)d["serviceName"] == "Komga, Stump")), Times.Once());
         }
 
         [Test]

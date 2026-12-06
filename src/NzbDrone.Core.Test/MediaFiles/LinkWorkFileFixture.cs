@@ -27,10 +27,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Path = @"C:\Test\One Piece".AsOsAgnostic(), Monitored = true };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Shonen Jump".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
+            _series = new Series { Id = 1, Path = @"C:\Test\Series Title".AsOsAgnostic(), Monitored = true };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
             _chapter = new Work { Id = 823, SeriesId = 1, Kind = WorkKind.Chapter };
-            _imported = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Works = new List<Work> { _chapter } };
+            _imported = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Works = new List<Work> { _chapter } };
 
             Mocker.GetMock<IConfigService>().SetupGet(s => s.SharedWorkFiles).Returns(SharedWorkFileMode.HardLink);
 
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_create_folders_when_mounts_differ()
         {
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(Path.Combine(_series.Path, "One Piece - c823.cbz"))).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(Path.Combine(_series.Path, "Series Title - c823.cbz"))).Returns(false);
             GivenMount(_series.Path, "/mnt/a");
             GivenMount(_magazine.Path, "/mnt/b");
 
@@ -88,8 +88,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_compare_mounts_of_the_folders_holding_the_files()
         {
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(Path.Combine(_series.Path, "One Piece - c823.cbz"))).Returns(false);
-            GivenMount(Path.Combine(_series.Path, "One Piece - c823.cbz"), "C:\\");
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(Path.Combine(_series.Path, "Series Title - c823.cbz"))).Returns(false);
+            GivenMount(Path.Combine(_series.Path, "Series Title - c823.cbz"), "C:\\");
             GivenMount(_series.Path, "C:\\Comics");
             GivenMount(_magazine.Path, "C:\\Comics");
 

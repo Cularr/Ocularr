@@ -20,7 +20,7 @@ namespace NzbDrone.Api.Test.Calendar
         [SetUp]
         public void Setup()
         {
-            _series = new NzbDrone.Core.Comic.Series { Id = 1, Title = "Chainsaw Man", Tags = new HashSet<int>(), Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
+            _series = new NzbDrone.Core.Comic.Series { Id = 1, Title = "Series Title", Tags = new HashSet<int>(), Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.FindSeries(It.IsAny<IEnumerable<int>>()))
@@ -42,29 +42,29 @@ namespace NzbDrone.Api.Test.Calendar
         [Test]
         public void should_name_chapter_with_volume()
         {
-            Feed(new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 5, Title = "Dog" })
-                .Should().Contain("SUMMARY:Chainsaw Man - Vol 1 Ch 5 - Dog");
+            Feed(new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 5, Title = "Chapter Title" })
+                .Should().Contain("SUMMARY:Series Title - Vol 1 Ch 5 - Chapter Title");
         }
 
         [Test]
         public void should_name_chapter_without_volume()
         {
-            Feed(new Work { Kind = WorkKind.Chapter, Number = 10.5m, Title = "Dog" })
-                .Should().Contain("SUMMARY:Chainsaw Man - Ch 10.5 - Dog");
+            Feed(new Work { Kind = WorkKind.Chapter, Number = 10.5m, Title = "Chapter Title" })
+                .Should().Contain("SUMMARY:Series Title - Ch 10.5 - Chapter Title");
         }
 
         [Test]
         public void should_name_label_only_chapter()
         {
-            Feed(new Work { Kind = WorkKind.Chapter, NumberLabel = "Alpha", Title = "Dog" })
-                .Should().Contain("SUMMARY:Chainsaw Man - Ch Alpha - Dog");
+            Feed(new Work { Kind = WorkKind.Chapter, NumberLabel = "Alpha", Title = "Chapter Title" })
+                .Should().Contain("SUMMARY:Series Title - Ch Alpha - Chapter Title");
         }
 
         [Test]
         public void should_name_volume_without_title()
         {
             Feed(new Work { Kind = WorkKind.Volume, VolumeNumber = 3, Number = 3 })
-                .Should().Contain("SUMMARY:Chainsaw Man - Vol 3\r\n");
+                .Should().Contain("SUMMARY:Series Title - Vol 3\r\n");
         }
 
         [Test]
@@ -72,26 +72,26 @@ namespace NzbDrone.Api.Test.Calendar
         {
             _series.Ordering = Order.Chronological;
 
-            Feed(new Work { Kind = WorkKind.Chapter, Number = 5, Title = "Strip" })
-                .Should().Contain("SUMMARY:Chainsaw Man - Strip");
+            Feed(new Work { Kind = WorkKind.Chapter, Number = 5, Title = "Chapter Title" })
+                .Should().Contain("SUMMARY:Series Title - Chapter Title");
         }
 
         [Test]
         public void should_count_renumbered_first_issue_as_first_chapter()
         {
-            var work = new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 2, NumberLabel = "1", Title = "Dog", SeriesId = 1, ReleaseDateUtc = DateTime.UtcNow };
+            var work = new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 2, NumberLabel = "1", Title = "Chapter Title", SeriesId = 1, ReleaseDateUtc = DateTime.UtcNow };
 
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.WorksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .Returns(new List<Work> { work });
 
             Subject.GetCalendarFeed(firstChaptersOnly: true).Result.Should().BeOfType<ContentHttpResult>().Subject.ResponseContent
-                .Should().Contain("SUMMARY:Chainsaw Man - Vol 1 Ch 1 - Dog");
+                .Should().Contain("SUMMARY:Series Title - Vol 1 Ch 1 - Chapter Title");
         }
 
         private string SharedFeed(string tags)
         {
-            var magazine = new NzbDrone.Core.Comic.Series { Id = 2, Title = "Weekly Shonen Jump", SeriesType = SeriesType.Magazine, Tags = new HashSet<int> { 5 }, Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
+            var magazine = new NzbDrone.Core.Comic.Series { Id = 2, Title = "Weekly Series Title Magazine", SeriesType = SeriesType.Magazine, Tags = new HashSet<int> { 5 }, Publishers = new List<NzbDrone.Core.Comic.SeriesPublisher>() };
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.FindSeries(It.IsAny<IEnumerable<int>>()))
@@ -105,8 +105,8 @@ namespace NzbDrone.Api.Test.Calendar
                   .Setup(s => s.WorksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .Returns(new List<Work>
                   {
-                      new() { Id = 7, SeriesId = 2, Kind = WorkKind.Chapter, Number = 823, Title = "Dog", ReleaseDateUtc = DateTime.UtcNow },
-                      new() { Id = 7, SeriesId = 1, Kind = WorkKind.Chapter, Number = 823, Title = "Dog", ReleaseDateUtc = DateTime.UtcNow }
+                      new() { Id = 7, SeriesId = 2, Kind = WorkKind.Chapter, Number = 823, Title = "Chapter Title", ReleaseDateUtc = DateTime.UtcNow },
+                      new() { Id = 7, SeriesId = 1, Kind = WorkKind.Chapter, Number = 823, Title = "Chapter Title", ReleaseDateUtc = DateTime.UtcNow }
                   });
 
             return Subject.GetCalendarFeed(tags: tags).Result.Should().BeOfType<ContentHttpResult>().Subject.ResponseContent;
@@ -118,17 +118,17 @@ namespace NzbDrone.Api.Test.Calendar
             var feed = SharedFeed("");
 
             feed.Split("UID:NzbDrone_chapter_7").Should().HaveCount(2);
-            feed.Should().Contain("SUMMARY:Chainsaw Man - Ch 823 - Dog");
+            feed.Should().Contain("SUMMARY:Series Title - Ch 823 - Chapter Title");
         }
 
         [Test]
         public void should_keep_a_shared_work_when_only_another_series_has_the_tag()
         {
-            SharedFeed("5").Should().Contain("SUMMARY:Weekly Shonen Jump");
+            SharedFeed("5").Should().Contain("SUMMARY:Weekly Series Title Magazine");
         }
 
-        [TestCase("Torment", "SUMMARY:Chainsaw Man - Torment\r\n")]
-        [TestCase(null, "SUMMARY:Chainsaw Man\r\n")]
+        [TestCase("Volume Title", "SUMMARY:Series Title - Volume Title\r\n")]
+        [TestCase(null, "SUMMARY:Series Title\r\n")]
         public void should_name_work_without_number_by_series(string title, string expected)
         {
             Feed(new Work { Kind = WorkKind.Volume, Title = title })

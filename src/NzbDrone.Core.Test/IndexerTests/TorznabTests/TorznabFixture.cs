@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releases.First().Should().BeOfType<TorrentInfo>();
             var releaseInfo = releases.First() as TorrentInfo;
 
-            releaseInfo.Title.Should().Be("Better Call Saul S01E05 Alpine Shepherd 1080p NF WEBRip DD5.1 x264");
+            releaseInfo.Title.Should().Be("Series Title S01E05 Alpine Shepherd 1080p NF WEBRip DD5.1 x264");
             releaseInfo.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
             releaseInfo.DownloadUrl.Should().Be("https://hdaccess.net/download.php?torrent=11515&passkey=123456");
             releaseInfo.InfoUrl.Should().Be("https://hdaccess.net/details.php?id=11515&hit=1");
@@ -135,11 +135,11 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releases.First().Should().BeOfType<TorrentInfo>();
             var releaseInfo = releases.First() as TorrentInfo;
 
-            releaseInfo.Title.Should().Be("[finFAGs]_Frame_Arms_Girl_07_(1280x720_TV_AAC)_[1262B6F7].mkv");
+            releaseInfo.Title.Should().Be("[finFAGs]_Series_Title_07_(1280x720_TV_AAC)_[1262B6F7].mkv");
             releaseInfo.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
             releaseInfo.DownloadUrl.Should().Be("http://storage.localhost/torrents/123451.torrent");
-            releaseInfo.InfoUrl.Should().Be("https://localhost/view/finfags-_frame_arms_girl_07_-1280x720_tv_aac-_-1262b6f7-mkv.123451");
-            releaseInfo.CommentUrl.Should().Be("https://localhost/view/finfags-_frame_arms_girl_07_-1280x720_tv_aac-_-1262b6f7-mkv.123451");
+            releaseInfo.InfoUrl.Should().Be("https://localhost/view/finfags-_series_title_07_-1280x720_tv_aac-_-1262b6f7-mkv.123451");
+            releaseInfo.CommentUrl.Should().Be("https://localhost/view/finfags-_series_title_07_-1280x720_tv_aac-_-1262b6f7-mkv.123451");
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("Wed, 17 May 2017 20:36:06 +0000").ToUniversalTime());
             releaseInfo.Size.Should().Be(316477946);

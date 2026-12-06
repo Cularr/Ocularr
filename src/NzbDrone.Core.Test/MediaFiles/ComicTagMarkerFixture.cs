@@ -21,12 +21,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file = new WorkFile
             {
-                Series = new Series { Title = "Choujin X", OriginalLanguage = Language.Japanese },
+                Series = new Series { Title = "Series Title", OriginalLanguage = Language.Japanese },
                 Works = new List<Work> { new Work { Number = 59 } },
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" },
-                SceneName = "Choujin X c059 (Fan TL) [waifu2x]",
-                Path = @"C:\library\Choujin X\Chapter 59.cbz".AsOsAgnostic()
+                SceneName = "Series Title c059 (Fan TL) [waifu2x]",
+                Path = @"C:\library\Series Title\Chapter 59.cbz".AsOsAgnostic()
             };
         }
 

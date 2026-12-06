@@ -25,9 +25,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var root = @"C:\Test\Comics".AsOsAgnostic();
 
-            _series = new Series { Id = 1, Path = @"C:\Test\Comics\One Piece".AsOsAgnostic() };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Comics\Weekly Shonen Jump".AsOsAgnostic() };
-            _workFile = new WorkFile { Id = 5, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Works = new List<Work> { new() { Id = 823 } } };
+            _series = new Series { Id = 1, Path = @"C:\Test\Comics\Series Title".AsOsAgnostic() };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Comics\Weekly Series Title Magazine".AsOsAgnostic() };
+            _workFile = new WorkFile { Id = 5, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Works = new List<Work> { new() { Id = 823 } } };
 
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(_series);
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesBySeries(1)).Returns(new List<WorkFile> { _workFile });
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_keep_planned_hand_over_when_a_later_file_fails()
         {
-            var broken = new WorkFile { Id = 7, SeriesId = 1, RelativePath = "One Piece - c824.cbz", Works = new List<Work> { new() { Id = 824 } } };
+            var broken = new WorkFile { Id = 7, SeriesId = 1, RelativePath = "Series Title - c824.cbz", Works = new List<Work> { new() { Id = 824 } } };
 
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesBySeries(1)).Returns(new List<WorkFile> { _workFile, broken });
             Mocker.GetMock<ISharedWorkFileTransfer>()

@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         {
             _series.OriginalLanguage = Language.Korean;
             _remoteWork.Release.Languages = new List<Language> { Language.Original };
-            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Chinese }, "月刊ガンガンJOKER 2026年11月号 [雑誌]");
+            _remoteWork.ParsedWorkInfo = GetParsedWorkInfo(new List<Language> { Language.Chinese }, "月刊シリーズタイトル 2026年11月号 [雑誌]");
 
             Subject.Aggregate(_remoteWork).Languages.Should().Equal(Language.Korean);
         }

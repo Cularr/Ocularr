@@ -114,14 +114,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_keep_metron_info_data_when_adding_comic_info()
         {
-            GivenWritableFile(ComicTagTestFormat.ComicInfo, new MetronInfoModel { Number = "1", Characters = new List<MetronInfoResource> { new() { Value = "Guts" } } });
+            GivenWritableFile(ComicTagTestFormat.ComicInfo, new MetronInfoModel { Number = "1", Characters = new List<MetronInfoResource> { new() { Value = "Tobble" } } });
             Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
             GivenComicTagServices();
             Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractComicInfo(_file.Path)).Returns((ComicInfoModel)null);
 
             Subject.WriteTags(_file, false);
 
-            Mocker.GetMock<IComicArchiveWriter>().Verify(s => s.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Characters == "Guts"), null), Times.Once());
+            Mocker.GetMock<IComicArchiveWriter>().Verify(s => s.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.Characters == "Tobble"), null), Times.Once());
         }
 
         [Test]

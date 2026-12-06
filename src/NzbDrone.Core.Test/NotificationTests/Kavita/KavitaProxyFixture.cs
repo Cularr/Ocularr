@@ -33,14 +33,14 @@ namespace NzbDrone.Core.Test.NotificationTests.Kavita
         [Test]
         public void should_scan_folder_with_api_key_in_body()
         {
-            Subject.ScanFolder(_settings, "/manga/Berserk");
+            Subject.ScanFolder(_settings, "/manga/Series Title");
 
             _request.Url.ToString().Should().Be("http://localhost:5000/api/Library/scan-folder");
             _request.Headers.ContentType.Should().Be("application/json");
 
             var body = JObject.Parse(Encoding.UTF8.GetString(_request.ContentData));
             body["apiKey"].Value<string>().Should().Be("test-api-key");
-            body["folderPath"].Value<string>().Should().Be("/manga/Berserk");
+            body["folderPath"].Value<string>().Should().Be("/manga/Series Title");
             body["abortOnNoSeriesMatch"].Value<bool>().Should().BeFalse();
         }
 

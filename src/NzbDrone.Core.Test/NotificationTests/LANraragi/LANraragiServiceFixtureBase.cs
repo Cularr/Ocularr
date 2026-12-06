@@ -30,9 +30,9 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
             _settings = new LANraragiSettings { Host = "localhost", ApiKey = "test-api-key" };
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Id = 7)
-                                     .With(s => s.Title = "Sousou no Frieren")
+                                     .With(s => s.Title = "Series Title")
                                      .With(s => s.ForeignSeriesId = System.Guid.Parse(SeriesGuid))
-                                     .With(s => s.Path = "/data/Manga/Sousou no Frieren")
+                                     .With(s => s.Path = "/data/Manga/Series Title")
                                      .Build();
             _files = new List<WorkFile>();
             _ids = new Dictionary<string, string>();
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
 
             Mocker.GetMock<IComicTagBuilder>()
                   .Setup(s => s.BuildTag(file, It.IsAny<ComicTagSeries>()))
-                  .Returns(new ComicTag { Series = "Sousou no Frieren", Title = $"Sousou no Frieren Vol. {volume}", Volume = number == null ? volume : 1, Number = number ?? volume.ToString(), Writer = "Kanehito Yamada" });
+                  .Returns(new ComicTag { Series = "Series Title", Title = $"Series Title Vol. {volume}", Volume = number == null ? volume : 1, Number = number ?? volume.ToString(), Writer = "Willow Harbor" });
 
             Mocker.GetMock<ILANraragiProxy>()
                   .Setup(s => s.GetMetadata(_settings, id))
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         {
             Mocker.GetMock<ILANraragiProxy>()
                   .Setup(s => s.GetTankoubons(_settings))
-                  .Returns(new List<LANraragiTankoubonResource> { new() { Id = "TANK_1688616500", Name = "Sousou no Frieren", Tags = SeriesTag, Archives = new List<string> { "28697b96f0ac5858be2614ed10ca47742c9522fd" } } });
+                  .Returns(new List<LANraragiTankoubonResource> { new() { Id = "TANK_1688616500", Name = "Series Title", Tags = SeriesTag, Archives = new List<string> { "28697b96f0ac5858be2614ed10ca47742c9522fd" } } });
         }
     }
 }

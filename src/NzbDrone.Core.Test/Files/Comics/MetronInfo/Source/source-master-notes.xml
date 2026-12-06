@@ -2,10 +2,10 @@
 <!-- Expected Source: Master, "Master" keyword in Notes field -->
 <MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Publisher>
-    <Name>Dark Horse Comics</Name>
+    <Name>Lagoon Tide Comics</Name>
   </Publisher>
   <Series lang="en">
-    <Name>Hellboy</Name>
+    <Name>Series Title</Name>
     <Format>Single Issue</Format>
     <StartYear>1993</StartYear>
   </Series>

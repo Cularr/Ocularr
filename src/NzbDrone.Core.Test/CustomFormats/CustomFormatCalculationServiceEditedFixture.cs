@@ -18,8 +18,8 @@ namespace NzbDrone.Core.Test.CustomFormats
     [TestFixture]
     public class CustomFormatCalculationServiceEditedFixture : CoreTest<CustomFormatCalculationService>
     {
-        private const string Edited = "Hibiki's Magic v01-02 (Digital) (rocky93) (ED)";
-        private const string EditedPack = "Death Note (2005-2007) (Digital) (KG Manga) (ED)";
+        private const string Edited = "Series Title's v01-02 (Digital) (rocky93) (ED)";
+        private const string EditedPack = "Other Series (2005-2007) (Digital) (KG Manga) (ED)";
 
         private Series _series;
         private CustomFormat _edited;
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().With(s => s.Title = "Hibiki's Magic").Build();
+            _series = Builder<Series>.CreateNew().With(s => s.Title = "Series Title's").Build();
             _edited = new CustomFormat("Edited", new EditedSpecification());
 
             Mocker.GetMock<ICustomFormatService>()
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.CustomFormats
             return new WorkFile
             {
                 SceneName = sceneName,
-                RelativePath = "Hibiki's Magic - Vol01.cbz",
+                RelativePath = "Series Title's - Vol01.cbz",
                 Quality = new QualityModel(Quality.DigitalMQ),
                 Languages = new List<Language> { Language.English }
             };
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         public void should_use_edited_pack_folder_of_original_file_path()
         {
             var workFile = WorkFile(null);
-            workFile.OriginalFilePath = $"{EditedPack}/Death Note v01.cbz";
+            workFile.OriginalFilePath = $"{EditedPack}/Other Series v01.cbz";
 
             Subject.ParseCustomFormat(workFile, _series).Should().Contain(_edited);
         }
@@ -80,19 +80,19 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = $"/downloads/{EditedPack}/Death Note v01.cbz",
+                Path = $"/downloads/{EditedPack}/Other Series v01.cbz",
                 Quality = new QualityModel(Quality.DigitalMQ),
                 Languages = new List<Language> { Language.English },
                 DownloadItem = new DownloadClientItem { Title = EditedPack }
             };
 
-            Subject.ParseCustomFormat(localWork, "Death Note v01.cbz").Should().Contain(_edited);
+            Subject.ParseCustomFormat(localWork, "Other Series v01.cbz").Should().Contain(_edited);
         }
 
         [Test]
         public void should_not_match_unedited_work_file()
         {
-            Subject.ParseCustomFormat(WorkFile("Hibiki's Magic v01-02 (Digital) (rocky93)"), _series).Should().BeEmpty();
+            Subject.ParseCustomFormat(WorkFile("Series Title's v01-02 (Digital) (rocky93)"), _series).Should().BeEmpty();
         }
 
         [Test]

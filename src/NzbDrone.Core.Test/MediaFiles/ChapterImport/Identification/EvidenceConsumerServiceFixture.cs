@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [SetUp]
         public void Setup()
         {
-            _file = new LocalWorkEvidence { Path = "/downloads/Saga v03.cbz", Volume = 3, Sources = EvidenceSources.FileName };
+            _file = new LocalWorkEvidence { Path = "/downloads/Series Title v03.cbz", Volume = 3, Sources = EvidenceSources.FileName };
             _file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "1" });
             _enabled = new List<IMetadata>();
 
@@ -279,7 +279,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
                 e.Number = "7";
                 return e;
             });
-            GivenConsumer(2, (e, _) => new LocalWorkEvidence { Path = e.Path, Volume = e.Volume, Number = e.Number, SeriesTitle = "Saga" });
+            GivenConsumer(2, (e, _) => new LocalWorkEvidence { Path = e.Path, Volume = e.Volume, Number = e.Number, SeriesTitle = "Series Title" });
 
             Subject.Read(new List<LocalWorkEvidence> { _file }, EvidencePurpose.NewDownload).Single().Overrides.Should().Be(EvidenceOverrides.Number);
         }

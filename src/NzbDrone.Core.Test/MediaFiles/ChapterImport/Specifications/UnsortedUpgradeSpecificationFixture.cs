@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork = new LocalWork
             {
-                Path = @"C:\Comics\.unsorted\Saga 001.cbz".AsOsAgnostic(),
+                Path = @"C:\Comics\.unsorted\Series Title 001.cbz".AsOsAgnostic(),
                 Quality = new QualityModel(Quality.ScanMQ),
                 CustomFormats = new List<CustomFormat>(),
                 Series = series,

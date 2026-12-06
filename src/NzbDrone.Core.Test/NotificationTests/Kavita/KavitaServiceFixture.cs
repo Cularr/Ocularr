@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Kavita
             };
 
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = "/data/manga/Berserk")
+                                     .With(s => s.Path = "/data/manga/Series Title")
                                      .Build();
 
             Mocker.GetMock<IKavitaProxy>()
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Kavita
             Subject.Scan(_settings, _series);
 
             Mocker.GetMock<IKavitaProxy>()
-                  .Verify(v => v.ScanFolder(_settings, "/data/manga/Berserk"), Times.Once());
+                  .Verify(v => v.ScanFolder(_settings, "/data/manga/Series Title"), Times.Once());
         }
 
         [Test]
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Kavita
             Subject.Scan(_settings, _series);
 
             Mocker.GetMock<IKavitaProxy>()
-                  .Verify(v => v.ScanFolder(_settings, "/manga/Berserk"), Times.Once());
+                  .Verify(v => v.ScanFolder(_settings, "/manga/Series Title"), Times.Once());
         }
 
         [Test]

@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
-                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
+                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", ScanInformation = scanInformation } });
 
             Subject.GetComicInfo(ArchivePath).TranslationType.Should().Be(expected);
         }
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
-                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
+                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", ScanInformation = scanInformation } });
 
             Subject.GetComicInfo(ArchivePath).QualitySource.Should().Be(expected);
         }
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Setup(s => s.ExtractMetadata(ArchivePath))
                 .Returns(new ComicMetadata
                 {
-                    ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = "Fan TL" },
+                    ComicInfo = new ComicInfoModel { Series = "Series Title", ScanInformation = "Fan TL" },
                     MetronInfo = new MetronInfoModel()
                 });
 
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Setup(s => s.ExtractMetadata(folder))
                 .Returns(new ComicMetadata
                 {
-                    ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = "MTL" },
+                    ComicInfo = new ComicInfoModel { Series = "Series Title", ScanInformation = "MTL" },
                     MetronInfo = new MetronInfoModel()
                 });
 

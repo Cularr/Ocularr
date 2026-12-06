@@ -26,12 +26,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series = Builder<Series>
                     .CreateNew()
-                    .With(s => s.Title = "South Park")
+                    .With(s => s.Title = "Series Title")
                     .Build();
 
             _chapter = Builder<Work>.CreateNew()
                             .With(e => e.NumberLabel = null)
-                            .With(e => e.Title = "City Sushi")
+                            .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
                             .With(e => e.AbsoluteNumber = 100)
@@ -54,20 +54,20 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Returns(new List<CustomFormat>());
         }
 
-        [TestCase("Florence + the Machine", "Florence + the Machine")]
-        [TestCase("Beyoncé X10", "Beyonce X10")]
-        [TestCase("Girlfriends' Guide to Divorce", "Girlfriends Guide to Divorce")]
-        [TestCase("Rule #23: Never Lie to the Kids", "Rule #23 Never Lie to the Kids")]
-        [TestCase("Anne Hathaway/Florence + The Machine", "Anne Hathaway Florence + The Machine")]
-        [TestCase("Chris Rock/Prince", "Chris Rock Prince")]
-        [TestCase("Karma's a B*tch!", "Karmas a B-tch!")]
-        [TestCase("Ke$ha: My Crazy Beautiful Life", "Ke$ha My Crazy Beautiful Life")]
-        [TestCase("$#*! My Dad Says", "$#-! My Dad Says")]
-        [TestCase("Free! - Iwatobi Swim Club", "Free! Iwatobi Swim Club")]
-        [TestCase("Tamara Ecclestone: Billion $$ Girl", "Tamara Ecclestone Billion $$ Girl")]
-        [TestCase("Marvel's Agents of S.H.I.E.L.D.", "Marvels Agents of S.H.I.E.L.D")]
-        [TestCase("Castle (2009)", "Castle 2009")]
-        [TestCase("Law & Order (UK)", "Law and Order UK")]
+        [TestCase("Series + the Title", "Series + the Title")]
+        [TestCase("Séries Title X10", "Series Title X10")]
+        [TestCase("Series Title's Chapter Title", "Series Titles Chapter Title")]
+        [TestCase("Series #23: Chapter Title", "Series #23 Chapter Title")]
+        [TestCase("Series Title/Other + The Series", "Series Title Other + The Series")]
+        [TestCase("Series Title/Other Series", "Series Title Other Series")]
+        [TestCase("Series's a CHAPTER*title!", "Seriess a CHAPTER-title!")]
+        [TestCase("Series$Title: Chapter Title", "Series$Title Chapter Title")]
+        [TestCase("$#*! Series Title", "$#-! Series Title")]
+        [TestCase("Series! - Chapter Title", "Series! Chapter Title")]
+        [TestCase("Series Title: $$ Chapter Title", "Series Title $$ Chapter Title")]
+        [TestCase("Series Title's T.I.T.L.E.", "Series Titles T.I.T.L.E")]
+        [TestCase("Series Title (2009)", "Series Title 2009")]
+        [TestCase("Series & Title (UK)", "Series and Title UK")]
         [TestCase("Is this okay?", "Is this okay")]
         [TestCase("[a] title", "a title")]
         [TestCase("backslash \\ backlash", "backslash backlash")]
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("Won`t Get Fooled Again", "Wont Get Fooled Again")]
         [TestCase("Don’t Blink", "Dont Blink")]
         [TestCase("The ` Legend of Kings", "The Legend of Kings")]
-        [TestCase("Joker: Folie à deux", "Joker Folie a deux")]
+        [TestCase("Series: Title à Title", "Series Title a Title")]
         public void should_get_expected_title_back(string title, string expected)
         {
             _series.Title = title;

@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _localWork = new LocalWork
             {
-                Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
+                Path = @"C:\Test\30 Series Title\30.series.title.v01c01.pdf",
                 Works = chapters,
                 Series = _series,
                 Quality = new QualityModel(Quality.ScanMQ),
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_not_treat_numbered_special_as_sample()
         {
             GivenPageCount(5);
-            _localWork.Path = @"C:\Test\Choujin X\Choujin X - SP05.cbz".AsOsAgnostic();
+            _localWork.Path = @"C:\Test\Series Title\Series Title - SP05.cbz".AsOsAgnostic();
             _localWork.Works.First().PageCount = 30;
             _localWork.FileChapterInfo = new ParsedWorkInfo { NumberedSpecial = true, VolumeNumbers = [0], ChapterNumbers = [5m] };
 

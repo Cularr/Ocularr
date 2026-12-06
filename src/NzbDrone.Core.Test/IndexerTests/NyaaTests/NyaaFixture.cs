@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 
             var torrentInfo = releases.First() as TorrentInfo;
 
-            torrentInfo.Title.Should().Be("[TSRaws] Futsuu no Joshikousei ga [Locodol] Yattemita. #07 (TBS).ts");
+            torrentInfo.Title.Should().Be("[TSRaws] Series Title [Alternate Title] Chapter Title. #07 (TBS).ts");
             torrentInfo.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
             torrentInfo.DownloadUrl.Should().Be("https://www.nyaa.se/?page=download&tid=587750");
             torrentInfo.InfoUrl.Should().Be("https://www.nyaa.se/?page=view&tid=587750");
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 
             var torrentInfo = releases.First() as TorrentInfo;
 
-            torrentInfo.Title.Should().Be("[Foxy-Subs] Mahouka Koukou no Yuutousei - 08 [720p] [3194D881].mkv");
+            torrentInfo.Title.Should().Be("[Foxy-Subs] Series Title - 08 [720p] [3194D881].mkv");
             torrentInfo.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
             torrentInfo.DownloadUrl.Should().Be("https://nyaa.si/download/1424896.torrent");
             torrentInfo.InfoUrl.Should().Be("https://nyaa.si/view/1424896");
@@ -115,10 +115,10 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
             var releases = await Subject.FetchRecent();
 
             releases.Should().HaveCount(3);
-            releases[0].Title.Should().Be("Chainsaw Man v01-20 + 187-230 (2020-2025) (Digital) (1r0n)");
+            releases[0].Title.Should().Be("Series Title v01-20 + 187-230 (2020-2025) (Digital) (1r0n)");
             releases[0].Languages.Should().Equal(Language.English);
             releases[1].Languages.Should().BeEmpty();
-            releases[2].Title.Should().Be("[Raw Manga] Negative Happy Chainsaw Edge vol.1");
+            releases[2].Title.Should().Be("[Raw Manga] Series Title vol.1");
             releases[2].Languages.Should().Equal(Language.Original);
         }
     }

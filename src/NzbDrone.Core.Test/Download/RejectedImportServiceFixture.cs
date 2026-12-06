@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.Download
         {
             return new TrackedDownload
             {
-                DownloadItem = new DownloadClientItem { Title = "Saga v01" },
+                DownloadItem = new DownloadClientItem { Title = "Series Title v01" },
                 RemoteWork = new RemoteWork { Release = new ReleaseInfo { IndexerId = 1 } }
             };
         }
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.Download
         {
             var rejections = System.Array.ConvertAll(reasons, r => new ImportRejection(r, r.ToString()));
 
-            return new ImportResult(new ImportDecision(new LocalWork { Path = "/downloads/Saga v01.cbz" }, rejections), "rejected");
+            return new ImportResult(new ImportDecision(new LocalWork { Path = "/downloads/Series Title v01.cbz" }, rejections), "rejected");
         }
 
         [Test]

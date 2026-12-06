@@ -26,8 +26,8 @@ namespace NzbDrone.Core.Test.ComicTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Title = "One Piece")
-                                     .With(s => s.MainTitle = "One Piece")
+                                     .With(s => s.Title = "Series Title")
+                                     .With(s => s.MainTitle = "Series Title")
                                      .With(s => s.Overview = "Main overview")
                                      .With(s => s.MainOverview = "Main overview")
                                      .With(s => s.Language = Language.German)
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             Mocker.GetMock<ISeriesTranslationService>()
                   .Setup(s => s.GetTranslations(_series.Id))
-                  .Returns(new List<SeriesTranslation> { new() { Language = Language.German, Title = "One Piece DE", Overview = "Deutsch" } });
+                  .Returns(new List<SeriesTranslation> { new() { Language = Language.German, Title = "Series Title DE", Overview = "Deutsch" } });
         }
 
         [Test]
@@ -56,9 +56,9 @@ namespace NzbDrone.Core.Test.ComicTests
 
             Subject.Execute(new ApplySeriesLanguageCommand(new List<int> { _series.Id }));
 
-            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Title == "One Piece DE" && s.Overview == "Deutsch"), false), Times.Once());
+            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Title == "Series Title DE" && s.Overview == "Deutsch"), false), Times.Once());
             Mocker.GetMock<IProvideSeriesInfo>().VerifyNoOtherCalls();
-            Mocker.GetMock<IEventAggregator>().Verify(v => v.PublishEvent(It.Is<SeriesUpdatedEvent>(e => e.Series.Title == "One Piece DE")), Times.Once());
+            Mocker.GetMock<IEventAggregator>().Verify(v => v.PublishEvent(It.Is<SeriesUpdatedEvent>(e => e.Series.Title == "Series Title DE")), Times.Once());
         }
 
         [Test]

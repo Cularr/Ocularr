@@ -17,19 +17,19 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void SetUpTitles()
         {
             var work = _file.Works.Value[0];
-            work.Title = "Die Suche nach Minerva";
-            work.MainTitle = "Search for Minerva";
+            work.Title = "Alternate Chapter Title DE";
+            work.MainTitle = "Chapter Title";
             work.Titles = new List<WorkTitle>
             {
-                new() { Language = Language.English, Title = "Search for Minerva" },
-                new() { Language = Language.German, Title = "Die Suche nach Minerva" }
+                new() { Language = Language.English, Title = "Chapter Title" },
+                new() { Language = Language.German, Title = "Alternate Chapter Title DE" }
             };
         }
 
         [Test]
         public void should_write_title_in_language_of_file()
         {
-            BuildComicInfo(_file).Title.Should().Be("Search for Minerva");
+            BuildComicInfo(_file).Title.Should().Be("Chapter Title");
         }
 
         [Test]
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.Languages = new List<Language> { Language.Unknown };
             _file.MediaInfo.LanguageISO = "de";
 
-            BuildComicInfo(_file).Title.Should().Be("Die Suche nach Minerva");
+            BuildComicInfo(_file).Title.Should().Be("Alternate Chapter Title DE");
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_write_plain_title_of_unknown_language_into_file_of_known_language()
         {
             _file.Works.Value[0].Titles.Clear();
-            _file.Works.Value[0].Title = "“海賊王と大剣豪”";
+            _file.Works.Value[0].Title = "“章タイトル”";
 
             BuildComicInfo(_file).Title.Should().Be("Chapter 1");
         }
@@ -63,11 +63,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_write_plain_title_when_file_language_is_unknown()
         {
             _file.Works.Value[0].Titles.Clear();
-            _file.Works.Value[0].Title = "“海賊王と大剣豪”";
+            _file.Works.Value[0].Title = "“章タイトル”";
             _file.LanguageDetected = false;
             _file.MediaInfo.LanguageISO = null;
 
-            BuildComicInfo(_file).Title.Should().Be("“海賊王と大剣豪”");
+            BuildComicInfo(_file).Title.Should().Be("“章タイトル”");
         }
 
         [Test]
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var comicInfo = BuildComicInfo(_file);
 
-            comicInfo.Title.Should().Be("Die Suche nach Minerva");
+            comicInfo.Title.Should().Be("Alternate Chapter Title DE");
             comicInfo.LanguageISO.Should().BeNull();
         }
 
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var comicInfo = BuildComicInfo(_file);
 
-            comicInfo.Title.Should().Be("Die Suche nach Minerva");
+            comicInfo.Title.Should().Be("Alternate Chapter Title DE");
             comicInfo.LanguageISO.Should().BeNull();
         }
 
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_chapter_title_as_story()
         {
-            BuildTag().Stories.Should().Equal("Search for Minerva");
+            BuildTag().Stories.Should().Equal("Chapter Title");
         }
 
         [Test]
@@ -134,9 +134,9 @@ namespace NzbDrone.Core.Test.MediaFiles
                       Works = new List<Work>
                       {
                           parent,
-                          English(12, WorkKind.Chapter, 2, "They Call Him Straw Hat Luffy"),
-                          English(11, WorkKind.Chapter, 1, "Romance Dawn"),
-                          new() { Id = 13, Kind = WorkKind.Chapter, Number = 3, Title = "“1人目”" },
+                          English(12, WorkKind.Chapter, 2, "Other Chapter Title"),
+                          English(11, WorkKind.Chapter, 1, "Chapter Title"),
+                          new() { Id = 13, Kind = WorkKind.Chapter, Number = 3, Title = "“1章タイトル”" },
                           English(14, WorkKind.Chapter, 4, "Chapter 4")
                       }.Concat(extra).ToList(),
                       Bindings = new[] { 12, 11, 13, 14 }.Concat(extra.Select(e => e.Id)).Select(c => new WorkBinding { ParentWorkId = parent.Id, ChildWorkId = c }).ToList()
@@ -146,22 +146,22 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_titles_of_chapters_in_volume_as_stories()
         {
-            GivenPrinted(English(10, WorkKind.Volume, 1, "Romance Dawn"));
+            GivenPrinted(English(10, WorkKind.Volume, 1, "Chapter Title"));
 
             var tag = BuildTag();
 
-            tag.Stories.Should().Equal("Romance Dawn", "They Call Him Straw Hat Luffy");
-            tag.CollectionTitle.Should().Be("Romance Dawn");
+            tag.Stories.Should().Equal("Chapter Title", "Other Chapter Title");
+            tag.CollectionTitle.Should().Be("Chapter Title");
         }
 
         [Test]
         public void should_write_titles_of_chapters_printed_in_magazine_issue_as_stories()
         {
-            GivenPrinted(English(20, WorkKind.Magazine, 34, "Weekly Shonen Jump 1997 #34"), English(15, WorkKind.PartialChapter, 5, "The Great Captain Morgan"));
+            GivenPrinted(English(20, WorkKind.Magazine, 34, "Weekly Series Title Magazine 1997 #34"), English(15, WorkKind.PartialChapter, 5, "Third Chapter Title"));
 
             var tag = BuildTag();
 
-            tag.Stories.Should().Equal("Romance Dawn", "They Call Him Straw Hat Luffy", "The Great Captain Morgan");
+            tag.Stories.Should().Equal("Chapter Title", "Other Chapter Title", "Third Chapter Title");
             tag.CollectionTitle.Should().BeNull();
         }
 
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _file.SplitPart = 1;
             _file.SplitTotal = 3;
 
-            BuildTag().Stories.Should().Equal("Search for Minerva (Part 1 of 3)");
+            BuildTag().Stories.Should().Equal("Chapter Title (Part 1 of 3)");
         }
 
         [Test]
@@ -223,12 +223,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Languages = new List<Language> { Language.PortugueseBrazil };
             _file.MediaInfo.LanguageISO = null;
-            _file.Works.Value[0].Titles.Add(new WorkTitle { Language = Language.PortugueseBrazil, Title = "Procurando Minerva" });
+            _file.Works.Value[0].Titles.Add(new WorkTitle { Language = Language.PortugueseBrazil, Title = "Alternate Chapter Title PT" });
 
             var comicInfo = BuildComicInfo(_file);
 
             comicInfo.LanguageISO.Should().Be("pt-BR");
-            comicInfo.Title.Should().Be("Procurando Minerva");
+            comicInfo.Title.Should().Be("Alternate Chapter Title PT");
         }
 
         [Test]

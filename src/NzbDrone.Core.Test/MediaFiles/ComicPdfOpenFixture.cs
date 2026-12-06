@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_scan_pdf_cut_off_before_its_trailer()
         {
-            var pdf = TestBooks.Pdf("/Title (Saga)", new string('x', 1024 * 1024));
+            var pdf = TestBooks.Pdf("/Title (Series Title)", new string('x', 1024 * 1024));
             var path = GivenPdf(pdf[..^60]);
 
             Subject.Read(path, true).MediaInfo.PageCount.Should().Be(0);
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_pdf_with_padding_after_its_trailer()
         {
-            var pdf = TestBooks.Pdf("/Title (Saga)", null);
+            var pdf = TestBooks.Pdf("/Title (Series Title)", null);
             var path = GivenPdf(pdf.Concat(new byte[512]).ToArray());
 
             Subject.Read(path, true).MediaInfo.PageCount.Should().Be(1);
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_crash_on_deeply_nested_pdf_objects()
         {
             var nested = string.Concat(Enumerable.Repeat("<< /A ", 10_000)) + "1" + string.Concat(Enumerable.Repeat(" >>", 10_000));
-            var path = GivenPdf(TestBooks.Pdf("/Title (Saga) /Junk " + nested, null));
+            var path = GivenPdf(TestBooks.Pdf("/Title (Series Title) /Junk " + nested, null));
 
             Subject.Read(path, true).MediaInfo.PageCount.Should().Be(0);
             ExceptionVerification.IgnoreWarns();

@@ -34,11 +34,11 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.OnWorkFileDelete(new ChapterDeleteMessage
             {
-                Series = new Series { Title = "Chainsaw Man" },
+                Series = new Series { Title = "Series Title" },
                 WorkFile = new WorkFile { Works = works }
             });
 
-            payload.Attachments[0].Title.Should().Be("Chainsaw Man - Vol 1 Ch 5 + Ch 6 - Dog + Chainsaw");
+            payload.Attachments[0].Title.Should().Be("Series Title - Vol 1 Ch 5 + Ch 6 - Dog + Chainsaw");
         }
 
         [Test]
@@ -60,11 +60,11 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.OnWorkFileDelete(new ChapterDeleteMessage
             {
-                Series = new Series { Title = "Chainsaw Man" },
+                Series = new Series { Title = "Series Title" },
                 WorkFile = new WorkFile { Works = works }
             });
 
-            payload.Attachments[0].Title.Should().Be("Chainsaw Man - Volumes 1-2");
+            payload.Attachments[0].Title.Should().Be("Series Title - Volumes 1-2");
         }
 
         [Test]
@@ -80,11 +80,11 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.OnWorkFileDelete(new ChapterDeleteMessage
             {
-                Series = new Series { Title = "Chainsaw Man" },
-                WorkFile = new WorkFile { Works = new List<Work> { new Work { Kind = WorkKind.Volume, Title = "Torment" } } }
+                Series = new Series { Title = "Series Title" },
+                WorkFile = new WorkFile { Works = new List<Work> { new Work { Kind = WorkKind.Volume, Title = "Chapter Title" } } }
             });
 
-            payload.Attachments[0].Title.Should().Be("Chainsaw Man - Torment");
+            payload.Attachments[0].Title.Should().Be("Series Title - Chapter Title");
         }
     }
 }

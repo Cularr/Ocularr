@@ -113,8 +113,8 @@ namespace NzbDrone.Core.Test.ComicTests
             GivenSeriesInfo(_series.JsonClone(), _storedLinks.Select(l => new ExternalLink { Name = l.Name, Url = l.Url, RelationshipType = l.RelationshipType }).ToList());
             Mocker.GetMock<IComicTagTitleService>()
                   .SetupSequence(s => s.AlternativeNames(It.IsAny<Series>()))
-                  .Returns(new List<ComicTagName> { new("ワンピース", "ja") })
-                  .Returns(new List<ComicTagName> { new("ワンピース", "ja"), new("Wanpiisu", "ja-Latn") });
+                  .Returns(new List<ComicTagName> { new("オルタネートタイトル", "ja") })
+                  .Returns(new List<ComicTagName> { new("オルタネートタイトル", "ja"), new("Alternate Title", "ja-Latn") });
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 

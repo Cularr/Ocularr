@@ -18,8 +18,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class LinkedSeriesTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _magazine;
-        private Series _onePiece;
-        private Series _bleach;
+        private Series _linkedSeries;
+        private Series _otherSeries;
         private Work _chapter;
         private WorkFile _workFile;
         private NamingConfig _namingConfig;
@@ -28,9 +28,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _magazine = new Series { Id = 1, Title = "Weekly Shonen Jump", SeriesType = SeriesType.Magazine, Ordering = Order.Chronological, Added = new DateTime(2020, 1, 1) };
-            _onePiece = new Series { Id = 2, Title = "One Piece", SeriesType = SeriesType.Manga, Added = new DateTime(2022, 1, 1) };
-            _bleach = new Series { Id = 3, Title = "Bleach", SeriesType = SeriesType.Manga, Added = new DateTime(2021, 1, 1) };
+            _magazine = new Series { Id = 1, Title = "Weekly Series Title Magazine", SeriesType = SeriesType.Magazine, Ordering = Order.Chronological, Added = new DateTime(2020, 1, 1) };
+            _linkedSeries = new Series { Id = 2, Title = "Series Title", SeriesType = SeriesType.Manga, Added = new DateTime(2022, 1, 1) };
+            _otherSeries = new Series { Id = 3, Title = "Other Series", SeriesType = SeriesType.Manga, Added = new DateTime(2021, 1, 1) };
 
             _chapter = new Work { Id = 823, SeriesId = 1, Kind = WorkKind.Chapter, Number = 823, VolumeNumber = 2016, ReleaseDate = "2016-03-14", ReleaseDateUtc = new DateTime(2016, 3, 14) };
             _workFile = new WorkFile { Quality = new QualityModel(Quality.ScanMQ), ReleaseGroup = "OcularrTest" };
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Mocker.GetMock<ISeriesRepository>()
                   .Setup(s => s.FindByIds(It.IsAny<List<int>>()))
-                  .Returns<List<int>>(ids => new[] { _magazine, _onePiece, _bleach }.Where(s => ids.Contains(s.Id)).ToList());
+                  .Returns<List<int>>(ids => new[] { _magazine, _linkedSeries, _otherSeries }.Where(s => ids.Contains(s.Id)).ToList());
         }
 
         private string Name(Series series)
@@ -65,16 +65,16 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_name_a_magazine_chapter_by_the_series_it_belongs_to()
         {
-            Name(_magazine).Should().Be("Weekly Shonen Jump - One Piece Ch823");
+            Name(_magazine).Should().Be("Weekly Series Title Magazine - Series Title Ch823");
         }
 
         [Test]
         public void should_be_empty_in_the_series_itself()
         {
-            _onePiece.Ordering = Order.Chronological;
+            _linkedSeries.Ordering = Order.Chronological;
             _chapter.SeriesId = 2;
 
-            Name(_onePiece).Should().Be("One Piece - Ch823");
+            Name(_linkedSeries).Should().Be("Series Title - Ch823");
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _links.RemoveAll(l => l.SeriesId == 2);
 
-            Name(_magazine).Should().Be("Weekly Shonen Jump - Ch823");
+            Name(_magazine).Should().Be("Weekly Series Title Magazine - Ch823");
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _links.Add(new WorkLink { WorkId = 823, SeriesId = 3 });
 
-            Name(_magazine).Should().Be("Weekly Shonen Jump - Bleach Ch823");
+            Name(_magazine).Should().Be("Weekly Series Title Magazine - Other Series Ch823");
         }
 
         [Test]
@@ -98,16 +98,16 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.ChronologicalChapterFormat = NamingConfig.Default.ChronologicalChapterFormat;
 
-            Name(_magazine).Should().Be("Weekly Shonen Jump - 2016-03-14 - One Piece Vol2016 Ch823 Scan MQ");
+            Name(_magazine).Should().Be("Weekly Series Title Magazine - 2016-03-14 - Series Title Vol2016 Ch823 Scan MQ");
         }
 
         [Test]
         public void should_not_look_up_links_for_a_series_that_is_not_a_magazine()
         {
-            _onePiece.Ordering = Order.Chronological;
+            _linkedSeries.Ordering = Order.Chronological;
             _chapter.SeriesId = 2;
 
-            Name(_onePiece);
+            Name(_linkedSeries);
 
             Mocker.GetMock<IWorkService>().Verify(v => v.GetWorkLinks(It.IsAny<IEnumerable<int>>()), Times.Never());
         }
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                       Bindings = new List<WorkBinding> { new WorkBinding { ParentWorkId = 900, ChildWorkId = 823 } }
                   });
 
-            Subject.BuildFileName(new List<Work> { issue }, _magazine, _workFile).Should().Be("Weekly Shonen Jump - One Piece Ch823");
+            Subject.BuildFileName(new List<Work> { issue }, _magazine, _workFile).Should().Be("Weekly Series Title Magazine - Series Title Ch823");
         }
 
         [Test]
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _links.Add(new WorkLink { WorkId = 823, SeriesId = 9 });
 
-            Name(_magazine).Should().Be("Weekly Shonen Jump - One Piece Ch823");
+            Name(_magazine).Should().Be("Weekly Series Title Magazine - Series Title Ch823");
         }
     }
 }

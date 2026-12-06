@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _failDelayed1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelay, "failDelayed1"));
             _failDelayed1.SetupGet(c => c.Priority).Returns(SpecificationPriority.Disk);
 
-            _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" } };
+            _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "Series.Title.V01.C01.ScanHD-ScanGroup" } };
             _remoteWork = new RemoteWork
             {
                 Series = new Series(),
@@ -232,9 +232,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" },
-                    new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" },
-                    new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" }
+                    new ReleaseInfo { Title = "Series.Title.V01.C01.ScanHD-ScanGroup" },
+                    new ReleaseInfo { Title = "Series.Title.V01.C01.ScanHD-ScanGroup" },
+                    new ReleaseInfo { Title = "Series.Title.V01.C01.ScanHD-ScanGroup" }
                 };
 
             Subject.GetRssDecision(_reports);
@@ -341,7 +341,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" },
+                    new ReleaseInfo { Title = "Series.Title.V01.C01.ScanHD-ScanGroup" },
                 };
 
             Subject.GetRssDecision(_reports).Should().HaveCount(1);
@@ -359,7 +359,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "One.Piece.V01.C01.ScanHD-ScanGroup" },
+                    new ReleaseInfo { Title = "Series.Title.V01.C01.ScanHD-ScanGroup" },
                 };
 
             var result = Subject.GetRssDecision(_reports);

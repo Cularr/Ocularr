@@ -91,14 +91,14 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesRepositoryTests
                 .All()
                 .With(a => a.Id = 0)
                 .TheFirst(1)
-                .With(x => x.CleanTitle = "attackontitan")
-                .With(x => x.CleanOriginalTitle = "shingekinokyojin")
+                .With(x => x.CleanTitle = "seriestitle")
+                .With(x => x.CleanOriginalTitle = "alternatetitle")
                 .TheNext(1)
-                .With(x => x.CleanTitle = "shingekinokyojin")
+                .With(x => x.CleanTitle = "alternatetitle")
                 .With(x => x.CleanOriginalTitle = null)
                 .TheNext(1)
-                .With(x => x.CleanTitle = "fullmetalalchemist")
-                .With(x => x.CleanOriginalTitle = "haganenorenkinjutsushi")
+                .With(x => x.CleanTitle = "thirdseries")
+                .With(x => x.CleanOriginalTitle = "translatedtitle")
                 .BuildList();
 
             Subject.InsertMany(series);
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesRepositoryTests
         {
             GivenSeriesWithOriginalTitles();
 
-            Subject.FindAllByTitle("haganenorenkinjutsushi").Should().ContainSingle().Which.CleanTitle.Should().Be("fullmetalalchemist");
+            Subject.FindAllByTitle("translatedtitle").Should().ContainSingle().Which.CleanTitle.Should().Be("thirdseries");
         }
 
         [Test]
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesRepositoryTests
         {
             GivenSeriesWithOriginalTitles();
 
-            Subject.FindAllByTitle("shingekinokyojin").Should().ContainSingle().Which.CleanTitle.Should().Be("shingekinokyojin");
+            Subject.FindAllByTitle("alternatetitle").Should().ContainSingle().Which.CleanTitle.Should().Be("alternatetitle");
         }
 
         [Test]
@@ -134,9 +134,9 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesRepositoryTests
         {
             GivenSeriesWithOriginalTitles();
 
-            var found = Subject.FindByTitleInexact("haganenorenkinjutsushiv01");
+            var found = Subject.FindByTitleInexact("translatedtitlev01");
 
-            found.Should().ContainSingle().Which.CleanTitle.Should().Be("fullmetalalchemist");
+            found.Should().ContainSingle().Which.CleanTitle.Should().Be("thirdseries");
         }
 
         [Test]
@@ -145,14 +145,14 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesRepositoryTests
             var series = Builder<Series>.CreateListOfSize(2)
                 .All()
                 .With(a => a.Id = 0)
-                .With(a => a.CleanTitle = "breakingbad")
+                .With(a => a.CleanTitle = "seriestitle")
                 .With(a => a.Year = 2008)
                 .BuildList();
 
             Subject.InsertMany(series);
 
-            Subject.FindAllByTitle("breakingbad").Should().HaveCount(2);
-            Subject.FindAllByTitle("breakingbad", 2008).Should().HaveCount(2);
+            Subject.FindAllByTitle("seriestitle").Should().HaveCount(2);
+            Subject.FindAllByTitle("seriestitle", 2008).Should().HaveCount(2);
         }
     }
 }

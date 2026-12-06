@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [TestCase(null, null, "Series")]
-        [TestCase(null, "Torment", "Series - Torment")]
+        [TestCase(null, "Chapter Title", "Series - Chapter Title")]
         public void should_skip_missing_titles(string firstTitle, string secondTitle, string expected)
         {
             var works = new[] { new Work { Kind = WorkKind.Volume, Title = firstTitle }, new Work { Kind = WorkKind.Volume, Title = secondTitle } };

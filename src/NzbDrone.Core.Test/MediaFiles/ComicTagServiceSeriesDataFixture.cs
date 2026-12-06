@@ -102,12 +102,12 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenWritableFile(ComicTagTestFormat.MetronInfo, null);
             Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
             GivenComicTagServices();
-            _file.Series.Value.Overview = "**Guts** is a mercenary.";
+            _file.Series.Value.Overview = "**Tobble** is a mercenary.";
 
             Subject.WriteTags(_file, false);
 
             Mocker.GetMock<IComicArchiveWriter>()
-                  .Verify(s => s.WriteMetadata(_file.Path, null, It.Is<MetronInfoModel>(m => m.Series.Summary == "Guts is a mercenary." && m.Summary == "Guts is a mercenary.")), Times.Once());
+                  .Verify(s => s.WriteMetadata(_file.Path, null, It.Is<MetronInfoModel>(m => m.Series.Summary == "Tobble is a mercenary." && m.Summary == "Tobble is a mercenary.")), Times.Once());
         }
 
         [Test]

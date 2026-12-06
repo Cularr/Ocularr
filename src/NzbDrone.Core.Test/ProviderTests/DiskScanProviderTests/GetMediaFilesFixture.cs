@@ -19,10 +19,10 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         {
             _fileNames = new[]
                         {
-                            @"Batman_001.cbz",
-                            @"Superman_002.cbr",
-                            @"Spider-Man_003.pdf",
-                            @"X-Men_004.epub",
+                            @"Series_Title_001.cbz",
+                            @"Other_Series_002.cbr",
+                            @"Series Title-Man_003.pdf",
+                            @"Series_Title_004.epub",
                             @"not_a_comic.exe",
                             @"readme.txt"
                         };
@@ -117,8 +117,8 @@ namespace NzbDrone.Core.Test.ProviderTests.DiskScanProviderTests
         public void should_filter_files_with_extra_suffixes(string suffix)
         {
             var path = @"C:\Test\";
-            var normalFile = Path.Combine(path, "Batman_001.cbz");
-            var extraFile = Path.Combine(path, $"Batman_001{suffix}.cbz");
+            var normalFile = Path.Combine(path, "Series_Title_001.cbz");
+            var extraFile = Path.Combine(path, $"Series_Title_001{suffix}.cbz");
 
             var filteredFiles = Subject.FilterPaths(path, [normalFile, extraFile]);
 

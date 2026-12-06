@@ -20,15 +20,15 @@ namespace NzbDrone.Core.Test.ComicTests
             _series = new Series
             {
                 ForeignSeriesId = Guid.NewGuid(),
-                MainTitle = "The Promised Neverland",
+                MainTitle = "The Series Title",
                 MainOverview = "Main overview",
                 Language = Language.German
             };
 
             _translations = new List<SeriesTranslation>
             {
-                new() { Language = Language.German, Title = "Die Neverland", Overview = "Deutsch" },
-                new() { Language = Language.French, Title = "Le Neverland", Overview = "" }
+                new() { Language = Language.German, Title = "Alternate Title DE", Overview = "Deutsch" },
+                new() { Language = Language.French, Title = "Alternate Title FR", Overview = "" }
             };
         }
 
@@ -37,9 +37,9 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             _series.Localize(_translations);
 
-            _series.Title.Should().Be("Die Neverland");
-            _series.CleanTitle.Should().Be("dieneverland");
-            _series.SortTitle.Should().Be("die neverland");
+            _series.Title.Should().Be("Alternate Title DE");
+            _series.CleanTitle.Should().Be("alternatetitlede");
+            _series.SortTitle.Should().Be("alternate title de");
             _series.Overview.Should().Be("Deutsch");
         }
 
@@ -50,8 +50,8 @@ namespace NzbDrone.Core.Test.ComicTests
 
             _series.Localize(_translations);
 
-            _series.Title.Should().Be("The Promised Neverland");
-            _series.SortTitle.Should().Be("promised neverland");
+            _series.Title.Should().Be("The Series Title");
+            _series.SortTitle.Should().Be("series title");
             _series.Overview.Should().Be("Main overview");
         }
 
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.ComicTests
 
             _series.Localize(_translations);
 
-            _series.Title.Should().Be("Le Neverland");
+            _series.Title.Should().Be("Alternate Title FR");
             _series.Overview.Should().Be("Main overview");
         }
     }

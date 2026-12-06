@@ -26,8 +26,8 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private readonly string _root = @"C:\Comics".AsOsAgnostic();
         private readonly string _unsorted = @"C:\Comics\.unsorted".AsOsAgnostic();
-        private readonly Series _batman1940 = new() { Title = "Batman", Year = 1940 };
-        private readonly Series _batman2016 = new() { Title = "Batman", Year = 2016 };
+        private readonly Series _series1940 = new() { Title = "Series Title", Year = 1940 };
+        private readonly Series _series2016 = new() { Title = "Series Title", Year = 2016 };
         private string _first;
         private string _other;
 
@@ -35,8 +35,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
-            _first = Path.Combine(_unsorted, "Batman (1940)", "Batman 001 (1940).cbz");
-            _other = Path.Combine(_unsorted, "Batman (2016)", "Batman 002 (2016) (Digital).cbz");
+            _first = Path.Combine(_unsorted, "Series Title (1940)", "Series Title 001 (1940).cbz");
+            _other = Path.Combine(_unsorted, "Series Title (2016)", "Series Title 002 (2016) (Digital).cbz");
 
             Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns(new List<RootFolder> { new RootFolder { Path = _root, DefaultQualityProfileId = 1 } });
             Mocker.GetMock<IQualityProfileService>().Setup(s => s.Exists(1)).Returns(true);
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private LocalSeriesGroup GivenLocalGroup()
         {
-            var group = new LocalSeriesGroup("title:batman", new List<LocalWorkEvidence>
+            var group = new LocalSeriesGroup("title:seriestitle", new List<LocalWorkEvidence>
             {
                 new() { Path = _first, Year = 1940, FileInfo = Parser.Parser.ParsePath(_first) },
                 new() { Path = _other, Year = 2016, FileInfo = Parser.Parser.ParsePath(_other) }
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private void Decide(LocalSeriesGroup group, IdentificationDecision mixed)
         {
             var years = group.Files.Select(f => f.Year).Distinct().ToList();
-            var series = years.Count == 1 && years[0] == 2016 ? _batman2016 : _batman1940;
+            var series = years.Count == 1 && years[0] == 2016 ? _series2016 : _series1940;
 
             group.Candidate = new CandidateSeries(series)
             {
@@ -99,8 +99,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             var group = GivenLocalGroup();
             var parts = new List<LocalSeriesGroup>
             {
-                new("title:batman~1940", group.Files.Take(1).ToList()) { Candidate = new CandidateSeries(_batman1940) },
-                new("title:batman~2016", group.Files.Skip(1).ToList()) { Candidate = new CandidateSeries(_batman2016) }
+                new("title:seriestitle~1940", group.Files.Take(1).ToList()) { Candidate = new CandidateSeries(_series1940) },
+                new("title:seriestitle~2016", group.Files.Skip(1).ToList()) { Candidate = new CandidateSeries(_series2016) }
             };
 
             Mocker.GetMock<IFolderPresampleService>()
@@ -111,8 +111,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             items.Select(i => (i.Name, i.GroupKey, i.Files.Single())).Should().BeEquivalentTo(new[]
             {
-                ("Batman (1940)", "title:batman~1940", Path.Combine(".unsorted", "Batman (1940)", "Batman 001 (1940).cbz")),
-                ("Batman (2016)", "title:batman~2016", Path.Combine(".unsorted", "Batman (2016)", "Batman 002 (2016) (Digital).cbz"))
+                ("Series Title (1940)", "title:seriestitle~1940", Path.Combine(".unsorted", "Series Title (1940)", "Series Title 001 (1940).cbz")),
+                ("Series Title (2016)", "title:seriestitle~2016", Path.Combine(".unsorted", "Series Title (2016)", "Series Title 002 (2016) (Digital).cbz"))
             });
         }
 
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var items = Subject.GetLeftovers(_root);
 
-            items.Select(i => (i.Name, i.GroupKey)).Should().BeEquivalentTo(new[] { ("Batman (1940)", "title:batman~1940"), ("Batman (2016)", "title:batman~2016") });
+            items.Select(i => (i.Name, i.GroupKey)).Should().BeEquivalentTo(new[] { ("Series Title (1940)", "title:seriestitle~1940"), ("Series Title (2016)", "title:seriestitle~2016") });
         }
 
         [Test]
@@ -139,8 +139,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.ScanAll();
 
-            Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<Series>(n => n.Year == 1940 && n.AddOptions.UnsortedFiles.Single() == Path.Combine(".unsorted", "Batman (1940)", "Batman 001 (1940).cbz"))), Times.Once());
-            Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<Series>(n => n.Year == 2016 && n.AddOptions.UnsortedFiles.Single() == Path.Combine(".unsorted", "Batman (2016)", "Batman 002 (2016) (Digital).cbz"))), Times.Once());
+            Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<Series>(n => n.Year == 1940 && n.AddOptions.UnsortedFiles.Single() == Path.Combine(".unsorted", "Series Title (1940)", "Series Title 001 (1940).cbz"))), Times.Once());
+            Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<Series>(n => n.Year == 2016 && n.AddOptions.UnsortedFiles.Single() == Path.Combine(".unsorted", "Series Title (2016)", "Series Title 002 (2016) (Digital).cbz"))), Times.Once());
         }
     }
 }

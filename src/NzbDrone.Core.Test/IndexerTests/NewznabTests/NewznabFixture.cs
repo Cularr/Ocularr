@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var releaseInfo = releases.First();
 
-            releaseInfo.Title.Should().Be("White.Collar.S03E05.720p.HDTV.X264-DIMENSION");
+            releaseInfo.Title.Should().Be("Series.Title.S03E05.720p.HDTV.X264-DIMENSION");
             releaseInfo.DownloadProtocol.Should().Be(DownloadProtocol.Usenet);
             releaseInfo.DownloadUrl.Should().Be("http://nzb.su/getnzb/24967ef4c2e26296c65d3bbfa97aa8fe.nzb&i=37292&r=xxx");
             releaseInfo.InfoUrl.Should().Be("http://nzb.su/details/24967ef4c2e26296c65d3bbfa97aa8fe");
@@ -93,11 +93,11 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             releases.First().Should().BeOfType<ReleaseInfo>();
             var releaseInfo = releases.First();
 
-            releaseInfo.Title.Should().Be("[HorribleSubs] Frame Arms Girl - 07 [720p].mkv");
+            releaseInfo.Title.Should().Be("[HorribleSubs] Series Title - 07 [720p].mkv");
             releaseInfo.DownloadProtocol.Should().Be(DownloadProtocol.Usenet);
             releaseInfo.DownloadUrl.Should().Be("http://storage.localhost/nzb/123452.nzb");
-            releaseInfo.InfoUrl.Should().Be("https://localhost/view/horriblesubs-frame-arms-girl-07-720p-mkv.123452");
-            releaseInfo.CommentUrl.Should().Be("https://localhost/view/horriblesubs-frame-arms-girl-07-720p-mkv.123452");
+            releaseInfo.InfoUrl.Should().Be("https://localhost/view/horriblesubs-series-title-07-720p-mkv.123452");
+            releaseInfo.CommentUrl.Should().Be("https://localhost/view/horriblesubs-series-title-07-720p-mkv.123452");
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("Mon, 15 May 2017 19:15:56 +0000").ToUniversalTime());
             releaseInfo.Size.Should().Be(473987489);

@@ -21,11 +21,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file = new WorkFile
             {
-                Series = new Series { Title = "Choujin X", OriginalTitle = "超人X", MainTitle = "Choujin X", OriginalLanguage = Language.Japanese },
+                Series = new Series { Title = "Series Title", OriginalTitle = "シリーズタイトル", MainTitle = "Series Title", OriginalLanguage = Language.Japanese },
                 Works = new List<Work> { new Work { Number = 59 } },
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" },
-                Path = @"C:\library\Choujin X\Chapter 59.cbz".AsOsAgnostic()
+                Path = @"C:\library\Series Title\Chapter 59.cbz".AsOsAgnostic()
             };
         }
 
@@ -35,10 +35,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             var writer = Mocker.Resolve<ComicInfoXmlWriter>();
             var parser = Mocker.Resolve<ComicInfoXmlParser>();
 
-            var xml = writer.Write(new ComicInfoModel { Series = "Choujin X", LocalizedSeries = "超人X" });
+            var xml = writer.Write(new ComicInfoModel { Series = "Series Title", LocalizedSeries = "シリーズタイトル" });
             var parsed = parser.Parse(xml);
 
-            parsed.LocalizedSeries.Should().Be("超人X");
+            parsed.LocalizedSeries.Should().Be("シリーズタイトル");
             parsed.OtherElements.Should().BeEmpty();
             XDocument.Parse(writer.Write(parsed)).Root.Elements("LocalizedSeries").Should().HaveCount(1);
         }
@@ -46,14 +46,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_write_empty_localized_series()
         {
-            var xml = Mocker.Resolve<ComicInfoXmlWriter>().Write(new ComicInfoModel { Series = "Choujin X" });
+            var xml = Mocker.Resolve<ComicInfoXmlWriter>().Write(new ComicInfoModel { Series = "Series Title" });
 
             XDocument.Parse(xml).Root.Elements("LocalizedSeries").Should().BeEmpty();
         }
 
-        [TestCase("超人X", "Choujin Ekkusu", "超人X")]
-        [TestCase("Choujin X", "Choujin Ekkusu", "Choujin Ekkusu")]
-        [TestCase("choujin x", "Choujin X", null)]
+        [TestCase("シリーズタイトル", "Alternate Title", "シリーズタイトル")]
+        [TestCase("Series Title", "Alternate Title", "Alternate Title")]
+        [TestCase("series title", "Series Title", null)]
         [TestCase(null, null, null)]
         public void should_use_title_that_differs_from_series_title(string originalTitle, string mainTitle, string expected)
         {
@@ -68,14 +68,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _file.Series.Value.OriginalTitle = null;
             var existing = BuildComicInfo(_file);
-            existing.LocalizedSeries = "超人エックス";
+            existing.LocalizedSeries = "シリーズタイトル";
 
             GivenWritableFile(ComicTagTestFormat.ComicInfo, null, existing);
 
             Subject.WriteTags(_file, false, true);
 
             Mocker.GetMock<IComicArchiveWriter>()
-                  .Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.LocalizedSeries == "超人エックス"), It.IsAny<MetronInfoModel>()), Times.Once());
+                  .Verify(v => v.WriteMetadata(_file.Path, It.Is<ComicInfoModel>(c => c.LocalizedSeries == "シリーズタイトル"), It.IsAny<MetronInfoModel>()), Times.Once());
         }
     }
 }

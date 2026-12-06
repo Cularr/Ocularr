@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Id = 1)
-                                     .With(s => s.Title = "Highschool DxD")
+                                     .With(s => s.Title = "Series Title")
                                      .With(s => s.Language = Language.English)
                                      .With(s => s.OriginalLanguage = Language.Japanese)
                                      .With(s => s.SelectedCollectionId = null)
@@ -60,13 +60,13 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 CountType = WorkCountType.Extra,
                 NumberLabel = "Special",
                 Monitored = true,
-                Title = "Devil Service",
-                MainTitle = "Devil Service",
+                Title = "Chapter Title",
+                MainTitle = "Chapter Title",
                 Titles = new List<WorkTitle>
                 {
-                    new() { Language = Language.English, Title = "Devil Service" },
-                    new() { Language = Language.German, Title = "Daemonenservice" },
-                    new() { Language = Language.Japanese, Title = "Akuma no Oshigoto" }
+                    new() { Language = Language.English, Title = "Chapter Title" },
+                    new() { Language = Language.German, Title = "Alternate Title DE" },
+                    new() { Language = Language.Japanese, Title = "Alternate Title JP" }
                 },
                 ReleaseDateUtc = DateTime.UtcNow.AddDays(-7)
             };
@@ -83,8 +83,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Setup(s => s.GetAllTitlesForSeries(It.IsAny<int>()))
                   .Returns(new List<AlternativeTitle>
                   {
-                      new("Haiskuru Dikkusu Di", AlternativeTitleType.Romanized, Language.Japanese),
-                      new("Highschool DxD Deutsch", AlternativeTitleType.Translation, Language.German)
+                      new("Alternate Series Title", AlternativeTitleType.Romanized, Language.Japanese),
+                      new("Alternate Series Title DE", AlternativeTitleType.Translation, Language.German)
                   });
         }
 
@@ -94,27 +94,27 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             await Subject.WorkSearch(_extra, true, false);
 
             _criteria.Should().ContainSingle().Which.ChapterQueryTitles.Should().BeEquivalentTo(
-                "Highschool+DxD Devil+Service",
-                "Haiskuru+Dikkusu+Di Devil+Service",
-                "Haiskuru+Dikkusu+Di Akuma+no+Oshigoto",
-                "Highschool+DxD+Deutsch Devil+Service",
-                "Highschool+DxD+Deutsch Daemonenservice");
+                "Series+Title Chapter+Title",
+                "Alternate+Series+Title Chapter+Title",
+                "Alternate+Series+Title Alternate+Title+JP",
+                "Alternate+Series+Title+DE Chapter+Title",
+                "Alternate+Series+Title+DE Alternate+Title+DE");
         }
 
         [Test]
         public async Task should_pair_work_titles_of_languages_sharing_the_series_title()
         {
             _series.Language = Language.German;
-            _series.Title = "Highschool DxD";
+            _series.Title = "Series Title";
             Mocker.GetMock<IAlternativeTitleService>()
                   .Setup(s => s.GetAllTitlesForSeries(It.IsAny<int>()))
-                  .Returns(new List<AlternativeTitle> { new("Highschool DxD", AlternativeTitleType.Primary, Language.English) });
+                  .Returns(new List<AlternativeTitle> { new("Series Title", AlternativeTitleType.Primary, Language.English) });
 
             await Subject.WorkSearch(_extra, true, false);
 
             _criteria.Should().ContainSingle().Which.ChapterQueryTitles.Should().BeEquivalentTo(
-                "Highschool+DxD Daemonenservice",
-                "Highschool+DxD Devil+Service");
+                "Series+Title Alternate+Title+DE",
+                "Series+Title Chapter+Title");
         }
     }
 }

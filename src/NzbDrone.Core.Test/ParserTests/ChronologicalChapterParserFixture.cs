@@ -44,13 +44,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - 2026-07-03 - Look Back At 2025 Part.1", "Series Title", 2026, 7, 3)]
 
         // Weekly manga release patterns
-        [TestCase("Weekly.Shonen.Jump.2024.01.15.Scan.720p-JumpRips", "Weekly Shonen Jump", 2024, 1, 15)]
-        [TestCase("Weekly Shonen Magazine - 2023-12-06 - Scan FHD.cbz", "Weekly Shonen Magazine", 2023, 12, 6)]
+        [TestCase("Weekly.Series.Title.Magazine.2024.01.15.Scan.720p-JumpRips", "Weekly Series Title Magazine", 2024, 1, 15)]
+        [TestCase("Weekly Series Title Magazine - 2023-12-06 - Scan FHD.cbz", "Weekly Series Title Magazine", 2023, 12, 6)]
         [TestCase("Biweekly.Series.Times.2024.03.01.Digital.FHD-SeriesDL", "Biweekly Series Times", 2024, 3, 1)]
 
         // Monthly manga release patterns
-        [TestCase("Monthly.Shonen.Gangan.2024.02.12.Scan.1080P-GanganRips", "Monthly Shonen Gangan", 2024, 2, 12)]
-        [TestCase("Monthly Afternoon - 2023-11-25 - Digital HD.cbz", "Monthly Afternoon", 2023, 11, 25)]
+        [TestCase("Monthly.Series.Title.Magazine.2024.02.12.Scan.1080P-GanganRips", "Monthly Series Title Magazine", 2024, 2, 12)]
+        [TestCase("Monthly Series Title Magazine - 2023-11-25 - Digital HD.cbz", "Monthly Series Title Magazine", 2023, 11, 25)]
 
         public void should_parse_chronological_chapter(string postTitle, string title, int year, int month, int day)
         {
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.Parser.ParseTitle(title).Should().BeNull();
         }
 
-        [TestCase("Tmc - Quotidien - 05-06-2024 ScanFHD Digital")]
+        [TestCase("Tmc - Series Title - 05-06-2024 ScanFHD Digital")]
         [TestCase("Series.Title.12.02.2025.ScanFHD.Digital")]
         public void should_not_parse_ambiguous_chronological_chapter(string postTitle)
         {

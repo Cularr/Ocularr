@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var markers = ComicMarkers.ForFile(new WorkFile
             {
-                RelativePath = "Choujin X v07.cbz",
+                RelativePath = "Series Title v07.cbz",
                 MediaInfo = new ComicMediaInfoModel { TranslationType = TranslationType.Fan, IsUpscaled = true, IsCoverToCover = true }
             });
 
@@ -29,9 +29,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var markers = ComicMarkers.ForFile(new WorkFile
             {
-                SceneName = "Choujin X v07 [MTL]",
-                OriginalFilePath = "Choujin X v01-v09 (Upscaled)/Choujin X v07.cbz",
-                RelativePath = "Choujin X v07 (c2c).cbz"
+                SceneName = "Series Title v07 [MTL]",
+                OriginalFilePath = "Series Title v01-v09 (Upscaled)/Series Title v07.cbz",
+                RelativePath = "Series Title v07 (c2c).cbz"
             });
 
             markers.TranslationType.Should().Be(TranslationType.Machine);
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_have_no_markers_for_plain_file()
         {
-            var markers = ComicMarkers.ForFile(new WorkFile { RelativePath = "Choujin X v07.cbz", MediaInfo = new ComicMediaInfoModel() });
+            var markers = ComicMarkers.ForFile(new WorkFile { RelativePath = "Series Title v07.cbz", MediaInfo = new ComicMediaInfoModel() });
 
             markers.TranslationType.Should().Be(TranslationType.Unknown);
             markers.Upscaled.Should().BeFalse();

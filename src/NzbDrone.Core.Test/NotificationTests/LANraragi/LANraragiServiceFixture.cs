@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
 
             Subject.Sync(_settings, _series);
 
-            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.UpdateMetadata(_settings, id, "Sousou no Frieren Vol. 1", "series:Sousou no Frieren, group:Kanehito Yamada, date_added:1553537258", null), Times.Once());
+            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.UpdateMetadata(_settings, id, "Series Title Vol. 1", "series:Series Title, group:Willow Harbor, date_added:1553537258", null), Times.Once());
         }
 
         [Test]
@@ -38,10 +38,10 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         [Test]
         public void should_not_update_unchanged_metadata()
         {
-            var id = GivenFile(1, tags: "series:Sousou no Frieren, group:Kanehito Yamada, date_added:1553537258");
+            var id = GivenFile(1, tags: "series:Series Title, group:Willow Harbor, date_added:1553537258");
             Mocker.GetMock<ILANraragiProxy>()
                   .Setup(s => s.GetMetadata(_settings, id))
-                  .Returns(new LANraragiMetadataResource { Id = id, Title = "Sousou no Frieren Vol. 1", Tags = "series:Sousou no Frieren, group:Kanehito Yamada, date_added:1553537258" });
+                  .Returns(new LANraragiMetadataResource { Id = id, Title = "Series Title Vol. 1", Tags = "series:Series Title, group:Willow Harbor, date_added:1553537258" });
 
             Subject.Sync(_settings, _series);
 
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
             var id = GivenFile(1);
             Mocker.GetMock<ILANraragiProxy>()
                   .Setup(s => s.GetMetadata(_settings, id))
-                  .Returns(new LANraragiMetadataResource { Id = id, Title = "Sousou no Frieren Vol. 1", Tags = "series:Sousou no Frieren,group:Kanehito Yamada,date_added:1553537258" });
+                  .Returns(new LANraragiMetadataResource { Id = id, Title = "Series Title Vol. 1", Tags = "series:Series Title,group:Willow Harbor,date_added:1553537258" });
 
             Subject.Sync(_settings, _series);
 
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         {
             Mocker.GetMock<ILANraragiProxy>()
                   .Setup(s => s.GetTankoubons(_settings))
-                  .Returns(new List<LANraragiTankoubonResource> { new() { Id = "TANK_1688616500", Name = "Sousou no Frieren", Tags = SeriesTag, Archives = new List<string> { "28697b96f0ac5858be2614ed10ca47742c9522fd" } } });
+                  .Returns(new List<LANraragiTankoubonResource> { new() { Id = "TANK_1688616500", Name = "Series Title", Tags = SeriesTag, Archives = new List<string> { "28697b96f0ac5858be2614ed10ca47742c9522fd" } } });
 
             Subject.Sync(_settings, _series);
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         public void should_keep_tankoubon_when_a_file_is_unreachable()
         {
             GivenFile(1);
-            _files.Add(new WorkFile { Id = 2, SeriesId = _series.Id, Path = Path.Combine(TempFolder, "unmounted", "Sousou no Frieren v02.cbz") });
+            _files.Add(new WorkFile { Id = 2, SeriesId = _series.Id, Path = Path.Combine(TempFolder, "unmounted", "Series Title v02.cbz") });
             GivenSeriesTankoubon();
 
             Subject.Sync(_settings, _series);
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         [Test]
         public void should_not_empty_tankoubon_when_all_files_are_unreachable()
         {
-            _files.Add(new WorkFile { Id = 1, SeriesId = _series.Id, Path = Path.Combine(TempFolder, "unmounted", "Sousou no Frieren v01.cbz") });
+            _files.Add(new WorkFile { Id = 1, SeriesId = _series.Id, Path = Path.Combine(TempFolder, "unmounted", "Series Title v01.cbz") });
             GivenSeriesTankoubon();
 
             Subject.Sync(_settings, _series);
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         [Test]
         public void should_skip_comic_folders()
         {
-            var folder = Path.Combine(TempFolder, "Sousou no Frieren v01");
+            var folder = Path.Combine(TempFolder, "Series Title v01");
             Directory.CreateDirectory(folder);
             _files.Add(new WorkFile { Id = 1, SeriesId = _series.Id, Path = folder });
 
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
 
             Subject.Sync(_settings, _series);
 
-            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.CreateTankoubon(_settings, "Sousou no Frieren", SeriesTag), Times.Once());
+            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.CreateTankoubon(_settings, "Series Title", SeriesTag), Times.Once());
             Mocker.GetMock<ILANraragiProxy>().Verify(v => v.UpdateTankoubonArchives(_settings, "TANK_1688616437", new List<string> { first, second }), Times.Once());
         }
 
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
                   .Returns(new List<LANraragiTankoubonResource>
                   {
                       new() { Id = "TANK_1688616437", Name = "Favourites", Tags = string.Empty },
-                      new() { Id = "TANK_1688616500", Name = "Frieren", Tags = "favourite, " + SeriesTag }
+                      new() { Id = "TANK_1688616500", Name = "Series Title", Tags = "favourite, " + SeriesTag }
                   });
 
             Subject.Sync(_settings, _series);
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
             var second = GivenFile(2);
             Mocker.GetMock<ILANraragiProxy>()
                   .Setup(s => s.GetTankoubons(_settings))
-                  .Returns(new List<LANraragiTankoubonResource> { new() { Id = "TANK_1688616500", Name = "Sousou no Frieren", Tags = SeriesTag, Archives = new List<string> { first, second } } });
+                  .Returns(new List<LANraragiTankoubonResource> { new() { Id = "TANK_1688616500", Name = "Series Title", Tags = SeriesTag, Archives = new List<string> { first, second } } });
 
             Subject.Sync(_settings, _series);
 
@@ -170,13 +170,13 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
                   .Setup(s => s.GetTankoubons(_settings))
                   .Returns(new List<LANraragiTankoubonResource>
                   {
-                      new() { Id = "TANK_1688616500", Name = "Sousou no Frieren", Tags = string.Empty },
-                      new() { Id = "TANK_1688616600", Name = "Sousou no Frieren", Tags = "ocularr:0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" }
+                      new() { Id = "TANK_1688616500", Name = "Series Title", Tags = string.Empty },
+                      new() { Id = "TANK_1688616600", Name = "Series Title", Tags = "ocularr:0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" }
                   });
 
             Subject.Sync(_settings, _series);
 
-            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.CreateTankoubon(_settings, "Sousou no Frieren", SeriesTag), Times.Once());
+            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.CreateTankoubon(_settings, "Series Title", SeriesTag), Times.Once());
             Mocker.GetMock<ILANraragiProxy>().Verify(v => v.UpdateTankoubonArchives(_settings, "TANK_1688616437", new List<string> { first }), Times.Once());
             Mocker.GetMock<ILANraragiProxy>().Verify(v => v.UpdateTankoubonArchives(_settings, It.IsIn("TANK_1688616500", "TANK_1688616600"), It.IsAny<List<string>>()), Times.Never());
         }

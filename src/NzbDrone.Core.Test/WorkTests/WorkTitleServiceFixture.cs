@@ -25,8 +25,8 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
             Mocker.SetConstant<ISeriesRepository>(Mocker.Resolve<SeriesRepository>());
 
-            _series = GivenSeries("one-piece", SeriesType.Manga, Language.German);
-            _magazine = GivenSeries("weekly-shonen-jump", SeriesType.Magazine, Language.Japanese);
+            _series = GivenSeries("series-title", SeriesType.Manga, Language.German);
+            _magazine = GivenSeries("weekly-series-title-magazine", SeriesType.Magazine, Language.Japanese);
 
             _work = Db.Insert(new Work
             {

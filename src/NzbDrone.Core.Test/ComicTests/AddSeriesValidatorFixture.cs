@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.ComicTests
             return new Series
             {
                 ForeignSeriesId = Guid.NewGuid(),
-                TitleSlug = "frieren",
+                TitleSlug = "series-title",
                 SeriesType = seriesType
             };
         }

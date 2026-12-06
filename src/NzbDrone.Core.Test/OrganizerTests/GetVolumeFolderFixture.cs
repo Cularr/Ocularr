@@ -37,8 +37,8 @@ namespace NzbDrone.Core.Test.OrganizerTests
             return series;
         }
 
-        [TestCase("Venture Bros.", 1, "{Series.Title}.{volume:00}", "Venture.Bros.01")]
-        [TestCase("Venture Bros.", 1, "{Series Title} Volume {volume:00}", "Venture Bros. Volume 01")]
+        [TestCase("Series Title Bros.", 1, "{Series.Title}.{volume:00}", "Series.Title.Bros.01")]
+        [TestCase("Series Title Bros.", 1, "{Series Title} Volume {volume:00}", "Series Title Bros. Volume 01")]
         [TestCase("Series Title?", 1, "{Series Title} Volume {volume:00}", "Series Title! Volume 01")]
         [TestCase("Series Title?", 1, "Volume {volume:00} - {Volume Title}", "Volume 01 - Part 1!")]
         [TestCase("Series Title?", 1, "Volume {volume:00} - {Volume CleanTitle}", "Volume 01 - Part 1")]

@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork = new LocalWork
             {
-                Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf",
+                Path = @"C:\Test\30 Series Title\30.series.title.v01c01.pdf",
                 Quality = new QualityModel(Quality.ScanMQ, new Revision(version: 1)),
                 Languages = new List<Language> { Language.Spanish },
                 Series = _series

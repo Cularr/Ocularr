@@ -429,9 +429,9 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         }
 
         [Test]
-        public void should_scan_dotHack_folder()
+        public void should_scan_dot_prefixed_folder()
         {
-            _series.Path = @"C:\Test\Series\.hack".AsOsAgnostic();
+            _series.Path = @"C:\Test\Series\.series-title".AsOsAgnostic();
 
             GivenSeriesFolder();
 

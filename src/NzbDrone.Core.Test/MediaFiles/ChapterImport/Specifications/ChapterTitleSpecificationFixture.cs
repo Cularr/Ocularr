@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Ordering = Order.Hierarchical)
-                                     .With(s => s.Path = @"C:\Test\Series\30 Rock".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\Series\30 Series Title".AsOsAgnostic())
                                      .Build();
 
             var chapters = Builder<Work>.CreateListOfSize(1)
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork = new LocalWork
             {
-                Path = @"C:\Test\Unsorted\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted\30 Series Title\30.series.title.v01c01.pdf".AsOsAgnostic(),
                 Works = chapters,
                 Series = _series
             };

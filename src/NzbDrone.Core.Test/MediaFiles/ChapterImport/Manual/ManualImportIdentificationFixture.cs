@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
     public class ManualImportIdentificationFixture : CoreTest<ManualImportService>
     {
         private readonly string _folder = @"C:\Test\Downloads\Unknown Folder".AsOsAgnostic();
-        private readonly string _file = @"C:\Test\Downloads\Unknown Folder\Saga 001.cbz".AsOsAgnostic();
+        private readonly string _file = @"C:\Test\Downloads\Unknown Folder\Series Title 001.cbz".AsOsAgnostic();
         private Series _series;
         private LocalWorkEvidence _file1;
         private IReadOnlyDictionary<string, LocalWorkEvidence> _evidence;
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
             Mocker.SetConstant<IManualImportSeriesResolver>(Mocker.Resolve<ManualImportSeriesResolver>());
 
-            _series = new Series { Id = 1, Title = "Saga", Path = @"C:\Test\Comic\Saga".AsOsAgnostic() };
+            _series = new Series { Id = 1, Title = "Series Title", Path = @"C:\Test\Comic\Series Title".AsOsAgnostic() };
             _file1 = new LocalWorkEvidence { Path = _file };
             _evidence = null;
 
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         [Test]
         public void should_resolve_folder_name_when_folder_has_over_100_files()
         {
-            var files = Enumerable.Range(1, 101).Select(i => System.IO.Path.Combine(_folder, $"Saga {i:000}.cbz")).ToArray();
+            var files = Enumerable.Range(1, 101).Select(i => System.IO.Path.Combine(_folder, $"Series Title {i:000}.cbz")).ToArray();
             Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(_folder, It.IsAny<bool>())).Returns(files);
             Mocker.GetMock<IParsingService>().Setup(s => s.GetSeries("Unknown Folder")).Returns(_series);
 
@@ -177,12 +177,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         }
 
         [TestCase(@"C:\Test\Library\.ignore")]
-        [TestCase(@"C:\Test\Library\.Ignore\Saga")]
+        [TestCase(@"C:\Test\Library\.Ignore\Series Title")]
         public void should_return_nothing_for_ignored_folder(string path)
         {
             path = path.AsOsAgnostic();
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(path)).Returns(true);
-            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(path, It.IsAny<bool>())).Returns(new[] { System.IO.Path.Combine(path, "Saga 001.cbz") });
+            Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(path, It.IsAny<bool>())).Returns(new[] { System.IO.Path.Combine(path, "Series Title 001.cbz") });
 
             Subject.GetMediaFiles(path, null, null, false).Should().BeEmpty();
         }

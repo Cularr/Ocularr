@@ -69,72 +69,72 @@ namespace NzbDrone.Core.Test.ParserTests
             new object[] { "Master Vector", Quality.MasterVector },
         };
 
-        [TestCase("[nao] Smoking Behind the Supermarket with You Ch.023 (Scan CAM)", false)]
+        [TestCase("[nao] Series Title Ch.023 (Scan CAM)", false)]
         [TestCase("Series.Title.Ch.001.Scan.CAM-CtrlSD", false)]
-        [TestCase("[iNTENSiTY] Choujin X - Ch.059.1 (CAM Scan)[ADE35E38]", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.059.1 (CAM Scan)[ADE35E38]", false)]
         [TestCase("Series.Title.Ch.013.Camera.Scan-TLA", false)]
         [TestCase("[HorribleSubs] Series Title! Vol.01 [Scan][CAM]", false)]
-        [TestCase("Blue.Lock.Ch.264.Cam.Scan-DIMENSION", false)]
-        [TestCase("[Aquila] Don't Toy With Me Miss Nagatoro Ch.100 [CAM Scan]", false)]
+        [TestCase("Series.Title.Ch.264.Cam.Scan-DIMENSION", false)]
+        [TestCase("[Aquila] Series Title's Chapter Title Ch.100 [CAM Scan]", false)]
         [TestCase("Series.Title.Ch.004.Scan.Cam.480i-LQ", false)]
         public void should_parse_cam_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.CamELQ, proper);
         }
 
-        [TestCase("[BitBook] Dark Gathering - Ch.001 (Scan SD)", false)]
-        [TestCase("[nao] Smoking Behind the Supermarket with You Ch.023 (Scan LQ)", false)]
-        [TestCase("[iNTENSiTY] Choujin X - Ch.059.1 (SD Scan)[ADE35E38]", false)]
-        [TestCase("[Rillant] Blue Lock - Ch.264 (540p Scan)", false)]
-        [TestCase("[Aquila] Don't Toy With Me Miss Nagatoro Ch.100 [LQ Scan]", false)]
-        [TestCase("Dark.Gathering.Ch.001.Scan.SD-CtrlSD", false)]
-        [TestCase("Dandadan Ch.148 PROPER Scan SD Aquila", true)]
-        [TestCase("Sakamoto.Days.Ch.243.Scan.SD-TLA", false)]
-        [TestCase("Sakamoto.Days.Ch.243.Scan.SD.REPACK-TLA", true)]
-        [TestCase("Frieren.Ch.147.Scan.SD-LOL", false)]
-        [TestCase("Jujutsu.Kaisen.Ch.271.Scan.SD", false)]
-        [TestCase("Blue.Box.Ch.228.Scan.SD-WiDE", false)]
-        [TestCase("Dandadan.Ch.010.Scan.SD-danke-Empire", false)]
-        [TestCase("Comics.FR.-.DC.Saga.07.Scan.SD-FoX-momorfle", false)]
-        [TestCase("[iNTENSiTY] Frieren - 032 [Scan SD]", false)]
+        [TestCase("[BitBook] Series Title - Ch.001 (Scan SD)", false)]
+        [TestCase("[nao] Series Title Ch.023 (Scan LQ)", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.059.1 (SD Scan)[ADE35E38]", false)]
+        [TestCase("[Rillant] Series Title - Ch.264 (540p Scan)", false)]
+        [TestCase("[Aquila] Series Title's Chapter Title Ch.100 [LQ Scan]", false)]
+        [TestCase("Series.Title.Ch.001.Scan.SD-CtrlSD", false)]
+        [TestCase("Series Title Ch.148 PROPER Scan SD Aquila", true)]
+        [TestCase("Series.Title.Ch.243.Scan.SD-TLA", false)]
+        [TestCase("Series.Title.Ch.243.Scan.SD.REPACK-TLA", true)]
+        [TestCase("Series.Title.Ch.147.Scan.SD-LOL", false)]
+        [TestCase("Series.Title.Ch.271.Scan.SD", false)]
+        [TestCase("Series.Title.Ch.228.Scan.SD-WiDE", false)]
+        [TestCase("Series.Title.Ch.010.Scan.SD-danke-Empire", false)]
+        [TestCase("Comics.FR.-.AP.Series.Title.07.Scan.SD-FoX-momorfle", false)]
+        [TestCase("[iNTENSiTY] Series Title - 032 [Scan SD]", false)]
         [TestCase("[CR] Series Title - 004 [Scan SD][48CE2D0F]", false)]
-        [TestCase("[SubsPlease] Kagurabachi (Scan SD) [AB649D32].cbz", false)]
-        [TestCase("[Erai-raws] Sakamoto Days [Scan LQ][Multiple Subtitle].cbz", false)]
+        [TestCase("[SubsPlease] Series Title (Scan SD) [AB649D32].cbz", false)]
+        [TestCase("[Erai-raws] Series Title [Scan LQ][Multiple Subtitle].cbz", false)]
         public void should_parse_scan_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
-        [TestCase("[iNTENSiTY] Gachiakuta - Ch.100 (Scan HD) [859EEAFA]", false)]
-        [TestCase("[nao] Undead Unluck - Ch.239 (HD Scan)", false)]
-        [TestCase("[BitBook] Edens Zero - Ch.291 (Scan HD)", false)]
-        [TestCase("Choujin X v07 Ch.059.1 (HD SCANlation)", false)]
-        [TestCase("[The K-Team] Frieren - Ch.147 (Scan HD)", false)]
-        [TestCase("[iNTENSiTY] Dandadan - Ch.224 (Scan HD) [27AAA0A0]", false)]
-        [TestCase("[iNTENSiTY] Sakamoto Days - Ch.243 (Scan HD) REPACK", true)]
-        [TestCase("Dandadan - Ch.001 - Title [Scan-HD]", false)]
-        [TestCase("Blue.Lock.Ch.264.Scan.HD-DIMENSION", false)]
-        [TestCase("Sakamoto.Days.Ch.243.Scan.HD", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.100 (Scan HD) [859EEAFA]", false)]
+        [TestCase("[nao] Series Title - Ch.239 (HD Scan)", false)]
+        [TestCase("[BitBook] Series Title - Ch.291 (Scan HD)", false)]
+        [TestCase("Series Title v07 Ch.059.1 (HD SCANlation)", false)]
+        [TestCase("[The K-Team] Series Title - Ch.147 (Scan HD)", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.224 (Scan HD) [27AAA0A0]", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.243 (Scan HD) REPACK", true)]
+        [TestCase("Series Title - Ch.001 - Title [Scan-HD]", false)]
+        [TestCase("Series.Title.Ch.264.Scan.HD-DIMENSION", false)]
+        [TestCase("Series.Title.Ch.243.Scan.HD", false)]
         [TestCase("Series.Title.Ch.006.Scan.HD-Rillant", false)]
         [TestCase("[Kaos].Series.Title.X.21.Scan.HD.[76EA1C53].cbz", false)]
-        [TestCase("Frieren Ch.147 Scan HD", false)]
-        [TestCase("[iNTENSiTY] Blue Lock - 10 [Scan HD][10B23BD8]", false)]
+        [TestCase("Series Title Ch.147 Scan HD", false)]
+        [TestCase("[iNTENSiTY] Series Title - 10 [Scan HD][10B23BD8]", false)]
         public void should_parse_scan_mq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
-        [TestCase("[iNTENSiTY] Mao - Ch.307 (Scan FHD)", false)]
-        [TestCase("[BitBook] Blue Box - Ch.228 (FHD Scan)", false)]
-        [TestCase("[mhastream.com] Jujutsu Kaisen - Ch.271 FHD Scan", false)]
-        [TestCase("[iNTENSiTY] Goblin Slayer - Ch.093 PROPER (FHD Scan)", true)]
-        [TestCase("Record of Ragnarok Ch.001 (Scan FHD)", false)]
-        [TestCase("[iNTENSiTY] Mission Yozakura Family Ch.258 (Scan FHD)", false)]
-        [TestCase("Dandadan.Ch.148.Scan.FHD-QCF", false)]
-        [TestCase("Dandadan.Ch.148.Scan.FHD.proper-QCF", true)]
-        [TestCase("Dandadan - Ch.001 - Title [Scan-FHD]", false)]
-        [TestCase("Dandadan.Ch.148.FHD.Scan.cbz", false)]
-        [TestCase("[Miaou] Blue Lock 02 FHD Scan", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.307 (Scan FHD)", false)]
+        [TestCase("[BitBook] Series Title - Ch.228 (FHD Scan)", false)]
+        [TestCase("[mhastream.com] Series Title - Ch.271 FHD Scan", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.093 PROPER (FHD Scan)", true)]
+        [TestCase("Series Title Ch.001 (Scan FHD)", false)]
+        [TestCase("[iNTENSiTY] Series Title Ch.258 (Scan FHD)", false)]
+        [TestCase("Series.Title.Ch.148.Scan.FHD-QCF", false)]
+        [TestCase("Series.Title.Ch.148.Scan.FHD.proper-QCF", true)]
+        [TestCase("Series Title - Ch.001 - Title [Scan-FHD]", false)]
+        [TestCase("Series.Title.Ch.148.FHD.Scan.cbz", false)]
+        [TestCase("[Miaou] Series Title 02 FHD Scan", false)]
         [TestCase("Series.Title.Ch.011.Scan.FHD-TrollHD", false)]
         [TestCase("Series.Title.Ch.011.Scan.FHD-NTb", false)]
         [TestCase("Series.Title.Ch.009.UPSCALE.Scan.FHD-zebra", false)]
@@ -143,47 +143,47 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.ScanHQ, proper);
         }
 
-        [TestCase("[iNTENSiTY] Ultraman - Ch.149 (4K UHD Scan)", false)]
-        [TestCase("[BitBook] Record of Ragnarok Ch.001 (Scan UHD 2160p)", false)]
-        [TestCase("[iNTENSiTY] Choujin X - 059.1 (Scan 4k)[76EA1C53]", false)]
+        [TestCase("[iNTENSiTY] Series Title - Ch.149 (4K UHD Scan)", false)]
+        [TestCase("[BitBook] Series Title Ch.001 (Scan UHD 2160p)", false)]
+        [TestCase("[iNTENSiTY] Series Title - 059.1 (Scan 4k)[76EA1C53]", false)]
         [TestCase("Series Title - Ch.001 - Title [4k Scan]", false)]
         [TestCase("Series Title - Ch.001 - Title [4K UHD Scan]", false)]
         [TestCase("Series Title - Ch.001 - Title [Scan UHD 2160p]", false)]
         [TestCase("[GM-Team][Series Title][2022][19][4K]", false)]
-        [TestCase("(画集・設定資料集) [Type-Moon] Fate Grand Order material XIII [Scan UHD]", false)]
+        [TestCase("(画集・設定資料集) [Leaf-Star] Series Title material XIII [Scan UHD]", false)]
         public void should_parse_scan_uhq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanUHQ, proper);
         }
 
-        [TestCase("[LuCaZ] Ultraman - Ch.142 (Retail SD)", false)]
-        [TestCase("[FroZen] Edens Zero - 291 [Retail SD][7F6170E6]", false)]
-        [TestCase("Yen.Press.-.Slasher.Maidens.Vol.13.2026.Retail.Comic.eBook-BitBook", false)]
-        [TestCase("Yen.Press.-.Solo.Leveling.Vol.14.2025.Retail.Comic.eBook-BitBook", false)]
-        [TestCase("Seven.Seas.Entertainment.-.Mushoku.Tensei.Vol.08.2018.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("[LuCaZ] Series Title - Ch.142 (Retail SD)", false)]
+        [TestCase("[FroZen] Series Title - 291 [Retail SD][7F6170E6]", false)]
+        [TestCase("Yen.Press.-.Series.Title.Vol.13.2026.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Yen.Press.-.Series.Title.Vol.14.2025.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Seven.Seas.Entertainment.-.Series.Title.Vol.08.2018.Retail.Comic.eBook-BitBook", false)]
         [TestCase("Series.Title.Ch.013.Retail.SD-CtrlSD", false)]
         [TestCase("Series.Title.Ch.006.Retail.SD-WiDE", false)]
         [TestCase("Series.Title.Ch.006.Retail.SD.cbz-WiDE", false)]
         [TestCase("[AniDL] Series Title - 26 [Retail LQ]", false)]
         [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail SD]", false)]
         [TestCase("Series.Title.Ch.011.Retail.SD-4SF", false)]
-        [TestCase("Legendary.Comics.-.Lupina.Book.One.Wax.2021.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Meadow.Comics.-.Series.Title.Book.One.Wax.2021.Retail.Comic.eBook-BitBook", false)]
         public void should_parse_retail_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailLQ, proper);
         }
 
-        [TestCase("[danke-Empire] Sakamoto Days - Ch.231 (Retail HD)", false)]
-        [TestCase("[BitBook] Edens Zero v17 Ch.142 (Retail HD)", false)]
-        [TestCase("[danke-Empire] Dandadan v17 Ch.148 Retail HD-aAF", false)]
+        [TestCase("[danke-Empire] Series Title - Ch.231 (Retail HD)", false)]
+        [TestCase("[BitBook] Series Title v17 Ch.142 (Retail HD)", false)]
+        [TestCase("[danke-Empire] Series Title v17 Ch.148 Retail HD-aAF", false)]
         [TestCase("Series.Title.Ch.023.RetailHD-Kaos", false)]
         [TestCase("Series.Title.Ch.008.Retail.HD.German.DL-danke-Empire", false)]
         [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail HD]", false)]
         [TestCase("Series.Title.Ch.013.960p.Retail-squalor", false)]
         [TestCase("Series.Title.Ch.005.Retail.HD.German.DL-4SF", false)]
-        [TestCase("Yen.Press.-.Victoria.Of.Many.Faces.Vol.03.Series.2026.Retail.HD.Comic.eBook-BitBook", false)]
-        [TestCase("[danke-Empire] Blue Box - Ch.228 (1080p Retail) PROPER", true)]
-        [TestCase("[LuCaZ] Record of Ragnarok - 001 (Retail 1080p)", false)]
+        [TestCase("Yen.Press.-.Series.Title.Vol.03.Series.2026.Retail.HD.Comic.eBook-BitBook", false)]
+        [TestCase("[danke-Empire] Series Title - Ch.228 (1080p Retail) PROPER", true)]
+        [TestCase("[LuCaZ] Series Title - 001 (Retail 1080p)", false)]
         [TestCase("Series Title Ch.003 1080p Retail DL", false)]
         [TestCase("Series.Title.Ch.001.1080p.Retail.DL-SURFER", false)]
         [TestCase("Series.Title.Ch.022.1080p.Retail.DL-EbP.cbz", false)]
@@ -202,24 +202,24 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
-        [TestCase("[danke-Empire] Sakamoto Days - Ch.243 (Retail FHD)", false)]
-        [TestCase("[danke-Empire] Jujutsu Kaisen v20 Ch.180 (Retail FHD)", false)]
-        [TestCase("[danke-Empire] Choujin X - 069.2 (Retail FHD)", false)]
-        [TestCase("[danke-Empire] Kagurabachi Ch.110 (FHD Retail)", false)]
+        [TestCase("[danke-Empire] Series Title - Ch.243 (Retail FHD)", false)]
+        [TestCase("[danke-Empire] Series Title v20 Ch.180 (Retail FHD)", false)]
+        [TestCase("[danke-Empire] Series Title - 069.2 (Retail FHD)", false)]
+        [TestCase("[danke-Empire] Series Title Ch.110 (FHD Retail)", false)]
         [TestCase("Series.Title.Ch.006.Retail.FHD-Rillant", false)]
         [TestCase("Series Title Volume 2 [Retail FullHD] [Netaro]", false)]
         [TestCase("Series Title Volume 2 (Retail FHD) [Netaro]", false)]
         [TestCase("Series.Title.Ch.004.Retail.FHD.DL-GROUP", false)]
         [TestCase("Series.Title.Ch.011.Retail.FHD", false)]
-        [TestCase("[danke-Empire] Blue Box - Ch.228 (Retail HQ)", false)]
+        [TestCase("[danke-Empire] Series Title - Ch.228 (Retail HQ)", false)]
         public void should_parse_retail_hq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
-        [TestCase("[danke-Empire] Edens Zero Ch.291 (Retail UHD)", false)]
-        [TestCase("[danke-Empire] Blue Lock - Ch.264 (Retail 2160p)", false)]
-        [TestCase("[LuCaZ] Sakamoto Days - Ch.243 (Retail 4K)", false)]
+        [TestCase("[danke-Empire] Series Title Ch.291 (Retail UHD)", false)]
+        [TestCase("[danke-Empire] Series Title - Ch.264 (Retail 2160p)", false)]
+        [TestCase("[LuCaZ] Series Title - Ch.243 (Retail 4K)", false)]
         [TestCase("Series.Title.2016.Ch.014.2160p.Retail-Rillant", false)]
         [TestCase("Series.Title.2016.Ch.014.2160p.Retail-1r0n", false)]
         [TestCase("Series.Title.2016.Ch.014.2160p.Retail.PROPER-danke-Empire", true)]
@@ -235,38 +235,38 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.RetailUHQ, proper);
         }
 
-        [TestCase("Jujutsu Kaisen Ch.271 (Hybrid SD)", false)]
-        [TestCase("[Aquila] Mao - Ch.307 (Hybrid SD Restored)[0BB96AD8]", false)]
+        [TestCase("Series Title Ch.271 (Hybrid SD)", false)]
+        [TestCase("[Aquila] Series Title - Ch.307 (Hybrid SD Restored)[0BB96AD8]", false)]
         [TestCase("MANGA.Ch.001-006.DUAL.Hybrid.REPACK-danke-Empire", true)]
-        [TestCase("Dynamite.-.Fire.And.Ice.Nekron.One.Shot.2025.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("Dynamite.-.Gargoyles.Winter.Special.One.Shot.No.01.2025.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("Andrews.McMeel.-.One.Cup.At.A.Time.A.Cat.s.Cafe.Collection.2022.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("One.Peace.Ebooks-Multi.Mind.Mayhem.Vol.07.2023.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("Image.Comics-Excellence.Vol.02.The.Present.Tense.2022.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Quarrystone.-.Series.Title.One.Shot.2025.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Quarrystone.-.Series.Title.Special.One.Shot.No.01.2025.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Barrows.Finch.-.Series.Title.Collection.2022.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("One.Willow.Ebooks-Series.Title.Vol.07.2023.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Image.Comics-Series.Title.Vol.02.Volume.Title.2022.Hybrid.Comic.eBook-BitBook", false)]
         [TestCase("Series.Title.Ch.005.576p.Hybrid-HiSD", false)]
-        [TestCase("The.One.Hand.and.The.Six.Fingers.T05.2025.FRENCH.HYBRiD.COMiC.eBook-TONER", false)]
+        [TestCase("The.Series.Title.and.The.Other.Series.T05.2025.FRENCH.HYBRiD.COMiC.eBook-TONER", false)]
         [TestCase("MANGA.Ch.001-006.DUAL.Hybrid.Repack-danke-Empire", true)]
         public void should_parse_hybrid_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridLQ, proper);
         }
 
-        [TestCase("[Aquila] Dandadan Ch.148 (Hybrid HD)[043EA407]", false)]
-        [TestCase("[Aquila] Choujin X v07 Ch.059.1 (Hybrid HD)[B7EEE164]", false)]
-        [TestCase("[iNTENSiTY] Blue Box Ch.172 (Hybrid HD)", false)]
+        [TestCase("[Aquila] Series Title Ch.148 (Hybrid HD)[043EA407]", false)]
+        [TestCase("[Aquila] Series Title v07 Ch.059.1 (Hybrid HD)[B7EEE164]", false)]
+        [TestCase("[iNTENSiTY] Series Title Ch.172 (Hybrid HD)", false)]
         [TestCase("Series.Title.Ch.007.RERIP.Hybrid.HD-DEMAND", true)]
         [TestCase("Series.Title.ITA.Hybrid.HD-NovaRip", false)]
         [TestCase("Series.Hunter.Vol.02.Hybrid.HD.Repack-SiCFoI", true)]
-        [TestCase("[Aquila] Frieren - Ch.138 (Hybrid HD)[FFF]", false)]
-        [TestCase("[Aquila] Mao Ch.229 [HB HD Hybrid][0BB96AD8]", false)]
+        [TestCase("[Aquila] Series Title - Ch.138 (Hybrid HD)[FFF]", false)]
+        [TestCase("[Aquila] Series Title Ch.229 [HB HD Hybrid][0BB96AD8]", false)]
         public void should_parse_hybrid_mq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
-        [TestCase("[Aquila] Frieren - Ch.147 (Hybrid FHD)[FFF]", false)]
-        [TestCase("[Aquila] Sakamoto Days Ch.181 (Hybrid FHD) [7AE12174]", false)]
-        [TestCase("Undead Unluck Ch.239 (Hybrid FHD)", false)]
+        [TestCase("[Aquila] Series Title - Ch.147 (Hybrid FHD)[FFF]", false)]
+        [TestCase("[Aquila] Series Title Ch.181 (Hybrid FHD) [7AE12174]", false)]
+        [TestCase("Series Title Ch.239 (Hybrid FHD)", false)]
         [TestCase("Series - Ch.003 - Come Fly With Me - Hybrid FHD.cbz", false)]
         [TestCase("Series.Ch.002.Chained.[HybridFHD].cbz", false)]
         [TestCase("[FFF] Series no Muromi-san - 10 [Hybrid][FHD][0C4091AF]", false)]
@@ -281,9 +281,9 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.HybridHQ, proper);
         }
 
-        [TestCase("[Aquila] Blue Lock - Ch.264 [Hybrid UHD]", false)]
-        [TestCase("[Aquila] Dandadan Ch.148 [4K Hybrid]", false)]
-        [TestCase("[Aquila] Dark Gathering v17 (2160p Hybrid UHD)", false)]
+        [TestCase("[Aquila] Series Title - Ch.264 [Hybrid UHD]", false)]
+        [TestCase("[Aquila] Series Title Ch.148 [4K Hybrid]", false)]
+        [TestCase("[Aquila] Series Title v17 (2160p Hybrid UHD)", false)]
         [TestCase("Series.Title.Ch.013.4K.UHD.Hybrid", false)]
         [TestCase("Series.Title.Ch.013.UHD.4K.Hybrid", false)]
         [TestCase("[DameDesuYo] Series Bundle - Part 1 (Hybrid 4K)", false)]
@@ -294,38 +294,38 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.HybridUHQ, proper);
         }
 
-        [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital SD)", false)]
+        [TestCase("[Name-Empire] Series Title - Ch.147 (Digital SD)", false)]
         [TestCase("Series Title (2024) (Digital) (1r0n)", false)]
-        [TestCase("Dandadan v01-17 + 148-224 (2022-2026) (Digital) (1r0n)", false)]
+        [TestCase("Series Title v01-17 + 148-224 (2022-2026) (Digital) (1r0n)", false)]
         [TestCase("Series.Title.Ch.001.Digital.SD-Zone-Empire", false)]
-        [TestCase("Doom_s_Division_v01__2026___digital___Marika-Empire_", false)]
-        [TestCase("[sandoe41] Monster Musume Vol. 01 (Digital) (DigitalSeriesFan)", false)]
-        [TestCase("Blue Lock 265 (2024) (Digital) (danke-Empire)", false)]
-        [TestCase("Capes_004__2026___Digital___Zone-Empire_", false)]
-        [TestCase("Astro Baby v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", false)]
-        [TestCase("Jujutsu Kaisen Vol.01-29 (2021-2026) (Digital) (1r0n)", false)]
-        [TestCase("Old Knight in the Frontier - Bard Roehn v01-12 (Digital-Compilation) (danke-Empire, Rillant, Aquila)", false)]
-        [TestCase("[Unpaid Ferryman] Gamaran: Shura v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)", false)]
-        [TestCase("The Fledgling Demon Lord's Starter Shop 001-028 (Digital) (Aquila)", false)]
-        [TestCase("Synthetics_Volume_One_02__of_04___2025___digital___Son_of_Ultron-Empire_", false)]
-        [TestCase("Ultimate_X-Men_By_Peach_Momoko_v03__2026___digital___Marika-Empire_", false)]
-        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", false)]
-        [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", false)]
-        [TestCase("チェンソーマン 第05巻 [電子版]", false)]
+        [TestCase("Series_Title_s_Chapter_Title_v01__2026___digital___Name-Empire_", false)]
+        [TestCase("[sandoe41] Series Title Vol. 01 (Digital) (DigitalSeriesFan)", false)]
+        [TestCase("Series Title 265 (2024) (Digital) (danke-Empire)", false)]
+        [TestCase("Series_Title_004__2026___Digital___Zone-Empire_", false)]
+        [TestCase("Series Title v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", false)]
+        [TestCase("Series Title Vol.01-29 (2021-2026) (Digital) (1r0n)", false)]
+        [TestCase("The Series Title - Chapter Title v01-12 (Digital-Compilation) (danke-Empire, Rillant, Aquila)", false)]
+        [TestCase("[Unpaid Ferryman] Series Title: Alternate Title v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)", false)]
+        [TestCase("The Series Title's Chapter Title 001-028 (Digital) (Aquila)", false)]
+        [TestCase("Series_Title_Volume_One_02__of_04___2025___digital___Name_of_Group-Empire_", false)]
+        [TestCase("Series_Title_By_Violin_Chilly_v03__2026___digital___Name-Empire_", false)]
+        [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版] - MangaRoo", false)]
+        [TestCase("シリーズタイトル 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", false)]
+        [TestCase("シリーズタイトル 第05巻 [電子版]", false)]
         public void should_parse_digital_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
-        [TestCase("[Kileko-Empire] Dandadan - Ch.148 [Digital HD]", false)]
-        [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital HD 720p)", false)]
-        [TestCase("Gargoyles_Winter_Special_2025_001__2025___One_Shot___Digital-HD___LeDuch_", false)]
-        [TestCase("Fire_and_Ice_-_Nekron__2025___One-Shot___Digital-HD___LeDuch_", false)]
-        [TestCase("Aggie__2025___One_Shot___AWA_Studios___Digital-HD___webp___LeDuch_", false)]
-        [TestCase("Gargoyles_Winter_Special_2025_001__2025___One_Shot___Dynamite_Entertainment___Digital-HD___webp___LeDuch_", false)]
+        [TestCase("[Kileko-Empire] Series Title - Ch.148 [Digital HD]", false)]
+        [TestCase("[Name-Empire] Series Title - Ch.147 (Digital HD 720p)", false)]
+        [TestCase("Series_Title_Special_2025_001__2025___One_Shot___Digital-HD___LeDuch_", false)]
+        [TestCase("Series_Title_-_Volume_Title__2025___One-Shot___Digital-HD___LeDuch_", false)]
+        [TestCase("Series_Title__2025___One_Shot___PEN_Studios___Digital-HD___webp___LeDuch_", false)]
+        [TestCase("Series_Title_Special_2025_001__2025___One_Shot___Quarrystone_Entertainment___Digital-HD___webp___LeDuch_", false)]
         [TestCase("Series.Title.Ch.001.Digital.HD-Salem-Empire", false)]
-        [TestCase("Uncle_Scrooge_005__Legacy_465__-_First_Aiders_of_Dawson__2026___2_covers___digital-HD___Salem-Empire_", false)]
-        [TestCase("[Kileko-Empire] Sakamoto Days - Ch.243 (Digital 1080p)", false)]
+        [TestCase("Series_Title_005__Legacy_465__-_Chapter_Title__2026___2_covers___digital-HD___Salem-Empire_", false)]
+        [TestCase("[Kileko-Empire] Series Title - Ch.243 (Digital 1080p)", false)]
         [TestCase("Series.Title.Ch.008.Digital.1080p-FraMeSToR", false)]
         [TestCase("Series.Title.Ch.001.1080p.Digital-FraMeSToR", false)]
         [TestCase("Series Title Volume 2 (Digital 1080p) [Netaro]", false)]
@@ -337,10 +337,10 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("[Marika-Empire] Frieren - Ch.147 (Digital FHD)", false)]
-        [TestCase("[Son_of_Ultron-Empire] Blue Box - Ch.228 Digital.FHD.1080p", false)]
-        [TestCase("[Marika-Empire] Jujutsu Kaisen - Ch.271 (Digital FHD)", false)]
-        [TestCase("[Kileko-Empire] Dandadan - Ch.148 [Digital FHD]", false)]
+        [TestCase("[Name-Empire] Series Title - Ch.147 (Digital FHD)", false)]
+        [TestCase("[Name_of_Group-Empire] Series Title - Ch.228 Digital.FHD.1080p", false)]
+        [TestCase("[Name-Empire] Series Title - Ch.271 (Digital FHD)", false)]
+        [TestCase("[Kileko-Empire] Series Title - Ch.148 [Digital FHD]", false)]
         [TestCase("Series.Title.2x11.Digital.FHD.1080p.ITA", false)]
         [TestCase("Series!!! on ICE - Ch.012[JP Digital FHD]", false)]
         [TestCase("Series.Title.Ch.008.Digital.FHD.1080p-FraMeSToR", false)]
@@ -350,9 +350,9 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.DigitalHQ, proper);
         }
 
-        [TestCase("[Marika-Empire] Sakamoto Days Ch.243 Digital.UHD.2160p", false)]
-        [TestCase("[Kileko-Empire] Blue Lock Ch.264 [Digital UHD]", false)]
-        [TestCase("[Kileko-Empire] Dandadan - Ch.148 [Digital 2160p]", false)]
+        [TestCase("[Name-Empire] Series Title Ch.243 Digital.UHD.2160p", false)]
+        [TestCase("[Kileko-Empire] Series Title Ch.264 [Digital UHD]", false)]
+        [TestCase("[Kileko-Empire] Series Title - Ch.148 [Digital 2160p]", false)]
         [TestCase("Series!!! on ICE - Ch.012[JP Digital 2160p]", false)]
         [TestCase("Series.Title.Ch.008.Digital.2160p-FraMeSToR", false)]
         [TestCase("Series.Title.2x11.Digital.UHD.2160p.ITA", false)]
@@ -365,7 +365,7 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.DigitalUHQ, proper);
         }
 
-        [TestCase("[Marika-Empire] Series Title Ch.001 (Digital Vector)", false)]
+        [TestCase("[Name-Empire] Series Title Ch.001 (Digital Vector)", false)]
         [TestCase("Series.Title.Ch.012.Digital.Vector-Empire", false)]
         [TestCase("Series Title Vol.03 (Digital Vector) (danke-Empire)", false)]
         [TestCase("[LuCaZ] Series Title - 042 [Digital Vector][SVG]", false)]
@@ -375,19 +375,19 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.DigitalVector, proper);
         }
 
-        [TestCase("[SeriesDex] Frieren - Ch.147 (WebRip ELQ)", false)]
+        [TestCase("[SeriesDex] Series Title - Ch.147 (WebRip ELQ)", false)]
         [TestCase("Series.Title.Ch.010.WebRip.ELQ-Puffin", false)]
         [TestCase("Series.Title.Ch.014.WEBRip.ELQ-SEA", false)]
-        [TestCase("[SeriesDex] Dark Gathering - Ch.001 (ELQ WebRip)", false)]
+        [TestCase("[SeriesDex] Series Title - Ch.001 (ELQ WebRip)", false)]
         [TestCase("Series.Title.Ch.004.ITA.WEBRip.ELQ-NovaRip", false)]
         public void should_parse_webrip_elq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipELQ, proper);
         }
 
-        [TestCase("Dandadan Ch.001 WEBMux SD", false)]
-        [TestCase("[SeriesDex] Frieren - Ch.147 (SD WebRip)", false)]
-        [TestCase("Insomniacs After School Ch.001 MD SD", false)]
+        [TestCase("Series Title Ch.001 WEBMux SD", false)]
+        [TestCase("[SeriesDex] Series Title - Ch.147 (SD WebRip)", false)]
+        [TestCase("Series Title Ch.001 MD SD", false)]
         [TestCase("Series.Title.Ch.010.WEBRip.SD-Puffin", false)]
         [TestCase("Series.Title.Ch.014.WEBRip.SD-SEA", false)]
         [TestCase("Series.Title.Ch.004.ITA.WEBMux-NovaRip", false)]
@@ -398,8 +398,8 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
-        [TestCase("Dandadan Ch.001 WEBMux HD", false)]
-        [TestCase("Frieren Ch.147 MD HD", false)]
+        [TestCase("Series Title Ch.001 WEBMux HD", false)]
+        [TestCase("Series Title Ch.147 MD HD", false)]
         [TestCase("Series.Title.Ch.001.WEBRip.HD-NFRiP", false)]
         [TestCase("Series.Title.Ch.007.WEBRip.HD-NTb", false)]
         [TestCase("Series.Title.Ch.001.WEBRip.HD-SeriesDex", false)]
@@ -409,10 +409,10 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
-        [TestCase("[SeriesDex] Gachiakuta - Ch.100 (WebRip FHD)", false)]
-        [TestCase("Dandadan Ch.001 WEBMux FHD", false)]
-        [TestCase("Frieren Ch.147 MD FHD", false)]
-        [TestCase("[SeriesDex] Undead Unluck - Ch.239 (WebRip FHD)", false)]
+        [TestCase("[SeriesDex] Series Title - Ch.100 (WebRip FHD)", false)]
+        [TestCase("Series Title Ch.001 WEBMux FHD", false)]
+        [TestCase("Series Title Ch.147 MD FHD", false)]
+        [TestCase("[SeriesDex] Series Title - Ch.239 (WebRip FHD)", false)]
         [TestCase("Series.Title.Ch.001.iNTERNAL.WEBRip.FHD-QRUS", false)]
         [TestCase("Series.Title.Ch.020.WEBRip.FHD-ViSUM", false)]
         [TestCase("Series.Title.Ch.009.WEBRip.FHD-ViSUM", false)]
@@ -448,8 +448,8 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("[ScanGroup] Series Title Ch.001 (640x480) [Scan]", false)]
         [TestCase("[ScanGroup] Series Title Ch.001 (848x480) [Scan]", false)]
-        [TestCase("[ScanGroup] 呪術廻戦 Ch.271 (640x480) [スキャン]", false)]
-        [TestCase("[스캔팀] 원피스 Ch.1120 (848x480) [스캔]", false)]
+        [TestCase("[ScanGroup] シリーズタイトル Ch.271 (640x480) [スキャン]", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Ch.1120 (848x480) [스캔]", false)]
         [TestCase("[ScanGroup] Series Title Ch.001 (1280x720) [Scan]", false)]
         public void should_parse_scan_eql_from_wxh_height_measured(string title, bool proper)
         {
@@ -458,10 +458,10 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("[ScanGroup] Series Title Vol.05 (764x1200) [Scan]", false)]
         [TestCase("[ScanGroup] Series Title Vol.05 (800x1280) [Scan]", false)]
-        [TestCase("[翻訳組] 呪術廻戦 Vol.29 (800x1200) [スキャン]", false)]
-        [TestCase("[스캔팀] 원피스 Vol.108 (800x1280) [스캔]", false)]
-        [TestCase("[ทีมแปล] วันพีซ Vol.108 (764x1200) [สแกน]", false)]
-        [TestCase("[扫描组] 咒术回战 Vol.29 (800x1200) [扫描]", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.29 (800x1200) [スキャン]", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Vol.108 (800x1280) [스캔]", false)]
+        [TestCase("[ทีมแปล] ชื่อซีรีส์ Vol.108 (764x1200) [สแกน]", false)]
+        [TestCase("[扫描组] 系列标题 Vol.29 (800x1200) [扫描]", false)]
         [TestCase("[ScanGroup] Series Title Ch.001 (1920x1080) [Scan]", false)]
         public void should_parse_scan_lq_from_wxh_height_measured(string title, bool proper)
         {
@@ -469,10 +469,10 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[ScanGroup] Series Title Vol.05 (1100x1650) [Scan]", false)]
-        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (1100x1650) [スキャン]", false)]
-        [TestCase("[스캔팀] 원피스 Vol.108 (1100x1650) [스캔]", false)]
-        [TestCase("[สแกนไทย] วันพีซ Vol.108 (1100x1650) [สแกน]", false)]
-        [TestCase("[扫描组] 咒术回战 Vol.29 (1100x1650) [扫描]", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.21 (1100x1650) [スキャン]", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Vol.108 (1100x1650) [스캔]", false)]
+        [TestCase("[สแกนไทย] ชื่อซีรีส์ Vol.108 (1100x1650) [สแกน]", false)]
+        [TestCase("[扫描组] 系列标题 Vol.29 (1100x1650) [扫描]", false)]
         [TestCase("[ScanGroup] Series Title Ch.001 (2560x1440) [Scan]", false)]
         public void should_parse_scan_mq_from_wxh_height_measured(string title, bool proper)
         {
@@ -480,20 +480,20 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[ScanGroup] Series Title Vol.05 (1600x2400) [Retail]", false)]
-        [TestCase("[翻訳組] 呪術廻戦 Vol.29 (1600x2400) [公式版]", false)]
-        [TestCase("[스캔팀] Solo Leveling Vol.14 (1600x2400) [리테일]", false)]
-        [TestCase("[ทีมแปล] นารูโตะ Vol.72 (1600x2400) [ขายปลีก]", false)]
-        [TestCase("[扫图组] 海贼王 Vol.108 (1600x2400) [正版]", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.29 (1600x2400) [公式版]", false)]
+        [TestCase("[스캔팀] Series Title Vol.14 (1600x2400) [리테일]", false)]
+        [TestCase("[ทีมแปล] ชื่อซีรีส์ Vol.72 (1600x2400) [ขายปลีก]", false)]
+        [TestCase("[扫图组] 系列标题 Vol.108 (1600x2400) [正版]", false)]
         public void should_parse_retail_hq_from_wxh_height_measured(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
         [TestCase("[ScanGroup] Series Title Vol.01 (2480x3508) [Master]", false)]
-        [TestCase("[翻訳組] ナルト Vol.72 (2480x3508) [マスター]", false)]
-        [TestCase("[한국팀] 원피스 Vol.108 (2480x3508) [마스터]", false)]
-        [TestCase("[TH-Scans] วันพีซ Vol.108 (2480x3508) [มาสเตอร์]", false)]
-        [TestCase("[翻译组] 海贼王 Vol.108 (2480x3508) [原版]", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.72 (2480x3508) [マスター]", false)]
+        [TestCase("[한국팀] 시리즈 제목 Vol.108 (2480x3508) [마스터]", false)]
+        [TestCase("[TH-Scans] ชื่อซีรีส์ Vol.108 (2480x3508) [มาสเตอร์]", false)]
+        [TestCase("[翻译组] 系列标题 Vol.108 (2480x3508) [原版]", false)]
         public void should_parse_master_from_wxh_uhq_height_measured(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Master, proper);
@@ -511,16 +511,16 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.CamELQ, proper);
         }
 
-        [TestCase("[WebGroup] 신의 탑 Ch.600 (720x5000) [WebRip]", false)]
-        [TestCase("[SeriesDex] Tower of God Ch.600 (720x5000) [WebRip]", false)]
+        [TestCase("[WebGroup] 시리즈 제목 Ch.600 (720x5000) [WebRip]", false)]
+        [TestCase("[SeriesDex] Series Title Ch.600 (720x5000) [WebRip]", false)]
         [TestCase("[ทีมแปล] Manhwa Title Ch.001 (720x4000) [เว็บริป]", false)]
         public void should_parse_webrip_lq_from_webtoon_strip(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
-        [TestCase("[WebGroup] 나 혼자만 레벨업 Ch.200 (1000x4000) [WebRip]", false)]
-        [TestCase("[SeriesDex] Solo Leveling Ch.200 (1000x4000) [WebRip]", false)]
+        [TestCase("[WebGroup] 시리즈 제목 Ch.200 (1000x4000) [WebRip]", false)]
+        [TestCase("[SeriesDex] Series Title Ch.200 (1000x4000) [WebRip]", false)]
         public void should_parse_webrip_mq_from_webtoon_strip(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
@@ -532,259 +532,259 @@ namespace NzbDrone.Core.Test.ParserTests
             ParseAndVerifyQuality(title, Quality.DigitalHQ, proper);
         }
 
-        [TestCase("[翻訳組] 呪術廻戦 Vol.29 Ch.271 (デジタル)", false)]
-        [TestCase("[翻訳組] ナルト Vol.72 (デジタル SD)", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.29 Ch.271 (デジタル)", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.72 (デジタル SD)", false)]
         public void should_parse_japanese_digital_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
-        [TestCase("[スキャン組] ナルト Vol.72 (デジタル HD)", false)]
-        [TestCase("ワンピース Vol.108 (デジタル HD) (danke-Empire)", false)]
-        [TestCase("[翻訳組] 進撃の巨人 Vol.34 (Digital HD)", false)]
+        [TestCase("[スキャン組] シリーズタイトル Vol.72 (デジタル HD)", false)]
+        [TestCase("シリーズタイトル Vol.108 (デジタル HD) (danke-Empire)", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.34 (Digital HD)", false)]
         public void should_parse_japanese_digital_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("[翻訳組] 鬼滅の刃 Vol.23 (デジタル FHD)", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.23 (デジタル FHD)", false)]
         public void should_parse_japanese_digital_hq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalHQ, proper);
         }
 
-        [TestCase("[翻訳組] ジョジョ Vol.01 (デジタル UHD)", false)]
-        [TestCase("ワンピース Vol.108 デジタル 2160p (danke-Empire)", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.01 (デジタル UHD)", false)]
+        [TestCase("シリーズタイトル Vol.108 デジタル 2160p (danke-Empire)", false)]
         public void should_parse_japanese_digital_uhq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalUHQ, proper);
         }
 
-        [TestCase("[スキャン組] 進撃の巨人 Vol.34 (スキャン SD)", false)]
+        [TestCase("[スキャン組] シリーズタイトル Vol.34 (スキャン SD)", false)]
         public void should_parse_japanese_scan_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
-        [TestCase("[スキャン組] 進撃の巨人 Vol.34 (スキャン HD)", false)]
-        [TestCase("[スキャン] チェンソーマン Vol.17 (Scan HD)", false)]
-        [TestCase("呪術廻戦 Vol.29 (スキャン HD) [ScanGroup]", false)]
+        [TestCase("[スキャン組] シリーズタイトル Vol.34 (スキャン HD)", false)]
+        [TestCase("[スキャン] シリーズタイトル Vol.17 (Scan HD)", false)]
+        [TestCase("シリーズタイトル Vol.29 (スキャン HD) [ScanGroup]", false)]
         public void should_parse_japanese_scan_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
-        [TestCase("鬼滅の刃 Vol.23 スキャン FHD (ScanGroup)", false)]
+        [TestCase("シリーズタイトル Vol.23 スキャン FHD (ScanGroup)", false)]
         public void should_parse_japanese_scan_hq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanHQ, proper);
         }
 
-        [TestCase("[スキャン組] ワンピース Vol.108 (スキャン UHD)", false)]
-        [TestCase("進撃の巨人 Vol.34 スキャン 2160p (ScanGroup)", false)]
+        [TestCase("[スキャン組] シリーズタイトル Vol.108 (スキャン UHD)", false)]
+        [TestCase("シリーズタイトル Vol.34 スキャン 2160p (ScanGroup)", false)]
         public void should_parse_japanese_scan_uhq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanUHQ, proper);
         }
 
-        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (公式版 SD)", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.21 (公式版 SD)", false)]
         public void should_parse_japanese_retail_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailLQ, proper);
         }
 
-        [TestCase("[翻訳組] ドラゴンボール超 Vol.21 (公式版 HD)", false)]
-        [TestCase("[グループ] SPY×FAMILY Vol.13 (Retail HD)", false)]
-        [TestCase("ブルーロック Vol.29 (公式版 HD) [ScanGroup]", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.21 (公式版 HD)", false)]
+        [TestCase("[グループ] SERIES×TITLE Vol.13 (Retail HD)", false)]
+        [TestCase("シリーズタイトル Vol.29 (公式版 HD) [ScanGroup]", false)]
         public void should_parse_japanese_retail_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
-        [TestCase("ジョジョの奇妙な冒険 Vol.01 公式版 FHD (ScanGroup)", false)]
+        [TestCase("シリーズタイトル Vol.01 公式版 FHD (ScanGroup)", false)]
         public void should_parse_japanese_retail_hq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
-        [TestCase("[翻訳組] ワンピース Vol.108 (公式版 UHD)", false)]
-        [TestCase("ナルト Vol.72 公式版 4K (ScanGroup)", false)]
+        [TestCase("[翻訳組] シリーズタイトル Vol.108 (公式版 UHD)", false)]
+        [TestCase("シリーズタイトル Vol.72 公式版 4K (ScanGroup)", false)]
         public void should_parse_japanese_retail_uhq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailUHQ, proper);
         }
 
-        [TestCase("[グループ] ハンター×ハンター Vol.37 (ハイブリッド HD)", false)]
-        [TestCase("ブリーチ Vol.74 ハイブリッド 1080p (ScanGroup)", false)]
+        [TestCase("[グループ] シリーズタイトル Vol.37 (ハイブリッド HD)", false)]
+        [TestCase("シリーズタイトル Vol.74 ハイブリッド 1080p (ScanGroup)", false)]
         public void should_parse_japanese_hybrid_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
-        [TestCase("ブリーチ Vol.74 ハイブリッド FHD (ScanGroup)", false)]
+        [TestCase("シリーズタイトル Vol.74 ハイブリッド FHD (ScanGroup)", false)]
         public void should_parse_japanese_hybrid_hq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridHQ, proper);
         }
 
-        [TestCase("[グループ] ナルト Vol.72 (マスター)", false)]
-        [TestCase("進撃の巨人 Vol.34 マスター 2160p (ScanGroup)", false)]
+        [TestCase("[グループ] シリーズタイトル Vol.72 (マスター)", false)]
+        [TestCase("シリーズタイトル Vol.34 マスター 2160p (ScanGroup)", false)]
         public void should_parse_japanese_master(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Master, proper);
         }
 
-        [TestCase("[グループ] ワンピース Vol.108 (ウェブリップ SD)", false)]
+        [TestCase("[グループ] シリーズタイトル Vol.108 (ウェブリップ SD)", false)]
         public void should_parse_japanese_webrip_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
         }
 
-        [TestCase("[グループ] ワンピース Vol.108 (ウェブリップ HD)", false)]
+        [TestCase("[グループ] シリーズタイトル Vol.108 (ウェブリップ HD)", false)]
         public void should_parse_japanese_webrip_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
-        [TestCase("[翻译组] 火影忍者 Vol.72 (数字版)", false)]
+        [TestCase("[翻译组] 系列标题 Vol.72 (数字版)", false)]
         public void should_parse_chinese_digital_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
-        [TestCase("[扫图组] 海贼王 Vol.108 (数字版 HD)", false)]
-        [TestCase("[中文组] 黑色四叶草 Vol.35 (數位版 HD)", false)]
+        [TestCase("[扫图组] 系列标题 Vol.108 (数字版 HD)", false)]
+        [TestCase("[中文组] 系列标题 Vol.35 (數位版 HD)", false)]
         public void should_parse_chinese_digital_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("[扫描组] 咒术回战 Vol.29 (扫描 SD)", false)]
-        [TestCase("[扫图组] 猎人 Vol.37 (掃描 720p)", false)]
+        [TestCase("[扫描组] 系列标题 Vol.29 (扫描 SD)", false)]
+        [TestCase("[扫图组] 系列标题 Vol.37 (掃描 720p)", false)]
         public void should_parse_chinese_scan_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
         }
 
-        [TestCase("[扫描组] 咒术回战 Vol.29 (扫描 HD)", false)]
-        [TestCase("[扫图组] 猎人 Vol.37 (掃描 HD)", false)]
+        [TestCase("[扫描组] 系列标题 Vol.29 (扫描 HD)", false)]
+        [TestCase("[扫图组] 系列标题 Vol.37 (掃描 HD)", false)]
         public void should_parse_chinese_scan_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
-        [TestCase("[翻译组] 龙珠超 Vol.21 (正版 HD)", false)]
+        [TestCase("[翻译组] 系列标题 Vol.21 (正版 HD)", false)]
         public void should_parse_chinese_retail_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
-        [TestCase("[扫图组] 海贼王 Vol.108 (混合版 HD)", false)]
+        [TestCase("[扫图组] 系列标题 Vol.108 (混合版 HD)", false)]
         public void should_parse_chinese_hybrid_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
-        [TestCase("[翻译组] 灌篮高手 Vol.31 (原版 2160p)", false)]
-        [TestCase("海贼王 Vol.108 原版 (ScanCN)", false)]
+        [TestCase("[翻译组] 系列标题 Vol.31 (原版 2160p)", false)]
+        [TestCase("系列标题 Vol.108 原版 (ScanCN)", false)]
         public void should_parse_chinese_master(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Master, proper);
         }
 
-        [TestCase("[翻译组] 咒术回战 Vol.29 (网络版 HD)", false)]
+        [TestCase("[翻译组] 系列标题 Vol.29 (网络版 HD)", false)]
         public void should_parse_chinese_webrip_md(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
-        [TestCase("[한국팀] 갓 오브 하이스쿨 Vol.10 (디지털)", false)]
+        [TestCase("[한국팀] 시리즈 제목 Vol.10 (디지털)", false)]
         public void should_parse_korean_digital_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
-        [TestCase("[스캔팀] 나 혼자만 레벨업 Vol.14 (디지털 HD)", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Vol.14 (디지털 HD)", false)]
         public void should_parse_korean_digital_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("[스캔팀] 원피스 Vol.108 (스캔 HD)", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Vol.108 (스캔 HD)", false)]
         public void should_parse_korean_scan_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
-        [TestCase("[스캔팀] 드래곤볼 슈퍼 Vol.21 (리테일 HD)", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Vol.21 (리테일 HD)", false)]
         public void should_parse_korean_retail_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
-        [TestCase("[스캔팀] 주술회전 Vol.29 (하이브리드 HD)", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Vol.29 (하이브리드 HD)", false)]
         public void should_parse_korean_hybrid_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
-        [TestCase("[한국팀] 원피스 Vol.108 (마스터 2160p)", false)]
-        [TestCase("나루토 Vol.72 마스터 (KR-Scans)", false)]
+        [TestCase("[한국팀] 시리즈 제목 Vol.108 (마스터 2160p)", false)]
+        [TestCase("시리즈 제목 Vol.72 마스터 (KR-Scans)", false)]
         public void should_parse_korean_master(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Master, proper);
         }
 
-        [TestCase("[스캔팀] 블리치 Vol.74 (웹립 HD)", false)]
+        [TestCase("[스캔팀] 시리즈 제목 Vol.74 (웹립 HD)", false)]
         public void should_parse_korean_webrip_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
-        [TestCase("[ทีมแปล] วันพีซ Vol.108 (ดิจิทัล)", false)]
+        [TestCase("[ทีมแปล] ชื่อซีรีส์ Vol.108 (ดิจิทัล)", false)]
         public void should_parse_thai_digital_lq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
-        [TestCase("[ทีมแปล] วันพีซ Vol.108 (ดิจิทัล HD)", false)]
+        [TestCase("[ทีมแปล] ชื่อซีรีส์ Vol.108 (ดิจิทัล HD)", false)]
         public void should_parse_thai_digital_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("[สแกนไทย] จูจุตสึไคเซ็น Vol.29 (สแกน HD)", false)]
+        [TestCase("[สแกนไทย] ชื่อซีรีส์ Vol.29 (สแกน HD)", false)]
         public void should_parse_thai_scan_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
-        [TestCase("[ทีมแปล] นารูโตะ Vol.72 (ขายปลีก HD)", false)]
+        [TestCase("[ทีมแปล] ชื่อซีรีส์ Vol.72 (ขายปลีก HD)", false)]
         public void should_parse_thai_retail_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailMQ, proper);
         }
 
-        [TestCase("[ทีมแปล] วันพีซ Vol.108 (ไฮบริด HD)", false)]
+        [TestCase("[ทีมแปล] ชื่อซีรีส์ Vol.108 (ไฮบริด HD)", false)]
         public void should_parse_thai_hybrid_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridMQ, proper);
         }
 
-        [TestCase("[TH-Scans] วันพีซ Vol.108 (มาสเตอร์ 2160p)", false)]
-        [TestCase("นารูโตะ Vol.72 มาสเตอร์ (ThaiScans)", false)]
+        [TestCase("[TH-Scans] ชื่อซีรีส์ Vol.108 (มาสเตอร์ 2160p)", false)]
+        [TestCase("ชื่อซีรีส์ Vol.72 มาสเตอร์ (ThaiScans)", false)]
         public void should_parse_thai_master(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Master, proper);
         }
 
-        [TestCase("[ทีมแปล] ดาบพิฆาตอสูร Vol.23 (เว็บริป HD)", false)]
+        [TestCase("[ทีมแปล] ชื่อซีรีส์ Vol.23 (เว็บริป HD)", false)]
         public void should_parse_thai_webrip_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipMQ, proper);
         }
 
-        [TestCase("[ScanDE] Attack on Titan Band 34 (Einzelhandel HD)", false)]
+        [TestCase("[ScanDE] Series Title Band 34 (Einzelhandel HD)", false)]
         [TestCase("Series.Title.Bd.39.Einzelhandel.HD.Comic.eBook-ScanGroup", false)]
         public void should_parse_german_retail_mq(string title, bool proper)
         {
@@ -792,39 +792,39 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("Series.Title.Bd.39.Einzelhandel.HQ.Comic.eBook-ScanGroup", false)]
-        [TestCase("[ScanDE] Attack on Titan Band 34 (Einzelhandel FHD)", false)]
+        [TestCase("[ScanDE] Series Title Band 34 (Einzelhandel FHD)", false)]
         public void should_parse_german_retail_hq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailHQ, proper);
         }
 
-        [TestCase("[Glenat] Dragon Ball Super T21 (Numérique HD)", false)]
+        [TestCase("[Spring] Series Title T21 (Numérique HD)", false)]
         public void should_parse_french_digital_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("[TeamFR] My Hero Academia T39 (Numérisation HD)", false)]
-        [TestCase("[TeamFR] My Hero Academia T39 (Numérisation MQ)", false)]
-        [TestCase("[ScanFR] One Piece T108 (Scan HD)", false)]
+        [TestCase("[TeamFR] The Series Title T39 (Numérisation HD)", false)]
+        [TestCase("[TeamFR] The Series Title T39 (Numérisation MQ)", false)]
+        [TestCase("[ScanFR] Series Title T108 (Scan HD)", false)]
         public void should_parse_french_scan_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanMQ, proper);
         }
 
-        [TestCase("[StarComics] Dragon Ball Super Vol.21 (Digitale HD)", false)]
+        [TestCase("[Writercomics] Series Title Vol.21 (Digitale HD)", false)]
         public void should_parse_italian_digital_mq(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
-        [TestCase("Dandadan.Ch.001", false)]
-        [TestCase("Frieren - Ch.147", false)]
-        [TestCase("Sakamoto.Days.Ch.243", false)]
+        [TestCase("Series.Title.Ch.001", false)]
+        [TestCase("Series Title - Ch.147", false)]
+        [TestCase("Series.Title.Ch.243", false)]
         [TestCase("Series.Title.Ch.031", false)]
         [TestCase("Series Title - 11x11 - Title", false)]
-        [TestCase("FANTASTIC FOUR SEASON ONE", false)]
-        [TestCase("SPIDER-MAN - ONE MORE DAY SAGA", false)]
+        [TestCase("SERIES TITLE SEASON ONE", false)]
+        [TestCase("SERIESTITLE - TWO CHAPTER TITLES SERIESTITLE", false)]
         public void quality_parse(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.Unknown, proper);
@@ -922,11 +922,11 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("Series Title Ch.243 REPACK 720p Scan HD-aAF", true, 2)]
-        [TestCase("Sakamoto.Days.Ch.243.REPACK.720p.Scan.HD-aAF", true, 2)]
+        [TestCase("Series.Title.Ch.243.REPACK.720p.Scan.HD-aAF", true, 2)]
         [TestCase("Series Title.Ch.243.REPACK2.720p.Scan.HD-aAF", true, 3)]
-        [TestCase("Sakamoto.Days.Ch.243.PROPER.720p.Scan.HD-aAF", false, 2)]
+        [TestCase("Series.Title.Ch.243.PROPER.720p.Scan.HD-aAF", false, 2)]
         [TestCase("Series Title.Ch.147.RERIP.Hybrid.HD.720p-DEMAND", true, 2)]
-        [TestCase("Frieren.Ch.147.RERIP2.Hybrid.HD.720p-DEMAND", true, 3)]
+        [TestCase("Series.Title.Ch.147.RERIP2.Hybrid.HD.720p-DEMAND", true, 3)]
         [TestCase("[Group] Title - 05v3 REPACK [ABCD1234]", true, 4)]
         public void should_be_able_to_parse_repack(string title, bool isRepack, int version)
         {
@@ -943,13 +943,13 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.Version.Should().Be(version);
         }
 
-        [TestCase("Kaiju No. 8 v01 (2021) (Digital) (1r0n) (f).cbz", 2)]
-        [TestCase("My Unique Skill Makes Me OP Even at Level 1 v01 (2021) (Digital) (danke-Empire) (F).cbz", 2)]
-        [TestCase("Black Cat (2006-2009) (Digital) (Rillant) (f)", 2)]
-        [TestCase("Frieren - Beyond Journey's End v01 (2021) (Digital) (1r0n) (f2).cbz", 3)]
-        [TestCase("Ryuko (2019) (Digital) (XRA-Empire) [F2]", 3)]
-        [TestCase("[0v3r] Aposimz v05 (F2) (2020) (Digital) (0v3r)", 3)]
-        [TestCase("Kaiju No. 8 v01 (2021) (Digital) (1r0n).cbz", 1)]
+        [TestCase("Series No. 3 v01 (2021) (Digital) (1r0n) (f).cbz", 2)]
+        [TestCase("Series Title 1 v01 (2021) (Digital) (danke-Empire) (F).cbz", 2)]
+        [TestCase("Series Title (2006-2009) (Digital) (Rillant) (f)", 2)]
+        [TestCase("Series Title - Volume Title's Title v01 (2021) (Digital) (1r0n) (f2).cbz", 3)]
+        [TestCase("Series Title (2019) (Digital) (XRA-Empire) [F2]", 3)]
+        [TestCase("[0v3r] Series Title v05 (F2) (2020) (Digital) (0v3r)", 3)]
+        [TestCase("Series No. 3 v01 (2021) (Digital) (1r0n).cbz", 1)]
         public void should_parse_fixed_upload_as_revision(string title, int version)
         {
             var result = QualityParser.ParseQuality(title);
@@ -957,10 +957,10 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.IsRepack.Should().BeFalse();
         }
 
-        [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE) (LuCaZ)")]
-        [TestCase("Sensei, Ore ni Kamawazu Itte Kudasai!! / Don't Mind Me, Sensei! Give Yourself a Hand! v01 (2023) (PRE) (Digital) [nao]")]
-        [TestCase("Food Wars Shokugeki no Soma v33 (2019) (PRE) (digital) (aKraa)")]
-        [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE2) (LuCaZ)")]
+        [TestCase("Series Title, Alternate-Title! v01 (2024) (Digital) (PRE) (LuCaZ)")]
+        [TestCase("Series, Title!! / Alternate Title's, Title! Title! v01 (2023) (PRE) (Digital) [nao]")]
+        [TestCase("Series Title v33 (2019) (PRE) (digital) (aKraa)")]
+        [TestCase("Series Title, Alternate-Title! v01 (2024) (Digital) (PRE2) (LuCaZ)")]
         public void should_parse_pre_release_below_final_release(string title)
         {
             var result = QualityParser.ParseQuality(title);
@@ -968,11 +968,11 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Revision.Should().BeLessThan(new Revision());
         }
 
-        [TestCase("Summer Time Rendering - Chapter 1-117 (Manga Plus)")]
-        [TestCase("MAD (OOTORI Yuusuke) - Ch. 01-46 (2024) [MANGA Plus]")]
-        [TestCase("Asahina Wakaba & Her Chubby-Chubby Boyfriend Ch1.1-4.2 [Comikey] [Pa1n]")]
-        [TestCase("My Daddy Hid His Power | 아빠가 힘을 숨김 Season 1 - Season 2 (Ongoing) [Official] [Tapas]")]
-        [TestCase("Danzi [Lezhin] [Complete]")]
+        [TestCase("Series Title - Chapter 1-117 (Manga Plus)")]
+        [TestCase("SERIES TITLE (Alternate Title) - Ch. 01-46 (2024) [MANGA Plus]")]
+        [TestCase("Series Title & Alternate Title Ch1.1-4.2 [Comikey] [Pa1n]")]
+        [TestCase("A Series Title | 시리즈 제목 Season 1 - Season 2 (Ongoing) [Official] [Tapas]")]
+        [TestCase("Series Title [Lezhin] [Complete]")]
         public void should_parse_official_platform_as_digital(string title)
         {
             QualityParser.ParseQuality(title).Quality.Source.Should().Be(QualitySource.Digital);

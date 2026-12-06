@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
         {
             WithoutRecycleBin();
 
-            var path = @"C:\Test\Series\30 Rock\S01E01.pdf".AsOsAgnostic();
+            var path = @"C:\Test\Series\30 Series Title\S01E01.pdf".AsOsAgnostic();
 
             Mocker.Resolve<RecycleBinProvider>().DeleteFile(path);
 
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
         {
             WithRecycleBin();
 
-            var path = @"C:\Test\Series\30 Rock\S01E01.pdf".AsOsAgnostic();
+            var path = @"C:\Test\Series\30 Series Title\S01E01.pdf".AsOsAgnostic();
 
             Mocker.Resolve<RecycleBinProvider>().DeleteFile(path);
 
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
         {
             WithRecycleBin();
 
-            var path = @"C:\Test\Series\30 Rock\S01E01.pdf".AsOsAgnostic();
+            var path = @"C:\Test\Series\30 Series Title\S01E01.pdf".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(v => v.FileExists(@"C:\Test\Recycle Bin\S01E01.pdf".AsOsAgnostic()))
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
         {
             WindowsOnly();
             WithRecycleBin();
-            var path = @"C:\Test\Series\30 Rock\S01E01.pdf".AsOsAgnostic();
+            var path = @"C:\Test\Series\30 Series Title\S01E01.pdf".AsOsAgnostic();
 
             Mocker.Resolve<RecycleBinProvider>().DeleteFile(path);
 
@@ -80,11 +80,11 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
         {
             WithRecycleBin();
 
-            var path = @"C:\Test\Series\30 Rock\S01E01.pdf".AsOsAgnostic();
+            var path = @"C:\Test\Series\30 Series Title\S01E01.pdf".AsOsAgnostic();
 
-            Mocker.Resolve<RecycleBinProvider>().DeleteFile(path, "30 Rock");
+            Mocker.Resolve<RecycleBinProvider>().DeleteFile(path, "30 Series Title");
 
-            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFile(path, @"C:\Test\Recycle Bin\30 Rock\S01E01.pdf".AsOsAgnostic(), TransferMode.Move, false), Times.Once());
+            Mocker.GetMock<IDiskTransferService>().Verify(v => v.TransferFile(path, @"C:\Test\Recycle Bin\30 Series Title\S01E01.pdf".AsOsAgnostic(), TransferMode.Move, false), Times.Once());
         }
     }
 }

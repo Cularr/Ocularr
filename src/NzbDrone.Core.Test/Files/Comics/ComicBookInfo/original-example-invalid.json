@@ -2,9 +2,9 @@
  "lastModified":"2009-10-25 14:51:31 +0000",
  "ComicBookInfo/1.0":
     {
-    "series" : "Watchmen",
-    "title" : "At Midnight, All the Agents",
-    "publisher" : "DC Comics",
+    "series" : "Series Title",
+    "title" : "Chapter Title",
+    "publisher" : "APRICOT Comics",
     "publicationMonth" : 9,
     "publicationYear" : 1986,
     "issue" : 1,
@@ -17,38 +17,38 @@
     "country":"United States",
     "credits" : [
         {
-          "person" : "Moore, Alan",
+          "person" : "Theater, Teal",
           "role" : "Writer",
           "primary" : YES
         },
         {
-          "person" : "Gibbons, Dave",
+          "person" : "Coral, Barn",
           "role" : "Artist"
           "primary" : YES
         },
         {
-          "person" : "Gibbons, Dave",
+          "person" : "Coral, Barn",
           "role" : "Letterer"
         },
         {
-          "person" : "Gibbons, John",
+          "person" : "Coral, Rapid",
           "role" : "Colorer"
         },
         {
-          "person" : "Wein, Len",
+          "person" : "Hawk, Heron",
           "role" : "Editor"
         },
         {
-          "person" : "Kesel, Barbara",
+          "person" : "Clock, Puffin",
           "role" : "Editor"
         },
       ],
     "tags":[
-        "Rorschach",
-        "Ozymandias",
-        "Nite Owl",
+        "Twigbinder",
+        "Wickerwarden",
+        "Basket Herald",
       ],
-    "comments" : "Tales of the Black Freighter...",
+    "comments" : "Notes from Chapter Title...",
     }
 "x-ComicBookLover":{
         key : value

@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
             Subject.Sync(_settings, _series);
 
             _sleeps.Should().Be(1);
-            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.UpdateMetadata(_settings, id, "Sousou no Frieren Vol. 1", "series:Sousou no Frieren, group:Kanehito Yamada", null), Times.Once());
+            Mocker.GetMock<ILANraragiProxy>().Verify(v => v.UpdateMetadata(_settings, id, "Series Title Vol. 1", "series:Series Title, group:Willow Harbor", null), Times.Once());
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         public void should_retry_while_a_file_is_unreachable_without_touching_tankoubon()
         {
             GivenFile(1);
-            _files.Add(new WorkFile { Id = 2, SeriesId = _series.Id, Path = System.IO.Path.Combine(TempFolder, "unmounted", "Sousou no Frieren v02.cbz") });
+            _files.Add(new WorkFile { Id = 2, SeriesId = _series.Id, Path = System.IO.Path.Combine(TempFolder, "unmounted", "Series Title v02.cbz") });
             GivenSeriesTankoubon();
 
             var retries = Enumerable.Range(0, 10).Select(_ => Subject.Sync(_settings, _series)).ToList();

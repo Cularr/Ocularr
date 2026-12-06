@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _singleChapterSearchCriteria = new SingleChapterSearchCriteria
             {
                 Series = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000010") },
-                SceneTitles = new List<string> { "Monkey Island" },
+                SceneTitles = new List<string> { "Series Title" },
                 VolumeNumber = 1,
                 ChapterNumber = 2
             };
@@ -47,14 +47,14 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _volumeSearchCriteria = new VolumeSearchCriteria
             {
                 Series = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000010") },
-                SceneTitles = new List<string> { "Monkey Island" },
+                SceneTitles = new List<string> { "Series Title" },
                 VolumeNumber = 1,
             };
 
             _sequentialSearchCriteria = new SequentialChapterSearchCriteria
             {
                 Series = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000010"), SeriesType = SeriesType.Manga },
-                SceneTitles = new List<string>() { "Monkey+Island" },
+                SceneTitles = new List<string>() { "Series+Title" },
                 AbsoluteChapterNumber = 100,
                 VolumeNumber = 5,
                 ChapterNumber = 4
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             _sequentialVolumeSearchCriteria = new SequentialVolumeSearchCriteria()
             {
                 Series = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000010"), SeriesType = SeriesType.Manga },
-                SceneTitles = new List<string> { "Monkey Island" },
+                SceneTitles = new List<string> { "Series Title" },
                 VolumeNumber = 3,
             };
 
@@ -197,8 +197,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             pages[0].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=04");
             pages[1].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=004");
-            pages[2].Url.FullUri.Should().EndWith("q=Monkey%20Island+04");
-            pages[3].Url.FullUri.Should().EndWith("q=Monkey%20Island+004");
+            pages[2].Url.FullUri.Should().EndWith("q=Series%20Title+04");
+            pages[3].Url.FullUri.Should().EndWith("q=Series%20Title+004");
         }
 
         [TestCase(12, "12", "012")]
@@ -210,8 +210,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var pages = Subject.GetSearchRequests(_sequentialSearchCriteria).GetTier(0).Select(t => t.First()).ToList();
 
             pages.Should().HaveCount(4);
-            pages[2].Url.FullUri.Should().EndWith($"q=Monkey%20Island+{plain}");
-            pages[3].Url.FullUri.Should().EndWith($"q=Monkey%20Island+{padded}");
+            pages[2].Url.FullUri.Should().EndWith($"q=Series%20Title+{plain}");
+            pages[3].Url.FullUri.Should().EndWith($"q=Series%20Title+{padded}");
         }
 
         [Test]
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             pages.Should().HaveCount(2);
             pages[0].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=100");
-            pages[1].Url.FullUri.Should().EndWith("q=Monkey%20Island+100");
+            pages[1].Url.FullUri.Should().EndWith("q=Series%20Title+100");
         }
 
         [Test]
@@ -237,8 +237,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             pages[0].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=12.5");
             pages[1].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=012.5");
-            pages[2].Url.FullUri.Should().EndWith("q=Monkey%20Island+12.5");
-            pages[3].Url.FullUri.Should().EndWith("q=Monkey%20Island+012.5");
+            pages[2].Url.FullUri.Should().EndWith("q=Series%20Title+12.5");
+            pages[3].Url.FullUri.Should().EndWith("q=Series%20Title+012.5");
         }
 
         [Test]
@@ -253,9 +253,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             pages[0].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=04");
             pages[1].Url.FullUri.Should().EndWith("gutterid=00000000-0000-0000-0000-000000000010&q=004");
             pages[2].Url.FullUri.Should().Contain("gutterid=00000000-0000-0000-0000-000000000010&volume=5&ch=4");
-            pages[3].Url.FullUri.Should().EndWith("q=Monkey%20Island+04");
-            pages[4].Url.FullUri.Should().EndWith("q=Monkey%20Island+004");
-            pages[5].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=5&ch=4");
+            pages[3].Url.FullUri.Should().EndWith("q=Series%20Title+04");
+            pages[4].Url.FullUri.Should().EndWith("q=Series%20Title+004");
+            pages[5].Url.FullUri.Should().Contain("q=Series%20Title&volume=5&ch=4");
         }
 
         [Test]
@@ -268,35 +268,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var pages = results.GetTier(0).Select(t => t.First()).ToList();
 
             pages[0].Url.FullUri.Should().Contain("gutterid=00000000-0000-0000-0000-000000000010&volume=3");
-            pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island&volume=3");
-        }
-
-        [Test]
-        public void should_search_volume_title_alias_without_the_volume_parameter()
-        {
-            Subject.Settings.SequentialFormatSearch = true;
-            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
-
-            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
-
-            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
-
-            pages.Should().ContainSingle(p => p.Contains("q="));
-            pages.Should().Contain(p => p.Contains("?t=search&") && p.Contains("q=Monkey%20Island") && !p.Contains("volume="));
-        }
-
-        [Test]
-        public void should_search_volume_title_alias_when_standard_format_search_is_disabled()
-        {
-            Subject.Settings.SequentialFormatSearch = false;
-            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island" };
-
-            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
-
-            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
-
-            pages.Should().ContainSingle();
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island") && !p.Contains("volume="));
+            pages[1].Url.FullUri.Should().Contain("q=Series%20Title&volume=3");
         }
 
         [Test]
@@ -308,23 +280,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
-            pages.Should().Contain(p => p.Contains("?t=search&") && p.Contains("q=Monkey%20Island%20v03"));
+            pages.Should().Contain(p => p.Contains("?t=search&") && p.Contains("q=Series%20Title%20v03"));
             pages.Should().NotContain(p => p.Contains("volume="));
-        }
-
-        [Test]
-        public void should_only_search_the_volume_title_without_the_volume_parameter()
-        {
-            Subject.Settings.SequentialFormatSearch = true;
-            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "Monkey Island Revenge" };
-            _sequentialVolumeSearchCriteria.VolumeSceneTitles = new List<string> { "Monkey Island Revenge" };
-
-            var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
-
-            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
-
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island&volume=3"));
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island%20Revenge") && !p.Contains("volume="));
         }
 
         [Test]
@@ -339,7 +296,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var page = results.GetAllTiers().First().First();
 
             page.Url.Query.Should().NotContain("gutterid=00000000-0000-0000-0000-000000000010");
-            page.Url.Query.Should().Contain("q=Monkey");
+            page.Url.Query.Should().Contain("q=Series%20Title");
         }
 
         [Test]
@@ -469,7 +426,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             pageTier2.Url.Query.Should().NotContain("gutterid=00000000-0000-0000-0000-000000000010");
             pageTier2.Url.Query.Should().NotContain("malid=20");
             pageTier2.Url.Query.Should().NotContain("q=");
-            pageTier2.Url.Query.Should().Contain("title=Monkey%20Island");
+            pageTier2.Url.Query.Should().Contain("title=Series%20Title");
         }
 
         [Test]
@@ -566,9 +523,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var tier1 = results.GetTier(1).Select(t => t.First().Url.FullUri).ToList();
 
             tier0.Should().HaveCount(2);
-            tier0[0].Should().Contain("?t=search&").And.Contain("q=Monkey%20Island%20v01");
-            tier0[1].Should().Contain("q=Monkey%20Island%20vol%2001");
-            tier1.Should().ContainSingle().Which.Should().EndWith("q=Monkey%20Island");
+            tier0[0].Should().Contain("?t=search&").And.Contain("q=Series%20Title%20v01");
+            tier0[1].Should().Contain("q=Series%20Title%20vol%2001");
+            tier1.Should().ContainSingle().Which.Should().EndWith("q=Series%20Title");
         }
 
         [Test]
@@ -581,9 +538,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var tier0 = results.GetTier(0).Select(t => t.First().Url.FullUri).ToList();
 
-            tier0.Should().Contain(p => p.Contains("?t=search&cat=3,4&") && p.Contains("q=Monkey%20Island%20v03"));
-            tier0.Should().Contain(p => p.Contains("q=Monkey%20Island%20vol%2003"));
-            results.GetTier(1).Single().First().Url.FullUri.Should().EndWith("q=Monkey%20Island");
+            tier0.Should().Contain(p => p.Contains("?t=search&cat=3,4&") && p.Contains("q=Series%20Title%20v03"));
+            tier0.Should().Contain(p => p.Contains("q=Series%20Title%20vol%2003"));
+            results.GetTier(1).Single().First().Url.FullUri.Should().EndWith("q=Series%20Title");
         }
 
         [Test]
@@ -597,8 +554,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var urls = results.GetTier(0).Select(t => t.First().Url.FullUri).ToList();
 
             urls.Should().HaveCount(2);
-            urls[0].Should().Contain("?t=search&").And.EndWith("q=Monkey%20Island%2012");
-            urls[1].Should().EndWith("q=Monkey%20Island%20012");
+            urls[0].Should().Contain("?t=search&").And.EndWith("q=Series%20Title%2012");
+            urls[1].Should().EndWith("q=Series%20Title%20012");
         }
 
         [Test]
@@ -625,21 +582,21 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         public void should_not_send_native_script_titles_when_a_romanized_title_exists()
         {
             Subject.Settings.SequentialFormatSearch = false;
-            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "モンキーアイランド" };
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Series Title", "シリーズタイトル" };
 
             var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
             var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
 
             pages.Should().NotBeEmpty();
-            pages.Should().OnlyContain(p => p.Contains("Monkey%20Island"));
+            pages.Should().OnlyContain(p => p.Contains("Series%20Title"));
         }
 
         [Test]
         public void should_keep_fullwidth_latin_titles()
         {
             Subject.Settings.SequentialFormatSearch = false;
-            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "ＭＯＮＫＥＹ" };
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "Series Title", "ＭＯＮＫＥＹ" };
 
             var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
@@ -650,7 +607,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         public void should_send_native_script_title_when_no_romanized_title_exists()
         {
             Subject.Settings.SequentialFormatSearch = false;
-            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "モンキーアイランド" };
+            _sequentialVolumeSearchCriteria.SceneTitles = new List<string> { "シリーズタイトル" };
 
             var results = Subject.GetSearchRequests(_sequentialVolumeSearchCriteria);
 
@@ -716,8 +673,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var criteria = new SpecialChapterSearchCriteria
             {
                 Series = _sequentialSearchCriteria.Series,
-                SceneTitles = new List<string> { "Monkey Island" },
-                ChapterQueryTitles = new[] { "Monkey+Island" }
+                SceneTitles = new List<string> { "Series Title" },
+                ChapterQueryTitles = new[] { "Series+Title" }
             };
 
             Subject.GetSearchRequests(criteria).GetAllTiers().Single().Take(3).Should().HaveCount(3);

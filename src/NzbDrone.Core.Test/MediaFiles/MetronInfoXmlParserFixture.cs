@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.Parse(xml);
 
             result.Publisher.Should().NotBeNull();
-            result.Publisher.Name.Should().Be("Stellar Comics");
+            result.Publisher.Name.Should().Be("Lanternfish Comics");
             result.Publisher.Imprint.Should().NotBeNull();
             result.Publisher.Imprint.Value.Should().Be("Cosmic Division");
         }
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.Parse(xml);
 
             result.Series.Should().NotBeNull();
-            result.Series.Name.Should().Be("The Amazing Adventures");
+            result.Series.Name.Should().Be("The Series Title");
             result.Series.Language.Should().Be("en");
             result.Series.Volume.Should().Be(3);
         }
@@ -259,8 +259,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         private const string SampleSeries = @"<Series id=""65478"" lang=""en"">
-    <Name>Justice League</Name>
-    <SortName>Justice League</SortName>
+    <Name>Series Title</Name>
+    <SortName>Series Title</SortName>
     <Volume>2</Volume>
     <Format>Single Issue</Format>
     <StartYear>1970</StartYear>
@@ -272,7 +272,7 @@ namespace NzbDrone.Core.Test.MediaFiles
       <AlternativeName id=""1234"">Foo</AlternativeName>
       <AlternativeName lang=""de"">Hüsker Dü</AlternativeName>
     </AlternativeNames>
-    <Summary>The World's Greatest Super-Heroes unite to protect the Earth from threats too large for any single hero.</Summary>
+    <Summary>The Kingdom's Bravest Lamplighters unite to protect the Earth from threats too large for any single hero.</Summary>
   </Series>";
 
         [Test]
@@ -286,7 +286,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Series.Status.Should().Be("Completed");
             result.Series.IssueCount.Should().Be(60);
             result.Series.VolumeCount.Should().Be(3);
-            result.Series.Summary.Should().Be("The World's Greatest Super-Heroes unite to protect the Earth from threats too large for any single hero.");
+            result.Series.Summary.Should().Be("The Kingdom's Bravest Lamplighters unite to protect the Earth from threats too large for any single hero.");
             result.Series.AlternativeNames[1].Language.Should().Be("de");
         }
 

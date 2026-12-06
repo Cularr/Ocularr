@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class MarkedDecimalChapterParserFixture : CoreTest
     {
-        [TestCase("Series Title v01.Ch.011.1 [SP]-The Poppies Bloom Red on the Battlefield", "Series Title", 1, 11.1)]
+        [TestCase("Series Title v01.Ch.011.1 [SP]-Chapter Title", "Series Title", 1, 11.1)]
         [TestCase("Comic.Book v02 - Ch.25.2 [Extra]", "Comic Book", 2, 25.2)]
         [TestCase("Manga-Name_v03_Ch.42.3[Omake]", "Manga-Name", 3, 42.3)]
         [TestCase("Graphic_Novel.v04.Ch.5.4[SP]", "Graphic Novel", 4, 5.4)]
@@ -29,11 +29,11 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("Series Title - Ch.10.1 [Extra].cbz", "Series Title", 10.1)]
-        [TestCase("One Piece - c010.1 [Extra].cbz", "One Piece", 10.1)]
-        [TestCase("Choujin X - Ch.12.3 [Omake]", "Choujin X", 12.3)]
+        [TestCase("Series Title - c010.1 [Extra].cbz", "Series Title", 10.1)]
+        [TestCase("Series Title - Ch.12.3 [Omake]", "Series Title", 12.3)]
         [TestCase("Series Title - Chapter 24.4 [SP]", "Series Title", 24.4)]
-        [TestCase("One Piece - Ch.10.5 [Extra].cbz", "One Piece", 10.5)]
-        [TestCase("One Piece - Ch.10.0 [SP].cbz", "One Piece", 10)]
+        [TestCase("Series Title - Ch.10.5 [Extra].cbz", "Series Title", 10.5)]
+        [TestCase("Series Title - Ch.10.0 [SP].cbz", "Series Title", 10)]
         public void should_parse_marked_decimal_without_volume_as_special(string postTitle, string title, decimal number)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SplitPart.Should().BeNull();
         }
 
-        [TestCase("HeroTales_v06 Ch.100.2[Omake]", "HeroTales", 6, 100.2)]
+        [TestCase("SeriesTitle_v06 Ch.100.2[Omake]", "SeriesTitle", 6, 100.2)]
         [TestCase("Horror_Tales v13-Ch.200.1[Extra]", "Horror Tales", 13, 200.1)]
         public void should_parse_high_marked_decimal_as_absolute_special(string postTitle, string title, int volumeNumber, decimal absoluteChapterNumber)
         {
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_keep_numbered_special_split_part_with_marker()
         {
-            var result = Parser.Parser.ParseTitle("Choujin X - SP05.2 [Extra].cbz");
+            var result = Parser.Parser.ParseTitle("Series Title - SP05.2 [Extra].cbz");
 
             result.Should().NotBeNull();
             result.NumberedSpecial.Should().BeTrue();

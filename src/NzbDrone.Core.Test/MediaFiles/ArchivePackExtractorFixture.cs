@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_detect_pack_with_cover_per_comic()
         {
-            var path = TestArchives.CreateZip(DownloadPath("Saga 001-003.zip"), ("Saga 001.cbz", "comic"), ("Saga 002.cbz", "comic"), ("Saga 003.cbz", "comic"), ("cover-1.jpg", "page"), ("cover-2.jpg", "page"), ("cover-3.jpg", "page"));
+            var path = TestArchives.CreateZip(DownloadPath("Series Title 001-003.zip"), ("Series Title 001.cbz", "comic"), ("Series Title 002.cbz", "comic"), ("Series Title 003.cbz", "comic"), ("cover-1.jpg", "page"), ("cover-2.jpg", "page"), ("cover-3.jpg", "page"));
 
             Subject.IsPack(path).Should().BeTrue();
         }

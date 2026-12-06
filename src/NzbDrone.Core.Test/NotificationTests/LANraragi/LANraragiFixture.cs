@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Title = "Sousou no Frieren")
+                                     .With(s => s.Title = "Series Title")
                                      .With(s => s.Tags = new HashSet<int>())
                                      .Build();
 

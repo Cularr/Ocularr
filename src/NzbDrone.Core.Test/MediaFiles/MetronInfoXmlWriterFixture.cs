@@ -277,7 +277,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 Series = new MetronInfoSeries
                 {
-                    Name = "Justice League",
+                    Name = "Series Title",
                     StartYear = 1970,
                     EndYear = 1975,
                     Status = "Completed",
@@ -369,8 +369,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_round_trip_sample_series()
         {
             const string series = @"<Series id=""65478"" lang=""en"">
-    <Name>Justice League</Name>
-    <SortName>Justice League</SortName>
+    <Name>Series Title</Name>
+    <SortName>Series Title</SortName>
     <Volume>2</Volume>
     <Format>Single Issue</Format>
     <StartYear>1970</StartYear>
@@ -382,7 +382,7 @@ namespace NzbDrone.Core.Test.MediaFiles
       <AlternativeName id=""1234"">Foo</AlternativeName>
       <AlternativeName lang=""de"">Hüsker Dü</AlternativeName>
     </AlternativeNames>
-    <Summary>The World's Greatest Super-Heroes unite to protect the Earth from threats too large for any single hero.</Summary>
+    <Summary>The Kingdom's Bravest Lamplighters unite to protect the Earth from threats too large for any single hero.</Summary>
   </Series>";
 
             var model = new MetronInfoXmlParser(TestLogger).Parse($"<MetronInfo>{series}</MetronInfo>");

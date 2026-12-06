@@ -26,12 +26,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series = Builder<Series>
                     .CreateNew()
-                    .With(s => s.Title = "South Park")
+                    .With(s => s.Title = "Series Title")
                     .Build();
 
             _chapter = Builder<Work>.CreateNew()
                             .With(e => e.NumberLabel = null)
-                            .With(e => e.Title = "City Sushi")
+                            .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
                             .With(e => e.AbsoluteNumber = 100)
@@ -57,8 +57,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 // { "\\", "/", "<", ">", "?", "*", ":", "|", "\"" };
 //        { "+", "+", "", "", "!", "-", " -", "", "" };
 
-        [TestCase("CSI: Crime Scene Investigation", "CSI - Crime Scene Investigation")]
-        [TestCase("Code:Breaker", "Code-Breaker")]
+        [TestCase("Series: Title", "Series - Title")]
+        [TestCase("Series:Title", "Series-Title")]
         [TestCase("Back Slash\\", "Back Slash+")]
         [TestCase("Forward Slash/", "Forward Slash+")]
         [TestCase("Greater Than>", "Greater Than")]

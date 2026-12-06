@@ -407,7 +407,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
 
             var queryTitles = GetQueryTitles(searchCriteria);
-            var volumeQueryTitles = TextSearchEngine == "raw" ? searchCriteria.AllVolumeSceneTitles : searchCriteria.CleanVolumeSceneTitles;
             var categories = GetSearchCategories(searchCriteria);
 
             if (Settings.SequentialFormatSearch)
@@ -422,15 +421,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             foreach (var queryTitle in queryTitles)
             {
-                if (volumeQueryTitles.Contains(queryTitle, StringComparer.InvariantCultureIgnoreCase))
-                {
-                    // A volume title alias already identifies the volume, no need to add a volume number.
-                    pageableRequests.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "search",
-                        $"&q={NewsnabifyTitle(queryTitle)}"));
-                }
-                else if (Settings.SequentialFormatSearch && SupportsVolumeSearch)
+                if (Settings.SequentialFormatSearch && SupportsVolumeSearch)
                 {
                     pageableRequests.Add(GetPagedRequests(MaxPages,
                         categories,

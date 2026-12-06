@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.GetMock<IComicArchiveMetadataReader>()
                 .Setup(s => s.ExtractMetadata(ArchivePath))
-                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = scanInformation } });
+                .Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", ScanInformation = scanInformation } });
 
             Subject.GetComicInfo(ArchivePath).IsUpscaled.Should().Be(expected);
         }

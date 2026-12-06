@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _chapter = Builder<Work>.CreateNew()
                             .With(e => e.NumberLabel = null)
-                            .With(e => e.Title = "City Sushi")
+                            .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
                             .With(e => e.AbsoluteNumber = 100)
@@ -53,16 +53,16 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Returns(new List<CustomFormat>());
         }
 
-        [TestCase("The Mist", "Mist, The")]
-        [TestCase("A Place to Call Home", "Place to Call Home, A")]
-        [TestCase("An Adventure in Space and Time", "Adventure in Space and Time, An")]
-        [TestCase("The Flash (2010)", "Flash, The (2010)")]
-        [TestCase("A League Of Their Own (AU)", "League Of Their Own, A (AU)")]
-        [TestCase("The Fixer (ZH) (2015)", "Fixer, The (ZH) (2015)")]
-        [TestCase("The Sixth Sense 2 (Thai)", "Sixth Sense 2, The (Thai)")]
-        [TestCase("The Amazing Race (Latin America)", "Amazing Race, The (Latin America)")]
-        [TestCase("The Rat Pack (A&E)", "Rat Pack, The (A&E)")]
-        [TestCase("The Climax: I (Almost) Got Away With It (2016)", "Climax - I (Almost) Got Away With It, The (2016)")]
+        [TestCase("The Series Title", "Series Title, The")]
+        [TestCase("A Series to Call Title", "Series to Call Title, A")]
+        [TestCase("An Series in Title and Time", "Series in Title and Time, An")]
+        [TestCase("The Series Title (2010)", "Series Title, The (2010)")]
+        [TestCase("A Series Of Their Title (AU)", "Series Of Their Title, A (AU)")]
+        [TestCase("The Series Title (ZH) (2015)", "Series Title, The (ZH) (2015)")]
+        [TestCase("The Series Title 2 (Thai)", "Series Title 2, The (Thai)")]
+        [TestCase("The Series Title (Latin America)", "Series Title, The (Latin America)")]
+        [TestCase("The Series Title (A&E)", "Series Title, The (A&E)")]
+        [TestCase("The Series Title: I (Nearly) Chapter Title (2016)", "Series Title - I (Nearly) Chapter Title, The (2016)")]
         public void should_get_expected_title_back(string title, string expected)
         {
             _series.Title = title;

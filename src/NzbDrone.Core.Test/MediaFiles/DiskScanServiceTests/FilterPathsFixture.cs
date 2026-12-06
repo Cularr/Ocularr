@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         public void should_filter_comic_folder_named_ignore()
         {
             var ignored = @"C:\Downloads\.ignore".AsOsAgnostic();
-            var kept = @"C:\Downloads\Saga 001.cbz".AsOsAgnostic();
+            var kept = @"C:\Downloads\Series Title 001.cbz".AsOsAgnostic();
 
             Subject.FilterPaths(_downloads, new[] { ignored, kept }).Should().Equal(kept);
         }
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         {
             var ignore = @"C:\Downloads\.ignore".AsOsAgnostic();
 
-            Subject.FilterPaths(ignore, new[] { @"C:\Downloads\.ignore\Saga 001.cbz".AsOsAgnostic() }).Should().BeEmpty();
+            Subject.FilterPaths(ignore, new[] { @"C:\Downloads\.ignore\Series Title 001.cbz".AsOsAgnostic() }).Should().BeEmpty();
         }
     }
 }

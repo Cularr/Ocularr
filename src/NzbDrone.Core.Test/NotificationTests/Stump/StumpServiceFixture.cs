@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
             };
 
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = "/data/Manga/Frieren")
+                                     .With(s => s.Path = "/data/Manga/Series Title")
                                      .With(s => s.VolumeFolder = false)
                                      .Build();
 
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
         public void should_scan_series_found_by_path()
         {
             Mocker.GetMock<IStumpProxy>()
-                  .Setup(s => s.FindSeriesId(_settings, "/data/Manga/Frieren"))
+                  .Setup(s => s.FindSeriesId(_settings, "/data/Manga/Series Title"))
                   .Returns("series1");
 
             Subject.Scan(_settings, _series);
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
             _series.VolumeFolder = true;
 
             Mocker.GetMock<IStumpProxy>()
-                  .Setup(s => s.FindSeriesId(_settings, "/data/Manga/Frieren"))
+                  .Setup(s => s.FindSeriesId(_settings, "/data/Manga/Series Title"))
                   .Returns("series1");
 
             Subject.Scan(_settings, _series);
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
 
             Subject.Scan(_settings, _series);
 
-            Mocker.GetMock<IStumpProxy>().Verify(v => v.FindSeriesId(_settings, "/manga/Frieren"), Times.Once());
+            Mocker.GetMock<IStumpProxy>().Verify(v => v.FindSeriesId(_settings, "/manga/Series Title"), Times.Once());
         }
 
         [Test]
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
         public void should_not_match_library_by_partial_folder_name()
         {
             _libraries.Clear();
-            _libraries.Add(GivenLibrary("lib3", "/data/Manga/Frie", "SERIES_BASED"));
+            _libraries.Add(GivenLibrary("lib3", "/data/Manga/War", "SERIES_BASED"));
 
             Subject.Scan(_settings, _series);
 
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
         [Test]
         public void should_return_series_in_series_based_libraries()
         {
-            var other = Builder<Series>.CreateNew().With(s => s.Path = "/data/Comics/Saga").Build();
+            var other = Builder<Series>.CreateNew().With(s => s.Path = "/data/Comics/Series Title").Build();
 
             Subject.GetSeriesInSeriesBasedLibraries(_settings, new List<Series> { _series, other }).Should().BeEquivalentTo(new[] { _series });
         }

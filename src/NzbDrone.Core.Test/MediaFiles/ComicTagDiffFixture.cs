@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_return_empty_diff_for_identical_models()
         {
-            var model = new ComicTag { Series = "Naruto", Number = "1", PageCount = 24 };
+            var model = new ComicTag { Series = "Series Title", Number = "1", PageCount = 24 };
             ComicTagDiff.Diff(model, model).Should().BeEmpty();
         }
 

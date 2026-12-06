@@ -85,8 +85,8 @@ public class SharedWorkStatisticsFixture : DbTest<StatisticsRepository, Series>
             SeriesId = series.Id,
             RelativePath = $"{series.Id} - c809.cbz",
             Size = 1000,
-            SceneName = "One.Piece.809",
-            OriginalFilePath = "One.Piece.809/One Piece 809.cbz",
+            SceneName = "Series.Title.809",
+            OriginalFilePath = "Series.Title.809/Series Title 809.cbz",
             Quality = new QualityModel(quality ?? Quality.RetailLQ),
             Languages = new List<Language> { Language.English },
             DateAdded = DateTime.UtcNow

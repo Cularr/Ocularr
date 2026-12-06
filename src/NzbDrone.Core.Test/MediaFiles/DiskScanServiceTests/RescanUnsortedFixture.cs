@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         {
             Mocker.SetConstant(new Lazy<IUnsortedFolderScanner>(() => Mocker.GetMock<IUnsortedFolderScanner>().Object));
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetAllSeries()).Returns(new List<Series>());
-            Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(new Series { Id = 1, Path = "/comics/Saga" });
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(1)).Returns(new Series { Id = 1, Path = "/comics/Series Title" });
         }
 
         [Test]

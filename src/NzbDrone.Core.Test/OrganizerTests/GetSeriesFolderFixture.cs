@@ -21,12 +21,12 @@ namespace NzbDrone.Core.Test.OrganizerTests
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
         }
 
-        [TestCase("30 Rock", "{Series Title}", "30 Rock")]
-        [TestCase("30 Rock", "{Series.Title}", "30.Rock")]
-        [TestCase("24/7 Road to the NHL Winter Classic", "{Series Title}", "24+7 Road to the NHL Winter Classic")]
-        [TestCase("Venture Bros.", "{Series.Title}", "Venture.Bros")]
-        [TestCase(".hack", "{Series.Title}", "hack")]
-        [TestCase("30 Rock", ".{Series.Title}.", "30.Rock")]
+        [TestCase("30 Series Title", "{Series Title}", "30 Series Title")]
+        [TestCase("30 Series Title", "{Series.Title}", "30.Series.Title")]
+        [TestCase("24/7 Series Title", "{Series Title}", "24+7 Series Title")]
+        [TestCase("Series Title Bros.", "{Series.Title}", "Series.Title.Bros")]
+        [TestCase(".series-title", "{Series.Title}", "series-title")]
+        [TestCase("30 Series Title", ".{Series.Title}.", "30.Series.Title")]
         public void should_use_seriesFolderFormat_to_build_folder_name(string seriesTitle, string format, string expected)
         {
             _namingConfig.SeriesFolderFormat = format;

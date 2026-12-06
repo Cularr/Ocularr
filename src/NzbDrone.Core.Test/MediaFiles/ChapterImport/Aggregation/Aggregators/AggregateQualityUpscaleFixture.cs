@@ -29,13 +29,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_keep_official_source_when_not_upscaled()
         {
-            Subject.Aggregate(new LocalWork { Path = "/downloads/Choujin X v07.cbz" }, null).Quality.Quality.Should().Be(Quality.DigitalHQ);
+            Subject.Aggregate(new LocalWork { Path = "/downloads/Series Title v07.cbz" }, null).Quality.Quality.Should().Be(Quality.DigitalHQ);
         }
 
         [Test]
         public void should_remap_official_source_when_media_info_is_upscaled()
         {
-            var localWork = new LocalWork { Path = "/downloads/Choujin X v07.cbz", MediaInfo = new ComicMediaInfoModel { IsUpscaled = true } };
+            var localWork = new LocalWork { Path = "/downloads/Series Title v07.cbz", MediaInfo = new ComicMediaInfoModel { IsUpscaled = true } };
 
             Subject.Aggregate(localWork, null).Quality.Quality.Should().Be(Quality.WebRipHQ);
         }
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_remap_official_source_when_file_name_is_upscaled()
         {
-            Subject.Aggregate(new LocalWork { Path = "/downloads/Choujin X v07 [waifu2x].cbz" }, null).Quality.Quality.Should().Be(Quality.WebRipHQ);
+            Subject.Aggregate(new LocalWork { Path = "/downloads/Series Title v07 [waifu2x].cbz" }, null).Quality.Quality.Should().Be(Quality.WebRipHQ);
         }
 
         [TestCase(QualitySource.Master, ResolutionTier.HQ, "WebRipHQ")]
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Mocker.SetConstant<IEnumerable<IAugmentQuality>>(new[] { augmenter.Object }.ToList());
 
-            var localWork = new LocalWork { Path = "/downloads/Choujin X v07.cbz", MediaInfo = new ComicMediaInfoModel { IsUpscaled = true } };
+            var localWork = new LocalWork { Path = "/downloads/Series Title v07.cbz", MediaInfo = new ComicMediaInfoModel { IsUpscaled = true } };
 
             Subject.Aggregate(localWork, null).Quality.Quality.Name.Replace(" ", string.Empty).Should().Be(expected);
         }
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                 Mocker.Resolve<AugmentQualityFromMediaInfo>()
             }.ToList());
 
-            const string fileName = "Choujin X v07 Digital UHQ Upscaled.cbz";
+            const string fileName = "Series Title v07 Digital UHQ Upscaled.cbz";
             var localWork = new LocalWork
             {
                 Path = "/downloads/" + fileName,
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_remap_official_source_when_unparsed_folder_name_is_upscaled()
         {
-            Subject.Aggregate(new LocalWork { Path = "/downloads/Choujin X (Upscaled)/Choujin X v01 Digital.cbz" }, null).Quality.Quality.Should().Be(Quality.WebRipHQ);
+            Subject.Aggregate(new LocalWork { Path = "/downloads/Series Title (Upscaled)/Series Title v01 Digital.cbz" }, null).Quality.Quality.Should().Be(Quality.WebRipHQ);
         }
 
         [Test]
@@ -97,8 +97,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         {
             var localWork = new LocalWork
             {
-                Path = "/downloads/Choujin X (Upscaled)/ocularr_unpack/0f1e/Choujin X v01 Digital.cbz",
-                DownloadItem = new DownloadClientItem { Title = "Choujin X (Upscaled)" }
+                Path = "/downloads/Series Title (Upscaled)/ocularr_unpack/0f1e/Series Title v01 Digital.cbz",
+                DownloadItem = new DownloadClientItem { Title = "Series Title (Upscaled)" }
             };
 
             Subject.Aggregate(localWork, null).Quality.Quality.Should().Be(Quality.WebRipHQ);
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_remap_official_source_when_release_name_is_upscaled()
         {
-            var localWork = new LocalWork { Path = "/downloads/Choujin X v07.cbz", SceneName = "Choujin X v07 (Digital) (Upscaled)" };
+            var localWork = new LocalWork { Path = "/downloads/Series Title v07.cbz", SceneName = "Series Title v07 (Digital) (Upscaled)" };
 
             Subject.Aggregate(localWork, null).Quality.Quality.Should().Be(Quality.WebRipHQ);
         }

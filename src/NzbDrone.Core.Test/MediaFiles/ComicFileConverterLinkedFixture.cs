@@ -30,10 +30,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Title = "One Piece", Path = Path.Combine(TempFolder, "One Piece") };
-            _magazine = new Series { Id = 2, Title = "Weekly Shonen Jump", Path = Path.Combine(TempFolder, "Weekly Shonen Jump") };
-            _workFile = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "One Piece - c823.cbt" };
-            _copy = new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSJ - One Piece 823.cbt" };
+            _series = new Series { Id = 1, Title = "Series Title", Path = Path.Combine(TempFolder, "Series Title") };
+            _magazine = new Series { Id = 2, Title = "Weekly Series Title Magazine", Path = Path.Combine(TempFolder, "Weekly Series Title Magazine") };
+            _workFile = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title - c823.cbt" };
+            _copy = new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine - Series Title 823.cbt" };
             _calls = new List<string>();
 
             Directory.CreateDirectory(_series.Path);
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<ILinkedWorkFileService>()
                   .Setup(s => s.Relink(_workFile, It.IsAny<string>(), _copy, ".cbz"))
-                  .Callback(() => _copy.RelativePath = "WSJ - One Piece 823.cbz")
+                  .Callback(() => _copy.RelativePath = "Series Title Magazine - Series Title 823.cbz")
                   .Returns(true);
         }
 
@@ -87,10 +87,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Execute();
 
-            _workFile.RelativePath.Should().Be("One Piece - c823.cbz");
-            _calls.Should().Equal("One Piece - c823.cbt");
+            _workFile.RelativePath.Should().Be("Series Title - c823.cbz");
+            _calls.Should().Equal("Series Title - c823.cbt");
             Mocker.GetMock<ILinkedWorkFileService>()
-                  .Verify(v => v.Relink(_workFile, Path.Combine(_series.Path, "One Piece - c823.cbz"), _copy, ".cbz"), Times.Once());
+                  .Verify(v => v.Relink(_workFile, Path.Combine(_series.Path, "Series Title - c823.cbz"), _copy, ".cbz"), Times.Once());
         }
 
         [Test]
@@ -98,10 +98,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Execute();
 
-            var previousPath = Path.Combine(_magazine.Path, "WSJ - One Piece 823.cbt");
+            var previousPath = Path.Combine(_magazine.Path, "Series Title Magazine - Series Title 823.cbt");
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.Is<SeriesRenamedEvent>(e => e.Series == _magazine && e.RenamedFiles.Single().WorkFile == _copy && e.RenamedFiles.Single().PreviousRelativePath == "WSJ - One Piece 823.cbt" && e.RenamedFiles.Single().PreviousPath == previousPath)), Times.Once());
+                  .Verify(v => v.PublishEvent(It.Is<SeriesRenamedEvent>(e => e.Series == _magazine && e.RenamedFiles.Single().WorkFile == _copy && e.RenamedFiles.Single().PreviousRelativePath == "Series Title Magazine - Series Title 823.cbt" && e.RenamedFiles.Single().PreviousPath == previousPath)), Times.Once());
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.Is<SeriesRenamedEvent>(e => e.Series == _series)), Times.Once());

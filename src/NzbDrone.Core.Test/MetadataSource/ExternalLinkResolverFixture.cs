@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Test.MetadataSource
     [TestFixture]
     public class ExternalLinkResolverFixture : CoreTest<ExternalLinkResolver>
     {
-        private readonly Series _series = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"), Title = "Saga" };
+        private readonly Series _series = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"), Title = "Series Title" };
 
         [Test]
         public void should_resolve_id_through_source_route()
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_resolve_url_without_id_through_link_route()
         {
-            var url = "https://comicvine.gamespot.com/saga/4050-49901/";
+            var url = "https://comicvine.gamespot.com/series-title/4050-49901/";
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeriesByExternalLink(new Uri(url), Language.English))
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_resolve_comicvine_issue_url_through_work_route()
         {
-            var url = "https://comicvine.gamespot.com/the-simpsons-1/4000-38957/";
+            var url = "https://comicvine.gamespot.com/the-series-title-1/4000-38957/";
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeriesByWorkLink(new Uri(url), Language.English))
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_prefer_library_series_with_same_work_link()
         {
-            var link = new ExternalLink { Url = "https://comicvine.gamespot.com/saga-1/4000-140529/" };
+            var link = new ExternalLink { Url = "https://comicvine.gamespot.com/series-title-1/4000-140529/" };
 
             Mocker.GetMock<IWorkExternalLinkService>()
                   .Setup(s => s.FindSeriesByLink(link))
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_prefer_library_series_with_same_url()
         {
-            var url = "https://comicvine.gamespot.com/saga/4050-49901/";
+            var url = "https://comicvine.gamespot.com/series-title/4050-49901/";
 
             var link = new ExternalLink { Url = url };
 

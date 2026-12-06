@@ -14,12 +14,12 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
     public class HardcoverParserFixture : CoreTest
     {
         private const string Library = @"{ ""data"": { ""me"": [ { ""user_books"": [
-            { ""book"": { ""id"": 1, ""title"": ""Saga, Volume One"", ""slug"": ""saga-volume-one"", ""release_year"": 2012, ""book_series"": [
-                { ""featured"": false, ""series"": { ""id"": 900, ""name"": ""Image Universe"", ""slug"": ""image-universe"", ""identifiers"": {} } },
-                { ""featured"": true, ""series"": { ""id"": 501, ""name"": ""Saga"", ""slug"": ""saga"", ""identifiers"": {} } } ] } },
-            { ""book"": { ""id"": 2, ""title"": ""Berserk, Vol. 1"", ""slug"": ""berserk-vol-1"", ""release_year"": 2003, ""book_series"": [
-                { ""featured"": true, ""series"": { ""id"": 502, ""name"": ""Berserk (Manga)"", ""slug"": ""berserk"", ""identifiers"": { ""anilist"": [""30002""], ""myanimelist"": 2, ""comicvine"": ""4050-12345"", ""goodreads"": [""1""] } } } ] } },
-            { ""book"": { ""id"": 3, ""title"": ""Maus"", ""slug"": ""maus"", ""release_year"": 1991, ""book_series"": [] } },
+            { ""book"": { ""id"": 1, ""title"": ""Series Title, Volume One"", ""slug"": ""series-title-volume-one"", ""release_year"": 2012, ""book_series"": [
+                { ""featured"": false, ""series"": { ""id"": 900, ""name"": ""Fourth Series"", ""slug"": ""fourth-series"", ""identifiers"": {} } },
+                { ""featured"": true, ""series"": { ""id"": 501, ""name"": ""Series Title"", ""slug"": ""series-title"", ""identifiers"": {} } } ] } },
+            { ""book"": { ""id"": 2, ""title"": ""Other Series, Vol. 1"", ""slug"": ""other-series-vol-1"", ""release_year"": 2003, ""book_series"": [
+                { ""featured"": true, ""series"": { ""id"": 502, ""name"": ""Other Series (Manga)"", ""slug"": ""other-series"", ""identifiers"": { ""anilist"": [""30002""], ""myanimelist"": 2, ""comicvine"": ""4050-12345"", ""goodreads"": [""1""] } } } ] } },
+            { ""book"": { ""id"": 3, ""title"": ""Third Series"", ""slug"": ""third-series"", ""release_year"": 1991, ""book_series"": [] } },
             { ""book"": null }
         ] } ] } }";
 
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
 
             var items = parser.ParseResponse(GivenResponse(Library));
 
-            items.Select(i => i.Title).Should().Equal("Saga", "Berserk", "Maus");
+            items.Select(i => i.Title).Should().Equal("Series Title", "Other Series", "Third Series");
             items.Select(i => i.Year).Should().Equal(0, 0, 1991);
             parser.LastEntryCount.Should().Be(4);
         }
@@ -47,8 +47,8 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
         {
             var items = new HardcoverParser().ParseResponse(GivenResponse(Library));
 
-            items[0].ExternalLinks.Single().Should().BeEquivalentTo(new { Name = "Hardcover", ExternalId = "501", Url = "https://hardcover.app/series/saga" });
-            items[2].ExternalLinks.Single().Should().BeEquivalentTo(new { Name = "Hardcover", ExternalId = "book-3", Url = "https://hardcover.app/books/maus" });
+            items[0].ExternalLinks.Single().Should().BeEquivalentTo(new { Name = "Hardcover", ExternalId = "501", Url = "https://hardcover.app/series/series-title" });
+            items[2].ExternalLinks.Single().Should().BeEquivalentTo(new { Name = "Hardcover", ExternalId = "book-3", Url = "https://hardcover.app/books/third-series" });
         }
 
         [Test]

@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 },
                 Release = new ReleaseInfo
                 {
-                    Title = "Dexter.S08E01.EDITED.WEBRip.x264-KYR"
+                    Title = "Series.Title.S08E01.EDITED.WEBRip.x264-KYR"
                 }
             };
 
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_when_release_contains_one_restricted_word_and_one_required_word()
         {
-            _remoteWork.Release.Title = "[ www.Speed.cd ] -Whose.Line.is.it.Anyway.US.S10E24.720p.HDTV.x264-BAJSKORV";
+            _remoteWork.Release.Title = "[ www.Speed.cd ] -Series.Title.US.S10E24.720p.HDTV.x264-BAJSKORV";
 
             Mocker.GetMock<IReleaseProfileService>()
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))

@@ -129,10 +129,10 @@ namespace NzbDrone.Core.Test.ImportListTests.Metron
         {
             var settings = (MetronSettings)Subject.Definition.Settings;
             settings.ListType = (int)MetronListType.WeeklyReleases;
-            settings.Publishers = new[] { "Marvel", "Image" };
+            settings.Publishers = new[] { "Odd", "Carpet" };
 
-            GivenWeeklyReleases("Marvel", 1, 2);
-            GivenWeeklyReleases("Image", 3, 2);
+            GivenWeeklyReleases("Odd", 1, 2);
+            GivenWeeklyReleases("Carpet", 3, 2);
 
             var result = Subject.Fetch();
 

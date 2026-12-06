@@ -35,9 +35,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_summary_as_plain_text()
         {
-            _file.Series.Value.Overview = "**Guts** is a [mercenary](https://example.com).";
+            _file.Series.Value.Overview = "**Tobble** is a [mercenary](https://example.com).";
 
-            BuildComicInfo(_file).Summary.Should().Be("Guts is a mercenary.");
+            BuildComicInfo(_file).Summary.Should().Be("Tobble is a mercenary.");
         }
 
         [Test]
@@ -249,22 +249,22 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_write_publisher_when_language_is_unknown()
         {
             _file.Series.Value.OriginalLanguage = Language.Unknown;
-            _file.Series.Value.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Shueisha", Type = PublisherType.Original } };
+            _file.Series.Value.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Condor", Type = PublisherType.Original } };
             _file.Languages = new List<Language>();
 
             BuildComicInfo(_file).Publisher.Should().BeNull();
         }
 
-        [TestCase("English", "VIZ Media")]
-        [TestCase("Japanese", "Shueisha")]
+        [TestCase("English", "REEDSTAMP Tent")]
+        [TestCase("Japanese", "Condor")]
         [TestCase("Spanish", null)]
         public void should_write_publisher_of_the_file_language(string language, string expected)
         {
             _file.Series.Value.Publishers = new List<SeriesPublisher>
             {
-                new SeriesPublisher { Name = "Devir", Type = PublisherType.Other },
-                new SeriesPublisher { Name = "Shueisha", Type = PublisherType.Original },
-                new SeriesPublisher { Name = "VIZ Media", Type = PublisherType.English }
+                new SeriesPublisher { Name = "Purse", Type = PublisherType.Other },
+                new SeriesPublisher { Name = "Condor", Type = PublisherType.Original },
+                new SeriesPublisher { Name = "REEDSTAMP Tent", Type = PublisherType.English }
             };
             _file.Languages = new List<Language> { language == "English" ? Language.English : language == "Japanese" ? Language.Japanese : Language.Spanish };
 

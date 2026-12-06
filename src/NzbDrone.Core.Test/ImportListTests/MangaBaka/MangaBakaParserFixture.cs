@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             ""status"": 200,
             ""pagination"": { ""count"": 2, ""page"": 1, ""limit"": 100, ""next"": null, ""previous"": null },
             ""data"": [
-                { ""series_id"": 377, ""state"": ""reading"", ""rating"": 90, ""Series"": { ""id"": 377, ""title"": ""ONE PIECE"" }, ""Entries"": [] },
+                { ""series_id"": 377, ""state"": ""reading"", ""rating"": 90, ""Series"": { ""id"": 377, ""title"": ""SERIES TITLE"" }, ""Entries"": [] },
                 { ""series_id"": 1, ""state"": ""plan_to_read"", ""rating"": null }
             ]
         }";
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             var items = new MangaBakaParser().ParseResponse(GivenResponse(Library));
 
             items.Should().HaveCount(2);
-            items[0].Title.Should().Be("ONE PIECE");
+            items[0].Title.Should().Be("SERIES TITLE");
             items.Select(i => i.ExternalLinks.Single().Name).Should().AllBe("MangaBaka");
             items.Select(i => i.ExternalLinks.Single().ExternalId).Should().Equal("377", "1");
         }

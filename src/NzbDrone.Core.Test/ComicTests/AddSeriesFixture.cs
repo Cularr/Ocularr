@@ -310,7 +310,7 @@ namespace NzbDrone.Core.Test.ComicTests
                   .Verify(v => v.AddSeries(It.IsAny<Series>()), Times.Never());
         }
 
-        private List<Series> GivenBatmanRows()
+        private List<Series> GivenSeriesRows()
         {
             var ids = new[] { new Guid("c2c53544-4cd2-8bd5-9fca-4c883f97e7a2"), new Guid("d87ae2ab-d178-85a5-a4fe-78ba11e951c6") };
             var years = new[] { 1940, 2016 };
@@ -318,7 +318,7 @@ namespace NzbDrone.Core.Test.ComicTests
             for (var i = 0; i < ids.Length; i++)
             {
                 var id = ids[i];
-                var info = new Series { ForeignSeriesId = id, Title = "Batman", Year = years[i] };
+                var info = new Series { ForeignSeriesId = id, Title = "Series Title", Year = years[i] };
 
                 Mocker.GetMock<IProvideSeriesInfo>()
                       .Setup(s => s.GetSeriesInfo(id, Language.English))
@@ -332,16 +332,16 @@ namespace NzbDrone.Core.Test.ComicTests
             GivenValidPath();
             Mocker.SetConstant<ISeriesPathClashService>(Mocker.Resolve<SeriesPathClashService>());
 
-            return ids.Select(id => new Series { ForeignSeriesId = id, Path = @"C:\Comics\Batman".AsOsAgnostic(), Language = Language.English }).ToList();
+            return ids.Select(id => new Series { ForeignSeriesId = id, Path = @"C:\Comics\Series Title".AsOsAgnostic(), Language = Language.English }).ToList();
         }
 
         [Test]
         public void should_refuse_second_series_with_same_path_in_one_request()
         {
-            var rows = GivenBatmanRows();
+            var rows = GivenSeriesRows();
 
             Assert.Throws<ValidationException>(() => Subject.AddSeries(rows))
-                  .Message.Should().Contain($"Path '{@"C:\Comics\Batman".AsOsAgnostic()}' is already configured for another series");
+                  .Message.Should().Contain($"Path '{@"C:\Comics\Series Title".AsOsAgnostic()}' is already configured for another series");
 
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.AddSeries(It.IsAny<List<Series>>()), Times.Never());
@@ -350,7 +350,7 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_skip_second_series_with_same_path_when_ignoring_errors()
         {
-            var rows = GivenBatmanRows();
+            var rows = GivenSeriesRows();
 
             Subject.AddSeries(rows, true);
 
@@ -361,7 +361,7 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_add_other_rows_when_one_path_is_refused()
         {
-            var rows = GivenBatmanRows();
+            var rows = GivenSeriesRows();
             var result = Subject.AddSeries(rows, true);
 
             result.Refused.Should().ContainSingle(f => f.ErrorMessage.Contains("is already configured for another series"));

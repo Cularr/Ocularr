@@ -48,11 +48,11 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.Definition = new NotificationDefinition { Settings = new DiscordSettings { GrabFields = new int[0] } };
 
-            var series = new Series { Title = "Chainsaw Man" };
+            var series = new Series { Title = "Series Title" };
             var works = new List<Work>
             {
-                new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 5, Title = "Dog" },
-                new Work { Kind = WorkKind.Chapter, NumberLabel = "Alpha", Title = "Origins" }
+                new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 5, Title = "Chapter Title" },
+                new Work { Kind = WorkKind.Chapter, NumberLabel = "Alpha", Title = "Other Chapter Title" }
             };
 
             Subject.OnGrab(new GrabMessage
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 Chapter = new RemoteWork { Series = series, Works = works, ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.Unknown) } }
             });
 
-            payload.Embeds[0].Title.Should().Be("Chainsaw Man - Vol 1 Ch 5 + Ch Alpha - Dog + Origins");
+            payload.Embeds[0].Title.Should().Be("Series Title - Vol 1 Ch 5 + Ch Alpha - Chapter Title + Other Chapter Title");
         }
 
         [Test]
@@ -76,11 +76,11 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.Definition = new NotificationDefinition { Settings = new DiscordSettings { GrabFields = new int[0] } };
 
-            var series = new Series { Title = "Chainsaw Man" };
+            var series = new Series { Title = "Series Title" };
             var works = new List<Work>
             {
-                new Work { Kind = WorkKind.Volume, VolumeNumber = 1, Number = 1, Title = "Dog" },
-                new Work { Kind = WorkKind.Volume, VolumeNumber = 3, Number = 3, Title = "Chainsaw" }
+                new Work { Kind = WorkKind.Volume, VolumeNumber = 1, Number = 1, Title = "Volume Title" },
+                new Work { Kind = WorkKind.Volume, VolumeNumber = 3, Number = 3, Title = "Other Volume Title" }
             };
 
             Subject.OnGrab(new GrabMessage
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 Chapter = new RemoteWork { Series = series, Works = works, ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.Unknown) } }
             });
 
-            payload.Embeds[0].Title.Should().Be("Chainsaw Man - Volumes 1, 3");
+            payload.Embeds[0].Title.Should().Be("Series Title - Volumes 1, 3");
         }
 
         [Test]
@@ -104,8 +104,8 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.Definition = new NotificationDefinition { Settings = new DiscordSettings { GrabFields = new int[0] } };
 
-            var series = new Series { Title = "Chainsaw Man" };
-            var works = new List<Work> { new Work { Kind = WorkKind.Volume, Title = "Torment" } };
+            var series = new Series { Title = "Series Title" };
+            var works = new List<Work> { new Work { Kind = WorkKind.Volume, Title = "Volume Title" } };
 
             Subject.OnGrab(new GrabMessage
             {
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 Chapter = new RemoteWork { Series = series, Works = works, ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.Unknown) } }
             });
 
-            payload.Embeds[0].Title.Should().Be("Chainsaw Man - Torment");
+            payload.Embeds[0].Title.Should().Be("Series Title - Volume Title");
         }
     }
 }

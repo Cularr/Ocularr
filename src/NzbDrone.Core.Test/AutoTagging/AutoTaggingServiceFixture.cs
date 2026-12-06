@@ -140,10 +140,10 @@ namespace NzbDrone.Core.Test.AutoTagging
         [Test]
         public void should_add_tag_for_matching_creator()
         {
-            _series.Creators = new List<Creator> { new Creator { Name = "Junji Ito" } };
+            _series.Creators = new List<Creator> { new Creator { Name = "Topaz Wary" } };
             _tag.Specifications = new List<IAutoTaggingSpecification>
             {
-                new CreatorSpecification { Name = "Creator", Value = new List<string> { "Junji Ito" } }
+                new CreatorSpecification { Name = "Creator", Value = new List<string> { "Topaz Wary" } }
             };
 
             GivenAutoTags(new List<AutoTag> { _tag });

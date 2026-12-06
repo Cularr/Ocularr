@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private readonly string _droneFactory = "c:\\drop\\".AsOsAgnostic();
         private readonly string[] _subFolders = new[] { "c:\\root\\foldername".AsOsAgnostic() };
-        private readonly string[] _mediaFiles = new[] { "c:\\root\\foldername\\30.rock.v01c01.ext".AsOsAgnostic() };
+        private readonly string[] _mediaFiles = new[] { "c:\\root\\foldername\\30.series.title.v01c01.ext".AsOsAgnostic() };
 
         private TrackedDownload _trackedDownload;
 
@@ -301,7 +301,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("_FAILED_")]
         public void should_remove_unpack_from_folder_name(string prefix)
         {
-            var folderName = "30.rock.s01e01.pilot.hdtv-lol";
+            var folderName = "30.series.title.s01e01.pilot.hdtv-lol";
             var folders = new[] { string.Format(@"C:\Test\Unsorted\{0}{1}", prefix, folderName).AsOsAgnostic() };
 
             Mocker.GetMock<IDiskProvider>()
@@ -382,8 +382,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - 09 [720p]".AsOsAgnostic();
-            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - 09 [720p]\[HorribleSubs] Maria the Virgin Witch - 09 [720p].mkv".AsOsAgnostic();
+            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Series Title - 09 [720p]".AsOsAgnostic();
+            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Series Title - 09 [720p]\[HorribleSubs] Series Title - 09 [720p].mkv".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(folderName))
                   .Returns(true);
@@ -407,7 +407,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidSeries();
 
-            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\Torrents\[HorribleSubs] Maria the Virgin Witch - 09 [720p].cbz".AsOsAgnostic();
+            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\Torrents\[HorribleSubs] Series Title - 09 [720p].cbz".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(fileName))
                   .Returns(false);
@@ -429,7 +429,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_process_if_file_and_folder_do_not_exist()
         {
-            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - 09 [720p]".AsOsAgnostic();
+            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Series Title - 09 [720p]".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(folderName))
                   .Returns(false);
@@ -561,7 +561,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.Title = "Series Title V01-V11";
 
-            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - 09 [720p]".AsOsAgnostic();
+            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Series Title - 09 [720p]".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(folderName))
                 .Returns(true);
@@ -600,8 +600,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             if (error == null)
             {
-                extraction.Files.Add(Path.Combine(staging, "30.rock.v01.cbz"));
-                extraction.Files.Add(Path.Combine(staging, "30.rock.v02.cbz"));
+                extraction.Files.Add(Path.Combine(staging, "30.series.title.v01.cbz"));
+                extraction.Files.Add(Path.Combine(staging, "30.series.title.v02.cbz"));
             }
 
             Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.IsPack(packPath)).Returns(true);
@@ -659,7 +659,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_unpack_single_pack_file()
         {
-            var packPath = "c:\\root\\30.rock.pack.zip".AsOsAgnostic();
+            var packPath = "c:\\root\\30.series.title.pack.zip".AsOsAgnostic();
             var extraction = GivenPack(packPath: packPath);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(packPath)).Returns(false);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(packPath)).Returns(true);

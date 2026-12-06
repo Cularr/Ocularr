@@ -65,9 +65,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
         {
             GivenResponse("{\"data\":{\"series\":{\"nodes\":[{\"id\":\"series1\"}]}}}");
 
-            Subject.FindSeriesId(_settings, "/data/Manga/Frieren").Should().Be("series1");
+            Subject.FindSeriesId(_settings, "/data/Manga/Series Title").Should().Be("series1");
 
-            Body["variables"]["path"].Value<string>().Should().Be("/data/Manga/Frieren");
+            Body["variables"]["path"].Value<string>().Should().Be("/data/Manga/Series Title");
             Body["query"].Value<string>().Should().Contain("path: { eq: $path }");
         }
 

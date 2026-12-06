@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_undetermined_language_when_unknown()
         {
-            var xml = new MetronInfoXmlWriter().Write(new MetronInfoModel { Series = new MetronInfoSeries { Name = "Saga" } });
+            var xml = new MetronInfoXmlWriter().Write(new MetronInfoModel { Series = new MetronInfoSeries { Name = "Series Title" } });
 
             XDocument.Parse(xml).Root.Element("Series").Attribute("lang").Value.Should().Be("und");
         }
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_undetermined_language_as_unknown()
         {
-            var metronInfo = new MetronInfoXmlParser(TestLogger).Parse("<MetronInfo><Series lang=\"und\"><Name>Saga</Name><AlternativeNames><AlternativeName lang=\"und\">Saga</AlternativeName></AlternativeNames></Series></MetronInfo>");
+            var metronInfo = new MetronInfoXmlParser(TestLogger).Parse("<MetronInfo><Series lang=\"und\"><Name>Series Title</Name><AlternativeNames><AlternativeName lang=\"und\">Series Title</AlternativeName></AlternativeNames></Series></MetronInfo>");
 
             metronInfo.Series.Language.Should().BeNull();
             metronInfo.Series.AlternativeNames.Single().Language.Should().BeNull();
@@ -43,18 +43,18 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var tag = new ComicTag
             {
-                Series = "One Piece",
+                Series = "Series Title",
                 Title = "Volume 1",
-                CollectionTitle = "Romance Dawn",
-                Stories = new List<string> { "Romance Dawn", "They Call Him Straw Hat Luffy" },
-                AlternativeNames = new List<ComicTagName> { new("ワンピース", "ja") }
+                CollectionTitle = "Chapter Title",
+                Stories = new List<string> { "Chapter Title", "Other Chapter Title" },
+                AlternativeNames = new List<ComicTagName> { new("シリーズタイトル", "ja") }
             };
 
             var metronInfo = Subject.ToMetronInfo(tag, new Series());
 
-            metronInfo.Stories.Select(s => s.Title).Should().Equal("Romance Dawn", "They Call Him Straw Hat Luffy");
-            metronInfo.CollectionTitle.Should().Be("Romance Dawn");
-            metronInfo.Series.AlternativeNames.Should().ContainSingle(n => n.Name == "ワンピース" && n.Language == "ja");
+            metronInfo.Stories.Select(s => s.Title).Should().Equal("Chapter Title", "Other Chapter Title");
+            metronInfo.CollectionTitle.Should().Be("Chapter Title");
+            metronInfo.Series.AlternativeNames.Should().ContainSingle(n => n.Name == "シリーズタイトル" && n.Language == "ja");
         }
 
         [Test]
@@ -62,16 +62,16 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var metronInfo = new MetronInfoModel
             {
-                Series = new MetronInfoSeries { Name = "One Piece", AlternativeNames = new List<MetronInfoAlternativeName> { new() { Name = "ワンピース", Language = "ja" } } },
-                Stories = new List<MetronInfoStory> { new() { Title = "Romance Dawn" } },
-                CollectionTitle = "Romance Dawn"
+                Series = new MetronInfoSeries { Name = "Series Title", AlternativeNames = new List<MetronInfoAlternativeName> { new() { Name = "シリーズタイトル", Language = "ja" } } },
+                Stories = new List<MetronInfoStory> { new() { Title = "Chapter Title" } },
+                CollectionTitle = "Chapter Title"
             };
 
             var tag = Subject.FromMetronInfo(metronInfo);
 
-            tag.Stories.Should().Equal("Romance Dawn");
-            tag.CollectionTitle.Should().Be("Romance Dawn");
-            tag.AlternativeNames.Should().BeEquivalentTo(new[] { new ComicTagName("ワンピース", "ja") });
+            tag.Stories.Should().Equal("Chapter Title");
+            tag.CollectionTitle.Should().Be("Chapter Title");
+            tag.AlternativeNames.Should().BeEquivalentTo(new[] { new ComicTagName("シリーズタイトル", "ja") });
         }
     }
 }

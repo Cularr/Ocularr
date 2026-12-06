@@ -30,12 +30,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
-            _series = new Series { Id = 1, Title = "Saga", Path = @"D:\Other Root\Saga".AsOsAgnostic() };
+            _series = new Series { Id = 1, Title = "Series Title", Path = @"D:\Other Root\Series Title".AsOsAgnostic() };
             _files = new List<string>();
 
             Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns(new List<RootFolder> { new RootFolder { Path = _root } });
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_root)).Returns(true);
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_root)).Returns(new[] { _unsorted, Path.Combine(_root, "Saga") });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_root)).Returns(new[] { _unsorted, Path.Combine(_root, "Series Title") });
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileGetLastWrite(It.IsAny<string>())).Returns(DateTime.UtcNow.AddHours(-1));
             Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(_unsorted, true)).Returns(() => _files.ToArray());
             Mocker.GetMock<IDiskScanService>()
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_move_library_match_into_its_series_folder()
         {
-            var file = GivenFile("Saga 001.cbz");
+            var file = GivenFile("Series Title 001.cbz");
             GivenGroup(IdentificationDecision.Automatic, file);
 
             Subject.ScanAll();
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_hand_identification_evidence_to_import()
         {
-            var file = GivenFile("Saga 001.cbz");
+            var file = GivenFile("Series Title 001.cbz");
             var group = GivenGroup(IdentificationDecision.Automatic, file);
 
             Subject.ScanAll();
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_identify_unsorted_files_as_existing_files()
         {
-            GivenGroup(IdentificationDecision.Automatic, GivenFile("Saga 001.cbz"));
+            GivenGroup(IdentificationDecision.Automatic, GivenFile("Series Title 001.cbz"));
 
             Subject.ScanAll();
 
@@ -106,8 +106,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_import_whole_group_without_folder_cleanup()
         {
-            var first = GivenFile(@"Saga\Saga 001.cbz");
-            var second = GivenFile(@"Saga\Saga 002.cbz");
+            var first = GivenFile(@"Series Title\Series Title 001.cbz");
+            var second = GivenFile(@"Series Title\Series Title 002.cbz");
             GivenGroup(IdentificationDecision.Automatic, first, second);
 
             Subject.ScanAll();
@@ -119,8 +119,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_leave_locked_files_out_before_reading_them()
         {
-            var locked = GivenFile("Saga 001.pdf");
-            var free = GivenFile("Saga 002.pdf");
+            var locked = GivenFile("Series Title 001.pdf");
+            var free = GivenFile("Series Title 002.pdf");
             Mocker.GetMock<IDiskProvider>().Setup(s => s.IsFileLocked(locked)).Returns(true);
 
             Subject.ScanAll();
@@ -131,8 +131,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_import_split_parts_in_separate_folders_together()
         {
-            var first = GivenFile(@"Saga 001 Part 1\Saga 001 Part 1.cbz");
-            var second = GivenFile(@"Saga 001 Part 2\Saga 001 Part 2.cbz");
+            var first = GivenFile(@"Series Title 001 Part 1\Series Title 001 Part 1.cbz");
+            var second = GivenFile(@"Series Title 001 Part 2\Series Title 001 Part 2.cbz");
             GivenGroup(IdentificationDecision.Automatic, first, second);
 
             Subject.ScanAll();
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_keep_pdfs_open_from_identification_to_import()
         {
             var session = new Mock<IDisposable>();
-            GivenGroup(IdentificationDecision.Automatic, GivenFile("Saga 001.pdf"));
+            GivenGroup(IdentificationDecision.Automatic, GivenFile("Series Title 001.pdf"));
 
             Mocker.GetMock<IComicPdfReader>().Setup(s => s.KeepOpen()).Returns(session.Object);
             Mocker.GetMock<IUnsortedFilesImportService>()
@@ -160,14 +160,14 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_process_files_of_shared_subfolder_together()
         {
-            var saga = GivenFile(@"Mixed\Saga 001 Part 1.cbz");
-            var part = GivenFile(@"Mixed\Saga 001 Part 2.cbz");
-            GivenFile(@"Mixed\Monstress 001.cbz");
-            GivenGroup(IdentificationDecision.Automatic, saga, part);
+            var seriestitle = GivenFile(@"Mixed\Series Title 001 Part 1.cbz");
+            var part = GivenFile(@"Mixed\Series Title 001 Part 2.cbz");
+            GivenFile(@"Mixed\Other Series 001.cbz");
+            GivenGroup(IdentificationDecision.Automatic, seriestitle, part);
 
             Subject.ScanAll();
 
-            Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(new List<string> { saga, part }, ImportMode.Move, _series, It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Once());
+            Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(new List<string> { seriestitle, part }, ImportMode.Move, _series, It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Once());
             Mocker.GetMock<IDownloadedChaptersImportService>().Verify(s => s.ProcessPath(Path.Combine(_unsorted, "Mixed"), It.IsAny<ImportMode>(), It.IsAny<Series>(), null), Times.Never());
         }
 
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase(IdentificationDecision.Unknown)]
         public void should_leave_files_without_automatic_match(IdentificationDecision decision)
         {
-            GivenGroup(decision, GivenFile("Saga 001.cbz"));
+            GivenGroup(decision, GivenFile("Series Title 001.cbz"));
 
             Subject.ScanAll();
 
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_leave_file_far_from_its_work()
         {
-            var file = GivenFile("Saga 001.cbz");
+            var file = GivenFile("Series Title 001.cbz");
             var group = GivenGroup(IdentificationDecision.Automatic, file);
             group.Files[0].PageCount = 96;
             group.Candidate.MappedWorks = new Dictionary<string, List<Work>> { { file, new List<Work> { new Work { PageCount = 180 } } } };
@@ -203,8 +203,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_leave_file_whose_cover_year_conflicts()
         {
-            var first = GivenFile("Batman 001 (1940).cbz");
-            var other = GivenFile("Batman 002 (2016) (Digital).cbz");
+            var first = GivenFile("Series Title 001 (1940).cbz");
+            var other = GivenFile("Series Title 002 (2016) (Digital).cbz");
             var group = GivenGroup(IdentificationDecision.Automatic, first, other);
             group.Files[0].Year = 1940;
             group.Files[1].Year = 2016;
@@ -229,8 +229,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_skip_recently_written_files()
         {
-            var recent = GivenFile("Saga 001.cbz");
-            var old = GivenFile("Saga 002.cbz");
+            var recent = GivenFile("Series Title 001.cbz");
+            var old = GivenFile("Series Title 002.cbz");
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileGetLastWrite(recent)).Returns(DateTime.UtcNow.AddMinutes(-1));
 
             Subject.ScanAll();
@@ -241,8 +241,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_skip_ignored_files_inside_unsorted()
         {
-            var file = GivenFile("Saga 001.cbz");
-            GivenFile(@".ignore\Saga 002.cbz");
+            var file = GivenFile("Series Title 001.cbz");
+            GivenFile(@".ignore\Series Title 002.cbz");
 
             Subject.ScanAll();
 
@@ -275,7 +275,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_never_process_unsorted_folder_itself()
         {
-            var file = GivenFile("Saga 001.cbz");
+            var file = GivenFile("Series Title 001.cbz");
             GivenGroup(IdentificationDecision.Automatic, file);
 
             Subject.ScanAll();

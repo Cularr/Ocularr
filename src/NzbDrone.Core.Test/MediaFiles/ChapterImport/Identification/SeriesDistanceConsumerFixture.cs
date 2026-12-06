@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_count_consumer_volume_as_disagreeing_with_file_name()
         {
-            var file = new LocalWorkEvidence { Path = "/downloads/Saga v03.cbz", FileInfo = Parser.Parser.ParsePath("/downloads/Saga v03.cbz"), Volume = 12, Overrides = EvidenceOverrides.Volume };
+            var file = new LocalWorkEvidence { Path = "/downloads/Series Title v03.cbz", FileInfo = Parser.Parser.ParsePath("/downloads/Series Title v03.cbz"), Volume = 12, Overrides = EvidenceOverrides.Volume };
 
             SeriesDistanceCalculator.WorkDistance(file, new List<Work>()).MaxPenalty("work_number").Should().Be(0.0);
         }
@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_count_tag_volume_disagreeing_with_file_name()
         {
-            var file = new LocalWorkEvidence { Path = "/downloads/Saga v03.cbz", FileInfo = Parser.Parser.ParsePath("/downloads/Saga v03.cbz"), Volume = 12 };
+            var file = new LocalWorkEvidence { Path = "/downloads/Series Title v03.cbz", FileInfo = Parser.Parser.ParsePath("/downloads/Series Title v03.cbz"), Volume = 12 };
 
             SeriesDistanceCalculator.WorkDistance(file, new List<Work>()).MaxPenalty("work_number").Should().Be(1.0);
         }

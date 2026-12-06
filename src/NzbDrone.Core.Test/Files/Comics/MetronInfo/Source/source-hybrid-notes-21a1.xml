@@ -2,10 +2,10 @@
 <!-- Expected Source: Hybrid, "HYBRID" and "21A1" group in Notes field -->
 <MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Publisher>
-    <Name>DC Comics</Name>
+    <Name>APRICOT Comics</Name>
   </Publisher>
   <Series lang="en">
-    <Name>Green Lantern</Name>
+    <Name>Series Title</Name>
     <Format>Single Issue</Format>
     <StartYear>2011</StartYear>
   </Series>

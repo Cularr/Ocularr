@@ -23,8 +23,8 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
-            _series = GivenSeries("one-piece");
-            _magazine = GivenSeries("weekly-shonen-jump");
+            _series = GivenSeries("series-title");
+            _magazine = GivenSeries("weekly-series-title-magazine");
         }
 
         private Series GivenSeries(string slug)
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var file = Mocker.Resolve<MediaFileRepository>().Insert(new WorkFile
             {
                 SeriesId = _magazine.Id,
-                RelativePath = "WSJ 2016-20.cbz",
+                RelativePath = "WSTM 2016-20.cbz",
                 Quality = new QualityModel(Quality.ScanLQ),
                 Languages = new List<Language> { Language.English }
             });

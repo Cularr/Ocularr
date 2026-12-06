@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_hand_consumer_data_of_file_evidence_to_work_file()
         {
-            var evidence = new LocalWorkEvidence { Path = "/downloads/Saga 001.cbz" };
+            var evidence = new LocalWorkEvidence { Path = "/downloads/Series Title 001.cbz" };
             evidence.ConsumerData[7] = "fingerprint";
 
             var localWork = new LocalWork { Path = evidence.Path, Series = new Series { Id = 1 }, Works = new List<Work> { new Work { VolumeNumber = 1 } }, Evidence = evidence };
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_have_no_consumer_data_without_evidence()
         {
-            var localWork = new LocalWork { Path = "/downloads/Saga 001.cbz", Series = new Series { Id = 1 }, Works = new List<Work> { new Work { VolumeNumber = 1 } } };
+            var localWork = new LocalWork { Path = "/downloads/Series Title 001.cbz", Series = new Series { Id = 1 }, Works = new List<Work> { new Work { VolumeNumber = 1 } } };
 
             localWork.ToWorkFile().ConsumerData.Should().BeNullOrEmpty();
         }

@@ -20,34 +20,34 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
         [Test]
         public void should_return_series_when_multiple_match_only_by_original_title()
         {
-            var first = new Series { Title = "Translated One", CleanTitle = "translatedone", CleanOriginalTitle = "kaguya" };
-            var second = new Series { Title = "Translated Two", CleanTitle = "translatedtwo", CleanOriginalTitle = "railgun" };
+            var first = new Series { Title = "Translated One", CleanTitle = "translatedone", CleanOriginalTitle = "otherseries" };
+            var second = new Series { Title = "Translated Two", CleanTitle = "translatedtwo", CleanOriginalTitle = "thirdseries" };
 
             GivenSeries(first, second);
 
-            Subject.FindByTitleInexact("Kaguya Railgun 1080p").Should().Be(first);
+            Subject.FindByTitleInexact("Other Series Third Series 1080p").Should().Be(first);
         }
 
         [Test]
         public void should_prefer_leftmost_match_across_title_and_original_title()
         {
-            var first = new Series { Title = "Railgun", CleanTitle = "railgun" };
-            var second = new Series { Title = "Translated", CleanTitle = "translated", CleanOriginalTitle = "kaguya" };
+            var first = new Series { Title = "Third Series", CleanTitle = "thirdseries" };
+            var second = new Series { Title = "Translated", CleanTitle = "translated", CleanOriginalTitle = "otherseries" };
 
             GivenSeries(first, second);
 
-            Subject.FindByTitleInexact("Kaguya Railgun 1080p").Should().Be(second);
+            Subject.FindByTitleInexact("Other Series Third Series 1080p").Should().Be(second);
         }
 
         [Test]
         public void should_return_null_when_no_candidate_title_is_contained()
         {
-            var first = new Series { Title = "Attack on Titan", CleanTitle = "attackontitan" };
-            var second = new Series { Title = "Titan", CleanTitle = "titan" };
+            var first = new Series { Title = "Series Title", CleanTitle = "seriestitle" };
+            var second = new Series { Title = "Other Series", CleanTitle = "otherseries" };
 
             GivenSeries(first, second);
 
-            Subject.FindByTitleInexact("Berserk v01").Should().BeNull();
+            Subject.FindByTitleInexact("Third Series v01").Should().BeNull();
         }
 
         [Test]

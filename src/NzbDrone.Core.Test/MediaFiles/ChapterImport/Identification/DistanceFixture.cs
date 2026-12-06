@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [TestCase(null, "target", 1.0)]
         [TestCase("value", null, 1.0)]
         [TestCase(null, null, 0.0)]
-        [TestCase("Ränma ½", "ranma", 0.0)]
+        [TestCase("Séries Title ½", "seriestitle", 0.0)]
         public void should_compare_clean_strings(string value, string target, double expected)
         {
             Distance.StringDistance(value, target).Should().Be(expected);

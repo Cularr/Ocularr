@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Bangumi
         {
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), "{ \"total\": 2, \"limit\": 50, \"offset\": 0, \"data\": [ { \"subject_id\": 39199, \"subject\": { \"id\": 39199, \"name\": \"人間失格\" } }, { \"subject_id\": 213728, \"subject\": { \"id\": 213728, \"name\": \"人間失格\" } } ] }"));
+                  .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), "{ \"total\": 2, \"limit\": 50, \"offset\": 0, \"data\": [ { \"subject_id\": 39199, \"subject\": { \"id\": 39199, \"name\": \"シリーズタイトル\" } }, { \"subject_id\": 213728, \"subject\": { \"id\": 213728, \"name\": \"シリーズタイトル\" } } ] }"));
 
             var result = Subject.Fetch();
 

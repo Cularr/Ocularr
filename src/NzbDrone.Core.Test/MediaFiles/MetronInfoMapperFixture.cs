@@ -170,14 +170,14 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Series.Summary.Should().BeNull();
         }
 
-        [TestCase("Romance Dawn", new[] { "Romance Dawn", "They Call Him Straw Hat Luffy" }, "Romance Dawn")]
-        [TestCase(null, new[] { "Love is Defense" }, "Love is Defense")]
-        [TestCase(null, new[] { "Romance Dawn", "They Call Him Straw Hat Luffy" }, null)]
+        [TestCase("Chapter Title", new[] { "Chapter Title", "Other Chapter Title" }, "Chapter Title")]
+        [TestCase(null, new[] { "Chapter Title" }, "Chapter Title")]
+        [TestCase(null, new[] { "Chapter Title", "Other Chapter Title" }, null)]
         public void should_read_title_from_collection_title_or_single_story(string collectionTitle, string[] stories, string expected)
         {
             var metronInfo = new MetronInfoModel
             {
-                Series = new MetronInfoSeries { Name = "One Piece" },
+                Series = new MetronInfoSeries { Name = "Series Title" },
                 CollectionTitle = collectionTitle,
                 Stories = stories.Select(s => new MetronInfoStory { Title = s }).ToList()
             };

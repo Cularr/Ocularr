@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 pages.Add(new ComicPageInfo { Image = i, Type = types[i] });
             }
 
-            return new ComicInfoModel { Series = "Master Keaton", Pages = pages };
+            return new ComicInfoModel { Series = "Series Title", Pages = pages };
         }
 
         [TestCase(ComicPageType.Advertisement, true)]
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_cover_to_cover_from_scan_information()
         {
-            GivenComicInfo(new ComicInfoModel { Series = "Master Keaton", ScanInformation = "Trite (c2c)" });
+            GivenComicInfo(new ComicInfoModel { Series = "Series Title", ScanInformation = "Trite (c2c)" });
 
             Subject.GetComicInfo(ArchivePath).IsCoverToCover.Should().BeTrue();
         }

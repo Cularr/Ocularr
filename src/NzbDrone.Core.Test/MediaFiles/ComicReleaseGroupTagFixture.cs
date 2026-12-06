@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_release_group_from_scan_information()
         {
-            GivenMetadata(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = "TCB Scans [ReleaseGroup: MangaRead] (Fan TL)" } });
+            GivenMetadata(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", ScanInformation = "TCB Scans [ReleaseGroup: MangaRead] (Fan TL)" } });
 
             Subject.GetComicInfo(ArchivePath).ReleaseGroup.Should().Be("MangaRead");
         }
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_comic_info_translator_when_metron_info_has_none()
         {
-            GivenMetadata(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", Translator = "MangaRead" }, MetronInfo = new MetronInfoModel() });
+            GivenMetadata(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", Translator = "MangaRead" }, MetronInfo = new MetronInfoModel() });
 
             Subject.GetComicInfo(ArchivePath).Translators.Should().Be("MangaRead");
         }
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_take_release_group_marker_as_scan_source()
         {
-            GivenMetadata(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Choujin X", ScanInformation = "[ReleaseGroup: MangaRead] (Upscaled)" } });
+            GivenMetadata(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", ScanInformation = "[ReleaseGroup: MangaRead] (Upscaled)" } });
 
             Subject.GetComicInfo(ArchivePath).QualitySource.Should().Be(QualitySource.Unknown);
         }
@@ -107,8 +107,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var localWork = new LocalWork
             {
-                FileChapterInfo = Parser.Parser.ParseTitle("Choujin X - c001"),
-                Path = "/media/manga/Choujin X - c001.cbz",
+                FileChapterInfo = Parser.Parser.ParseTitle("Series Title - c001"),
+                Path = "/media/manga/Series Title - c001.cbz",
                 MediaInfo = new ComicMediaInfoModel { ReleaseGroup = "MangaRead" }
             };
 
@@ -120,8 +120,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var localWork = new LocalWork
             {
-                FileChapterInfo = Parser.Parser.ParseTitle("Choujin X - c001 [Group]"),
-                Path = "/media/manga/Choujin X - c001 [Group].cbz",
+                FileChapterInfo = Parser.Parser.ParseTitle("Series Title - c001 [Group]"),
+                Path = "/media/manga/Series Title - c001 [Group].cbz",
                 MediaInfo = new ComicMediaInfoModel { ReleaseGroup = "MangaRead" }
             };
 

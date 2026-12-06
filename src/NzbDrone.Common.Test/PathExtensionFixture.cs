@@ -109,15 +109,15 @@ namespace NzbDrone.Common.Test
         [Test]
         public void should_return_true_when_folder_is_parent_of_a_file()
         {
-            var path = @"C:\Test\30.Rock.V01C01.Pilot.pdf".AsOsAgnostic();
+            var path = @"C:\Test\30.Series.Title.V01C01.Pilot.pdf".AsOsAgnostic();
 
             _parent.IsParentPath(path).Should().BeTrue();
         }
 
         [TestCase(@"C:\Test\", @"C:\Test\mydir")]
         [TestCase(@"C:\Test\", @"C:\Test\mydir\")]
-        [TestCase(@"C:\Test", @"C:\Test\30.Rock.v01c01.Pilot.pdf")]
-        [TestCase(@"C:\", @"C:\Test\30.Rock.v01c01.Pilot.pdf")]
+        [TestCase(@"C:\Test", @"C:\Test\30.Series.Title.v01c01.Pilot.pdf")]
+        [TestCase(@"C:\", @"C:\Test\30.Series.Title.v01c01.Pilot.pdf")]
         public void path_should_be_parent(string parentPath, string childPath)
         {
             parentPath.AsOsAgnostic().IsParentPath(childPath.AsOsAgnostic()).Should().BeTrue();

@@ -6,23 +6,23 @@
     "country": "Japan",
     "credits": [
       {
-        "person": "Alan Moore",
+        "person": "Teal Theater",
         "role": "Writer"
       },
       {
-        "person": "Dave Gibbons",
+        "person": "Barn Coral",
         "role": "Cover Artist"
       },
       {
-        "person": "Dave Gibbons",
+        "person": "Barn Coral",
         "role": "Inker"
       },
       {
-        "person": "Dave Gibbons",
+        "person": "Barn Coral",
         "role": "Letterer"
       },
       {
-        "person": "Dave Gibbons",
+        "person": "Barn Coral",
         "role": "Penciller"
       },
       {
@@ -30,11 +30,11 @@
         "role": "Translator"
       },
       {
-        "person": "John Higgins",
+        "person": "Rapid Wren",
         "role": "Colorer"
       },
       {
-        "person": "Len Wein",
+        "person": "Heron Hawk",
         "role": "Editor"
       }
     ],
@@ -45,7 +45,7 @@
     "publicationDay": 9,
     "publicationMonth": 3,
     "publicationYear": 2021,
-    "publisher": "Viz",
+    "publisher": "Reedstamp",
     "series": "Ocularr Test",
     "tags": [
       "Hero",

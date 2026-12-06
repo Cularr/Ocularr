@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().With(s => s.Title = "Choujin X").Build();
+            _series = Builder<Series>.CreateNew().With(s => s.Title = "Series Title").Build();
             _chapter = Builder<Work>.CreateNew().With(e => e.Title = "City").With(e => e.VolumeNumber = 7).With(e => e.Number = 59).With(e => e.NumberLabel = null).Build();
             _workFile = new WorkFile { Quality = new QualityModel(Quality.WebRipHQ), ReleaseGroup = "OcularrTest" };
 
@@ -47,8 +47,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             return Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile);
         }
 
-        [TestCase(true, "Choujin X Webtoon C59")]
-        [TestCase(false, "Choujin X C59")]
+        [TestCase(true, "Series Title Webtoon C59")]
+        [TestCase(false, "Series Title C59")]
         public void should_name_webtoon(bool webtoon, string expected)
         {
             _workFile.MediaInfo = new ComicMediaInfoModel { IsWebtoon = webtoon };
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_be_empty_without_media_info()
         {
-            Name().Should().Be("Choujin X C59");
+            Name().Should().Be("Series Title C59");
         }
 
         [Test]

@@ -30,11 +30,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Shonen Jump".AsOsAgnostic() };
-            _source = GivenFile(10, 1, "One Piece - c823.cbr");
-            _copy = GivenFile(11, 2, "WSJ - One Piece 823.cbr");
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic() };
+            _source = GivenFile(10, 1, "Series Title - c823.cbr");
+            _copy = GivenFile(11, 2, "Series Title Magazine - Series Title 823.cbr");
             _files = new List<WorkFile> { _source, _copy };
-            _sourcePath = Path.Combine(@"C:\Test\One Piece".AsOsAgnostic(), _source.RelativePath);
+            _sourcePath = Path.Combine(@"C:\Test\Series Title".AsOsAgnostic(), _source.RelativePath);
             _copyPath = Path.Combine(_magazine.Path, _copy.RelativePath);
 
             Mocker.GetMock<IConfigService>().SetupGet(s => s.SharedWorkFiles).Returns(SharedWorkFileMode.HardLink);
@@ -56,8 +56,8 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Size = 1000,
                 Quality = new QualityModel(Quality.RetailLQ),
                 ReleaseGroup = "Group",
-                SceneName = "One.Piece.823",
-                OriginalFilePath = "One.Piece.823/One Piece 823.cbr",
+                SceneName = "Series.Title.823",
+                OriginalFilePath = "Series.Title.823/Series Title 823.cbr",
                 Works = new List<Work> { new() { Id = 823 } }
             };
         }
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IDiskProvider>().Verify(v => v.MoveFile(It.Is<string>(p => IsPartial(p, newPath)), newPath, It.IsAny<bool>()), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(v => v.DeleteFile(_copyPath), Times.Once());
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Update(It.Is<WorkFile>(f => f.Id == 11 && f.RelativePath == "WSJ - One Piece 823.cbz")), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Update(It.Is<WorkFile>(f => f.Id == 11 && f.RelativePath == "Series Title Magazine - Series Title 823.cbz")), Times.Once());
             Mocker.GetMock<NzbDrone.Core.Messaging.Events.IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.Is<WorkFileRenamedEvent>(e => e.Series == _magazine && e.OriginalPath == _copyPath)), Times.Once());
         }

@@ -57,11 +57,11 @@ namespace NzbDrone.Api.Test.Works
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))
-                  .Returns<int>(id => new NzbDrone.Core.Comic.Series { Id = id, Title = "One Piece", Path = "/manga", QualityProfile = new QualityProfile() });
+                  .Returns<int>(id => new NzbDrone.Core.Comic.Series { Id = id, Title = "Series Title", Path = "/manga", QualityProfile = new QualityProfile() });
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<NzbDrone.Core.Comic.Series> { new() { Id = 1, Title = "One Piece" }, new() { Id = 2, Title = "Weekly Shonen Jump" } });
+                  .Returns(new List<NzbDrone.Core.Comic.Series> { new() { Id = 1, Title = "Series Title" }, new() { Id = 2, Title = "Weekly Series Title Magazine" } });
 
             GivenFiles();
         }

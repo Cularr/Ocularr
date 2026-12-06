@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
     [TestFixture]
     public class CloseSeriesMatchSpecificationFixture : CoreTest<CloseSeriesMatchSpecification>
     {
-        private const string FilePath = "/downloads/A Centaur's Life v01.cbz";
+        private const string FilePath = "/downloads/A Series Title's Life v01.cbz";
 
         private LocalWork _localWork;
         private LocalSeriesGroup _match;
@@ -26,8 +26,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
 
-            var series = new Series { Id = 1, Title = "A Centaur's Life" };
-            var file = new LocalWorkEvidence { Path = FilePath, PageCount = 182, FileInfo = Parser.Parser.ParsePath("A Centaur's Life v01.cbz") };
+            var series = new Series { Id = 1, Title = "A Series Title's Life" };
+            var file = new LocalWorkEvidence { Path = FilePath, PageCount = 182, FileInfo = Parser.Parser.ParsePath("A Series Title's Life v01.cbz") };
             var candidate = new CandidateSeries(series)
             {
                 MappedWorks = new Dictionary<string, List<Work>> { { FilePath, new List<Work> { new Work { VolumeNumber = 1, PageCount = 180 } } } }
@@ -80,14 +80,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_reject_file_whose_tags_name_other_series()
         {
-            _match.TagConflicts[FilePath] = "Tags say series Monstress, release is A Centaur's Life";
+            _match.TagConflicts[FilePath] = "Tags say series Other Series, release is A Series Title's Life";
 
             _localWork.SeriesMatch = _match;
 
             var decision = Subject.IsSatisfiedBy(_localWork, null);
 
             decision.Reason.Should().Be(ImportRejectionReason.SeriesTagMismatch);
-            decision.Message.Should().Be("Tags say series Monstress, release is A Centaur's Life");
+            decision.Message.Should().Be("Tags say series Other Series, release is A Series Title's Life");
         }
 
         [Test]
@@ -127,14 +127,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             decisions.Single().LocalWork.Evidence.Should().BeNull();
         }
 
-        private void GivenBatman2016FileMatchedToBatman1940()
+        private void GivenSeries2016FileMatchedToSeries1940()
         {
-            const string path = "/comics/.unsorted/Batman (2016)/Batman 002 (2016) (Digital).cbz";
+            const string path = "/comics/.unsorted/Series Title (2016)/Series Title 002 (2016) (Digital).cbz";
 
-            var series = new Series { Id = 2, Title = "Batman", Year = 1940, OriginalLanguage = Language.English };
-            var file = new LocalWorkEvidence { Path = path, Year = 2016, PageCount = 68, FileInfo = Parser.Parser.ParsePath("Batman 002 (2016) (Digital).cbz") };
+            var series = new Series { Id = 2, Title = "Series Title", Year = 1940, OriginalLanguage = Language.English };
+            var file = new LocalWorkEvidence { Path = path, Year = 2016, PageCount = 68, FileInfo = Parser.Parser.ParsePath("Series Title 002 (2016) (Digital).cbz") };
 
-            _match = new LocalSeriesGroup("title:batman", new List<LocalWorkEvidence> { file })
+            _match = new LocalSeriesGroup("title:seriestitle", new List<LocalWorkEvidence> { file })
             {
                 Candidate = new CandidateSeries(series)
                 {
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_reject_issue_whose_cover_year_conflicts_with_mapped_work()
         {
-            GivenBatman2016FileMatchedToBatman1940();
+            GivenSeries2016FileMatchedToSeries1940();
             GivenWorkDistances();
 
             var decision = Subject.IsSatisfiedBy(_localWork, null);
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_reject_cover_year_conflict_of_named_series_match()
         {
-            GivenBatman2016FileMatchedToBatman1940();
+            GivenSeries2016FileMatchedToSeries1940();
 
             Subject.IsSatisfiedBy(_localWork, null).Reason.Should().Be(ImportRejectionReason.SeriesMatchNotClose);
         }

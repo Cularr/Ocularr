@@ -346,12 +346,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Setup(s => s.GetAllTitlesForSeries(_series.Id))
                   .Returns(new List<AlternativeTitle>
                   {
-                      new AlternativeTitle("ワンピース", AlternativeTitleType.Native, Language.Japanese),
-                      new AlternativeTitle("Wan Pisu", AlternativeTitleType.Romanized, Language.Japanese),
-                      new AlternativeTitle("Pirate Story", AlternativeTitleType.Translation, Language.English),
+                      new AlternativeTitle("オルタネートタイトル", AlternativeTitleType.Native, Language.Japanese),
+                      new AlternativeTitle("Alternate Title Romanized", AlternativeTitleType.Romanized, Language.Japanese),
+                      new AlternativeTitle("Alternate Title English", AlternativeTitleType.Translation, Language.English),
                       new AlternativeTitle("Second English", AlternativeTitleType.Translation, Language.English),
-                      new AlternativeTitle("Piraten Geschichte", AlternativeTitleType.Translation, Language.German),
-                      new AlternativeTitle("Histoire de Pirates", AlternativeTitleType.Translation, Language.French)
+                      new AlternativeTitle("Alternate Title German", AlternativeTitleType.Translation, Language.German),
+                      new AlternativeTitle("Alternate Title French", AlternativeTitleType.Translation, Language.French)
                   });
 
             Mocker.GetMock<IQualityProfileService>()
@@ -363,7 +363,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.WorkSearch(chapter, true, false);
 
-            allCriteria.Single().SceneTitles.Should().BeEquivalentTo(new[] { _series.Title, "ワンピース", "Wan Pisu", "Pirate Story", "Piraten Geschichte" });
+            allCriteria.Single().SceneTitles.Should().BeEquivalentTo(new[] { _series.Title, "オルタネートタイトル", "Alternate Title Romanized", "Alternate Title English", "Alternate Title German" });
         }
 
         [Test]
@@ -375,8 +375,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Setup(s => s.GetAllTitlesForSeries(_series.Id))
                   .Returns(new List<AlternativeTitle>
                   {
-                      new AlternativeTitle("나 혼자만 레벨업", AlternativeTitleType.Translation, Language.Korean),
-                      new AlternativeTitle("Na Honjaman Level Up", AlternativeTitleType.Romanized, Language.Korean)
+                      new AlternativeTitle("시리즈 제목", AlternativeTitleType.Translation, Language.Korean),
+                      new AlternativeTitle("Alternate Title", AlternativeTitleType.Romanized, Language.Korean)
                   });
 
             var chapter = GivenWork(1, WorkKind.Chapter, 1);
@@ -384,7 +384,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             await Subject.WorkSearch(chapter, true, false);
 
-            allCriteria.Single().SceneTitles.Should().Contain("나 혼자만 레벨업");
+            allCriteria.Single().SceneTitles.Should().Contain("시리즈 제목");
         }
 
         [Test]
@@ -603,14 +603,14 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         {
             var chapter = GivenWork(1, WorkKind.Chapter, 23);
             chapter.NumberLabel = "1.MU";
-            chapter.Title = "Marvel Universe";
+            chapter.Title = "Chapter Title";
 
             var allCriteria = WatchForSearchCriteria();
 
             await Subject.WorkSearch(chapter, true, false);
 
             allCriteria.OfType<SingleChapterSearchCriteria>().Should().BeEmpty();
-            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Marvel+Universe");
+            allCriteria.OfType<SpecialChapterSearchCriteria>().Single().ChapterQueryTitles.Should().Contain("Series+Title Chapter+Title");
         }
 
         [Test]

@@ -96,7 +96,7 @@ namespace NzbDrone.Api.Test.RootFolders
         [Test]
         public void should_map_unsorted_items()
         {
-            var item = new UnsortedItem { Name = "Saga", GroupKey = "title:saga", Files = new List<string> { ".unsorted/Saga 001.cbz" } };
+            var item = new UnsortedItem { Name = "Series Title", GroupKey = "title:seriestitle", Files = new List<string> { ".unsorted/Series Title 001.cbz" } };
 
             new RootFolder { Path = _path, UnsortedItems = new List<UnsortedItem> { item } }.ToResource().UnsortedItems.Should().Equal(item);
         }

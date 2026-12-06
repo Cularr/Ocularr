@@ -9,16 +9,16 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 {
     public class SearchDefinitionFixture : CoreTest<SingleChapterSearchCriteria>
     {
-        [TestCase("Betty White's Off Their Rockers", "Betty+Whites+Off+Their+Rockers")]
-        [TestCase("Star Wars: The Clone Wars", "Star+Wars+The+Clone+Wars")]
-        [TestCase("Hawaii Five-0", "Hawaii+Five+0")]
-        [TestCase("Franklin & Bash", "Franklin+and+Bash")]
-        [TestCase("Chicago P.D.", "Chicago+PD")]
-        [TestCase("Kourtney And Khlo\u00E9 Take The Hamptons", "Kourtney+And+Khloe+Take+The+Hamptons")]
-        [TestCase("Betty White`s Off Their Rockers", "Betty+Whites+Off+Their+Rockers")]
-        [TestCase("Betty White\u00b4s Off Their Rockers", "Betty+Whites+Off+Their+Rockers")]
-        [TestCase("Betty White‘s Off Their Rockers", "Betty+Whites+Off+Their+Rockers")]
-        [TestCase("Betty White’s Off Their Rockers", "Betty+Whites+Off+Their+Rockers")]
+        [TestCase("Series Title's Other Series", "Series+Titles+Other+Series")]
+        [TestCase("Series Title: The Other Series", "Series+Title+The+Other+Series")]
+        [TestCase("Series Five-0", "Series+Five+0")]
+        [TestCase("Series & Title", "Series+and+Title")]
+        [TestCase("Series R.S.", "Series+RS")]
+        [TestCase("Series Title And Ros\u00E9 Paint The Other Series", "Series+Title+And+Rose+Paint+The+Other+Series")]
+        [TestCase("Series Title`s Other Series", "Series+Titles+Other+Series")]
+        [TestCase("Series Title\u00b4s Other Series", "Series+Titles+Other+Series")]
+        [TestCase("Series Title‘s Other Series", "Series+Titles+Other+Series")]
+        [TestCase("Series Title’s Other Series", "Series+Titles+Other+Series")]
         public void should_replace_some_special_characters(string input, string expected)
         {
             Subject.SceneTitles = new List<string> { input };

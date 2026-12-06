@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var xml = ReadAllText("Files/Comics/ComicInfo/full.xml");
             var result = Subject.Parse(xml);
 
-            result.Series.Should().Be("The Amazing Adventures");
+            result.Series.Should().Be("The Series Title");
             result.Number.Should().Be("42");
             result.Title.Should().Be("Into the Unknown");
             result.Writer.Should().Be("Jane Smith");
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Letterer.Should().Be("Mark Lee");
             result.CoverArtist.Should().Be("Tom Brown");
             result.Editor.Should().Be("Sara Davis");
-            result.Publisher.Should().Be("Stellar Comics");
+            result.Publisher.Should().Be("Lanternfish Comics");
             result.Genre.Should().Be("Superhero, Adventure");
             result.LanguageISO.Should().Be("en");
             result.Manga.Should().Be("No");
@@ -165,9 +165,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_ignore_default_namespace()
         {
-            var result = Subject.Parse("<ComicInfo xmlns=\"urn:comicinfo\"><Series>Batman</Series><Number>1</Number><LanguageISO>fr</LanguageISO><Pages><Page Image=\"0\" Type=\"FrontCover\"/></Pages></ComicInfo>");
+            var result = Subject.Parse("<ComicInfo xmlns=\"urn:comicinfo\"><Series>Series Title</Series><Number>1</Number><LanguageISO>fr</LanguageISO><Pages><Page Image=\"0\" Type=\"FrontCover\"/></Pages></ComicInfo>");
 
-            result.Series.Should().Be("Batman");
+            result.Series.Should().Be("Series Title");
             result.Number.Should().Be("1");
             result.LanguageISO.Should().Be("fr");
             result.Pages.Should().ContainSingle(p => p.Type == ComicPageType.FrontCover);
@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_keep_unknown_elements()
         {
-            var result = Subject.Parse("<ComicInfo><Series>Batman</Series><MetronId>12345</MetronId></ComicInfo>");
+            var result = Subject.Parse("<ComicInfo><Series>Series Title</Series><MetronId>12345</MetronId></ComicInfo>");
 
             result.OtherElements.Should().ContainSingle(e => e.Name == "MetronId" && e.Value == "12345");
         }
@@ -193,7 +193,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_return_null_for_wrong_root_element()
         {
-            var result = Subject.Parse("<NotComicInfo><Series>Naruto</Series></NotComicInfo>");
+            var result = Subject.Parse("<NotComicInfo><Series>Series Title</Series></NotComicInfo>");
 
             result.Should().BeNull();
         }
@@ -215,35 +215,35 @@ namespace NzbDrone.Core.Test.MediaFiles
             var writer = new ComicInfoXmlWriter();
             var original = new ComicInfoModel
             {
-                Series = "Berserk",
+                Series = "Series Title",
                 Number = "364",
                 Volume = 41,
-                Writer = "Kentaro Miura",
-                Penciller = "Studio Gaga",
-                Publisher = "Young Animal",
+                Writer = "Eager Lattice",
+                Penciller = "Studio Fern",
+                Publisher = "Sapphire Crayon",
                 LanguageISO = "ja",
                 PageCount = 18,
                 CommunityRating = 4.9m,
                 Genre = "Dark Fantasy",
                 AgeRating = "Mature",
-                StoryArc = "Fantasia Arc",
+                StoryArc = "Chapter Title",
                 StoryArcNumber = 5
             };
 
             var result = Subject.Parse(writer.Write(original));
 
-            result.Series.Should().Be("Berserk");
+            result.Series.Should().Be("Series Title");
             result.Number.Should().Be("364");
             result.Volume.Should().Be(41);
-            result.Writer.Should().Be("Kentaro Miura");
-            result.Penciller.Should().Be("Studio Gaga");
-            result.Publisher.Should().Be("Young Animal");
+            result.Writer.Should().Be("Eager Lattice");
+            result.Penciller.Should().Be("Studio Fern");
+            result.Publisher.Should().Be("Sapphire Crayon");
             result.LanguageISO.Should().Be("ja");
             result.PageCount.Should().Be(18);
             result.CommunityRating.Should().Be(4.9m);
             result.Genre.Should().Be("Dark Fantasy");
             result.AgeRating.Should().Be("Mature");
-            result.StoryArc.Should().Be("Fantasia Arc");
+            result.StoryArc.Should().Be("Chapter Title");
             result.StoryArcNumber.Should().Be(5);
         }
     }

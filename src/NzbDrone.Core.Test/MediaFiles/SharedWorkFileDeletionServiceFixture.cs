@@ -22,10 +22,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Path = @"C:\Test\One Piece".AsOsAgnostic() };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Shonen Jump".AsOsAgnostic(), SeriesType = SeriesType.Magazine };
-            _shared = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Works = new List<Work> { new Work { Id = 823 } } };
-            _own = new WorkFile { Id = 11, SeriesId = 1, RelativePath = "One Piece - v84.cbz", Works = new List<Work> { new Work { Id = 84 } } };
+            _series = new Series { Id = 1, Path = @"C:\Test\Series Title".AsOsAgnostic() };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine };
+            _shared = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Works = new List<Work> { new Work { Id = 823 } } };
+            _own = new WorkFile { Id = 11, SeriesId = 1, RelativePath = "Series Title - v84.cbz", Works = new List<Work> { new Work { Id = 84 } } };
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesBySeries(1))
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_delete_a_linked_file_twice_in_one_request()
         {
-            var link = new WorkFile { Id = 20, SeriesId = 2, RelativePath = "WSJ - One Piece 823.cbz", Works = new List<Work> { new Work { Id = 823 } } };
+            var link = new WorkFile { Id = 20, SeriesId = 2, RelativePath = "Series Title Magazine - Series Title 823.cbz", Works = new List<Work> { new Work { Id = 823 } } };
 
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile> { _shared, link });
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetSeries(2)).Returns(_magazine);
@@ -245,8 +245,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_delete_linked_files_of_the_same_works_everywhere()
         {
-            var link = new WorkFile { Id = 20, SeriesId = 2, RelativePath = "WSJ - One Piece 823.cbz", Works = new List<Work> { new Work { Id = 823 } } };
-            var issue = new WorkFile { Id = 21, SeriesId = 2, RelativePath = "WSJ 2016-20.cbz", Works = new List<Work> { new Work { Id = 823 }, new Work { Id = 900 } } };
+            var link = new WorkFile { Id = 20, SeriesId = 2, RelativePath = "Series Title Magazine - Series Title 823.cbz", Works = new List<Work> { new Work { Id = 823 } } };
+            var issue = new WorkFile { Id = 21, SeriesId = 2, RelativePath = "Series Title Magazine 2016-20.cbz", Works = new List<Work> { new Work { Id = 823 }, new Work { Id = 900 } } };
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>()))

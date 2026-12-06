@@ -15,9 +15,9 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
 <x:xmpmeta xmlns:x=""adobe:ns:meta/"">
   <rdf:RDF xmlns:rdf=""http://www.w3.org/1999/02/22-rdf-syntax-ns#"">
     <rdf:Description rdf:about="""" xmlns:dc=""http://purl.org/dc/elements/1.1/"" xmlns:prism=""http://prismstandard.org/namespaces/basic/2.0/"" xmlns:xmp=""http://ns.adobe.com/xap/1.0/"">
-      <dc:title><rdf:Alt><rdf:li xml:lang=""x-default"">Spider-Man by Todd McFarlane</rdf:li></rdf:Alt></dc:title>
-      <dc:creator><rdf:Seq><rdf:li>Todd McFarlane</rdf:li><rdf:li>Rob Liefeld</rdf:li></rdf:Seq></dc:creator>
-      <dc:publisher><rdf:Bag><rdf:li>Marvel</rdf:li></rdf:Bag></dc:publisher>
+      <dc:title><rdf:Alt><rdf:li xml:lang=""x-default"">SeriesTitle by Leopard Thyme</rdf:li></rdf:Alt></dc:title>
+      <dc:creator><rdf:Seq><rdf:li>Leopard Thyme</rdf:li><rdf:li>Cedar Orchard</rdf:li></rdf:Seq></dc:creator>
+      <dc:publisher><rdf:Bag><rdf:li>Odd</rdf:li></rdf:Bag></dc:publisher>
       <dc:date><rdf:Seq><rdf:li>2021-05-04</rdf:li></rdf:Seq></dc:date>
       <dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language>
       <prism:isbn>978-1-302-92899-5</prism:isbn>
@@ -51,9 +51,9 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
         {
             var model = Read(TestBooks.Pdf("/Title (Info Title) /Author (Info Author)", Xmp));
 
-            model.Title.Should().Be("Spider-Man by Todd McFarlane");
-            model.Authors.Should().Equal("Todd McFarlane", "Rob Liefeld");
-            model.Publisher.Should().Be("Marvel");
+            model.Title.Should().Be("SeriesTitle by Leopard Thyme");
+            model.Authors.Should().Equal("Leopard Thyme", "Cedar Orchard");
+            model.Publisher.Should().Be("Odd");
             model.Year.Should().Be(2021);
             model.Month.Should().Be(5);
             model.Language.Should().Be("en");

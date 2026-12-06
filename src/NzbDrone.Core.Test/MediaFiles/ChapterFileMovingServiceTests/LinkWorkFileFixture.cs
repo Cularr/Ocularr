@@ -27,13 +27,13 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
         [SetUp]
         public void Setup()
         {
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Comics\Weekly Shonen Jump".AsOsAgnostic() };
-            _workFile = new WorkFile { SeriesId = 2, Path = @"C:\Test\Comics\One Piece\One Piece - c823.cbz".AsOsAgnostic() };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Comics\Weekly Series Title Magazine".AsOsAgnostic() };
+            _workFile = new WorkFile { SeriesId = 2, Path = @"C:\Test\Comics\Series Title\Series Title - c823.cbz".AsOsAgnostic() };
             _works = new List<Work> { new() { Id = 823, SeriesId = 2, Kind = WorkKind.Chapter } };
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
-                  .Returns(@"C:\Test\Comics\Weekly Shonen Jump\WSJ - One Piece 823.cbz".AsOsAgnostic());
+                  .Returns(@"C:\Test\Comics\Weekly Series Title Magazine\WCM - Series Title 823.cbz".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildVolumePath(It.IsAny<Series>(), It.IsAny<int>()))
@@ -58,9 +58,9 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
             Subject.LinkWorkFile(_workFile, _magazine, _works, TransferMode.HardLink);
 
             Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFile(_workFile.Path, @"C:\Test\Comics\Weekly Shonen Jump\WSJ - One Piece 823.cbz".AsOsAgnostic(), TransferMode.HardLink, false), Times.Once());
+                  .Verify(v => v.TransferFile(_workFile.Path, @"C:\Test\Comics\Weekly Series Title Magazine\WCM - Series Title 823.cbz".AsOsAgnostic(), TransferMode.HardLink, false), Times.Once());
 
-            _workFile.RelativePath.Should().Be("WSJ - One Piece 823.cbz");
+            _workFile.RelativePath.Should().Be("WCM - Series Title 823.cbz");
         }
 
         [Test]
@@ -79,8 +79,8 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
         [Test]
         public void should_remove_a_partly_linked_comic_folder()
         {
-            var source = @"C:\Test\Comics\One Piece\One Piece - c823".AsOsAgnostic();
-            var destination = @"C:\Test\Comics\Weekly Shonen Jump\WSJ - One Piece 823".AsOsAgnostic();
+            var source = @"C:\Test\Comics\Series Title\Series Title - c823".AsOsAgnostic();
+            var destination = @"C:\Test\Comics\Weekly Series Title Magazine\WCM - Series Title 823".AsOsAgnostic();
             var page = System.IO.Path.Combine(source, "001.jpg");
             _workFile.Path = source;
 

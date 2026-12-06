@@ -25,15 +25,15 @@ public class VolumeTitleParserFixture : CoreTest
         result.AbsoluteChapterNumbers.Should().BeEmpty();
     }
 
-    [TestCase("Look Back (Deluxe Edition) (Digital)")]
-    [TestCase("Look Back Deluxe Edition (Digital)")]
+    [TestCase("Series Title (Deluxe Edition) (Digital)")]
+    [TestCase("Series Title Deluxe Edition (Digital)")]
     public void should_flag_collected_edition_of_volume_title(string releaseTitle)
     {
         Parser.Parser.ParseVolumeTitle(releaseTitle).CollectedEdition.Should().BeTrue();
     }
 
-    [TestCase("Look Back (Full Color)", "Look Back")]
-    [TestCase("Look Back Full Color", "Look Back")]
+    [TestCase("Series Title (Full Color)", "Series Title")]
+    [TestCase("Series Title Full Color", "Series Title")]
     public void should_strip_colored_edition_from_volume_title(string releaseTitle, string expectedTitle)
     {
         var result = Parser.Parser.ParseVolumeTitle(releaseTitle);

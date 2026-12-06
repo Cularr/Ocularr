@@ -60,8 +60,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("WorkFileWorks").Row(new { WorkFileId = 6, WorkId = 2 });
                 c.Insert.IntoTable("WorkBindings").Row(new { SeriesId = 20, ParentWorkId = 3, ChildWorkId = 2 });
                 c.Insert.IntoTable("WorkCollectionMembers").Row(new { SeriesId = 20, CollectionId = 7, WorkId = 2, Position = 1 });
-                c.Insert.IntoTable("History").Row(new { WorkId = 2, SeriesId = 20, SourceTitle = "WSJ", Date = DateTime.UtcNow, Quality = "{}", Data = "{}", Languages = "[]" });
-                c.Insert.IntoTable("Blocklist").Row(new { SeriesId = 20, WorkIds = "[2,3]", SourceTitle = "WSJ", Quality = "{\"quality\": 1}", Date = DateTime.UtcNow, Protocol = "torrent", Languages = "[]", IndexerFlags = 0, ReleaseType = 0 });
+                c.Insert.IntoTable("History").Row(new { WorkId = 2, SeriesId = 20, SourceTitle = "WSTM", Date = DateTime.UtcNow, Quality = "{}", Data = "{}", Languages = "[]" });
+                c.Insert.IntoTable("Blocklist").Row(new { SeriesId = 20, WorkIds = "[2,3]", SourceTitle = "WSTM", Quality = "{\"quality\": 1}", Date = DateTime.UtcNow, Protocol = "torrent", Languages = "[]", IndexerFlags = 0, ReleaseType = 0 });
             });
 
             db.Query<(int, int)>("SELECT \"WorkFileId\", \"WorkId\" FROM \"WorkFileWorks\" ORDER BY \"WorkFileId\", \"WorkId\"")

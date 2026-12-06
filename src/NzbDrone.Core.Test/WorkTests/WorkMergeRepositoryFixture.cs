@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.WorkTests
             {
                 SeriesId = 2,
                 WorkIds = new List<int> { _from.Id, _to.Id },
-                SourceTitle = "WSJ",
+                SourceTitle = "WSTM",
                 Quality = new QualityModel(Quality.ScanLQ),
                 Date = DateTime.UtcNow,
                 Protocol = DownloadProtocol.Torrent,

@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             _localWork = new LocalWork
             {
-                Path = @"C:\Test\30 Rock\30.rock.v01c01.pdf".AsOsAgnostic(),
+                Path = @"C:\Test\30 Series Title\30.series.title.v01c01.pdf".AsOsAgnostic(),
                 Size = 100,
                 Series = Builder<Series>.CreateNew().Build(),
                 FileChapterInfo = new ParsedWorkInfo

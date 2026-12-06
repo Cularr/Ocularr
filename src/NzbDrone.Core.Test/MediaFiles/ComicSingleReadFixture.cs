@@ -40,9 +40,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_archive_metadata_and_page_list_once_per_import()
         {
-            var path = @"C:\Downloads\Saga 001.cbz".AsOsAgnostic();
+            var path = @"C:\Downloads\Series Title 001.cbz".AsOsAgnostic();
 
-            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga" } });
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title" } });
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(path)).Returns(new List<string> { "001.jpg" });
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.ReadEntries(path, It.IsAny<IReadOnlyCollection<string>>())).Returns(new List<ComicArchiveData>());
 
@@ -59,10 +59,10 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private string GivenArchive(bool readablePages = true)
         {
-            var path = @"C:\Downloads\Saga 001.cbz".AsOsAgnostic();
+            var path = @"C:\Downloads\Series Title 001.cbz".AsOsAgnostic();
             var page = Jpeg();
 
-            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga" } });
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(path)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title" } });
             Mocker.GetMock<IComicArchiveService>().Setup(s => s.GetImageEntries(path)).Returns(new List<string> { "001.jpg" });
             Mocker.GetMock<IComicArchiveService>()
                   .Setup(s => s.ReadEntries(path, It.IsAny<IReadOnlyCollection<string>>()))
@@ -116,14 +116,14 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             reader.GetComicInfo(path).Series = "Changed";
 
-            reader.GetComicInfo(path).Series.Should().Be("Saga");
+            reader.GetComicInfo(path).Series.Should().Be("Series Title");
         }
 
         [Test]
         public void should_open_pdf_once_per_import()
         {
             var path = GetTempFilePath() + ".pdf";
-            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Saga) /Author (Brian K. Vaughan)", null));
+            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Series Title) /Author (Moon K. Avenue)", null));
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(path)).Returns(() => new FileStream(path, FileMode.Open, FileAccess.Read));
 

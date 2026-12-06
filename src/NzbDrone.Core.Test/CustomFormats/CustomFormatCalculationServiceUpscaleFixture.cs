@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.CustomFormats
     [TestFixture]
     public class CustomFormatCalculationServiceUpscaleFixture : CoreTest<CustomFormatCalculationService>
     {
-        private const string Upscaled = "Choujin X v07 (Digital) [waifu2x]";
+        private const string Upscaled = "Series Title v07 (Digital) [waifu2x]";
 
         private Series _series;
         private CustomFormat _upscaled;
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().With(s => s.Title = "Choujin X").Build();
+            _series = Builder<Series>.CreateNew().With(s => s.Title = "Series Title").Build();
             _upscaled = new CustomFormat("Upscaled", new UpscaleSpecification());
 
             Mocker.GetMock<ICustomFormatService>()
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.CustomFormats
             return new WorkFile
             {
                 SceneName = sceneName,
-                RelativePath = "Choujin X - Vol07.cbz",
+                RelativePath = "Series Title - Vol07.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
                 MediaInfo = upscaled.HasValue ? new ComicMediaInfoModel { IsUpscaled = upscaled.Value } : null
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [Test]
         public void should_match_work_file_with_detected_upscale()
         {
-            Subject.ParseCustomFormat(WorkFile("Choujin X v07 (Digital)", true), _series).Should().Contain(_upscaled);
+            Subject.ParseCustomFormat(WorkFile("Series Title v07 (Digital)", true), _series).Should().Contain(_upscaled);
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         public void should_use_file_name_without_scene_name()
         {
             var workFile = WorkFile(null, null);
-            workFile.RelativePath = "Choujin X v07 (Upscaled).cbz";
+            workFile.RelativePath = "Series Title v07 (Upscaled).cbz";
 
             Subject.ParseCustomFormat(workFile, _series).Should().Contain(_upscaled);
         }
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         public void should_use_upscaled_pack_folder_of_original_file_path()
         {
             var workFile = WorkFile(null, false);
-            workFile.OriginalFilePath = "Choujin X v01-v03 (Upscaled)/Choujin X v01.cbz";
+            workFile.OriginalFilePath = "Series Title v01-v03 (Upscaled)/Series Title v01.cbz";
 
             Subject.ParseCustomFormat(workFile, _series).Should().Contain(_upscaled);
         }
@@ -96,13 +96,13 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Choujin X v01-v03 (Upscaled)/Choujin X v01.cbz",
+                Path = "/downloads/Series Title v01-v03 (Upscaled)/Series Title v01.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
-                FolderChapterInfo = Parser.Parser.ParseTitle("Choujin X v01-v03 (Upscaled)")
+                FolderChapterInfo = Parser.Parser.ParseTitle("Series Title v01-v03 (Upscaled)")
             };
 
-            Subject.ParseCustomFormat(localWork, "Choujin X v01.cbz").Should().Contain(_upscaled);
+            Subject.ParseCustomFormat(localWork, "Series Title v01.cbz").Should().Contain(_upscaled);
         }
 
         [Test]
@@ -111,12 +111,12 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Choujin X (Upscaled)/Choujin X v01 Digital.cbz",
+                Path = "/downloads/Series Title (Upscaled)/Series Title v01 Digital.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English }
             };
 
-            Subject.ParseCustomFormat(localWork, "Choujin X v01 Digital.cbz").Should().Contain(_upscaled);
+            Subject.ParseCustomFormat(localWork, "Series Title v01 Digital.cbz").Should().Contain(_upscaled);
         }
 
         [Test]
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.CustomFormats
             {
                 Series = _series,
                 Path = "/downloads/job/chapter (Upscaled).cbz",
-                SceneName = "Choujin X c059 (Digital)",
+                SceneName = "Series Title c059 (Digital)",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English }
             };
@@ -140,19 +140,19 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Choujin X (Upscaled)/ocularr_unpack/0f1e/Choujin X v01 Digital.cbz",
+                Path = "/downloads/Series Title (Upscaled)/ocularr_unpack/0f1e/Series Title v01 Digital.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
-                DownloadItem = new DownloadClientItem { Title = "Choujin X (Upscaled)" }
+                DownloadItem = new DownloadClientItem { Title = "Series Title (Upscaled)" }
             };
 
-            Subject.ParseCustomFormat(localWork, "Choujin X v01 Digital.cbz").Should().Contain(_upscaled);
+            Subject.ParseCustomFormat(localWork, "Series Title v01 Digital.cbz").Should().Contain(_upscaled);
         }
 
         [Test]
         public void should_not_match_plain_work_file()
         {
-            Subject.ParseCustomFormat(WorkFile("Choujin X v07 (Digital)", false), _series).Should().BeEmpty();
+            Subject.ParseCustomFormat(WorkFile("Series Title v07 (Digital)", false), _series).Should().BeEmpty();
         }
 
         [Test]
@@ -161,13 +161,13 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Choujin X v07.cbz",
+                Path = "/downloads/Series Title v07.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { IsUpscaled = true }
             };
 
-            Subject.ParseCustomFormat(localWork, "Choujin X v07.cbz").Should().Contain(_upscaled);
+            Subject.ParseCustomFormat(localWork, "Series Title v07.cbz").Should().Contain(_upscaled);
         }
 
         [Test]

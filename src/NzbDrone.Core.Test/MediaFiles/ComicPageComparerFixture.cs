@@ -50,15 +50,15 @@ namespace NzbDrone.Core.Test.MediaFiles
             ComicPageComparer.Instance.Compare("p01.jpg", "p1.jpg").Should().NotBe(0);
         }
 
-        [TestCase("Domestic na Kanojo - c058 (v07) - p043 [mag].png", "Domestic na Kanojo - c058 (v07) - p044 [mag].png", "Domestic na Kanojo - c059 (v07) - p062 [mag].png")]
-        [TestCase("inumimi_v02_c007_p001.png", "inumimi_v02_c007_p002.png", "inumimi_v02_c10_p083.png")]
-        [TestCase("DEVILMAN_v02c01a_p009.png", "DEVILMAN_v02c01b_p056.png", "DEVILMAN_v02c01c_p099.png")]
-        [TestCase("Need A Girl v02 - 01.jpg", "Need A Girl v02 - 02.jpg", "Need A Girl v02 - 003.jpg")]
-        [TestCase("Soul_Eater_v02_c03_059.png", "Soul_Eater_v02_c03_060-61.png", "Soul_Eater_v02_c03_0100.png")]
-        [TestCase("Soul Eater v15 c58/Soul Eater v15 c58 - 00.jpg", "Soul Eater v15 c58/Soul Eater v15 c58 - 01.jpg", "Soul Eater v15 c59/Soul Eater v15 c59 - 00.jpg")]
+        [TestCase("Series Title - c058 (v07) - p043 [mag].png", "Series Title - c058 (v07) - p044 [mag].png", "Series Title - c059 (v07) - p062 [mag].png")]
+        [TestCase("seriestitle_v02_c007_p001.png", "seriestitle_v02_c007_p002.png", "seriestitle_v02_c10_p083.png")]
+        [TestCase("SERIESTITLE_v02c01a_p009.png", "SERIESTITLE_v02c01b_p056.png", "SERIESTITLE_v02c01c_p099.png")]
+        [TestCase("Series Title v02 - 01.jpg", "Series Title v02 - 02.jpg", "Series Title v02 - 003.jpg")]
+        [TestCase("Series_Title_v02_c03_059.png", "Series_Title_v02_c03_060-61.png", "Series_Title_v02_c03_0100.png")]
+        [TestCase("Series Title v15 c58/Series Title v15 c58 - 00.jpg", "Series Title v15 c58/Series Title v15 c58 - 01.jpg", "Series Title v15 c59/Series Title v15 c59 - 00.jpg")]
         [TestCase("001 - 1429089055441101465.jpg", "002 - 98765.jpg", "010 - 12.jpg")]
-        [TestCase("Nephilim Joh v01 c01 [WTF_Nibo]/Nephilim John v01 c01 - 000.png", "Nephilim John v01 c02 [Meep-Scans]/Nephilim John v01 c02 - 059.png")]
-        [TestCase("Franken_Fran v06coverjacket.jpg", "Franken_Fran_c39_01.png", "Franken_Fran_c39_02.png")]
+        [TestCase("Series Title v01 c01 [WTF_Nibo]/Series Title v01 c01 - 000.png", "Series Title v01 c02 [Meep-Scans]/Series Title v01 c02 - 059.png")]
+        [TestCase("Series_Title v06coverjacket.jpg", "Series_Title_c39_01.png", "Series_Title_c39_02.png")]
         public void should_keep_real_page_names_in_reading_order(params string[] pages)
         {
             pages.Reverse().OrderBy(p => p, ComicPageComparer.Instance)

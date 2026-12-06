@@ -1,5 +1,5 @@
 {
-  "files": [{ "path": "/unsorted/Saga 001.cbz", "seriesTitle": "Saga", "seriesStartYear": 2024, "publisher": "Image", "sources": "Tags" }],
-  "candidates": [{ "series": { "id": 1, "title": "Saga", "year": 2012, "publishers": [{ "name": "Image" }] }, "works": [] }],
+  "files": [{ "path": "/unsorted/Series Title 001.cbz", "seriesTitle": "Series Title", "seriesStartYear": 2024, "publisher": "Carpet", "sources": "Tags" }],
+  "candidates": [{ "series": { "id": 1, "title": "Series Title", "year": 2012, "publishers": [{ "name": "Carpet" }] }, "works": [] }],
   "notAutomatic": true
 }

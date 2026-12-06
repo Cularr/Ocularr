@@ -134,8 +134,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
         [Test]
         public void should_replace_issue_label_of_file_name_with_consumer_number()
         {
-            var localWork = GivenLocalWork("Avengers 027.cbz", number: "28", overrides: EvidenceOverrides.Number);
-            localWork.FileChapterInfo = new ParsedWorkInfo { SeriesTitle = "Avengers", IssueLabel = "27AU", AbsoluteChapterNumbers = [27], ChapterNumbers = [] };
+            var localWork = GivenLocalWork("Series Title 027.cbz", number: "28", overrides: EvidenceOverrides.Number);
+            localWork.FileChapterInfo = new ParsedWorkInfo { SeriesTitle = "Series Title", IssueLabel = "27AU", AbsoluteChapterNumbers = [27], ChapterNumbers = [] };
 
             new AggregateComicInfo().Aggregate(localWork, null);
 
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
         [Test]
         public void should_take_issue_label_of_consumer()
         {
-            var localWork = GivenLocalWork("Avengers 027.cbz", number: "27AU", overrides: EvidenceOverrides.Number);
+            var localWork = GivenLocalWork("Series Title 027.cbz", number: "27AU", overrides: EvidenceOverrides.Number);
 
             new AggregateComicInfo().Aggregate(localWork, null);
 

@@ -14,8 +14,8 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaUpdates
         private const string List = @"{
             ""total_hits"": 3, ""page"": 1, ""per_page"": 100,
             ""results"": [
-                { ""record"": { ""series"": { ""id"": 55099564912, ""title"": ""One Piece"" }, ""list_id"": 0 }, ""metadata"": { ""user_rating"": 9 } },
-                { ""record"": { ""series"": { ""id"": 60085561294, ""title"": ""Dice"" }, ""list_id"": 0 }, ""metadata"": { ""user_rating"": null } },
+                { ""record"": { ""series"": { ""id"": 55099564912, ""title"": ""Series Title"" }, ""list_id"": 0 }, ""metadata"": { ""user_rating"": 9 } },
+                { ""record"": { ""series"": { ""id"": 60085561294, ""title"": ""Other Series"" }, ""list_id"": 0 }, ""metadata"": { ""user_rating"": null } },
                 { ""record"": { ""series"": { ""id"": 35, ""title"": ""Small"" }, ""list_id"": 0 }, ""metadata"": { ""user_rating"": 4 } }
             ]
         }";
@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaUpdates
         {
             var items = new MangaUpdatesParser(new MangaUpdatesSettings()).ParseResponse(GivenResponse(List));
 
-            items.Select(i => i.Title).Should().Equal("One Piece", "Dice", "Small");
+            items.Select(i => i.Title).Should().Equal("Series Title", "Other Series", "Small");
             items.Select(i => i.ExternalLinks.Single().Name).Should().AllBe("MangaUpdates");
             items.Select(i => i.ExternalLinks.Single().ExternalId).Should().Equal("pb8uwds", "rlpe3ta", "z");
         }

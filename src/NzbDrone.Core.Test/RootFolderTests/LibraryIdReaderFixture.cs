@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
     [TestFixture]
     public class LibraryIdReaderFixture : CoreTest<LibraryIdReader>
     {
-        private readonly string _folder = "/library/Saga".AsOsAgnostic();
+        private readonly string _folder = "/library/Series Title".AsOsAgnostic();
         private List<string> _files;
 
         [SetUp]
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [Test]
         public void should_read_comicvine_id_from_mylar_series_json()
         {
-            GivenFile("series.json", @"{ ""version"": ""1.0.2"", ""metadata"": { ""type"": ""comicSeries"", ""name"": ""Saga"", ""cid"": 49901 } }");
+            GivenFile("series.json", @"{ ""version"": ""1.0.2"", ""metadata"": { ""type"": ""comicSeries"", ""name"": ""Series Title"", ""cid"": 49901 } }");
 
             Subject.ReadSidecars(_folder).Should().ContainSingle().Which.Should().BeEquivalentTo(new { Name = "ComicVine", ExternalId = "49901" });
         }
@@ -67,9 +67,9 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [Test]
         public void should_read_url_from_cvinfo()
         {
-            GivenFile("cvinfo", "https://comicvine.gamespot.com/saga/4050-49901/\n");
+            GivenFile("cvinfo", "https://comicvine.gamespot.com/series-title/4050-49901/\n");
 
-            Subject.ReadSidecars(_folder).Should().ContainSingle().Which.Url.Should().Be("https://comicvine.gamespot.com/saga/4050-49901/");
+            Subject.ReadSidecars(_folder).Should().ContainSingle().Which.Url.Should().Be("https://comicvine.gamespot.com/series-title/4050-49901/");
         }
 
         [Test]

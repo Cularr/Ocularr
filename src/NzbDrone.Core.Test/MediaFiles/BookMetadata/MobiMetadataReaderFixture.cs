@@ -22,20 +22,20 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
         {
             var mobi = TestBooks.Mobi("Full Name", new[]
             {
-                (100, "Kei Murayama"),
-                (101, "Seven Seas"),
+                (100, "Silk Lily"),
+                (101, "Seven Oasis"),
                 (104, "978-1-937867-52-2"),
                 (106, "2013-09-17"),
                 (113, "B00ABCDEF1"),
-                (503, "A Centaur's Life Vol. 1"),
+                (503, "A Series Title's Life Vol. 1"),
                 (524, "en")
             });
 
             var model = Read(mobi);
 
-            model.Title.Should().Be("A Centaur's Life Vol. 1");
-            model.Authors.Should().Equal("Kei Murayama");
-            model.Publisher.Should().Be("Seven Seas");
+            model.Title.Should().Be("A Series Title's Life Vol. 1");
+            model.Authors.Should().Equal("Silk Lily");
+            model.Publisher.Should().Be("Seven Oasis");
             model.Isbn.Should().Be("9781937867522");
             model.Year.Should().Be(2013);
             model.Month.Should().Be(9);
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
         [Test]
         public void should_return_empty_for_truncated_file()
         {
-            var mobi = TestBooks.Mobi("Full Name", new[] { (100, "Kei Murayama") });
+            var mobi = TestBooks.Mobi("Full Name", new[] { (100, "Silk Lily") });
 
             Read(mobi.Take(120).ToArray()).IsEmpty.Should().BeTrue();
         }
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
         [Test]
         public void should_not_read_exth_past_record()
         {
-            var mobi = TestBooks.Mobi("Full Name", new[] { (100, "Kei Murayama") });
+            var mobi = TestBooks.Mobi("Full Name", new[] { (100, "Silk Lily") });
             var exth = Encoding.ASCII.GetBytes("EXTH");
             var index = Enumerable.Range(0, mobi.Length - 4).First(i => mobi.Skip(i).Take(4).SequenceEqual(exth));
             mobi[index + 8] = 0x7F;
@@ -94,11 +94,11 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
         [Test]
         public void should_decode_windows_1252_metadata()
         {
-            var mobi = TestBooks.Mobi("A Centaur’s Life", new[] { (100, "François Œuvre") }, encoding: 1252);
+            var mobi = TestBooks.Mobi("A Series Title’s Life", new[] { (100, "François Œuvre") }, encoding: 1252);
 
             var model = Read(mobi);
 
-            model.Title.Should().Be("A Centaur’s Life");
+            model.Title.Should().Be("A Series Title’s Life");
             model.Authors.Should().Equal("François Œuvre");
         }
     }

@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
                 Works = new List<Work> { new Work() },
-                Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
+                Path = @"C:\Test\Unsorted\The.Series.Title.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
             };
 
             Mocker.GetMock<ICustomFormatCalculationService>()
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_build_a_filename_and_use_it_to_calculate_custom_score()
         {
-            var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
+            var renamedFileName = @"C:\Test\Unsorted\The.Series.Title.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
                 .Setup(s => s.BuildFileName(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), "", null, null))
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_update_custom_formats_on_local_chapter()
         {
-            var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
+            var renamedFileName = @"C:\Test\Unsorted\The.Series.Title.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
                 .Setup(s => s.BuildFileName(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), "", null, null))

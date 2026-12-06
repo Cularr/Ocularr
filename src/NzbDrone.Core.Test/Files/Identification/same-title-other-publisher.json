@@ -1,5 +1,5 @@
 {
-  "files": [{ "path": "/unsorted/Batman 001.cbz", "seriesTitle": "Batman", "publisher": "DC Comics", "sources": "Tags" }],
-  "candidates": [{ "series": { "id": 1, "title": "Batman", "year": 1940, "publishers": [{ "name": "Image" }] }, "works": [] }],
+  "files": [{ "path": "/unsorted/Series Title 001.cbz", "seriesTitle": "Series Title", "publisher": "APRICOT Comics", "sources": "Tags" }],
+  "candidates": [{ "series": { "id": 1, "title": "Series Title", "year": 1940, "publishers": [{ "name": "Carpet" }] }, "works": [] }],
   "notAutomatic": true
 }

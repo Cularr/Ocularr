@@ -11,29 +11,29 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title 2009 v01 Ch.014 Retail HD LOL", null)]
         [TestCase("Series Title Vol.05 Scan SD RUNNER", null)]
         [TestCase("Series.Title.Vol.01.Scan.SD-RUNNER", "RUNNER")]
-        [TestCase("Dark.Gathering.2011.v12.Ch.002.Scan.SD-C4TV", "C4TV")]
-        [TestCase("Edens.Zero.v03.Ch.115.Scan.SD-OSiTV", "OSiTV")]
+        [TestCase("Series.Title.2011.v12.Ch.002.Scan.SD-C4TV", "C4TV")]
+        [TestCase("Series.Title.v03.Ch.115.Scan.SD-OSiTV", "OSiTV")]
         [TestCase("Series Title - v01.Ch.001 [Retail-SD]", null)]
         [TestCase("Series Title - v01.Ch.001 [Retail-HD]", null)]
         [TestCase("Series Title - v01.Ch.001 [Retail-FHD]", null)]
-        [TestCase("Kagurabachi.v04.Ch.013.Digital.FHD-Cyphanix", "Cyphanix")]
+        [TestCase("Series.Title.v04.Ch.013.Digital.FHD-Cyphanix", "Cyphanix")]
         [TestCase("Series.Title.v02.Ch.001.Digital.HD.cbz", null)]
         [TestCase("Series Title v01.Ch.001 Chapter Name", null)]
-        [TestCase("The Series Title - Thomas Piketty.cbz", null)]
+        [TestCase("The Series Title - Chapter Title.cbz", null)]
         [TestCase("The Series Title v12.Ch.017 May 23, 2014.cbz", null)]
-        [TestCase("Blue Lock v01 Ch.008 Retail SD ORENJI.cbz", null)]
+        [TestCase("Series Title v01 Ch.008 Retail SD ORENJI.cbz", null)]
         [TestCase("The Series Title v10.Ch.011 [rl].cbz", "rl")]
-        [TestCase("[ www.Torrenting.com ] - Dandadan.v03.Ch.014.Scan.HD-DIMENSION", "DIMENSION")]
+        [TestCase("[ www.Torrenting.com ] - Series.Title.v03.Ch.014.Scan.HD-DIMENSION", "DIMENSION")]
         [TestCase("Series.Title.v02.Ch.009.Scan.HD-2HD [rarbg.com]", "2HD")]
         [TestCase("7s-Series-v02.Ch.001-Retail.HD.cbz", null)]
-        [TestCase("Jujutsu.Kaisen.v09.Ch.013.Digital.HD-MeGusta-Pre", "MeGusta")]
+        [TestCase("Series.Title.v09.Ch.013.Digital.HD-MeGusta-Pre", "MeGusta")]
         [TestCase("Series Title - v01.Ch.001 - Chapter Name [RlsGroup]", "RlsGroup")]
-        [TestCase("Dragon Ball v01 (Digital) (Fan Translation) (danke-Empire).cbz", "danke-Empire")]
-        [TestCase("Dragon Ball v01 (Digital) (Upscaled) (danke-Empire).cbz", "danke-Empire")]
-        [TestCase("Dragon Ball v01 (Digital) (Webtoon) (danke-Empire).cbz", "danke-Empire")]
-        [TestCase("Blue Lock v01 Ch.001-002 Digital FHD monkee", null)]
-        [TestCase("Frieren.v01.Ch.005.The-Chapter.Digital-FHD.cbz", null)]
-        [TestCase("Frieren.v01.Ch.005.The-Chapter.Scan-FHD.cbz", null)]
+        [TestCase("Series Title v01 (Digital) (Fan Translation) (danke-Empire).cbz", "danke-Empire")]
+        [TestCase("Series Title v01 (Digital) (Upscaled) (danke-Empire).cbz", "danke-Empire")]
+        [TestCase("Series Title v01 (Digital) (Webtoon) (danke-Empire).cbz", "danke-Empire")]
+        [TestCase("Series Title v01 Ch.001-002 Digital FHD monkee", null)]
+        [TestCase("Series.Title.v01.Ch.005.The-Chapter.Digital-FHD.cbz", null)]
+        [TestCase("Series.Title.v01.Ch.005.The-Chapter.Scan-FHD.cbz", null)]
         [TestCase("Series US (2010) v04 (Retail FHD)[TAoE]", "TAoE")]
         [TestCase("Series.v09.Ch.013.Retail.FHD.cbz", null)]
         [TestCase("SeriesTitle.v20.Ch.013.Retail.FHD.cbz", null)]
@@ -43,99 +43,99 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Tenrai-Sensei] Series Title [Retail][FHD]", "Tenrai-Sensei")]
         [TestCase("[Erai-raws] Series Title - Ch.0955 ~ Ch.1005 [FHD]", "Erai-raws")]
         [TestCase("[Exiled-Destiny] Series Title", "Exiled-Destiny")]
-        [TestCase("Jujutsu.Kaisen.v01.Ch.009.Digital.FHD-VARYG", "VARYG")]
+        [TestCase("Series.Title.v01.Ch.009.Digital.FHD-VARYG", "VARYG")]
         [TestCase("Series (1997) - v01.Ch.001-002 - Backup (Retail.FHD-TheSickle[TAoE])", "TAoE")]
         [TestCase("Series Title Vol.01 [Retail FHD] [Data Lass]", null)]
         [TestCase("Series Title Vol.01 [Retail FHD]-DataLass", "DataLass")]
         [TestCase("Series Title Vol.01 Retail HD-ZR-", "ZR")]
-        [TestCase("Series.Name.2009.Vol.01.Retail.FHD-D-Z0N3", "D-Z0N3")]
+        [TestCase("Series.Title.2009.Vol.01.Retail.FHD-D-Z0N3", "D-Z0N3")]
         [TestCase("Series Title Vol.01 MULTi Retail FHD -Báleygr", "Báleygr")]
         [TestCase("Series Title v01.Ch.001 VOSTFR Retail FHD -Hveðrungr", "Hveðrungr")]
-        [TestCase("Spider-Man v01 c005", null)]
-        [TestCase("Spider-Man.v01.Ch.005.Retail.HD-GRP", "GRP")]
-        [TestCase("X-Men - Days of Future Past 001 (2024)", null)]
+        [TestCase("Series Title v01 c005", null)]
+        [TestCase("Series.Title.v01.Ch.005.Retail.HD-GRP", "GRP")]
+        [TestCase("Series Title - Other Series 001 (2024)", null)]
         [TestCase("Series.Title.v03.Retail.Comic.eBook-GER", null)]
-        [TestCase("VanDread-v01-c001[MD].zip", null)]
+        [TestCase("Series-Title-v01-c001[MD].zip", null)]
 
         // P2P manga
-        [TestCase("Jujutsu Kaisen v00-29 + 264-271 (2021-2026) (Digital) (1r0n)", "1r0n")]
-        [TestCase("Astro Baby v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", "1r0n")]
-        [TestCase("Blue Lock 265 (2024) (Digital) (danke-Empire)", "danke-Empire")]
-        [TestCase("[Unpaid Ferryman] Gamaran: Shura v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)", "danke-Empire, Kaos, Rillant")]
-        [TestCase("[sandoe41] Monster Musume Vol. 01-20 (Digital) (DigitalSeriesFan + danke-Empire)", "DigitalSeriesFan + danke-Empire")]
-        [TestCase("Ultimate X-Men by Peach Momoko v02 - Children Of The Atom (2025) (Digital) (Shan-Empire) (cbz)", "Shan-Empire")]
+        [TestCase("Series Title v00-29 + 264-271 (2021-2026) (Digital) (1r0n)", "1r0n")]
+        [TestCase("Series Title v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", "1r0n")]
+        [TestCase("Series Title 265 (2024) (Digital) (danke-Empire)", "danke-Empire")]
+        [TestCase("[Unpaid Ferryman] Series Title: Alternate Title v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)", "danke-Empire, Kaos, Rillant")]
+        [TestCase("[sandoe41] Series Title Vol. 01-20 (Digital) (DigitalSeriesFan + danke-Empire)", "DigitalSeriesFan + danke-Empire")]
+        [TestCase("Series Title by Violin Chilly v02 - Volume Title (2025) (Digital) (Shan-Empire) (cbz)", "Shan-Empire")]
 
         // Scene manga patterns
-        [TestCase("Yen.Press.-.Solo.Leveling.Vol.14.Comic.Side.Stories.1.2025.Retail.Comic.eBook-BitBook", "BitBook")]
-        [TestCase("Dynamite.-.Gargoyles.Winter.Special.One.Shot.No.01.2025.Hybrid.Comic.eBook-BitBook", "BitBook")]
-        [TestCase("Image.Comics-Excellence.Vol.02.The.Present.Tense.2022.Hybrid.Comic.eBook-BitBook", "BitBook")]
-        [TestCase("The.One.Hand.and.The.Six.Fingers.T05.2025.FRENCH.HYBRiD.COMiC.CBZ.eBook-TONER", "TONER")]
+        [TestCase("Yen.Press.-.Series.Title.Vol.14.Comic.Side.Stories.1.2025.Retail.Comic.eBook-BitBook", "BitBook")]
+        [TestCase("Quarrystone.-.Series.Title.Special.One.Shot.No.01.2025.Hybrid.Comic.eBook-BitBook", "BitBook")]
+        [TestCase("Image.Comics-Series.Title.Vol.02.Volume.Title.2022.Hybrid.Comic.eBook-BitBook", "BitBook")]
+        [TestCase("The.Series.Title.and.The.Other.Series.T05.2025.FRENCH.HYBRiD.COMiC.CBZ.eBook-TONER", "TONER")]
 
         // Underscore-separated comic patterns
-        [TestCase("Capes_004__2026___Digital___Zone-Empire_", "Zone-Empire")]
-        [TestCase("Doom_s_Division_v01__2026___digital___Marika-Empire_", "Marika-Empire")]
-        [TestCase("Synthetics_Volume_One_02__of_04___2025___digital___Son_of_Ultron-Empire_", "Son_of_Ultron-Empire")]
-        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", "MangaRoo")]
-        [TestCase("ジャイアントお嬢様 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "MangaEpub")]
-        [TestCase("[LuCaZ] Goblin Slayer [Digital] - 069", "LuCaZ")]
-        [TestCase("[LuCaZ] Goblin Slayer [Digital] - 202101041200", "LuCaZ")]
-        [TestCase("Solo Leveling {2021-2023} {Digital} {Tapas} {4str0}", "4str0")]
-        [TestCase("A Returner's Magic Should Be Special {2021-2024} {Digital} {4str0}", "4str0")]
-        [TestCase("4 Cut Hero {2015-2024} {Digital} {Cobalt + lord_ne + 4str0} [Completed]", "Cobalt + lord_ne + 4str0")]
-        [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE) (LuCaZ)", "LuCaZ")]
-        [TestCase("Spoil Me Plzzz, Hinamori-san! v01 (2024) (Digital) (PRE2) (LuCaZ)", "LuCaZ")]
-        [TestCase("Food Wars Shokugeki no Soma v33 (2019) (PRE) (digital) (aKraa)", "aKraa")]
-        [TestCase("[Dalte] Deathwish Covenant (2019) (Digital) (Lezhin)", "Dalte")]
-        [TestCase("[Dalte] Farewell, My First Love (2022) (Digital) (Lezhin)", "Dalte")]
-        [TestCase("[Dalte] Charlotte and Her 5 Disciples S1-2 (2019) (Digital) (Tapas) | Ongoing", "Dalte")]
-        [TestCase("[Dalte] Coffin Jackson (2015) (Digital) (LINE Webtoon)", "Dalte")]
-        [TestCase("Soul Land 3 | Soul Land III: Legend of the Dragon King 000-310 (2021-2023) (Digital) (INKR) (AntsyLich)", "AntsyLich")]
-        [TestCase("Asahina Wakaba & Her Chubby-Chubby Boyfriend Ch1.1-4.2 [Comikey] [Pa1n]", "Pa1n")]
-        [TestCase("Mobile Suit Gundam - The Origin v01 (2013) (c2c) (Trite)", "Trite")]
-        [TestCase("Stop!! Hibari-kun v01 (2025) (c2c) (Trite)", "Trite")]
-        [TestCase("Mobile Suit Gundam Thunderbolt v01-25 (c2c) (phillywilly-Empire + Trite)", "phillywilly-Empire + Trite")]
-        [TestCase("Master Keaton v01-10 (c2c) (KickTheKitty + XRA-Empire + Trite)", "KickTheKitty + XRA-Empire + Trite")]
-        [TestCase("20th Century Boys (The Perfect Edition) v01 (2018) (c2c) (Trite).cbr", "Trite")]
-        [TestCase("Hulk 003 (2014) (2 covers) (c2c) (Digi-Hybrid) (SBK-EMPIRE-HD)", "SBK-EMPIRE-HD")]
-        [TestCase("Invincible 052 (c2c) (2008) (Minutemen-TheCouple)", "Minutemen-TheCouple")]
-        [TestCase("Futurama_Comics_028_(2006)_(c2c)_(TeamO-DCP).cbr", "TeamO-DCP")]
-        [TestCase("The Amazing Spider-Man No. 263 Facsimile Edition 001 (2025) (c2c) (digital) (Marika-Empire)", "Marika-Empire")]
+        [TestCase("Series_Title_004__2026___Digital___Zone-Empire_", "Zone-Empire")]
+        [TestCase("Series_Title_s_Chapter_Title_v01__2026___digital___Name-Empire_", "Name-Empire")]
+        [TestCase("Series_Title_Volume_One_02__of_04___2025___digital___Name_of_Group-Empire_", "Name_of_Group-Empire")]
+        [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版] - MangaRoo", "MangaRoo")]
+        [TestCase("シリーズタイトル 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", "MangaEpub")]
+        [TestCase("[LuCaZ] Series Title [Digital] - 069", "LuCaZ")]
+        [TestCase("[LuCaZ] Series Title [Digital] - 202101041200", "LuCaZ")]
+        [TestCase("Series Title {2021-2023} {Digital} {Tapas} {4str0}", "4str0")]
+        [TestCase("A Series Title's Chapter Title Be Special {2021-2024} {Digital} {4str0}", "4str0")]
+        [TestCase("4 Series Title {2015-2024} {Digital} {Cobalt + lord_ne + 4str0} [Completed]", "Cobalt + lord_ne + 4str0")]
+        [TestCase("Series Title, Alternate-Title! v01 (2024) (Digital) (PRE) (LuCaZ)", "LuCaZ")]
+        [TestCase("Series Title, Alternate-Title! v01 (2024) (Digital) (PRE2) (LuCaZ)", "LuCaZ")]
+        [TestCase("Series Title v33 (2019) (PRE) (digital) (aKraa)", "aKraa")]
+        [TestCase("[Dalte] Series Title (2019) (Digital) (Lezhin)", "Dalte")]
+        [TestCase("[Dalte] Series Title, Alternate Title (2022) (Digital) (Lezhin)", "Dalte")]
+        [TestCase("[Dalte] Series Title and Her 5 Chapter Title S1-2 (2019) (Digital) (Tapas) | Ongoing", "Dalte")]
+        [TestCase("[Dalte] Series Title (2015) (Digital) (LINE Webtoon)", "Dalte")]
+        [TestCase("Series Title 3 | Alternate Title III: Chapter Title 000-310 (2021-2023) (Digital) (INKR) (AntsyLich)", "AntsyLich")]
+        [TestCase("Series Title & Alternate Title Ch1.1-4.2 [Comikey] [Pa1n]", "Pa1n")]
+        [TestCase("Series Title - The Volume Title v01 (2013) (c2c) (Trite)", "Trite")]
+        [TestCase("Series Title!! v01 (2025) (c2c) (Trite)", "Trite")]
+        [TestCase("Series Title Golden v01-25 (c2c) (phillywilly-Empire + Trite)", "phillywilly-Empire + Trite")]
+        [TestCase("Series Title v01-10 (c2c) (KickTheKitty + XRA-Empire + Trite)", "KickTheKitty + XRA-Empire + Trite")]
+        [TestCase("20th Series Title (The Perfect Edition) v01 (2018) (c2c) (Trite).cbr", "Trite")]
+        [TestCase("Series Title 003 (2014) (2 covers) (c2c) (Digi-Hybrid) (SBK-EMPIRE-HD)", "SBK-EMPIRE-HD")]
+        [TestCase("Series Title 052 (c2c) (2008) (Minutemen-TheCouple)", "Minutemen-TheCouple")]
+        [TestCase("Series_Title_028_(2006)_(c2c)_(TeamO-DCP).cbr", "TeamO-DCP")]
+        [TestCase("The Series Title No. 263 Facsimile Edition 001 (2025) (c2c) (digital) (Name-Empire)", "Name-Empire")]
         public void should_parse_release_group(string title, string expected)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
         }
 
         [TestCase("[Digital-Color] Title - 05 [ABCD1234]", "Digital-Color")]
-        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版] - MangaRoo", "MangaRoo")]
+        [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版] - MangaRoo", "MangaRoo")]
         public void should_parse_subgroup_as_release_group(string title, string expected)
         {
             Parser.Parser.ParseTitle(title).ReleaseGroup.Should().Be(expected);
         }
 
-        [TestCase("Artixxx Magazine Europe - July-August 2024")]
-        [TestCase("Playboy Magazine Jul-Aug 2009 Double Issue (SteRipper)")]
-        [TestCase("MAD Magazine #001 Oct-Nov 1952 PDF")]
-        [TestCase("Gatto Magazine - December 2023-January 2024 [Pdf] Italian")]
-        [TestCase("Win Magazine Speciale - La Guida Facile a Windows - September-October 2024 [Pdf]")]
-        [TestCase("New Scientist Magazine - August 17 2024 [true-pdf]")]
-        [TestCase("週刊少年サンデー 2026年35号（2026年7月29日発売号） [雑誌] [CBZ]")]
-        [TestCase("ゲッサン 2026年10月号(2026年9月11日発売) [雑誌] [EPUB]")]
+        [TestCase("Series Title Magazine - July-August 2024")]
+        [TestCase("Series Title Magazine Jul-Aug 2009 Double Issue (SteRipper)")]
+        [TestCase("SERIES TITLE Magazine #001 Oct-Nov 1952 PDF")]
+        [TestCase("Series Title Magazine - December 2023-January 2024 [Pdf] Italian")]
+        [TestCase("Series Title Magazine Speciale - La Guida Facile a Windows - September-October 2024 [Pdf]")]
+        [TestCase("Series Title Magazine - August 17 2024 [true-pdf]")]
+        [TestCase("週刊シリーズタイトル 2026年35号（2026年7月29日発売号） [雑誌] [CBZ]")]
+        [TestCase("シリーズタイトル 2026年10月号(2026年9月11日発売) [雑誌] [EPUB]")]
         public void should_not_parse_month_or_file_format_as_release_group(string title)
         {
             Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
         }
 
-        [TestCase("My Daddy Hid His Power | 아빠가 힘을 숨김 Season 1 - Season 2 (Ongoing) [Official] [Tapas]")]
-        [TestCase("[MANGA Plus] Blue Flag (Ao no Flag)")]
-        [TestCase("[MANGA Plus] Summertime Rendering (Summer Time Render) (Complete)")]
+        [TestCase("A Series Title | 시리즈 제목 Season 1 - Season 2 (Ongoing) [Official] [Tapas]")]
+        [TestCase("[MANGA Plus] Series Title (Alternate Title)")]
+        [TestCase("[MANGA Plus] Series Title (Alternate Title) (Complete)")]
         public void should_not_parse_platform_as_release_group(string title)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }
 
-        [TestCase("【一般コミック】チェンソーマン vol 01-22")]
-        [TestCase("[一般コミック][藤本タツキ] チェンソーマン 第10巻")]
-        [TestCase("(一般コミック) [奥浩哉] いぬやしき 第09巻")]
+        [TestCase("【一般コミック】シリーズタイトル vol 01-22")]
+        [TestCase("[一般コミック][山本タロウ] シリーズタイトル 第10巻")]
+        [TestCase("(一般コミック) [森太郎] シリーズタイトル 第09巻")]
         public void should_not_parse_category_as_release_group(string title)
         {
             Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
@@ -152,11 +152,11 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The Series (2016) - v02.Ch.001 - Ch.Title (Digital FHD WebRip ImE)", "ImE")]
         [TestCase("The Series (2020) - v02.Ch.003 - Ch.Title(Digital FHD WebRip t3nzin)", "t3nzin")]
         [TestCase("[Sequential Time] Series Title [Retail][FHD][Batch]", "Sequential Time")]
-        [TestCase("[Project Angel] Sequential Series [Retail SD]", "Project Angel")]
+        [TestCase("[Project Angel] Series Title [Retail SD]", "Project Angel")]
         [TestCase("[Hakata Ramen] Series Title - Volume 2 - Return of The Arc", "Hakata Ramen")]
         [TestCase("Series Title (2022) Vol.01 (Digital FHD - HONE)", "HONE")]
         [TestCase("Series Title (2021) Vol.01 (Retail FHD - HONE)", "HONE")]
-        [TestCase("Jujutsu.Kaisen.v01.Ch.009.Digital.FHD-VARYG (Blue Lock, Multi-Subs)", "VARYG")]
+        [TestCase("Series.Title.v01.Ch.009.Digital.FHD-VARYG (Series Title, Multi-Subs)", "VARYG")]
         [TestCase("Series.Title (2014) v09.Ch.010 (Retail FHD Vyndros)", "Vyndros")]
         [TestCase("Series Title v02.Ch.003 Digital FHD WebRip Releaser[SEV]", "SEV")]
         [TestCase("Series Title Volume 01 Retail FHD WebRip Releaser-SEV", "SEV")]
@@ -183,7 +183,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series (2005) v21.Ch.012 (Retail FHD - Goki TAoE)", "TAoE")]
         [TestCase("Series (2022) v03.Ch.012 (Retail FHD - Ainz)[TAoE]", "TAoE")]
         [TestCase("Series Things (2016) Vol.04 Part 1 (Retail FHD WebRip - AJJMIN) [TAoE]", "TAoE")]
-        [TestCase("Series Soup (2024) Vol.01 (Digital FHD WebRip Multi - ANONAZ)[TAoE]", "TAoE")]
+        [TestCase("Series Title (2024) Vol.01 (Digital FHD WebRip Multi - ANONAZ)[TAoE]", "TAoE")]
         [TestCase("Series (2022) Vol.01 (Digital FHD WebRip - ArcX)[TAoE]", "TAoE")]
         [TestCase("Series - King of Arcs (2021) Vol.01 (Retail FHD WebRip - bccornfo) [TAoE]", "TAoE")]
         [TestCase("Welcome to Series (2022) Vol.04 (Retail FHD WebRip - DNU)[TAoE]", "TAoE")]
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Down (2019) (Retail FHD WebRip - DUHiT)[TAoE]", "TAoE")]
         [TestCase("Series (2016) Vol.05 (Digital FHD WebRip - Erie) [TAoE]", "TAoE")]
         [TestCase("Common Series Effects (2025) Vol.01 (Retail FHD WebRip - Frys) [TAoE]", "TAoE")]
-        [TestCase("Undead Unluck (2025) Vol.01 (Retail UHD Hybrid - Goki)[TAoE]", "TAoE")]
+        [TestCase("Series Title (2025) Vol.01 (Retail UHD Hybrid - Goki)[TAoE]", "TAoE")]
         [TestCase("Series In Real Life (2019) Vol.01 REPACK (Retail FHD WebRip - HxD)[TAoE]", "TAoE")]
         [TestCase("Series Discovery (2017) Vol.02 (Retail FHD - jb2049) [TAoE]", "TAoE")]
         [TestCase("Series (2021) Vol.03 (Retail FHD WebRip English - JBENT)[TAoE]", "TAoE")]
@@ -208,10 +208,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("The Series (2023) v03.Ch.001 (Digital FHD WebRip) - VialleFAKE.cbz", null)]
 
         // P2P manga exception groups
-        [TestCase("Old Knight in the Frontier - Bard Roehn v01-12 (Digital-Compilation) (danke-Empire, Rillant, Aquila)", "danke-Empire, Rillant, Aquila")]
-        [TestCase("Hiragi-san's House of Vampires 001-035 as v01-06 (Digital-Compilation) (danke-Empire + Aquila) [Oak]", "Oak")]
-        [TestCase("Chillin' in My 30s after Getting Fired 001-069 as v01-16 + 70 (Digital) (danke-Empire + Aquila) [Oak]", "Oak")]
-        [TestCase("Yowamushi Pedal v01-28 (2015-2025) (2-in-1 Edition) (Digital) (XRA9, danke-Empire, Rillant)", "XRA9, danke-Empire, Rillant")]
+        [TestCase("The Series Title - Chapter Title v01-12 (Digital-Compilation) (danke-Empire, Rillant, Aquila)", "danke-Empire, Rillant, Aquila")]
+        [TestCase("Series Title's Chapter Title 001-035 as v01-06 (Digital-Compilation) (danke-Empire + Aquila) [Oak]", "Oak")]
+        [TestCase("Series Title's 30s 001-069 as v01-16 + 70 (Digital) (danke-Empire + Aquila) [Oak]", "Oak")]
+        [TestCase("Series Title v01-28 (2015-2025) (2-in-1 Edition) (Digital) (XRA9, danke-Empire, Rillant)", "XRA9, danke-Empire, Rillant")]
         public void should_parse_exception_release_group(string title, string expected)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
@@ -220,7 +220,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_not_include_extension_in_release_group()
         {
-            const string path = @"C:\Test\Jujutsu.Kaisen.2005.v01.Ch.001.Retail.FHD-archivist.cbz";
+            const string path = @"C:\Test\Series.Title.2005.v01.Ch.001.Retail.FHD-archivist.cbz";
 
             Parser.Parser.ParsePath(path).ReleaseGroup.Should().Be("archivist");
         }
@@ -233,19 +233,19 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
         }
 
-        [TestCase("Kase-san - Chapter 338")]
-        [TestCase("Kaguya-sama wa Kokurasetai - Chapter 100")]
-        [TestCase("Uzaki-chan Wants to Hang Out! - Chapter 12")]
-        [TestCase("Komi-san wa, Komyushou desu - Chapter 5")]
-        [TestCase("Kaguya-sama - Ch.100")]
+        [TestCase("Series Title-san - Chapter 338")]
+        [TestCase("Series Title-sama wa Other Series - Chapter 100")]
+        [TestCase("Series Title-chan Wishes to Other Series! - Chapter 12")]
+        [TestCase("Series Title-san wa, Other Series desu - Chapter 5")]
+        [TestCase("Series Title-sama - Ch.100")]
         public void should_not_parse_title_honorific_as_release_group(string title)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }
 
-        [TestCase("Eyeshield 21 - Ch.026 [en]")]
-        [TestCase("Kaguya-sama - Ch.100 [en]")]
-        [TestCase("Kaguya-sama - Ch.100 [ENG]")]
+        [TestCase("Series Title 21 - Ch.026 [en]")]
+        [TestCase("Series Title-sama - Ch.100 [en]")]
+        [TestCase("Series Title-sama - Ch.100 [ENG]")]
         public void should_not_parse_language_tag_as_release_group(string title)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_parse_trailing_bracketed_release_group()
         {
-            Parser.ReleaseGroupParser.ParseReleaseGroup("Eyeshield 21 - Ch.026 [Tritinia]").Should().Be("Tritinia");
+            Parser.ReleaseGroupParser.ParseReleaseGroup("Series Title 21 - Ch.026 [Tritinia]").Should().Be("Tritinia");
         }
 
         [TestCase("Series.Title.v02.Ch.004.Digital.HD-EVL-RP", "EVL")]
@@ -293,10 +293,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Sequential-Koi] Series Title - v01.Ch.006 - Chapter Title", "Sequential-Koi")]
         [TestCase("[Sequential-Koi] Series Title - v01.Ch.007 - A High-Grade Chapter", "Sequential-Koi")]
         [TestCase("[Sequential-Koi] Series Title 2 - Ch.001 [ScanHD][28D54E2C]", "Sequential-Koi")]
-        [TestCase("[danke-Empire] Blue Lock - Ch.264 (Retail HD)", "danke-Empire")]
-        [TestCase("[LuCaZ] Goblin Slayer - Ch.069 (Digital FHD)", "LuCaZ")]
-        [TestCase("[SeriesDex] Gachiakuta - Ch.100 (WebRip FHD)", "SeriesDex")]
-        [TestCase("[Aquila] Dandadan Ch.148 [Hybrid HD][043EA407]", "Aquila")]
+        [TestCase("[danke-Empire] Series Title - Ch.264 (Retail HD)", "danke-Empire")]
+        [TestCase("[LuCaZ] Series Title - Ch.069 (Digital FHD)", "LuCaZ")]
+        [TestCase("[SeriesDex] Series Title - Ch.100 (WebRip FHD)", "SeriesDex")]
+        [TestCase("[Aquila] Series Title Ch.148 [Hybrid HD][043EA407]", "Aquila")]
         public void should_parse_sequential_release_groups(string title, string expected)
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
@@ -316,7 +316,7 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }
 
-        [TestCase("[20210104][一般コミック][藤本タツキ] チェンソーマン 10 [ジャンプコミックスDIGITAL][AVIF][DL版]")]
+        [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版]")]
         [TestCase("Series Title - [02x01] - Scan.cbz")]
         [TestCase("Series Title [DL版] - 20210104")]
         [TestCase("Series Title [DL版] - 6AFFEF6B")]

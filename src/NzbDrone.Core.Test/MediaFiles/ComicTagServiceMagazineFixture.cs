@@ -29,11 +29,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void SetupSeries()
         {
-            _story = new Series { Id = 17, Title = "ONE PIECE", SeriesType = SeriesType.Manga, Genres = new List<string> { "Adventure" }, Overview = "Pirates" };
-            _magazine = new Series { Id = 16, Title = "Weekly Shōnen Jump", SeriesType = SeriesType.Magazine, Genres = new List<string> { "Anthology" }, Overview = "Magazine" };
+            _story = new Series { Id = 17, Title = "SERIES TITLE", SeriesType = SeriesType.Manga, Genres = new List<string> { "Adventure" }, Overview = "Pirates" };
+            _magazine = new Series { Id = 16, Title = "Weekly Series Title Magazine", SeriesType = SeriesType.Magazine, Genres = new List<string> { "Anthology" }, Overview = "Magazine" };
             _chapter = new Work { Id = 810, Number = 810 };
 
-            _otherMagazine = new Series { Id = 18, Title = "Jump SQ", SeriesType = SeriesType.Magazine };
+            _otherMagazine = new Series { Id = 18, Title = "Series Title Magazine", SeriesType = SeriesType.Magazine };
 
             Mocker.GetMock<ISeriesRepository>()
                   .Setup(s => s.FindByIds(It.IsAny<List<int>>()))
@@ -71,10 +71,10 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = BuildComicInfo(GivenFileHeldBy(_magazine));
 
-            result.Series.Should().Be("ONE PIECE");
+            result.Series.Should().Be("SERIES TITLE");
             result.Genre.Should().Be("Adventure");
             result.Summary.Should().Be("Pirates");
-            result.SeriesGroup.Should().Be("Weekly Shōnen Jump");
+            result.SeriesGroup.Should().Be("Weekly Series Title Magazine");
         }
 
         [Test]
@@ -84,8 +84,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = BuildComicInfo(GivenFileHeldBy(_story));
 
-            result.Series.Should().Be("ONE PIECE");
-            result.SeriesGroup.Should().Be("Weekly Shōnen Jump");
+            result.Series.Should().Be("SERIES TITLE");
+            result.SeriesGroup.Should().Be("Weekly Series Title Magazine");
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = BuildComicInfo(GivenFileHeldBy(_magazine));
 
-            result.Series.Should().Be("Weekly Shōnen Jump");
+            result.Series.Should().Be("Weekly Series Title Magazine");
             result.SeriesGroup.Should().BeNull();
         }
 
@@ -114,8 +114,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = BuildComicInfo(GivenFileHeldBy(_magazine));
 
-            result.Series.Should().Be("Weekly Shōnen Jump");
-            result.SeriesGroup.Should().Be("Jump SQ");
+            result.Series.Should().Be("Weekly Series Title Magazine");
+            result.SeriesGroup.Should().Be("Series Title Magazine");
         }
 
         [Test]
@@ -136,8 +136,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var result = BuildComicInfo(file);
 
-            result.Series.Should().Be("ONE PIECE");
-            result.SeriesGroup.Should().Be("Weekly Shōnen Jump");
+            result.Series.Should().Be("SERIES TITLE");
+            result.SeriesGroup.Should().Be("Weekly Series Title Magazine");
         }
 
         [Test]
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenLinkedToIds(_magazine.Id, 99);
 
-            BuildComicInfo(GivenFileHeldBy(_magazine)).Series.Should().Be("Weekly Shōnen Jump");
+            BuildComicInfo(GivenFileHeldBy(_magazine)).Series.Should().Be("Weekly Series Title Magazine");
         }
 
         [Test]
@@ -153,8 +153,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenLinkedTo(_magazine, _story);
             var file = GivenFileHeldBy(_story);
-            _story.Path = @"C:\library\ONE PIECE".AsOsAgnostic();
-            file.RelativePath = "One Piece - c810.cbz";
+            _story.Path = @"C:\library\SERIES TITLE".AsOsAgnostic();
+            file.RelativePath = "Series Title - c810.cbz";
             var path = Path.Combine(_story.Path, file.RelativePath);
 
             Mocker.SetConstant<IMetronInfoMapper>(new MetronInfoMapper());
@@ -163,7 +163,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.WriteTags(file, false);
 
             Mocker.GetMock<IComicArchiveWriter>()
-                  .Verify(v => v.WriteMetadata(path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.Reprints.Single().Value == "Weekly Shōnen Jump")), Times.Once());
+                  .Verify(v => v.WriteMetadata(path, It.IsAny<ComicInfoModel>(), It.Is<MetronInfoModel>(m => m.Reprints.Single().Value == "Weekly Series Title Magazine")), Times.Once());
         }
 
         [Test]
@@ -171,8 +171,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenLinkedTo(_magazine, _story);
             var file = GivenFileHeldBy(_magazine);
-            _magazine.Path = @"C:\library\Weekly Shonen Jump".AsOsAgnostic();
-            file.RelativePath = "One Piece - c810.cbz";
+            _magazine.Path = @"C:\library\Weekly Series Title Magazine".AsOsAgnostic();
+            file.RelativePath = "Series Title - c810.cbz";
             var path = Path.Combine(_magazine.Path, file.RelativePath);
 
             GivenWritablePath(path, ComicTagTestFormat.ComicInfo);
@@ -189,8 +189,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenLinkedTo(_magazine, _story);
             var file = GivenFileHeldBy(_story);
             file.Id = 5;
-            _story.Path = @"C:\library\ONE PIECE".AsOsAgnostic();
-            file.RelativePath = "One Piece - c810.cbz";
+            _story.Path = @"C:\library\SERIES TITLE".AsOsAgnostic();
+            file.RelativePath = "Series Title - c810.cbz";
             var path = Path.Combine(_story.Path, file.RelativePath);
             var copies = new List<WorkFile> { new() { Id = 6, SeriesId = 16 }, new() { Id = 7, SeriesId = 18 } };
             var calls = new List<string>();
@@ -217,8 +217,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenLinkedTo(_magazine, _story);
             var file = GivenFileHeldBy(_story);
             file.Id = 5;
-            _story.Path = @"C:\library\ONE PIECE".AsOsAgnostic();
-            file.RelativePath = "One Piece - c810.cbz";
+            _story.Path = @"C:\library\SERIES TITLE".AsOsAgnostic();
+            file.RelativePath = "Series Title - c810.cbz";
             var path = Path.Combine(_story.Path, file.RelativePath);
             var copy = new WorkFile { Id = 6, SeriesId = 16 };
 
@@ -242,7 +242,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             surviving.Series = null;
             surviving.RelativePath = "c810.cbz";
             var orphan = new WorkFile { Id = 2, SeriesId = 99, RelativePath = "c810.cbz", Works = new List<Work> { _chapter } };
-            _story.Path = @"C:\library\ONE PIECE".AsOsAgnostic();
+            _story.Path = @"C:\library\SERIES TITLE".AsOsAgnostic();
 
             GivenComicTags(ComicTagsWriteMode.Sync);
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile> { orphan, surviving });

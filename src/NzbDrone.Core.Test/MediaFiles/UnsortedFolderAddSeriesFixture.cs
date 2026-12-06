@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             Mocker.SetConstant<IImportSeriesMatchService>(Mocker.Resolve<ImportSeriesMatchService>());
-            _file = Path.Combine(_unsorted, "Saga 001.cbz");
+            _file = Path.Combine(_unsorted, "Series Title 001.cbz");
             _rootFolder = new RootFolder
             {
                 Path = _root,
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 DefaultNewItemMonitorOption = NewItemMonitorTypes.None,
                 DefaultTags = new HashSet<int> { 7 }
             };
-            _remote = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"), Title = "Saga" };
+            _remote = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"), Title = "Series Title" };
             _group = new LocalSeriesGroup("key", new List<LocalWorkEvidence> { new LocalWorkEvidence { Path = _file } }) { Decision = IdentificationDecision.Unknown };
 
             Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns(new List<RootFolder> { _rootFolder });
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.ScanAll();
 
             Mocker.GetMock<IAddSeriesService>()
-                  .Verify(s => s.AddSeries(It.Is<Series>(n => n.AddOptions.UnsortedFiles.SequenceEqual(new[] { Path.Combine(".unsorted", "Saga 001.cbz") }))), Times.Once());
+                  .Verify(s => s.AddSeries(It.Is<Series>(n => n.AddOptions.UnsortedFiles.SequenceEqual(new[] { Path.Combine(".unsorted", "Series Title 001.cbz") }))), Times.Once());
         }
 
         [Test]
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_import_into_library_series_found_through_gutter()
         {
-            var library = new Series { Id = 4, ForeignSeriesId = _remote.ForeignSeriesId, Title = "Saga" };
+            var library = new Series { Id = 4, ForeignSeriesId = _remote.ForeignSeriesId, Title = "Series Title" };
             GivenRemoteMatch(IdentificationDecision.Automatic);
             Mocker.GetMock<ISeriesService>().Setup(s => s.FindByForeignSeriesId(_remote.ForeignSeriesId)).Returns(library);
 
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_add_novel()
         {
-            GivenRemoteMatch(IdentificationDecision.Automatic, new Series { ForeignSeriesId = Guid.NewGuid(), Title = "Saga", SeriesType = SeriesType.Novel });
+            GivenRemoteMatch(IdentificationDecision.Automatic, new Series { ForeignSeriesId = Guid.NewGuid(), Title = "Series Title", SeriesType = SeriesType.Novel });
 
             Subject.ScanAll();
 
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_ask_gutter_for_automatic_library_match()
         {
             _group.Decision = IdentificationDecision.Automatic;
-            _group.Candidate = new CandidateSeries(new Series { Id = 4, Title = "Saga" });
+            _group.Candidate = new CandidateSeries(new Series { Id = 4, Title = "Series Title" });
             _group.Distance = new Distance();
 
             Subject.ScanAll();

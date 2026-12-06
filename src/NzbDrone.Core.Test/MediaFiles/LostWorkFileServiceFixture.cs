@@ -285,7 +285,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>()))
-                  .Returns(() => new List<WorkFile> { _workFile, new WorkFile { Id = 21, SeriesId = 2, RelativePath = "WSJ 179.cbz", Works = new List<Work> { new Work { Id = 179 } } } });
+                  .Returns(() => new List<WorkFile> { _workFile, new WorkFile { Id = 21, SeriesId = 2, RelativePath = "Series Title Magazine 179.cbz", Works = new List<Work> { new Work { Id = 179 } } } });
 
             GivenFilesOnDisk();
             Refresh(179);

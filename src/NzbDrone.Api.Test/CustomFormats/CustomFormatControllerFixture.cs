@@ -73,11 +73,11 @@ namespace NzbDrone.Api.Test.CustomFormats
             GetValue("Machine Translation").Should().Be((int)ComicTranslation.Machine);
         }
 
-        [TestCase("チェンソーマン 9", true)]
-        [TestCase("[Raw] Chainsaw Man v09", true)]
-        [TestCase("怪獣8号 第1巻", true)]
-        [TestCase("나 혼자만 레벨업 1권", true)]
-        [TestCase("Chainsaw Man v09 (Digital)", false)]
+        [TestCase("シリーズタイトル 9", true)]
+        [TestCase("[Raw] Series Title v09", true)]
+        [TestCase("シリーズ3号 第1巻", true)]
+        [TestCase("시리즈 제목 1권", true)]
+        [TestCase("Series Title v09 (Digital)", false)]
         [TestCase("Drawing v01", false)]
         public void raw_preset_should_match_raw_titles(string title, bool matches)
         {

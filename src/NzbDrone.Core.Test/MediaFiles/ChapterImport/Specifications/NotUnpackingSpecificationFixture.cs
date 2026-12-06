@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _localWork = new LocalWork
             {
-                Path = @"C:\Test\Unsorted TV\30.rock\30.rock.v01c01.pdf".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\30.series.title\30.series.title.v01c01.pdf".AsOsAgnostic(),
                 Size = 100,
                 Series = Builder<Series>.CreateNew().Build()
             };
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
         private void GivenInWorkingFolder()
         {
-            _localWork.Path = @"C:\Test\Unsorted TV\_UNPACK_30.rock\someSubFolder\30.rock.v01c01.pdf".AsOsAgnostic();
+            _localWork.Path = @"C:\Test\Unsorted TV\_UNPACK_30.series.title\someSubFolder\30.series.title.v01c01.pdf".AsOsAgnostic();
         }
 
         private void GivenLastWriteTimeUtc(DateTime time)
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         {
             PosixOnly();
 
-            _localWork.Path = @"C:\Test\Unsorted TV\_UNPACK_30.rock v01".AsOsAgnostic();
+            _localWork.Path = @"C:\Test\Unsorted TV\_UNPACK_30.series.title v01".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(s => s.FolderExists(_localWork.Path))

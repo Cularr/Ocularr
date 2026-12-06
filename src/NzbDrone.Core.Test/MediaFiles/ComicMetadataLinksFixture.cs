@@ -38,9 +38,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_web_links_from_comic_info()
         {
-            var metadata = new ComicMetadata { ComicInfo = new ComicInfoModel { Web = "https://metron.cloud/issue/saga-2012-1/ https://example.org/series/AbC https://example.org/series/abc https://metron.cloud/issue/saga-2012-1/" } };
+            var metadata = new ComicMetadata { ComicInfo = new ComicInfoModel { Web = "https://metron.cloud/issue/seriestitle-2012-1/ https://example.org/series/AbC https://example.org/series/abc https://metron.cloud/issue/seriestitle-2012-1/" } };
 
-            ComicMetadataLinks.Read(metadata).Select(l => l.Url).Should().Equal("https://metron.cloud/issue/saga-2012-1/", "https://example.org/series/AbC", "https://example.org/series/abc");
+            ComicMetadataLinks.Read(metadata).Select(l => l.Url).Should().Equal("https://metron.cloud/issue/seriestitle-2012-1/", "https://example.org/series/AbC", "https://example.org/series/abc");
         }
 
         [TestCase("Tagged with ComicTagger 1.3.2a5 using info from Comic Vine on 2022-04-16 15:52:26. [Issue ID 140529]", "140529")]
@@ -71,12 +71,12 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 ComicInfo = new ComicInfoModel
                 {
-                    Web = "https://comicvine.gamespot.com/saga-1/4000-140529/",
+                    Web = "https://comicvine.gamespot.com/seriestitle-1/4000-140529/",
                     Notes = "Tagged with ComicTagger 1.3.2a5 using info from Comic Vine on 2022-04-16 15:52:26. [Issue ID 140529]"
                 }
             };
 
-            ComicMetadataLinks.Read(metadata).Select(l => l.Url).Should().Equal("https://comicvine.gamespot.com/saga-1/4000-140529/");
+            ComicMetadataLinks.Read(metadata).Select(l => l.Url).Should().Equal("https://comicvine.gamespot.com/seriestitle-1/4000-140529/");
         }
 
         [Test]

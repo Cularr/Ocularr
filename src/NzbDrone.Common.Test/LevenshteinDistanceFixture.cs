@@ -16,8 +16,8 @@ namespace NzbDrone.Common.Test
         [TestCase("abc", "adc", 1)]
         [TestCase("abcdefgh", "abcghdef", 4)]
         [TestCase("a.b.c.", "abc", 3)]
-        [TestCase("Agents Of SHIELD", "Marvel's Agents Of S.H.I.E.L.D.", 15)]
-        [TestCase("Agents of cracked", "Agents of shield", 6)]
+        [TestCase("Series Of TITLE", "Title's Series Of T.I.T.L.E.", 13)]
+        [TestCase("Series of Other", "Series of Title", 4)]
         [TestCase("ABCxxx", "ABC1xx", 1)]
         [TestCase("ABC1xx", "ABCxxx", 1)]
         public void LevenshteinDistance(string text, string other, int expected)
@@ -33,9 +33,9 @@ namespace NzbDrone.Common.Test
         [TestCase("abc", "adc", 3)]
         [TestCase("abcdefgh", "abcghdef", 8)]
         [TestCase("a.b.c.", "abc", 0)]
-        [TestCase("Agents of shield", "Marvel's Agents Of S.H.I.E.L.D.", 9)]
-        [TestCase("Agents of shield", "Agents of cracked", 14)]
-        [TestCase("Agents of shield", "the shield", 24)]
+        [TestCase("Series of Title", "Title's Series Of T.I.T.L.E.", 8)]
+        [TestCase("Series of Title", "Series of Other", 10)]
+        [TestCase("Series of Title", "the title", 24)]
         [TestCase("ABCxxx", "ABC1xx", 3)]
         [TestCase("ABC1xx", "ABCxxx", 3)]
         public void LevenshteinDistanceClean(string text, string other, int expected)

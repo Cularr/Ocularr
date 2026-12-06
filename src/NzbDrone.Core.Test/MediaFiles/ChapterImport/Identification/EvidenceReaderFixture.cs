@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [SetUp]
         public void Setup()
         {
-            _folder = @"C:\Downloads\A Centaur's Life".AsOsAgnostic();
+            _folder = @"C:\Downloads\A Series Title's Life".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(d => d.FileExists(It.IsAny<string>()))
@@ -70,22 +70,22 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_read_comicinfo_evidence()
         {
-            var path = GivenFile("Centaur v01.cbz", new ComicMetadata
+            var path = GivenFile("Series Title v01.cbz", new ComicMetadata
             {
                 ComicInfo = new ComicInfoModel
                 {
-                    Series = "A Centaur's Life",
-                    LocalizedSeries = "Centaur no Nayami",
+                    Series = "A Series Title's Life",
+                    LocalizedSeries = "Alternate Title",
                     Number = "1",
                     Volume = 1,
                     Title = "Volume One",
                     Year = 2013,
                     Month = 9,
-                    Writer = "Kei Murayama",
-                    Penciller = "Kei Murayama, Assistant",
+                    Writer = "Silk Lily",
+                    Penciller = "Silk Lily, Assistant",
                     Colorist = "Not Counted",
-                    Publisher = "Seven Seas",
-                    Imprint = "Ghost Ship",
+                    Publisher = "Seven Oasis",
+                    Imprint = "Bag Backpack",
                     LanguageISO = "en",
                     PageCount = 180,
                     GTIN = "1937867528",
@@ -95,23 +95,23 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
 
             var evidence = Subject.Read(path);
 
-            evidence.SeriesTitle.Should().Be("A Centaur's Life");
-            evidence.AlternativeSeriesTitles.Should().Contain("Centaur no Nayami");
+            evidence.SeriesTitle.Should().Be("A Series Title's Life");
+            evidence.AlternativeSeriesTitles.Should().Contain("Alternate Title");
             evidence.Number.Should().Be("1");
             evidence.Volume.Should().Be(1);
             evidence.WorkTitle.Should().Be("Volume One");
             evidence.Year.Should().Be(2013);
             evidence.Month.Should().Be(9);
-            evidence.Creators.Should().BeEquivalentTo("Kei Murayama", "Assistant");
-            evidence.Publisher.Should().Be("Seven Seas");
-            evidence.Imprint.Should().Be("Ghost Ship");
+            evidence.Creators.Should().BeEquivalentTo("Silk Lily", "Assistant");
+            evidence.Publisher.Should().Be("Seven Oasis");
+            evidence.Imprint.Should().Be("Bag Backpack");
             evidence.Language.Should().Be("en");
             evidence.TagPageCount.Should().Be(180);
             evidence.PageCount.Should().Be(182);
             evidence.Isbns.Should().Equal("9781937867522");
             evidence.Links.Select(l => l.Url).Should().Equal("https://mangadex.org/title/abc", "https://example.com/x");
             evidence.Sources.Should().HaveFlag(EvidenceSources.Tags).And.HaveFlag(EvidenceSources.Ids).And.HaveFlag(EvidenceSources.Container);
-            evidence.FolderTitle.Should().Be("A Centaur's Life");
+            evidence.FolderTitle.Should().Be("A Series Title's Life");
         }
 
         [Test]
@@ -119,28 +119,28 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             var metron = new MetronInfoModel
             {
-                Series = new MetronInfoSeries { Id = "123", Name = "Saga", StartYear = 2012, Language = "en" },
-                Publisher = new MetronInfoPublisher { Name = "Image", Imprint = new MetronInfoResource { Value = "Image Comics" } },
+                Series = new MetronInfoSeries { Id = "123", Name = "Series Title", StartYear = 2012, Language = "en" },
+                Publisher = new MetronInfoPublisher { Name = "Carpet", Imprint = new MetronInfoResource { Value = "Carpet Comics" } },
                 Number = "5",
                 ISBN = "978-1-302-92899-5",
                 CoverDate = new DateTime(2012, 11, 1),
                 PageCount = 30
             };
 
-            metron.Series.AlternativeNames.Add(new MetronInfoAlternativeName { Name = "Saga (2012)" });
+            metron.Series.AlternativeNames.Add(new MetronInfoAlternativeName { Name = "Alternate Title (2012)" });
             metron.Ids.Add(new MetronInfoId { Source = "Metron", Value = "999", IsPrimary = true });
             metron.Urls.Add(new MetronInfoUrl { Url = "https://metron.cloud/issue/999" });
 
-            var path = GivenFile("Saga 005.cbz", new ComicMetadata { MetronInfo = metron, ComicInfo = new ComicInfoModel { Series = "Wrong" } });
+            var path = GivenFile("Series Title 005.cbz", new ComicMetadata { MetronInfo = metron, ComicInfo = new ComicInfoModel { Series = "Wrong" } });
 
             var evidence = Subject.Read(path);
 
-            evidence.SeriesTitle.Should().Be("Saga");
+            evidence.SeriesTitle.Should().Be("Series Title");
             evidence.SeriesStartYear.Should().Be(2012);
-            evidence.AlternativeSeriesTitles.Should().Contain("Saga (2012)");
+            evidence.AlternativeSeriesTitles.Should().Contain("Alternate Title (2012)");
             evidence.Number.Should().Be("5");
-            evidence.Publisher.Should().Be("Image");
-            evidence.Imprint.Should().Be("Image Comics");
+            evidence.Publisher.Should().Be("Carpet");
+            evidence.Imprint.Should().Be("Carpet Comics");
             evidence.Year.Should().Be(2012);
             evidence.Isbns.Should().Equal("9781302928995");
             evidence.Links.Should().Contain(l => l.Name == "Metron" && l.ExternalId == "123");
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [TestCase(1, "5", null)]
         public void should_read_comicinfo_volume_only_as_book_volume(int volume, string number, int? expected)
         {
-            var path = GivenFile("Batman v03.cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Batman", Volume = volume, Number = number } });
+            var path = GivenFile("Series Title v03.cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", Volume = volume, Number = number } });
 
             Subject.Read(path).Volume.Should().Be(expected);
         }
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_read_unknown_comicinfo_date_as_missing()
         {
-            var path = GivenFile("Saga v01.cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga", Year = -1, Month = -1 } });
+            var path = GivenFile("Series Title v01.cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", Year = -1, Month = -1 } });
 
             var evidence = Subject.Read(path);
 
@@ -171,8 +171,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_read_metron_series_run_as_book_volume()
         {
-            var metron = new MetronInfoModel { Series = new MetronInfoSeries { Name = "Batman", Volume = 3 }, Number = "2" };
-            var path = GivenFile("Batman v02.cbz", new ComicMetadata { MetronInfo = metron });
+            var metron = new MetronInfoModel { Series = new MetronInfoSeries { Name = "Series Title", Volume = 3 }, Number = "2" };
+            var path = GivenFile("Series Title v02.cbz", new ComicMetadata { MetronInfo = metron });
 
             Subject.Read(path).Volume.Should().BeNull();
         }
@@ -180,10 +180,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_read_file_name_without_tags()
         {
-            var evidence = Subject.Read(GivenFile("A Centaur's Life v01 (Digital) (danke-Empire).cbz"));
+            var evidence = Subject.Read(GivenFile("A Series Title's Life v01 (Digital) (danke-Empire).cbz"));
 
             evidence.HasTagSeries.Should().BeFalse();
-            evidence.ParsedTitle.Should().Be("A Centaur's Life");
+            evidence.ParsedTitle.Should().Be("A Series Title's Life");
             evidence.HasFileNameTitle.Should().BeTrue();
             evidence.FileInfo.VolumeNumbers.Should().Equal(1);
             evidence.Sources.Should().HaveFlag(EvidenceSources.FileName).And.NotHaveFlag(EvidenceSources.Tags);
@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_read_year_after_volume_as_release_year()
         {
-            var evidence = Subject.Read(GivenFile("Demon Slayer - Kimetsu no Yaiba v01 (2018) (Digital) (danke-Empire).cbz"));
+            var evidence = Subject.Read(GivenFile("Series Title - Alternate Title v01 (2018) (Digital) (danke-Empire).cbz"));
 
             evidence.Year.Should().Be(2018);
             evidence.ParsedYear.Should().BeNull();
@@ -201,7 +201,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_keep_year_before_volume_as_series_year()
         {
-            var evidence = Subject.Read(GivenFile("Saga (2012) v01 (Digital).cbz"));
+            var evidence = Subject.Read(GivenFile("Series Title (2012) v01 (Digital).cbz"));
 
             evidence.ParsedYear.Should().Be(2012);
             evidence.Year.Should().BeNull();
@@ -210,7 +210,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_read_release_year_equal_to_series_year()
         {
-            var evidence = Subject.Read(GivenFile("Saga (2012) v01 (2012) (Digital).cbz"));
+            var evidence = Subject.Read(GivenFile("Series Title (2012) v01 (2012) (Digital).cbz"));
 
             evidence.ParsedYear.Should().Be(2012);
             evidence.Year.Should().Be(2012);
@@ -219,7 +219,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_ignore_year_with_non_ascii_digits()
         {
-            var evidence = Subject.Read(GivenFile("Saga v01 (20٢٤) (Digital).cbz"));
+            var evidence = Subject.Read(GivenFile("Series Title v01 (20٢٤) (Digital).cbz"));
 
             evidence.FileInfo.Should().NotBeNull();
             evidence.Year.Should().BeNull();
@@ -228,7 +228,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_prefer_tag_year_over_file_name_year()
         {
-            var path = GivenFile("Saga v01 (2013) (Digital).cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga", Year = 2012 } });
+            var path = GivenFile("Series Title v01 (2013) (Digital).cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title", Year = 2012 } });
 
             Subject.Read(path).Year.Should().Be(2012);
         }
@@ -236,10 +236,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_parse_numberless_name_as_volume_title()
         {
-            var evidence = Subject.Read(GivenFile("Spider-Man by Todd Mcfarlane - The Complete Collection (2021) (Digital) (danke-Empire).cbz"));
+            var evidence = Subject.Read(GivenFile("Series-Title by Leopard Thyme - The Complete Collection (2021) (Digital) (danke-Empire).cbz"));
 
             evidence.FileInfo.Should().NotBeNull();
-            evidence.ParsedTitle.Should().StartWith("Spider-Man by Todd Mcfarlane");
+            evidence.ParsedTitle.Should().StartWith("Series-Title by Leopard Thyme");
         }
 
         [Test]
@@ -255,10 +255,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
                       {
                           Title = "Volume Two",
                           Authors = new List<string> { "Writer One" },
-                          Publisher = "Seven Seas",
+                          Publisher = "Seven Oasis",
                           Year = 2014,
                           Isbn = "9781626920194",
-                          Series = "Monster Musume",
+                          Series = "Series Title",
                           SeriesIndex = "2",
                           PageCount = 190
                       }
@@ -266,11 +266,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
 
             var evidence = Subject.Read(path);
 
-            evidence.SeriesTitle.Should().Be("Monster Musume");
+            evidence.SeriesTitle.Should().Be("Series Title");
             evidence.WorkTitle.Should().Be("Volume Two");
             evidence.Number.Should().Be("2");
             evidence.Creators.Should().Equal("Writer One");
-            evidence.Publisher.Should().Be("Seven Seas");
+            evidence.Publisher.Should().Be("Seven Oasis");
             evidence.Year.Should().Be(2014);
             evidence.Isbns.Should().Equal("9781626920194");
             evidence.PageCount.Should().Be(190);
@@ -288,12 +288,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
 
             Mocker.GetMock<IComicPdfReader>()
                   .Setup(r => r.Read(path, false))
-                  .Returns(new ComicPdfRead { Metadata = new BookMetadataModel { Title = "Spider-Man by Todd McFarlane" } });
+                  .Returns(new ComicPdfRead { Metadata = new BookMetadataModel { Title = "Series-Title by Leopard Thyme" } });
 
             var evidence = Subject.Read(path);
 
             evidence.SeriesTitle.Should().BeNull();
-            evidence.WorkTitle.Should().Be("Spider-Man by Todd McFarlane");
+            evidence.WorkTitle.Should().Be("Series-Title by Leopard Thyme");
         }
 
         [Test]
@@ -321,7 +321,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_use_reserved_folder_as_folder_title()
         {
-            var evidence = Subject.Read(Path.Combine(@"C:\Comics\.unsorted".AsOsAgnostic(), "Saga 001.cbz"));
+            var evidence = Subject.Read(Path.Combine(@"C:\Comics\.unsorted".AsOsAgnostic(), "Series Title 001.cbz"));
 
             evidence.FolderTitle.Should().BeNull();
         }
@@ -329,7 +329,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_open_page_streams()
         {
-            var path = GivenFile("Centaur v01.cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "A Centaur's Life" } });
+            var path = GivenFile("Series Title v01.cbz", new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "A Series Title's Life" } });
 
             Subject.Read(path);
 
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_take_fractional_chapter_as_title()
         {
-            var path = Path.Combine(@"C:\Downloads\Kagurabachi".AsOsAgnostic(), "12.5.cbz");
+            var path = Path.Combine(@"C:\Downloads\Series Title".AsOsAgnostic(), "12.5.cbz");
 
             var evidence = Subject.Read(path);
 
@@ -368,11 +368,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_take_numberless_file_title_from_folder()
         {
-            var path = Path.Combine(@"C:\Downloads\One Piece v01".AsOsAgnostic(), "Look Back.cbz");
+            var path = Path.Combine(@"C:\Downloads\Series Title v01".AsOsAgnostic(), "Other Series.cbz");
 
             var evidence = Subject.Read(path);
 
-            evidence.ParsedTitle.Should().Be("Look Back");
+            evidence.ParsedTitle.Should().Be("Other Series");
         }
     }
 }

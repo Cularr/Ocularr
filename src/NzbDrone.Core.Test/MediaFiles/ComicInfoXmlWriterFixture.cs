@@ -30,9 +30,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_series_and_number()
         {
-            var xml = Subject.Write(new ComicInfoModel { Series = "One Piece", Number = "100" });
+            var xml = Subject.Write(new ComicInfoModel { Series = "Series Title", Number = "100" });
 
-            xml.Should().Contain("<Series>One Piece</Series>");
+            xml.Should().Contain("<Series>Series Title</Series>");
             xml.Should().Contain("<Number>100</Number>");
         }
 
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_omit_null_string_fields()
         {
-            var xml = Subject.Write(new ComicInfoModel { Series = "Naruto", Publisher = null });
+            var xml = Subject.Write(new ComicInfoModel { Series = "Series Title", Publisher = null });
 
             xml.Should().NotContain("<Publisher");
         }
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_omit_empty_string_fields()
         {
-            var xml = Subject.Write(new ComicInfoModel { Series = "Naruto", Publisher = "" });
+            var xml = Subject.Write(new ComicInfoModel { Series = "Series Title", Publisher = "" });
 
             xml.Should().NotContain("<Publisher");
         }
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_write_other_elements_without_default_namespace()
         {
-            var model = new ComicInfoXmlParser(TestLogger).Parse("<ComicInfo xmlns=\"urn:comicinfo\"><Series>Batman</Series><MetronId xmlns=\"urn:comicinfo\">12345</MetronId></ComicInfo>");
+            var model = new ComicInfoXmlParser(TestLogger).Parse("<ComicInfo xmlns=\"urn:comicinfo\"><Series>Series Title</Series><MetronId xmlns=\"urn:comicinfo\">12345</MetronId></ComicInfo>");
 
             var xml = Subject.Write(model);
 
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_keep_foreign_namespaces_of_other_elements()
         {
-            var model = new ComicInfoXmlParser(TestLogger).Parse("<ComicInfo xmlns=\"urn:comicinfo\" xmlns:x=\"urn:vendor\"><Series>Batman</Series><x:Title>Vendor</x:Title><Extra xmlns=\"urn:vendor\">123</Extra></ComicInfo>");
+            var model = new ComicInfoXmlParser(TestLogger).Parse("<ComicInfo xmlns=\"urn:comicinfo\" xmlns:x=\"urn:vendor\"><Series>Series Title</Series><x:Title>Vendor</x:Title><Extra xmlns=\"urn:vendor\">123</Extra></ComicInfo>");
 
             model.Title.Should().BeNull();
             model.OtherElements.Should().HaveCount(2).And.OnlyContain(e => e.Name.NamespaceName == "urn:vendor");

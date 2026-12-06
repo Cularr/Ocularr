@@ -41,11 +41,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _rejectedDecisions = new List<ImportDecision>();
             _approvedDecisions = new List<ImportDecision>();
 
-            var outputPath = @"C:\Test\Unsorted\Manga\30.Rock.V01C01".AsOsAgnostic();
+            var outputPath = @"C:\Test\Unsorted\Manga\30.Series.Title.V01C01".AsOsAgnostic();
 
             var series = Builder<Series>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
-                                        .With(s => s.Path = @"C:\Test\Comic\30 Rock".AsOsAgnostic())
+                                        .With(s => s.Path = @"C:\Test\Comic\30 Series Title".AsOsAgnostic())
                                         .Build();
 
             var chapters = Builder<Work>.CreateListOfSize(5)
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                                            {
                                                Series = series,
                                                Works = new List<Work> { chapter },
-                                               Path = Path.Combine(series.Path, "30 Rock - V01S01 - Pilot.pdf"),
+                                               Path = Path.Combine(series.Path, "30 Series Title - V01S01 - Pilot.pdf"),
                                                Quality = new QualityModel(Quality.HybridMQ),
                                                ReleaseGroup = "DRONE",
                                                FileChapterInfo = new ParsedWorkInfo()
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 {
                     Series = fileDecision.LocalWork.Series,
                     Works = new List<Work> { fileDecision.LocalWork.Works.First() },
-                    Path = @"C:\Test\Series\30 Rock\30 Rock - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
+                    Path = @"C:\Test\Series\30 Series Title\30 Series Title - Vol.01Ch.01 - Pilot.cb7".AsOsAgnostic(),
                     Quality = new QualityModel(Quality.HybridMQ),
                     Size = 80.Megabytes()
                 });
@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_copy_when_cannot_move_files_downloads()
         {
             GivenNewDownload();
-            _downloadClientItem.Title = "30.Rock.V01C01";
+            _downloadClientItem.Title = "30.Series.Title.V01C01";
             _downloadClientItem.CanMoveFiles = false;
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem);
@@ -239,7 +239,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         public void should_use_override_importmode()
         {
             GivenNewDownload();
-            _downloadClientItem.Title = "30.Rock.V01C01";
+            _downloadClientItem.Title = "30.Series.Title.V01C01";
             _downloadClientItem.CanMoveFiles = false;
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true, _downloadClientItem, ImportMode.Move);
@@ -420,7 +420,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitDecision = _approvedDecisions.First();
-            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitDecision.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -443,7 +443,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var splitDecision = _approvedDecisions.First();
             splitDecision.LocalWork.ExistingFile = true;
-            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitDecision.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -467,7 +467,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             var splitDecision = _approvedDecisions.First();
             splitDecision.LocalWork.ExistingFile = true;
-            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitDecision.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitDecision.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -487,7 +487,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart1 = _approvedDecisions[0];
-            splitPart1.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart1.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitPart1.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -499,7 +499,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             splitPart1.LocalWork.ReleaseGroup = "DRONE";
 
             var splitPart2 = _approvedDecisions[1];
-            splitPart2.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 2.cbz".AsOsAgnostic();
+            splitPart2.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 2.cbz".AsOsAgnostic();
             splitPart2.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -528,7 +528,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart = _approvedDecisions[0];
-            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -555,7 +555,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart = _approvedDecisions[0];
-            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -582,7 +582,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart = _approvedDecisions[0];
-            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -613,7 +613,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart = _approvedDecisions[0];
-            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1.cbz".AsOsAgnostic();
             splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo
             {
                 IsSplitChapter = true,
@@ -644,7 +644,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart = _approvedDecisions[0];
-            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - Chapter 1.1.cbz".AsOsAgnostic();
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - Chapter 1.1.cbz".AsOsAgnostic();
             splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1, ChapterNumbers = [1] };
             splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
 
@@ -660,7 +660,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var splitPart = _approvedDecisions[0];
-            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - Chapter 1.2.cbz".AsOsAgnostic();
+            splitPart.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - Chapter 1.2.cbz".AsOsAgnostic();
             splitPart.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 2, ChapterNumbers = [1] };
             splitPart.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
 
@@ -679,13 +679,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenExistingFileOnDisk();
 
             var part1 = _approvedDecisions[0];
-            part1.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 1 [A].cbz".AsOsAgnostic();
+            part1.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 1 [A].cbz".AsOsAgnostic();
             part1.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = "A" };
             part1.LocalWork.ReleaseGroup = "A";
             part1.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
 
             var part2 = _approvedDecisions[1];
-            part2.LocalWork.Path = @"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part 2 [B].cbz".AsOsAgnostic();
+            part2.LocalWork.Path = @"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part 2 [B].cbz".AsOsAgnostic();
             part2.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 2, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = "B" };
             part2.LocalWork.ReleaseGroup = "B";
             part2.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
@@ -704,7 +704,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var parts = new[] { ("A", 1), ("A", 2), ("B", 1), ("B", 2) }.Select((p, i) =>
             {
                 var decision = _approvedDecisions[i];
-                decision.LocalWork.Path = $@"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part {p.Item2} of 2 [{p.Item1}].cbz".AsOsAgnostic();
+                decision.LocalWork.Path = $@"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part {p.Item2} of 2 [{p.Item1}].cbz".AsOsAgnostic();
                 decision.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = p.Item2, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = p.Item1 };
                 decision.LocalWork.ReleaseGroup = p.Item1;
                 decision.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];
@@ -724,7 +724,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             var parts = new[] { ("A", 1), ("A", 1), ("B", 1) }.Select((p, i) =>
             {
                 var decision = _approvedDecisions[i];
-                decision.LocalWork.Path = $@"C:\Test\Comic\30 Rock\30 Rock - V01C01 - Part {p.Item2} of 2 [{p.Item1}] {i}.cbz".AsOsAgnostic();
+                decision.LocalWork.Path = $@"C:\Test\Comic\30 Series Title\30 Series Title - V01C01 - Part {p.Item2} of 2 [{p.Item1}] {i}.cbz".AsOsAgnostic();
                 decision.LocalWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = p.Item2, SplitTotal = 2, ChapterNumbers = [1], ReleaseGroup = p.Item1 };
                 decision.LocalWork.ReleaseGroup = p.Item1;
                 decision.LocalWork.Works = [new Work { Id = 1001, Number = 1 }];

@@ -2,10 +2,10 @@
 <!-- Expected Source: Digital, Series Format "Digital Chapter" maps to QualitySource.Digital -->
 <MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Publisher>
-    <Name>Kodansha</Name>
+    <Name>Sloth</Name>
   </Publisher>
   <Series lang="en">
-    <Name>Attack on Titan</Name>
+    <Name>Series Title</Name>
     <Format>Digital Chapter</Format>
     <StartYear>2009</StartYear>
   </Series>

@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             info.Title.Should().Be("Tag Title");
             info.Number.Should().Be("12");
             info.Volume.Should().Be(2);
-            info.Publisher.Should().Be("Viz");
+            info.Publisher.Should().Be("Reedstamp");
             info.Year.Should().Be(2021);
             info.Month.Should().Be(3);
             info.Count.Should().Be(24);
@@ -30,13 +30,13 @@ namespace NzbDrone.Core.Test.MediaFiles
             info.LanguageISO.Should().Be("ja");
             info.Summary.Should().Be("Line one.");
             info.CommunityRating.Should().Be(4);
-            info.Writer.Should().Be("Alan Moore");
-            info.Penciller.Should().Be("Dave Gibbons");
-            info.Inker.Should().Be("Dave Gibbons");
-            info.Colorist.Should().Be("John Higgins");
-            info.Letterer.Should().Be("Dave Gibbons");
-            info.CoverArtist.Should().Be("Dave Gibbons");
-            info.Editor.Should().Be("Len Wein");
+            info.Writer.Should().Be("Teal Theater");
+            info.Penciller.Should().Be("Barn Coral");
+            info.Inker.Should().Be("Barn Coral");
+            info.Colorist.Should().Be("Rapid Wren");
+            info.Letterer.Should().Be("Barn Coral");
+            info.CoverArtist.Should().Be("Barn Coral");
+            info.Editor.Should().Be("Heron Hawk");
             info.Translator.Should().Be("Jane Doe");
         }
 
@@ -55,9 +55,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             info.Tags.Should().Be("Hero, Rival");
             info.LanguageISO.Should().Be("ja");
             info.PageCount.Should().Be(3);
-            info.Colorist.Should().Be("John Higgins");
-            info.CoverArtist.Should().Be("Dave Gibbons");
-            info.Penciller.Should().Be("Dave Gibbons");
+            info.Colorist.Should().Be("Rapid Wren");
+            info.CoverArtist.Should().Be("Barn Coral");
+            info.Penciller.Should().Be("Barn Coral");
         }
 
         [TestCase("comictagger-minimal.json")]
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var info = Parse(fixture);
 
-            info.Series.Should().Be("ワンピース");
+            info.Series.Should().Be("シリーズタイトル");
             info.Title.Should().Be("Café – Δ");
             info.Number.Should().Be("1");
         }
@@ -99,18 +99,18 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var info = Parse("original-example.json");
 
-            info.Series.Should().Be("Watchmen");
+            info.Series.Should().Be("Series Title");
             info.Number.Should().Be("1");
             info.Year.Should().Be(1986);
             info.Month.Should().Be(9);
             info.Count.Should().Be(12);
             info.LanguageISO.Should().Be("en");
-            info.Writer.Should().Be("Alan Moore");
-            info.Penciller.Should().Be("Dave Gibbons");
-            info.Inker.Should().Be("Dave Gibbons");
-            info.Colorist.Should().Be("John Gibbons");
-            info.Editor.Should().Be("Len Wein, Barbara Kesel");
-            info.Tags.Should().Be("Rorschach, Ozymandias, Nite Owl");
+            info.Writer.Should().Be("Teal Theater");
+            info.Penciller.Should().Be("Barn Coral");
+            info.Inker.Should().Be("Barn Coral");
+            info.Colorist.Should().Be("Rapid Coral");
+            info.Editor.Should().Be("Heron Hawk, Puffin Clock");
+            info.Tags.Should().Be("Twigbinder, Wickerwarden, Basket Herald");
         }
 
         [Test]
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_numbers_written_as_text()
         {
-            var info = Subject.Parse("{\"ComicBookInfo/1.0\": {\"series\": \"Saga\", \"issue\": 7, \"volume\": \"3\", \"publicationYear\": \"2012\", \"numberOfIssues\": null}}");
+            var info = Subject.Parse("{\"ComicBookInfo/1.0\": {\"series\": \"Series Title\", \"issue\": 7, \"volume\": \"3\", \"publicationYear\": \"2012\", \"numberOfIssues\": null}}");
 
             info.Number.Should().Be("7");
             info.Volume.Should().Be(3);
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_drop_unknown_language_and_rating_out_of_range()
         {
-            var info = Subject.Parse("{\"ComicBookInfo/1.0\": {\"series\": \"Saga\", \"language\": \"Klingon\", \"rating\": 10}}");
+            var info = Subject.Parse("{\"ComicBookInfo/1.0\": {\"series\": \"Series Title\", \"language\": \"Marshlandic\", \"rating\": 10}}");
 
             info.LanguageISO.Should().BeNull();
             info.CommunityRating.Should().BeNull();
@@ -158,9 +158,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.Parse("{\"ComicBookInfo/1.0\": {\"language\": \"" + language + "\"}}").LanguageISO.Should().Be(expected);
         }
 
-        [TestCase("John Romita, Jr.", "John Romita, Jr.")]
-        [TestCase("Sammy Davis, Sr", "Sammy Davis, Sr")]
-        [TestCase("Romita, John", "John Romita")]
+        [TestCase("Rapid Cedar, Jr.", "Rapid Cedar, Jr.")]
+        [TestCase("Willow Meadow, Sr", "Willow Meadow, Sr")]
+        [TestCase("Cedar, Rapid", "Rapid Cedar")]
         public void should_keep_name_suffixes(string person, string expected)
         {
             Subject.Parse("{\"ComicBookInfo/1.0\": {\"credits\": [{\"person\": \"" + person + "\", \"role\": \"Writer\"}]}}").Writer.Should().Be(expected);

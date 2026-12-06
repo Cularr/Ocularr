@@ -62,17 +62,17 @@ namespace NzbDrone.Common.Test.Http
             var builder = new HttpRequestBuilder("http://domain/");
             builder.Method = System.Net.Http.HttpMethod.Put;
 
-            var request = builder.AddFormParameter("title", "Batman & Robin").Build();
+            var request = builder.AddFormParameter("title", "Series Title & Other Series").Build();
 
             request.Method.Should().Be(System.Net.Http.HttpMethod.Put);
             request.Headers.ContentType.Should().Be("application/x-www-form-urlencoded");
-            System.Text.Encoding.UTF8.GetString(request.ContentData).Should().Be("title=Batman%20%26%20Robin");
+            System.Text.Encoding.UTF8.GetString(request.ContentData).Should().Be("title=Series%20Title%20%26%20Other%20Series");
         }
 
         [Test]
         public void should_not_add_form_parameters_to_get_request()
         {
-            Assert.Throws<NotSupportedException>(() => new HttpRequestBuilder("http://domain/").AddFormParameter("title", "Batman"));
+            Assert.Throws<NotSupportedException>(() => new HttpRequestBuilder("http://domain/").AddFormParameter("title", "Series Title"));
         }
     }
 }

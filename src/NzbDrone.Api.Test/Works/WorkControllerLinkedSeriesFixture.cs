@@ -46,8 +46,8 @@ namespace NzbDrone.Api.Test.Works
                   .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
                   .Returns<IEnumerable<int>>(ids => new List<NzbDrone.Core.Comic.Series>
                   {
-                      new() { Id = 1, Title = "One Piece", TitleSlug = "one-piece" },
-                      new() { Id = 2, Title = "Weekly Shonen Jump", TitleSlug = "weekly-shonen-jump" }
+                      new() { Id = 1, Title = "Series Title", TitleSlug = "series-title" },
+                      new() { Id = 2, Title = "Weekly Series Title Magazine", TitleSlug = "weekly-series-title-magazine" }
                   }.Where(s => ids.Contains(s.Id)).ToList());
         }
 
@@ -59,8 +59,8 @@ namespace NzbDrone.Api.Test.Works
             var shared = works.Value.Single(w => w.Id == 809);
             shared.LinkedSeries.Should().ContainSingle();
             shared.LinkedSeries.Single().SeriesId.Should().Be(1);
-            shared.LinkedSeries.Single().Title.Should().Be("One Piece");
-            shared.LinkedSeries.Single().TitleSlug.Should().Be("one-piece");
+            shared.LinkedSeries.Single().Title.Should().Be("Series Title");
+            shared.LinkedSeries.Single().TitleSlug.Should().Be("series-title");
 
             works.Value.Single(w => w.Id == 76).LinkedSeries.Should().BeEmpty();
         }
@@ -78,7 +78,7 @@ namespace NzbDrone.Api.Test.Works
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(2))
-                  .Returns(new NzbDrone.Core.Comic.Series { Id = 2, Title = "Weekly Shonen Jump" });
+                  .Returns(new NzbDrone.Core.Comic.Series { Id = 2, Title = "Weekly Series Title Magazine" });
 
             Subject.Handle(new ChapterGrabbedEvent(new RemoteWork { Works = new List<Work> { new() { Id = 809, SeriesId = 2 } } }));
 

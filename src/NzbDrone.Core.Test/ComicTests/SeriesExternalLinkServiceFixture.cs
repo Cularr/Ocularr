@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.ComicTests
         public void should_find_series_by_external_id()
         {
             var link = new ExternalLink { SeriesId = 1, Name = "MyAnimeList", ExternalId = "12345" };
-            var series = new Series { Id = 1, Title = "One Piece" };
+            var series = new Series { Id = 1, Title = "Other Series" };
 
             Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByExternalId("MyAnimeList", "12345"))
@@ -110,13 +110,13 @@ namespace NzbDrone.Core.Test.ComicTests
             var result = Subject.FindSeriesByExternalId("MyAnimeList", "12345");
 
             result.Should().NotBeNull();
-            result.Title.Should().Be("One Piece");
+            result.Title.Should().Be("Other Series");
         }
 
         [Test]
         public void should_find_series_by_url()
         {
-            var series = new Series { Id = 1, Title = "One Piece" };
+            var series = new Series { Id = 1, Title = "Other Series" };
 
             Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByUrl("https://myanimelist.net/manga/12345"))
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_find_series_by_link_id_stored_without_spaces()
         {
-            var series = new Series { Id = 1, Title = "Saga" };
+            var series = new Series { Id = 1, Title = "Series Title" };
 
             Mocker.GetMock<ISeriesExternalLinkRepository>()
                 .Setup(r => r.FindByExternalId("ComicVine", "49901"))
@@ -148,17 +148,17 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_find_series_by_link_url()
         {
-            var series = new Series { Id = 1, Title = "Saga" };
+            var series = new Series { Id = 1, Title = "Series Title" };
 
             Mocker.GetMock<ISeriesExternalLinkRepository>()
-                .Setup(r => r.FindByUrl("https://metron.cloud/series/saga/"))
-                .Returns(new ExternalLink { SeriesId = 1, Url = "https://metron.cloud/series/saga/" });
+                .Setup(r => r.FindByUrl("https://metron.cloud/series/series-title/"))
+                .Returns(new ExternalLink { SeriesId = 1, Url = "https://metron.cloud/series/series-title/" });
 
             Mocker.GetMock<ISeriesService>()
                 .Setup(s => s.GetSeries(1))
                 .Returns(series);
 
-            Subject.FindSeriesByLink(new ExternalLink { Url = "https://metron.cloud/series/saga/" }).Should().BeSameAs(series);
+            Subject.FindSeriesByLink(new ExternalLink { Url = "https://metron.cloud/series/series-title/" }).Should().BeSameAs(series);
         }
 
         [Test]

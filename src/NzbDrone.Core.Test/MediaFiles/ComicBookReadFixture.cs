@@ -25,13 +25,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         private const string Opf = @"<?xml version=""1.0""?>
 <package xmlns=""http://www.idpf.org/2007/opf"" version=""2.0"" unique-identifier=""id"">
   <metadata xmlns:dc=""http://purl.org/dc/elements/1.1/"" xmlns:opf=""http://www.idpf.org/2007/opf"">
-    <dc:title>Monster Musume Vol. 3</dc:title>
-    <dc:creator>Okayado</dc:creator>
-    <dc:publisher>Seven Seas</dc:publisher>
+    <dc:title>Series Title Vol. 3</dc:title>
+    <dc:creator>Pebble</dc:creator>
+    <dc:publisher>Seven Oasis</dc:publisher>
     <dc:language>en</dc:language>
     <dc:date>2014-06-17</dc:date>
     <dc:identifier id=""id"">urn:isbn:9781626920484</dc:identifier>
-    <meta name=""calibre:series"" content=""Monster Musume""/>
+    <meta name=""calibre:series"" content=""Series Title""/>
     <meta name=""calibre:series_index"" content=""3""/>
   </metadata>
   <manifest>
@@ -46,10 +46,10 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private const string Toc = @"<?xml version=""1.0""?><ncx xmlns=""http://www.daisy.org/z3986/2005/ncx/"" version=""2005-1""><head/><docTitle><text>t</text></docTitle><navMap><navPoint id=""n1"" playOrder=""1""><navLabel><text>1</text></navLabel><content src=""p1.xhtml""/></navPoint></navMap></ncx>";
 
-        private const string ExpectedEpubEvidence = @"{""links"":[],""isbns"":[""9781626920484""],""seriesTitle"":""Monster Musume"",""alternativeSeriesTitles"":[],""workTitle"":""Monster Musume Vol. 3"",""number"":""3"",""creators"":[""Okayado""],""publisher"":""Seven Seas"",""language"":""en"",""year"":2014,""month"":6,""format"":""epub"",""hasFileNameTitle"":true,""folderLinks"":[],""sources"":""ids, book, container, fileName, folder"",""consumerData"":{},""overrides"":""none"",""hasTagSeries"":true,""hasTags"":true,""isNumberless"":false}";
-        private const string ExpectedEpubMediaInfo = @"{""schemaRevision"":1,""containerFormat"":""epub"",""isEncrypted"":false,""pageCount"":2,""imageFormat"":""JPEG"",""imageWidth"":140,""imageHeight"":200,""colorProfile"":""partialColor"",""jpegQuality"":75,""translationType"":""unknown"",""isUpscaled"":false,""isCoverToCover"":false,""qualitySource"":""digital"",""title"":""Monster Musume Vol. 3"",""languageISO"":""en"",""isRightToLeft"":false,""isWebtoon"":false,""isVector"":false,""writers"":""Okayado""}";
-        private const string ExpectedMobiEvidence = @"{""links"":[],""isbns"":[""9781626920484""],""alternativeSeriesTitles"":[],""workTitle"":""Monster Musume Vol. 3"",""creators"":[""Okayado""],""publisher"":""Seven Seas"",""language"":""en"",""year"":2014,""month"":6,""format"":""mobi"",""hasFileNameTitle"":true,""folderLinks"":[],""sources"":""ids, book, container, fileName, folder"",""consumerData"":{},""overrides"":""none"",""hasTagSeries"":false,""hasTags"":true,""isNumberless"":false}";
-        private const string ExpectedMobiMediaInfo = @"{""schemaRevision"":1,""containerFormat"":""MOBI"",""isEncrypted"":false,""pageCount"":1,""imageFormat"":""JPEG"",""imageWidth"":140,""imageHeight"":200,""colorProfile"":""standardRGB"",""jpegQuality"":75,""translationType"":""unknown"",""isUpscaled"":false,""isCoverToCover"":false,""qualitySource"":""digital"",""title"":""Monster Musume 3"",""languageISO"":""en"",""publisher"":""Seven Seas"",""isRightToLeft"":false,""isWebtoon"":false,""isVector"":false,""writers"":""Okayado""}";
+        private const string ExpectedEpubEvidence = @"{""links"":[],""isbns"":[""9781626920484""],""seriesTitle"":""Series Title"",""alternativeSeriesTitles"":[],""workTitle"":""Series Title Vol. 3"",""number"":""3"",""creators"":[""Pebble""],""publisher"":""Seven Oasis"",""language"":""en"",""year"":2014,""month"":6,""format"":""epub"",""hasFileNameTitle"":true,""folderLinks"":[],""sources"":""ids, book, container, fileName, folder"",""consumerData"":{},""overrides"":""none"",""hasTagSeries"":true,""hasTags"":true,""isNumberless"":false}";
+        private const string ExpectedEpubMediaInfo = @"{""schemaRevision"":1,""containerFormat"":""epub"",""isEncrypted"":false,""pageCount"":2,""imageFormat"":""JPEG"",""imageWidth"":140,""imageHeight"":200,""colorProfile"":""partialColor"",""jpegQuality"":75,""translationType"":""unknown"",""isUpscaled"":false,""isCoverToCover"":false,""qualitySource"":""digital"",""title"":""Series Title Vol. 3"",""languageISO"":""en"",""isRightToLeft"":false,""isWebtoon"":false,""isVector"":false,""writers"":""Pebble""}";
+        private const string ExpectedMobiEvidence = @"{""links"":[],""isbns"":[""9781626920484""],""alternativeSeriesTitles"":[],""workTitle"":""Series Title Vol. 3"",""creators"":[""Pebble""],""publisher"":""Seven Oasis"",""language"":""en"",""year"":2014,""month"":6,""format"":""mobi"",""hasFileNameTitle"":true,""folderLinks"":[],""sources"":""ids, book, container, fileName, folder"",""consumerData"":{},""overrides"":""none"",""hasTagSeries"":false,""hasTags"":true,""isNumberless"":false}";
+        private const string ExpectedMobiMediaInfo = @"{""schemaRevision"":1,""containerFormat"":""MOBI"",""isEncrypted"":false,""pageCount"":1,""imageFormat"":""JPEG"",""imageWidth"":140,""imageHeight"":200,""colorProfile"":""standardRGB"",""jpegQuality"":75,""translationType"":""unknown"",""isUpscaled"":false,""isCoverToCover"":false,""qualitySource"":""digital"",""title"":""Series Title 3"",""languageISO"":""en"",""publisher"":""Seven Oasis"",""isRightToLeft"":false,""isWebtoon"":false,""isVector"":false,""writers"":""Pebble""}";
 
         private readonly Dictionary<string, int> _opened = new();
 
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private string GivenEpub()
         {
-            var path = Path.Combine(TempFolder, "Monster Musume v03.epub");
+            var path = Path.Combine(TempFolder, "Series Title v03.epub");
             File.WriteAllBytes(path, TestBooks.Epub(Opf, ("OEBPS/toc.ncx", Encoding.UTF8.GetBytes(Toc)), ("OEBPS/p1.xhtml", Page("i1.jpg")), ("OEBPS/p2.xhtml", Page("i2.jpg")), ("OEBPS/i1.jpg", Jpeg(220)), ("OEBPS/i2.jpg", Jpeg(30))));
 
             return path;
@@ -98,8 +98,8 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private string GivenMobi()
         {
-            var path = Path.Combine(TempFolder, "Monster Musume v03.mobi");
-            File.WriteAllBytes(path, TestBooks.Mobi("Monster Musume 3", new[] { (100, "Okayado"), (101, "Seven Seas"), (104, "9781626920484"), (106, "2014-06-17"), (503, "Monster Musume Vol. 3"), (524, "en") }, Jpeg(220)));
+            var path = Path.Combine(TempFolder, "Series Title v03.mobi");
+            File.WriteAllBytes(path, TestBooks.Mobi("Series Title 3", new[] { (100, "Pebble"), (101, "Seven Oasis"), (104, "9781626920484"), (106, "2014-06-17"), (503, "Series Title Vol. 3"), (524, "en") }, Jpeg(220)));
 
             return path;
         }
@@ -163,18 +163,18 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_read_comic_folder_metadata_once_per_import()
         {
-            var folder = Path.Combine(TempFolder, "Saga 001");
+            var folder = Path.Combine(TempFolder, "Series Title 001");
             Directory.CreateDirectory(folder);
             File.WriteAllBytes(Path.Combine(folder, "001.jpg"), Jpeg(220));
-            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(folder)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Saga" } });
+            Mocker.GetMock<IComicArchiveMetadataReader>().Setup(s => s.ExtractMetadata(folder)).Returns(new ComicMetadata { ComicInfo = new ComicInfoModel { Series = "Series Title" } });
 
             Import(folder);
 
             Mocker.GetMock<IComicArchiveMetadataReader>().Verify(s => s.ExtractMetadata(folder), Times.Once());
         }
 
-        [TestCase("Monster Musume v03.epub", "epub")]
-        [TestCase("Monster Musume v03.mobi", "MOBI")]
+        [TestCase("Series Title v03.epub", "epub")]
+        [TestCase("Series Title v03.mobi", "MOBI")]
         public void should_read_unreadable_book_as_book_without_pages(string name, string format)
         {
             var path = Path.Combine(TempFolder, name);
@@ -219,7 +219,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_sample_comic_folder_again_after_pages_became_readable()
         {
-            var folder = Path.Combine(TempFolder, "Saga 002");
+            var folder = Path.Combine(TempFolder, "Series Title 002");
             var page = Path.Combine(folder, "001.jpg");
             Directory.CreateDirectory(folder);
             File.WriteAllBytes(page, Jpeg(220));

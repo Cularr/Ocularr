@@ -35,12 +35,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             _magazineProfile = new QualityProfile { Name = "Magazine", Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _series = new Series { Id = 1, Path = @"C:\Test\Manga\One Piece".AsOsAgnostic(), QualityProfile = new QualityProfile { PartialUpgradeAllowed = true } };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Manga\Weekly Shonen Jump".AsOsAgnostic(), SeriesType = SeriesType.Magazine, QualityProfile = _magazineProfile };
+            _series = new Series { Id = 1, Path = @"C:\Test\Manga\Series Title".AsOsAgnostic(), QualityProfile = new QualityProfile { PartialUpgradeAllowed = true } };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Manga\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, QualityProfile = _magazineProfile };
 
             var chapter = new Work { Id = 823, SeriesId = 1, Kind = WorkKind.Chapter, FileState = WorkFileState.Direct };
-            _oldFile = new WorkFile { Id = 5, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Quality = new QualityModel(Quality.ScanLQ), Works = new List<Work> { chapter } };
-            _copy = new WorkFile { Id = 6, SeriesId = 2, RelativePath = "WSJ - One Piece 823.cbz", Quality = new QualityModel(Quality.ScanLQ), Works = new List<Work> { chapter } };
+            _oldFile = new WorkFile { Id = 5, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Quality = new QualityModel(Quality.ScanLQ), Works = new List<Work> { chapter } };
+            _copy = new WorkFile { Id = 6, SeriesId = 2, RelativePath = "Series Title Magazine - Series Title 823.cbz", Quality = new QualityModel(Quality.ScanLQ), Works = new List<Work> { chapter } };
             _newFile = new WorkFile { Quality = new QualityModel(Quality.RetailHQ) };
             chapter.WorkFiles = new List<WorkFile> { _oldFile };
             _localWork = new LocalWork { Series = _series, Works = new List<Work> { chapter } };
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private static bool IsBackup(string path)
         {
-            return path.Contains(".ocularr-upgrade-") && Path.GetFileName(path) == "One Piece - c823.cbz";
+            return path.Contains(".ocularr-upgrade-") && Path.GetFileName(path) == "Series Title - c823.cbz";
         }
 
         [Test]
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_restore_copy_of_series_whose_root_folder_is_missing()
         {
             GivenMagazineWantsUpgrade(false);
-            _magazine.Path = @"C:\Offline\Weekly Shonen Jump".AsOsAgnostic();
+            _magazine.Path = @"C:\Offline\Weekly Series Title Magazine".AsOsAgnostic();
             _copyPath = Path.Combine(_magazine.Path, _copy.RelativePath);
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(_copyPath)).Returns(false);
 

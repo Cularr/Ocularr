@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
     [TestFixture]
     public class FolderPresampleServiceFixture : CoreTest<FolderPresampleService>
     {
-        private readonly string _folder = @"C:\library\Saga".AsOsAgnostic();
+        private readonly string _folder = @"C:\library\Series Title".AsOsAgnostic();
         private List<string> _read;
 
         [SetUp]
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
         private List<string> GivenFiles(string folder, int count)
         {
-            var files = Enumerable.Range(1, count).Select(i => Path.Combine(folder, $"Saga {i:D3}.cbz")).ToList();
+            var files = Enumerable.Range(1, count).Select(i => Path.Combine(folder, $"Series Title {i:D3}.cbz")).ToList();
 
             Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(folder, false)).Returns(files.ToArray());
 
@@ -89,12 +89,12 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [Test]
         public void should_sample_in_natural_order()
         {
-            var files = new[] { "Saga 10.cbz", "Saga 2.cbz", "Saga 1.cbz" }.Select(f => Path.Combine(_folder, f)).ToArray();
+            var files = new[] { "Series Title 10.cbz", "Series Title 2.cbz", "Series Title 1.cbz" }.Select(f => Path.Combine(_folder, f)).ToArray();
             Mocker.GetMock<IDiskScanService>().Setup(s => s.GetMediaFiles(_folder, false)).Returns(files);
 
             Subject.Presample(_folder, Language.English);
 
-            _read.Select(Path.GetFileName).Should().Equal("Saga 1.cbz", "Saga 2.cbz", "Saga 10.cbz");
+            _read.Select(Path.GetFileName).Should().Equal("Series Title 1.cbz", "Series Title 2.cbz", "Series Title 10.cbz");
         }
 
         [Test]
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             Subject.Presample(_folder, Language.English);
 
-            _read.Last().Should().Be(Path.Combine(_folder, "Saga 2000.cbz"));
+            _read.Last().Should().Be(Path.Combine(_folder, "Series Title 2000.cbz"));
         }
 
         [Test]
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             LocalSeriesGroup identified = null;
             Mocker.GetMock<IRemoteSeriesCandidateService>()
-                  .Setup(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Saga"))
+                  .Setup(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Series Title"))
                   .Callback<LocalSeriesGroup, Language, string>((g, _, _) => identified = g);
 
             Subject.Presample(_folder, Language.English);
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
         {
             var unsorted = @"C:\library\.unsorted".AsOsAgnostic();
 
-            Subject.PresampleGroup(unsorted, "title:saga", Language.English).Should().BeNull();
+            Subject.PresampleGroup(unsorted, "title:seriestitle", Language.English).Should().BeNull();
 
             Mocker.GetMock<IEvidenceReader>().Verify(s => s.Read(It.IsAny<IEnumerable<string>>()), Times.Never());
             Mocker.GetMock<IDiskScanService>().Verify(s => s.GetMediaFiles(unsorted, It.IsAny<bool>()), Times.Never());
@@ -205,25 +205,25 @@ namespace NzbDrone.Core.Test.RootFolderTests
         public void should_read_only_samples_of_remembered_group()
         {
             var unsorted = @"C:\library\.unsorted".AsOsAgnostic();
-            var saga = Enumerable.Range(1, 8).Select(i => new LocalWorkEvidence { Path = Path.Combine(unsorted, $"Saga {i:D3}.cbz") }).ToList();
+            var seriesFiles = Enumerable.Range(1, 8).Select(i => new LocalWorkEvidence { Path = Path.Combine(unsorted, $"Series Title {i:D3}.cbz") }).ToList();
 
-            Subject.RememberGroups(unsorted, new[] { new LocalSeriesGroup("title:saga", saga) });
-            Subject.PresampleGroup(unsorted, "title:saga", Language.English);
+            Subject.RememberGroups(unsorted, new[] { new LocalSeriesGroup("title:seriestitle", seriesFiles) });
+            Subject.PresampleGroup(unsorted, "title:seriestitle", Language.English);
 
-            _read.Should().HaveCount(5).And.OnlyContain(p => saga.Any(f => f.Path == p));
+            _read.Should().HaveCount(5).And.OnlyContain(p => seriesFiles.Any(f => f.Path == p));
         }
 
         [Test]
         public void should_reuse_split_of_same_files()
         {
             var unsorted = Path.Combine(_folder, ".unsorted");
-            var files = new List<LocalWorkEvidence> { new() { Path = Path.Combine(unsorted, "Batman (2016)", "Batman 002 (2016) (Digital).cbz") } };
+            var files = new List<LocalWorkEvidence> { new() { Path = Path.Combine(unsorted, "Series Title (2016)", "Series Title 002 (2016) (Digital).cbz") } };
 
-            Subject.SplitGroup(unsorted, new LocalSeriesGroup("title:batman", files), Language.English);
-            Subject.SplitGroup(unsorted, new LocalSeriesGroup("title:batman", files.ToList()), Language.English);
+            Subject.SplitGroup(unsorted, new LocalSeriesGroup("title:seriestitle", files), Language.English);
+            Subject.SplitGroup(unsorted, new LocalSeriesGroup("title:seriestitle", files.ToList()), Language.English);
 
             Mocker.GetMock<IRemoteSeriesCandidateService>()
-                  .Verify(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Batman (2016)"), Times.Once());
+                  .Verify(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Series Title (2016)"), Times.Once());
         }
 
         [Test]
@@ -238,7 +238,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             LocalSeriesGroup identified = null;
             Mocker.GetMock<IRemoteSeriesCandidateService>()
-                  .Setup(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Saga"))
+                  .Setup(s => s.Identify(It.IsAny<LocalSeriesGroup>(), Language.English, "Series Title"))
                   .Callback<LocalSeriesGroup, Language, string>((g, _, _) => identified = g);
 
             Subject.Presample(_folder, Language.English);

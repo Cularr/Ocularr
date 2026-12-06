@@ -39,25 +39,25 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var comicInfo = new ComicInfoModel
             {
-                Series = "One Piece",
-                Title = "Luffy vs Kaido",
+                Series = "Series Title",
+                Title = "Chapter Title",
                 Number = "1050",
                 Volume = 105,
-                Publisher = "Shueisha",
+                Publisher = "Condor",
                 LanguageISO = "ja",
                 PageCount = 19,
-                Writer = "Eiichiro Oda",
+                Writer = "Crystal Pretzel",
                 Manga = "YesAndRightToLeft",
                 AgeRating = "Teen",
-                StoryArc = "Wano Country",
+                StoryArc = "Story Arc Title",
                 Format = "retail",
                 ScanInformation = "digital",
-                Penciller = "Eiichiro Oda",
-                Inker = "Eiichiro Oda",
+                Penciller = "Crystal Pretzel",
+                Inker = "Crystal Pretzel",
                 Colorist = "Color Team",
                 Letterer = "Letter Team",
-                CoverArtist = "Eiichiro Oda",
-                Translator = "Stephen Paul"
+                CoverArtist = "Crystal Pretzel",
+                Translator = "Cedar Pine"
             };
 
             Mocker.GetMock<IComicArchiveMetadataReader>()
@@ -69,24 +69,24 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Should().NotBeNull();
             result.SchemaRevision.Should().Be(ComicFileInfoReader.CURRENT_COMIC_INFO_SCHEMA_REVISION);
             result.ContainerFormat.Should().Be("cbz");
-            result.Series.Should().Be("One Piece");
-            result.Title.Should().Be("Luffy vs Kaido");
+            result.Series.Should().Be("Series Title");
+            result.Title.Should().Be("Chapter Title");
             result.Number.Should().Be("1050");
             result.Volume.Should().Be(105);
-            result.Publisher.Should().Be("Shueisha");
+            result.Publisher.Should().Be("Condor");
             result.LanguageISO.Should().Be("ja");
             result.PageCount.Should().Be(0);
-            result.Writers.Should().Be("Eiichiro Oda");
+            result.Writers.Should().Be("Crystal Pretzel");
             result.IsRightToLeft.Should().BeTrue();
             result.ContentRating.Should().Be("Teen");
-            result.StoryArc.Should().Be("Wano Country");
+            result.StoryArc.Should().Be("Story Arc Title");
             result.ScanInformation.Should().Be("digital");
-            result.Pencillers.Should().Be("Eiichiro Oda");
-            result.Inkers.Should().Be("Eiichiro Oda");
+            result.Pencillers.Should().Be("Crystal Pretzel");
+            result.Inkers.Should().Be("Crystal Pretzel");
             result.Colorists.Should().Be("Color Team");
             result.Letterers.Should().Be("Letter Team");
-            result.CoverArtists.Should().Be("Eiichiro Oda");
-            result.Translators.Should().Be("Stephen Paul");
+            result.CoverArtists.Should().Be("Crystal Pretzel");
+            result.Translators.Should().Be("Cedar Pine");
             result.QualitySource.Should().Be(QualitySource.Retail);
         }
 
@@ -98,13 +98,13 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Number = "7",
                 PageCount = 18,
                 Series = new MetronInfoSeries { Name = "Metron Test Series", Language = "en", Volume = 2, Format = MetronSeriesFormat.GraphicNovel },
-                Publisher = new MetronInfoPublisher { Name = "Stellar Comics" },
+                Publisher = new MetronInfoPublisher { Name = "Lanternfish Comics" },
                 AgeRating = MetronAgeRating.Mature,
                 MangaVolume = "1",
                 Stories = [new MetronInfoStory { Title = "Opening Story" }],
                 Arcs =
                 [
-                    new MetronInfoArc { Name = "Civil War", Number = 1 },
+                    new MetronInfoArc { Name = "Volume Title", Number = 1 },
                     new MetronInfoArc { Name = "Aftermath", Number = 2 }
                 ],
                 Credits =
@@ -161,10 +161,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.Number.Should().Be("7");
             result.Volume.Should().Be(1);
             result.PageCount.Should().Be(0);
-            result.Publisher.Should().Be("Stellar Comics");
+            result.Publisher.Should().Be("Lanternfish Comics");
             result.LanguageISO.Should().Be("en");
             result.ContentRating.Should().Be("Mature 17+");
-            result.StoryArc.Should().Be("Civil War, Aftermath");
+            result.StoryArc.Should().Be("Volume Title, Aftermath");
             result.IsRightToLeft.Should().BeTrue();
             result.Writers.Should().Be("John Writer");
             result.Pencillers.Should().Be("Jane Artist");

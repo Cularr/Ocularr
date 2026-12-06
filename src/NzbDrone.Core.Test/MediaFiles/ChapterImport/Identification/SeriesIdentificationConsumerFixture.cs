@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
     [TestFixture]
     public class SeriesIdentificationConsumerFixture : CoreTest<SeriesIdentificationService>
     {
-        private readonly List<string> _paths = new() { "/downloads/Saga v03.cbz" };
+        private readonly List<string> _paths = new() { "/downloads/Series Title v03.cbz" };
         private List<LocalWorkEvidence> _read;
         private List<LocalWorkEvidence> _consumed;
         private LocalSeriesGroup _group;

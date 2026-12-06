@@ -15,9 +15,9 @@ namespace NzbDrone.Core.Test.ImportListTests.Comick
     {
         private const string Library = @"{
             ""data"": [
-                { ""hid"": ""rXYgRqhf"", ""title"": ""Chainsaw Man"", ""slug"": ""02-chainsaw-man"", ""media_type"": ""manga"", ""status"": 1, ""status_name"": ""reading"", ""rating"": 9, ""progress"": null },
-                { ""hid"": ""_dVR_zx9"", ""title"": ""Solo"", ""slug"": ""00-solo"", ""media_type"": ""manga"", ""status"": 5, ""status_name"": ""plan_to_read"", ""rating"": null, ""progress"": null },
-                { ""hid"": ""ICqAPx8f"", ""title"": ""Chainsaw Man (Official Colored)"", ""slug"": ""03-chainsaw-man-digital-colored-comics"", ""media_type"": ""manga"", ""status"": 2, ""status_name"": ""completed"", ""rating"": 6.5, ""progress"": null }
+                { ""hid"": ""rXYgRqhf"", ""title"": ""Series Title"", ""slug"": ""02-series-title"", ""media_type"": ""manga"", ""status"": 1, ""status_name"": ""reading"", ""rating"": 9, ""progress"": null },
+                { ""hid"": ""_dVR_zx9"", ""title"": ""Other Series"", ""slug"": ""00-other-series"", ""media_type"": ""manga"", ""status"": 5, ""status_name"": ""plan_to_read"", ""rating"": null, ""progress"": null },
+                { ""hid"": ""ICqAPx8f"", ""title"": ""Series Title (Official Colored)"", ""slug"": ""03-series-title-digital-colored-comics"", ""media_type"": ""manga"", ""status"": 2, ""status_name"": ""completed"", ""rating"": 6.5, ""progress"": null }
             ],
             ""next_cursor"": ""opaque-cursor""
         }";
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Comick
 
             var items = parser.ParseResponse(GivenResponse(Library));
 
-            items.Select(i => i.Title).Should().Equal("Chainsaw Man", "Solo", "Chainsaw Man (Official Colored)");
+            items.Select(i => i.Title).Should().Equal("Series Title", "Other Series", "Series Title (Official Colored)");
             items.Select(i => i.ExternalLinks.Single().Name).Should().AllBe("Comick");
             items.Select(i => i.ExternalLinks.Single().ExternalId).Should().Equal("rXYgRqhf", "_dVR_zx9", "ICqAPx8f");
             parser.NextCursor.Should().Be("opaque-cursor");

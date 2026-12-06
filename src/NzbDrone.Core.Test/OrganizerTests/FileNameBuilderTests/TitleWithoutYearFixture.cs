@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _chapter = Builder<Work>.CreateNew()
                             .With(e => e.NumberLabel = null)
-                            .With(e => e.Title = "City Sushi")
+                            .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
                             .With(e => e.AbsoluteNumber = 100)
@@ -53,9 +53,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Returns(new List<CustomFormat>());
         }
 
-        [TestCase("The Mist", 2018, "The Mist")]
-        [TestCase("The Rat Pack (A&E)", 1999, "The Rat Pack (A&E)")]
-        [TestCase("The Climax: I (Almost) Got Away With It (2016)", 2016, "The Climax - I (Almost) Got Away With It")]
+        [TestCase("The Series Title", 2018, "The Series Title")]
+        [TestCase("The Series Title (A&E)", 1999, "The Series Title (A&E)")]
+        [TestCase("The Series Title: (Alternate Title) (2016)", 2016, "The Series Title - (Alternate Title)")]
         public void should_get_expected_title_back(string title, int year, string expected)
         {
             _series.Title = title;
@@ -69,12 +69,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_not_include_0_for_year()
         {
-            _series.Title = "The Alienist";
+            _series.Title = "The Series Title";
             _series.Year = 0;
             _namingConfig.HierarchicalChapterFormat = "{Series TitleWithoutYear}";
 
             Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
-                   .Should().Be("The Alienist");
+                   .Should().Be("The Series Title");
         }
     }
 }

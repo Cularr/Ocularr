@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class MetadataXmlFixture : CoreTest
     {
         private const string Utf16Declaration = "<?xml version=\"1.0\" encoding=\"utf-16\"?>";
-        private const string Body = "<ComicInfo><Series>ワンピース Café</Series></ComicInfo>";
+        private const string Body = "<ComicInfo><Series>シリーズタイトル Café</Series></ComicInfo>";
 
         private static string ReadSeries(byte[] bytes)
         {
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var bytes = new UTF8Encoding(byteOrderMark).GetPreamble().Concat(Encoding.UTF8.GetBytes(Utf16Declaration + Body)).ToArray();
 
-            ReadSeries(bytes).Should().Be("ワンピース Café");
+            ReadSeries(bytes).Should().Be("シリーズタイトル Café");
         }
 
         [Test]
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var bytes = Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(Utf16Declaration + Body)).ToArray();
 
-            ReadSeries(bytes).Should().Be("ワンピース Café");
+            ReadSeries(bytes).Should().Be("シリーズタイトル Café");
         }
 
         [Test]

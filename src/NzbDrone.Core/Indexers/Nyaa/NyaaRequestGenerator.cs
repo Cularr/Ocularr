@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -92,12 +91,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
             {
                 var searchTitle = PrepareQuery(sceneTitle);
 
-                if (searchCriteria.VolumeSceneTitles.Contains(sceneTitle, StringComparer.InvariantCultureIgnoreCase))
-                {
-                    // A volume title alias already identifies the volume, no need to add a volume number.
-                    pageableRequests.Add(GetPagedRequests(searchTitle));
-                }
-                else if (searchCriteria.VolumeNumber > 0)
+                if (searchCriteria.VolumeNumber > 0)
                 {
                     AddVolumeRequests(pageableRequests, searchTitle, searchCriteria.VolumeNumber);
                 }
@@ -105,7 +99,7 @@ namespace NzbDrone.Core.Indexers.Nyaa
 
             if (searchCriteria.VolumeNumber > 0)
             {
-                AddTitleTier(pageableRequests, searchCriteria.SceneTitles.Except(searchCriteria.VolumeSceneTitles, StringComparer.InvariantCultureIgnoreCase), searchCriteria.VolumeNumber);
+                AddTitleTier(pageableRequests, searchCriteria.SceneTitles, searchCriteria.VolumeNumber);
             }
 
             return pageableRequests;

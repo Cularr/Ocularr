@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.WorkTests
         {
             Mocker.SetConstant<ICacheManager>(new CacheManager());
 
-            var magazine = new Series { Id = 2, Title = "Weekly Shonen Jump", Monitored = true };
+            var magazine = new Series { Id = 2, Title = "Weekly Series Title Magazine", Monitored = true };
             var work = new Work { Id = 10, SeriesId = 2, Monitored = true, ReleaseDateUtc = DateTime.UtcNow.AddDays(-1) };
 
             Mocker.GetMock<IWorkService>()

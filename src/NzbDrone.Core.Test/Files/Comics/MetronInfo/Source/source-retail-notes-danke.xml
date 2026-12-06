@@ -2,10 +2,10 @@
 <!-- Expected Source: Retail, "danke-empire" retail group in Notes field -->
 <MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Publisher>
-    <Name>Marvel</Name>
+    <Name>Odd</Name>
   </Publisher>
   <Series lang="en">
-    <Name>Hawkeye</Name>
+    <Name>Series Title</Name>
     <Format>Single Issue</Format>
     <StartYear>2012</StartYear>
   </Series>

@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Title = "Choujin X" };
+            _series = new Series { Id = 1, Title = "Series Title" };
             _seriesWorks = new SeriesWorks();
             _chapters = new WorkCollection { Id = 1, SeriesId = 1, Kind = WorkKind.Chapter, Language = "en", ForeignCollectionId = Guid.NewGuid() };
             _seriesWorks.Collections.Add(_chapters);
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenChapter(1, 1, 5);
             var special = GivenChapter(2, 0, 5);
 
-            Subject.GetWorks(Parser.Parser.ParseTitle("Choujin X - SP05 Digital HQ.cbz"), _series)
+            Subject.GetWorks(Parser.Parser.ParseTitle("Series Title - SP05 Digital HQ.cbz"), _series)
                    .Should().ContainSingle().Which.Should().Be(special);
         }
 
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             var special = GivenChapter(2, 0, 5);
 
-            Subject.GetWorks(Parser.Parser.ParseTitle("Choujin X - SP05 Digital HQ.cbz"), _series, null)
+            Subject.GetWorks(Parser.Parser.ParseTitle("Series Title - SP05 Digital HQ.cbz"), _series, null)
                    .Should().ContainSingle().Which.Should().Be(special);
         }
 
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = volumes.Id, WorkId = prequel.Id });
             GivenChapter(1, 1, 0);
 
-            Subject.GetWorks(Parser.Parser.ParseTitle("Choujin X - SP00 - Prequel.cbz"), _series)
+            Subject.GetWorks(Parser.Parser.ParseTitle("Series Title - SP00 - Prequel.cbz"), _series)
                    .Should().ContainSingle().Which.Should().Be(prequel);
         }
 
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _seriesWorks.Works.Add(special);
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = special.Id, ChildWorkId = chapter.Id });
 
-            Subject.GetWorks(Parser.Parser.ParseTitle("Choujin X - SP05.cbz"), _series)
+            Subject.GetWorks(Parser.Parser.ParseTitle("Series Title - SP05.cbz"), _series)
                    .Should().ContainSingle().Which.Should().Be(chapter);
         }
 
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = special.Id, ChildWorkId = chapter.Id });
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial.Id });
 
-            Subject.GetWorks(Parser.Parser.ParseTitle("Choujin X - SP05.2.cbz"), _series)
+            Subject.GetWorks(Parser.Parser.ParseTitle("Series Title - SP05.2.cbz"), _series)
                    .Should().ContainSingle().Which.Should().Be(partial);
         }
 
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = volumes.Id, WorkId = whole.Id });
             _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = volumes.Id, WorkId = fraction.Id });
 
-            var parsed = Parser.Parser.ParseTitle("Choujin X - SP00.2.cbz");
+            var parsed = Parser.Parser.ParseTitle("Series Title - SP00.2.cbz");
 
             Subject.GetWorks(parsed, _series).Should().ContainSingle().Which.Should().Be(fraction);
             parsed.IsSplitChapter.Should().BeFalse();
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var regular = GivenChapter(1, 1, 5);
             GivenChapter(2, 0, 5);
 
-            Subject.GetWorks(Parser.Parser.ParseTitle("Choujin X - Vol01 Ch05 Digital HQ.cbz"), _series)
+            Subject.GetWorks(Parser.Parser.ParseTitle("Series Title - Vol01 Ch05 Digital HQ.cbz"), _series)
                    .Should().ContainSingle().Which.Should().Be(regular);
         }
     }

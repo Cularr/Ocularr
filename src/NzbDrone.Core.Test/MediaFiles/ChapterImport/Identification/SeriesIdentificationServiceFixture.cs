@@ -23,10 +23,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             _centaur = new Series
             {
                 Id = 1,
-                Title = "A Centaur's Life",
+                Title = "A Series Title's Life",
                 Year = 2011,
-                Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Seven Seas" } },
-                Creators = new List<Creator> { new Creator { Name = "Kei Murayama" } }
+                Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Seven Oasis" } },
+                Creators = new List<Creator> { new Creator { Name = "Silk Lily" } }
             };
         }
 
@@ -75,13 +75,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             factory.Configuration = config;
             Mocker.SetConstant(factory.GetLogger("identification"));
 
-            var file = Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas");
+            var file = Tagged("A Series Title's Life 01.cbz", "A Series Title's Life", "Seven Oasis");
             file.Links.AddRange(Enumerable.Range(1, 6).Select(i => new ExternalLink { Url = $"https://example.org/series/{i}" }));
 
             Decide(file, Candidate(_centaur));
 
             var debug = target.Logs.Where(l => l.StartsWith("Debug|")).ToList();
-            debug.Should().ContainSingle().Which.Should().Contain("A Centaur's Life").And.NotContain("\n");
+            debug.Should().ContainSingle().Which.Should().Contain("A Series Title's Life").And.NotContain("\n");
             debug[0].Length.Should().BeLessThan(300);
             target.Logs.Should().NotContain(l => l.Contains("example.org/series"));
         }
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_be_automatic_with_tag_title_and_publisher()
         {
-            var group = Decide(Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas"), Candidate(_centaur));
+            var group = Decide(Tagged("A Series Title's Life 01.cbz", "A Series Title's Life", "Seven Oasis"), Candidate(_centaur));
 
             group.Decision.Should().Be(IdentificationDecision.Automatic);
             group.Candidate.Series.Should().BeSameAs(_centaur);
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_be_automatic_with_file_name_and_page_count()
         {
-            var file = File("A Centaur's Life v01 (Digital) (danke-Empire).cbz", 182);
+            var file = File("A Series Title's Life v01 (Digital) (danke-Empire).cbz", 182);
 
             Decide(file, Candidate(_centaur, file, 180)).Decision.Should().Be(IdentificationDecision.Automatic);
         }
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_review_bare_title_hit()
         {
-            var group = Decide(File("A Centaur's Life v01 (Digital) (danke-Empire).cbz"), Candidate(_centaur));
+            var group = Decide(File("A Series Title's Life v01 (Digital) (danke-Empire).cbz"), Candidate(_centaur));
 
             group.Decision.Should().Be(IdentificationDecision.NeedsReview);
             group.Candidate.Series.Should().BeSameAs(_centaur);
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_review_page_count_mismatch_with_reason()
         {
-            var file = File("A Centaur's Life v01 (Digital) (danke-Empire).cbz", 96);
+            var file = File("A Series Title's Life v01 (Digital) (danke-Empire).cbz", 96);
 
             var group = Decide(file, Candidate(_centaur, file, 180));
 
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_be_automatic_with_matching_id()
         {
-            var file = File("A Centaur's Life 01.cbz");
+            var file = File("A Series Title's Life 01.cbz");
             file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "7" });
             var candidate = Candidate(_centaur);
             candidate.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "7" });
@@ -138,12 +138,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_review_when_second_series_is_equally_close()
         {
-            var other = new Series { Id = 2, Title = "A Centaur's Life", Publishers = _centaur.Publishers };
+            var other = new Series { Id = 2, Title = "A Series Title's Life", Publishers = _centaur.Publishers };
 
-            var group = Decide(Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas"), Candidate(_centaur), Candidate(other));
+            var group = Decide(Tagged("A Series Title's Life 01.cbz", "A Series Title's Life", "Seven Oasis"), Candidate(_centaur), Candidate(other));
 
             group.Decision.Should().Be(IdentificationDecision.NeedsReview);
-            group.Reasons.Should().Contain("second series equally close: A Centaur's Life");
+            group.Reasons.Should().Contain("second series equally close: A Series Title's Life");
         }
 
         [Test]
@@ -152,19 +152,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var candidate = Candidate(_centaur);
             candidate.Excluded = true;
 
-            Decide(Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas"), candidate).Decision.Should().Be(IdentificationDecision.NeedsReview);
+            Decide(Tagged("A Series Title's Life 01.cbz", "A Series Title's Life", "Seven Oasis"), candidate).Decision.Should().Be(IdentificationDecision.NeedsReview);
         }
 
         [Test]
         public void should_be_unknown_for_distant_series()
         {
-            Decide(Tagged("A Centaur's Life 01.cbz", "Monstress", "Image"), Candidate(_centaur)).Decision.Should().Be(IdentificationDecision.Unknown);
+            Decide(Tagged("A Series Title's Life 01.cbz", "Other Series", "Carpet"), Candidate(_centaur)).Decision.Should().Be(IdentificationDecision.Unknown);
         }
 
         [Test]
         public void should_be_unknown_without_candidates()
         {
-            var group = Decide(Tagged("A Centaur's Life 01.cbz", "Monstress"));
+            var group = Decide(Tagged("A Series Title's Life 01.cbz", "Other Series"));
 
             group.Decision.Should().Be(IdentificationDecision.Unknown);
             group.Candidate.Should().BeNull();
@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_review_when_tags_and_file_name_disagree()
         {
-            var group = Decide(Tagged("Monster Musume v01.cbz", "A Centaur's Life", "Seven Seas"), Candidate(_centaur));
+            var group = Decide(Tagged("Other Series v01.cbz", "A Series Title's Life", "Seven Oasis"), Candidate(_centaur));
 
             group.Decision.Should().Be(IdentificationDecision.NeedsReview);
             group.Reasons.Should().Contain("tags and file name name different series");
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_review_conflicting_series_start_year()
         {
-            var file = Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas");
+            var file = Tagged("A Series Title's Life 01.cbz", "A Series Title's Life", "Seven Oasis");
             file.SeriesStartYear = 2020;
 
             var group = Decide(file, Candidate(_centaur));
@@ -194,7 +194,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_take_folder_title_for_file_name_title()
         {
-            var file = Tagged("001.cbz", "A Centaur's Life", "Seven Seas");
+            var file = Tagged("001.cbz", "A Series Title's Life", "Seven Oasis");
             file.Path = "/unsorted/Misc/001.cbz";
             file.FileInfo = Parser.Parser.ParsePath(file.Path);
             file.HasFileNameTitle = false;
@@ -205,10 +205,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_keep_decisive_id_match_across_many_unscored_works()
         {
-            var files = Enumerable.Range(1, 30).Select(n => File($"A Centaur's Life Ch.{n:000}.cbz")).ToList();
+            var files = Enumerable.Range(1, 30).Select(n => File($"A Series Title's Life Ch.{n:000}.cbz")).ToList();
             files.ForEach(f => f.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "7" }));
             var right = new CandidateSeries(_centaur) { Links = { new ExternalLink { Name = "Metron", ExternalId = "7" } } };
-            var wrong = new CandidateSeries(new Series { Id = 2, Title = "A Centaur's Life", Year = 2011 }) { Links = { new ExternalLink { Name = "Metron", ExternalId = "8" } } };
+            var wrong = new CandidateSeries(new Series { Id = 2, Title = "A Series Title's Life", Year = 2011 }) { Links = { new ExternalLink { Name = "Metron", ExternalId = "8" } } };
             right.MappedWorks = files.ToDictionary(f => f.Path, _ => new List<Work> { new Work() });
             wrong.MappedWorks = right.MappedWorks;
             var group = new LocalSeriesGroup("key", files);
@@ -219,15 +219,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             group.Candidate.Should().BeSameAs(right);
         }
 
-        [TestCase("Centaur no Nayami v01.cbz")]
+        [TestCase("Alternate Title v01.cbz")]
         [TestCase("v01.Ch.004.cbz")]
-        [TestCase("Centaur no Nayami (A Centaur's Life) v01.cbz")]
+        [TestCase("Alternate Title (A Series Title's Life) v01.cbz")]
         public void should_not_flag_tags_matching_known_file_titles(string name)
         {
             var candidate = Candidate(_centaur);
-            candidate.Titles.Add("Centaur no Nayami");
+            candidate.Titles.Add("Alternate Title");
 
-            var group = Decide(Tagged(name, "A Centaur's Life", "Seven Seas"), candidate);
+            var group = Decide(Tagged(name, "A Series Title's Life", "Seven Oasis"), candidate);
 
             group.Reasons.Should().NotContain("tags and file name name different series");
         }
@@ -235,7 +235,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_identify_paths_against_library_candidates()
         {
-            var file = Tagged("A Centaur's Life 01.cbz", "A Centaur's Life", "Seven Seas");
+            var file = Tagged("A Series Title's Life 01.cbz", "A Series Title's Life", "Seven Oasis");
             var group = new LocalSeriesGroup("key", new List<LocalWorkEvidence> { file });
 
             Mocker.GetMock<IEvidenceReader>().Setup(s => s.Read(It.IsAny<IEnumerable<string>>())).Returns(new List<LocalWorkEvidence> { file });
@@ -252,7 +252,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             Mocker.GetMock<IWorkGroupingService>().Setup(s => s.GroupFiles(It.IsAny<List<LocalWorkEvidence>>())).Returns(new List<LocalSeriesGroup>());
 
-            Subject.Identify(new List<string> { "/downloads/Saga 001.pdf" }, new IdentificationConfig { ForImport = true });
+            Subject.Identify(new List<string> { "/downloads/Series Title 001.pdf" }, new IdentificationConfig { ForImport = true });
 
             Mocker.GetMock<IEvidenceReader>().Verify(s => s.ReadForImport(It.IsAny<IEnumerable<string>>()), Times.Once());
             Mocker.GetMock<IEvidenceReader>().Verify(s => s.Read(It.IsAny<IEnumerable<string>>()), Times.Never());
@@ -261,7 +261,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_accept_named_series_for_untagged_files()
         {
-            var file = File("A Centaur's Life v01 (Digital).cbz");
+            var file = File("A Series Title's Life v01 (Digital).cbz");
             var group = Decide(file, Candidate(_centaur));
             Mocker.GetMock<ISeriesCandidateService>().Setup(s => s.GetCandidate(_centaur)).Returns(Candidate(_centaur));
 
@@ -275,11 +275,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_be_automatic_when_cover_year_conflicts_with_mapped_work()
         {
-            var batman = new Series { Id = 2, Title = "Batman", Year = 1940, FirstReleased = new DateTime(1940, 4, 24), LastReleased = new DateTime(2011, 10, 26) };
-            var file = File("Batman 002 (2016) (Digital).cbz", 68);
+            var seriestitle = new Series { Id = 2, Title = "Series Title", Year = 1940, FirstReleased = new DateTime(1940, 4, 24), LastReleased = new DateTime(2011, 10, 26) };
+            var file = File("Series Title 002 (2016) (Digital).cbz", 68);
             file.Year = 2016;
             file.Number = "2";
-            var candidate = new CandidateSeries(batman)
+            var candidate = new CandidateSeries(seriestitle)
             {
                 MappedWorks = new Dictionary<string, List<Work>> { { file.Path, new List<Work> { new Work { Number = 2, PageCount = 68, ReleaseDate = "1940-07" } } } }
             };
@@ -293,7 +293,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_map_works_of_named_series_match()
         {
-            var file = File("A Centaur's Life v01.cbz");
+            var file = File("A Series Title's Life v01.cbz");
             var candidate = Candidate(_centaur);
             Mocker.GetMock<ISeriesCandidateService>().Setup(s => s.GetCandidate(_centaur)).Returns(candidate);
 
@@ -305,38 +305,38 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_flag_files_whose_tags_contradict_named_series()
         {
-            var tagged = Tagged("Monstress 001.cbz", "Monstress", "Image");
-            var untagged = File("A Centaur's Life v01.cbz");
+            var tagged = Tagged("Other Series 001.cbz", "Other Series", "Carpet");
+            var untagged = File("A Series Title's Life v01.cbz");
             var groups = new List<LocalSeriesGroup> { Decide(tagged, Candidate(_centaur)), Decide(untagged, Candidate(_centaur)) };
             Mocker.GetMock<ISeriesCandidateService>().Setup(s => s.GetCandidate(_centaur)).Returns(Candidate(_centaur));
 
             var match = Subject.MatchNamedSeries(groups, _centaur);
 
             match.Files.Should().HaveCount(2);
-            match.TagConflicts.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, string>(tagged.Path, "Tags say series Monstress, release is A Centaur's Life"));
+            match.TagConflicts.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, string>(tagged.Path, "Tags say series Other Series, release is A Series Title's Life"));
         }
 
         [Test]
         public void should_report_conflicting_id_despite_matching_title()
         {
-            var file = Tagged("A Centaur's Life 01.cbz", "A Centaur's Life");
+            var file = Tagged("A Series Title's Life 01.cbz", "A Series Title's Life");
             file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "2016" });
             var candidate = Candidate(_centaur);
             candidate.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "2011" });
 
             Mocker.GetMock<ISeriesCandidateService>().Setup(s => s.GetCandidate(_centaur)).Returns(candidate);
 
-            Subject.FindTagConflict(file, _centaur).Should().Be("Tags say series A Centaur's Life, grabbed for A Centaur's Life");
+            Subject.FindTagConflict(file, _centaur).Should().Be("Tags say series A Series Title's Life, grabbed for A Series Title's Life");
         }
 
-        [TestCase("Monstress", "Tags say series Monstress, grabbed for A Centaur's Life")]
-        [TestCase("Centaur no Nayami", null)]
+        [TestCase("Other Series", "Tags say series Other Series, grabbed for A Series Title's Life")]
+        [TestCase("Alternate Title", null)]
         [TestCase(null, null)]
         public void should_report_tags_naming_other_series(string tagSeries, string expected)
         {
-            var file = tagSeries == null ? File("A Centaur's Life 01.cbz") : Tagged("A Centaur's Life 01.cbz", tagSeries);
+            var file = tagSeries == null ? File("A Series Title's Life 01.cbz") : Tagged("A Series Title's Life 01.cbz", tagSeries);
             var candidate = Candidate(_centaur);
-            candidate.Titles.Add("Centaur no Nayami");
+            candidate.Titles.Add("Alternate Title");
 
             Mocker.GetMock<ISeriesCandidateService>().Setup(s => s.GetCandidate(_centaur)).Returns(candidate);
 

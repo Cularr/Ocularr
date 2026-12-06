@@ -245,8 +245,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_keep_the_file_path_when_a_move_fails()
         {
-            var series = new Series { Id = 1, Path = "/comics/One Piece" };
-            var workFile = new WorkFile { Id = 9, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Series = series };
+            var series = new Series { Id = 1, Path = "/comics/Series Title" };
+            var workFile = new WorkFile { Id = 9, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Series = series };
 
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorks(2, It.IsAny<IEnumerable<int>>()))
@@ -256,14 +256,14 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.MoveWorkFile(workFile, _holder))
                   .Callback<WorkFile, Series>((f, s) =>
                   {
-                      f.RelativePath = "WSJ - One Piece 823.cbz";
+                      f.RelativePath = "Series Title Magazine - Series Title 823.cbz";
                       f.Series = s;
                   })
                   .Throws(new System.IO.IOException("disk full"));
 
             Subject.Move(series, _holder, workFile, new List<int> { 823 }, new List<WorkFileWork>()).Should().BeNull();
 
-            workFile.RelativePath.Should().Be("One Piece - c823.cbz");
+            workFile.RelativePath.Should().Be("Series Title - c823.cbz");
             workFile.Series.Value.Should().BeSameAs(series);
             Mocker.GetMock<IMoveWorkFiles>().Verify(v => v.MoveWorkFile(workFile, _holder), Times.Once());
             ExceptionVerification.ExpectedWarns(1);
@@ -272,8 +272,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_move_when_target_lost_the_works()
         {
-            var series = new Series { Id = 1, Path = "/comics/One Piece" };
-            var workFile = new WorkFile { Id = 9, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Series = series };
+            var series = new Series { Id = 1, Path = "/comics/Series Title" };
+            var workFile = new WorkFile { Id = 9, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Series = series };
 
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorks(2, It.IsAny<IEnumerable<int>>()))
@@ -288,9 +288,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_own_the_file_in_the_target_after_a_move()
         {
-            var series = new Series { Id = 1, Path = "/comics/One Piece" };
-            var workFile = new WorkFile { Id = 9, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Series = series };
-            _holder.Path = "/comics/Weekly Shonen Jump";
+            var series = new Series { Id = 1, Path = "/comics/Series Title" };
+            var workFile = new WorkFile { Id = 9, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Series = series };
+            _holder.Path = "/comics/Weekly Series Title Magazine";
 
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorks(2, It.IsAny<IEnumerable<int>>()))
@@ -307,7 +307,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_finish_when_the_source_series_folder_is_gone()
         {
-            var series = new Series { Id = 1, Path = "/comics/One Piece" };
+            var series = new Series { Id = 1, Path = "/comics/Series Title" };
 
             Subject.Finish(series, new List<WorkFileTransfer> { new(_holder, new RenamedWorkFile { WorkFile = new WorkFile() }) });
 

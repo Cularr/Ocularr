@@ -19,14 +19,14 @@ namespace NzbDrone.Core.Test.MetadataSource
     [TestFixture]
     public class RemoteSeriesCandidateServiceFixture : CoreTest<RemoteSeriesCandidateService>
     {
-        private Series _saga;
+        private Series _primarySeries;
         private Series _other;
 
         [SetUp]
         public void Setup()
         {
-            _saga = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"), Title = "Saga", Year = 2012 };
-            _other = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000002"), Title = "Monstress", Year = 2015 };
+            _primarySeries = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"), Title = "Series Title", Year = 2012 };
+            _other = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000002"), Title = "Other Series", Year = 2015 };
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeries(It.IsAny<string>(), It.IsAny<Language>(), It.IsAny<IReadOnlyCollection<string>>()))
@@ -67,49 +67,49 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_pick_series_resolved_from_ids()
         {
-            var file = File("Saga 001.cbz");
+            var file = File("Series Title 001.cbz");
             var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
             file.FolderLinks.Add(link);
 
-            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(link, Language.English)).Returns(_saga);
+            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(link, Language.English)).Returns(_primarySeries);
 
             var group = Group(file);
             Subject.Identify(group, Language.English, "Folder");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
             group.Distance.MaxPenalty("series_id").Should().Be(0);
         }
 
         [Test]
         public void should_prefer_library_series_for_ids()
         {
-            var file = File("Saga 001.cbz");
+            var file = File("Series Title 001.cbz");
             var link = new ExternalLink { Name = "ComicVine", ExternalId = "49901" };
             file.Links.Add(link);
 
-            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_saga);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(link)).Returns(_primarySeries);
 
             var group = Group(file);
             Subject.Identify(group, Language.English, "Folder");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
             GutterCalls().Should().Be(0);
         }
 
         [Test]
         public void should_resolve_series_from_isbn()
         {
-            var file = File("Saga v01.cbz");
+            var file = File("Series Title v01.cbz");
             file.Isbns.Add("9781302928995");
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeriesByWorkId("isbn", "9781302928995", Language.English))
-                  .Returns(new List<Series> { _saga });
+                  .Returns(new List<Series> { _primarySeries });
 
             var group = Group(file);
             Subject.Identify(group, Language.English, "Folder");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
             group.Candidate.IsbnMatch.Should().BeTrue();
             group.Distance.MaxPenalty("series_id").Should().Be(0);
             Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeriesByWorkId("isbn", "9781302928995", Language.English), Times.Once());
@@ -118,14 +118,14 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_stop_after_first_resolved_isbn()
         {
-            var first = File("Saga v01.cbz");
-            var second = File("Saga v02.cbz");
+            var first = File("Series Title v01.cbz");
+            var second = File("Series Title v02.cbz");
             first.Isbns.Add("9781302928995");
             second.Isbns.Add("9781937867522");
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeriesByWorkId("isbn", It.IsAny<string>(), Language.English))
-                  .Returns(new List<Series> { _saga });
+                  .Returns(new List<Series> { _primarySeries });
 
             Subject.Identify(Group(first, second), Language.English, "Folder");
 
@@ -135,32 +135,32 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_search_title_when_isbn_is_unknown()
         {
-            var file = File("Saga v01.cbz");
+            var file = File("Series Title v01.cbz");
             file.Isbns.Add("9781302928995");
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeriesByWorkId("isbn", It.IsAny<string>(), It.IsAny<Language>()))
                   .Returns(new List<Series>());
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
-                  .Returns(new List<Series> { _saga });
+                  .Setup(s => s.SearchForNewSeries("Series Title", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
+                  .Returns(new List<Series> { _primarySeries });
 
             var group = Group(file);
-            Subject.Identify(group, Language.English, "Saga");
+            Subject.Identify(group, Language.English, "Series Title");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
             group.Candidate.IsbnMatch.Should().BeFalse();
         }
 
         [Test]
         public void should_flag_conflicting_ids_as_mixed()
         {
-            var first = File("Saga 001.cbz");
-            var second = File("Monstress 001.cbz");
+            var first = File("Series Title 001.cbz");
+            var second = File("Other Series 001.cbz");
             first.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "1" });
             second.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "2" });
 
-            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(first.Links[0], It.IsAny<Language>())).Returns(_saga);
+            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(first.Links[0], It.IsAny<Language>())).Returns(_primarySeries);
             Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(second.Links[0], It.IsAny<Language>())).Returns(_other);
 
             var group = Group(first, second);
@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_flag_folder_as_mixed_when_no_series_is_shared_by_all_files()
         {
-            var third = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000005"), Title = "Paper Girls", Year = 2015 };
+            var third = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000005"), Title = "Fourth Series", Year = 2015 };
             var a = new ExternalLink { Name = "Metron", ExternalId = "1" };
             var b = new ExternalLink { Name = "Metron", ExternalId = "2" };
             var c = new ExternalLink { Name = "Metron", ExternalId = "3" };
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.MetadataSource
             files[1].Links.AddRange(new[] { b, c });
             files[2].Links.AddRange(new[] { a, c });
 
-            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(a)).Returns(_saga);
+            Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(a)).Returns(_primarySeries);
             Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(b)).Returns(_other);
             Mocker.GetMock<ISeriesExternalLinkService>().Setup(s => s.FindSeriesByLink(c)).Returns(third);
 
@@ -196,11 +196,11 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_decide_between_series_when_links_of_the_same_files_disagree()
         {
-            var manga = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000003"), Title = "Spice & Wolf", Year = 2007 };
-            var edition = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000004"), Title = "Spice & Wolf", Year = 2010 };
-            var mangaLink = new ExternalLink { Url = "https://mangabaka.org/manga/10803/Spice-Wolf" };
+            var manga = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000003"), Title = "Third & Fourth Series", Year = 2007 };
+            var edition = new Series { ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000004"), Title = "Third & Fourth Series", Year = 2010 };
+            var mangaLink = new ExternalLink { Url = "https://mangabaka.org/manga/1070209/Third-Fourth-Series" };
             var editionLink = new ExternalLink { Url = "https://www.comics.org/series/73816/" };
-            var files = new[] { File("Spice and Wolf Vol. 10.cbz", "Spice & Wolf"), File("Spice and Wolf Vol. 12.cbz", "Spice & Wolf") };
+            var files = new[] { File("Third and Fourth Series Vol. 10.cbz", "Third & Fourth Series"), File("Third and Fourth Series Vol. 12.cbz", "Third & Fourth Series") };
 
             foreach (var file in files)
             {
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Test.MetadataSource
             Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(editionLink, It.IsAny<Language>())).Returns(edition);
 
             var group = Group(files);
-            Subject.Identify(group, Language.English, "Spice & Wolf");
+            Subject.Identify(group, Language.English, "Third & Fourth Series");
 
             group.Mixed.Should().BeFalse();
             group.Candidate.Series.Should().BeSameAs(manga);
@@ -222,11 +222,11 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_not_pick_novel_from_ids()
         {
-            var file = File("Saga 001.cbz");
+            var file = File("Series Title 001.cbz");
             file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "1" });
-            _saga.SeriesType = SeriesType.Novel;
+            _primarySeries.SeriesType = SeriesType.Novel;
 
-            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(file.Links[0], It.IsAny<Language>())).Returns(_saga);
+            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(file.Links[0], It.IsAny<Language>())).Returns(_primarySeries);
 
             var group = Group(file);
             Subject.Identify(group, Language.English, "Folder");
@@ -238,15 +238,15 @@ namespace NzbDrone.Core.Test.MetadataSource
         public void should_search_tag_majority_with_creator_and_publisher()
         {
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(s => s.SearchForNewSeries("Saga creator:\"Brian K. Vaughan\" publisher:\"Image\"", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
-                  .Returns(new List<Series> { _saga });
+                  .Setup(s => s.SearchForNewSeries("Series Title creator:\"Moon K. Avenue\" publisher:\"Carpet\"", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
+                  .Returns(new List<Series> { _primarySeries });
 
-            var group = Group(File("001.cbz", "Saga", "Brian K. Vaughan", "Image"),
-                              File("002.cbz", "Saga", "Brian K. Vaughan", "Image"),
-                              File("003.cbz", "Saga Special", null, null));
+            var group = Group(File("001.cbz", "Series Title", "Moon K. Avenue", "Carpet"),
+                              File("002.cbz", "Series Title", "Moon K. Avenue", "Carpet"),
+                              File("003.cbz", "Series Title Special", null, null));
             Subject.Identify(group, Language.English, "Folder");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
             Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeries("Folder", It.IsAny<Language>(), It.IsAny<IReadOnlyCollection<string>>()), Times.Never());
         }
 
@@ -254,20 +254,20 @@ namespace NzbDrone.Core.Test.MetadataSource
         public void should_drop_markers_when_search_returns_nothing()
         {
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
-                  .Returns(new List<Series> { _saga });
+                  .Setup(s => s.SearchForNewSeries("Series Title", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
+                  .Returns(new List<Series> { _primarySeries });
 
-            var group = Group(File("001.cbz", "Saga", "Brian K. Vaughan", "Image"), File("002.cbz", "Saga", "Brian K. Vaughan", "Image"));
+            var group = Group(File("001.cbz", "Series Title", "Moon K. Avenue", "Carpet"), File("002.cbz", "Series Title", "Moon K. Avenue", "Carpet"));
             Subject.Identify(group, Language.English, "Folder");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
             GutterCalls().Should().Be(3);
         }
 
         [Test]
         public void should_flag_folder_without_tag_majority_as_mixed()
         {
-            var group = Group(File("001.cbz", "Saga"), File("002.cbz", "Monstress"), File("003.cbz", "Paper Girls"));
+            var group = Group(File("001.cbz", "Series Title"), File("002.cbz", "Other Series"), File("003.cbz", "Fourth Series"));
             Subject.Identify(group, Language.English, "Folder");
 
             group.Mixed.Should().BeTrue();
@@ -278,37 +278,37 @@ namespace NzbDrone.Core.Test.MetadataSource
         public void should_search_file_title_majority_before_folder_name()
         {
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
-                  .Returns(new List<Series> { _saga });
+                  .Setup(s => s.SearchForNewSeries("Series Title", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
+                  .Returns(new List<Series> { _primarySeries });
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeries("Comics To Sort", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
                   .Returns(new List<Series> { _other });
 
-            var group = Group(File("Saga 001.cbz"), File("Saga 002.cbz"));
+            var group = Group(File("Series Title 001.cbz"), File("Series Title 002.cbz"));
             Subject.Identify(group, Language.English, "Comics To Sort");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
             Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeries("Comics To Sort", Language.English, It.IsAny<IReadOnlyCollection<string>>()), Times.Never());
         }
 
         [Test]
         public void should_load_works_of_best_candidate_for_page_counts()
         {
-            var file = File("Saga 001.cbz");
+            var file = File("Series Title 001.cbz");
             file.PageCount = 44;
 
             Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
-                  .Returns(new List<Series> { _saga });
+                  .Setup(s => s.SearchForNewSeries("Series Title", Language.English, It.IsAny<IReadOnlyCollection<string>>()))
+                  .Returns(new List<Series> { _primarySeries });
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_saga.ForeignSeriesId, Language.English))
-                  .Returns(new SeriesInfo { Series = _saga, Works = new List<Work> { new Work { Number = 1, PageCount = 44 } } });
+                  .Setup(s => s.GetSeriesInfo(_primarySeries.ForeignSeriesId, Language.English))
+                  .Returns(new SeriesInfo { Series = _primarySeries, Works = new List<Work> { new Work { Number = 1, PageCount = 44 } } });
             Mocker.GetMock<ISeriesCandidateService>()
                   .Setup(s => s.MapWorks(It.IsAny<CandidateSeries>(), It.IsAny<IEnumerable<LocalWorkEvidence>>(), It.IsAny<SeriesWorks>()))
                   .Callback<CandidateSeries, IEnumerable<LocalWorkEvidence>, SeriesWorks>((c, f, w) => c.MappedWorks = f.ToDictionary(e => e.Path, _ => w.Works));
 
             var group = Group(file);
-            Subject.Identify(group, Language.English, "Saga");
+            Subject.Identify(group, Language.English, "Series Title");
 
             group.Decision.Should().Be(IdentificationDecision.Automatic);
             GutterCalls().Should().BeLessOrEqualTo(3);
@@ -317,36 +317,36 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_keep_search_result_when_work_lookup_fails()
         {
-            var file = File("Saga 001.cbz");
+            var file = File("Series Title 001.cbz");
             file.PageCount = 44;
 
-            Mocker.GetMock<ISearchForNewSeries>().Setup(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>())).Returns(new List<Series> { _saga });
+            Mocker.GetMock<ISearchForNewSeries>().Setup(s => s.SearchForNewSeries("Series Title", Language.English, It.IsAny<IReadOnlyCollection<string>>())).Returns(new List<Series> { _primarySeries });
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_saga.ForeignSeriesId, Language.English))
+                  .Setup(s => s.GetSeriesInfo(_primarySeries.ForeignSeriesId, Language.English))
                   .Throws(new HttpException(new HttpRequest("https://gutter.test"), new HttpResponse(new HttpRequest("https://gutter.test"), new HttpHeader(), "", HttpStatusCode.ServiceUnavailable)));
 
             var group = Group(file);
-            Subject.Identify(group, Language.English, "Saga");
+            Subject.Identify(group, Language.English, "Series Title");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
         }
 
         [Test]
         public void should_map_remote_works_with_distinct_ids_and_relationships()
         {
-            var file = File("Saga v01-02.cbz");
+            var file = File("Series Title v01-02.cbz");
             file.PageCount = 300;
             var volumes = Enumerable.Range(1, 2).Select(i => new Work { ForeignWorkId = new Guid($"00000000-0000-0000-0000-00000000010{i}"), VolumeNumber = i }).ToList();
             var chapter = new Work { ForeignWorkId = new Guid("00000000-0000-0000-0000-000000000201"), Number = 1 };
             var collection = new WorkCollection { Language = "en" };
             SeriesWorks mapped = null;
 
-            Mocker.GetMock<ISearchForNewSeries>().Setup(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>())).Returns(new List<Series> { _saga });
+            Mocker.GetMock<ISearchForNewSeries>().Setup(s => s.SearchForNewSeries("Series Title", Language.English, It.IsAny<IReadOnlyCollection<string>>())).Returns(new List<Series> { _primarySeries });
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_saga.ForeignSeriesId, Language.English))
+                  .Setup(s => s.GetSeriesInfo(_primarySeries.ForeignSeriesId, Language.English))
                   .Returns(new SeriesInfo
                   {
-                      Series = _saga,
+                      Series = _primarySeries,
                       Works = volumes.Append(chapter).ToList(),
                       Collections = new List<ForeignWorkCollection> { new ForeignWorkCollection(collection, volumes.Select(v => v.ForeignWorkId).ToList()) },
                       Bindings = new List<ForeignWorkBinding> { new ForeignWorkBinding(volumes[0].ForeignWorkId, chapter.ForeignWorkId) }
@@ -355,7 +355,7 @@ namespace NzbDrone.Core.Test.MetadataSource
                   .Setup(s => s.MapWorks(It.IsAny<CandidateSeries>(), It.IsAny<IEnumerable<LocalWorkEvidence>>(), It.IsAny<SeriesWorks>()))
                   .Callback<CandidateSeries, IEnumerable<LocalWorkEvidence>, SeriesWorks>((_, _, w) => mapped = w);
 
-            Subject.Identify(Group(file), Language.English, "Saga");
+            Subject.Identify(Group(file), Language.English, "Series Title");
 
             mapped.Works.Select(w => w.Id).Should().OnlyHaveUniqueItems().And.NotContain(0);
             mapped.Collections.Should().ContainSingle().Which.Id.Should().NotBe(0);
@@ -367,10 +367,10 @@ namespace NzbDrone.Core.Test.MetadataSource
         [Test]
         public void should_search_single_tagged_sample()
         {
-            var group = Group(File("001.cbz", "Saga"), File("002.cbz"), File("003.cbz"));
+            var group = Group(File("001.cbz", "Series Title"), File("002.cbz"), File("003.cbz"));
             Subject.Identify(group, Language.English, "Folder");
 
-            Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeries("Saga", Language.English, It.IsAny<IReadOnlyCollection<string>>()), Times.Once());
+            Mocker.GetMock<ISearchForNewSeries>().Verify(s => s.SearchForNewSeries("Series Title", Language.English, It.IsAny<IReadOnlyCollection<string>>()), Times.Once());
         }
 
         [Test]
@@ -380,11 +380,11 @@ namespace NzbDrone.Core.Test.MetadataSource
             var group = Group();
             group.FolderLinks.Add(link);
 
-            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(link, Language.English)).Returns(_saga);
+            Mocker.GetMock<IExternalLinkResolver>().Setup(s => s.Resolve(link, Language.English)).Returns(_primarySeries);
 
             Subject.Identify(group, Language.English, "Folder");
 
-            group.Candidate.Series.Should().BeSameAs(_saga);
+            group.Candidate.Series.Should().BeSameAs(_primarySeries);
         }
 
         [Test]
@@ -392,13 +392,13 @@ namespace NzbDrone.Core.Test.MetadataSource
         {
             var files = Enumerable.Range(1, 5).Select(i =>
             {
-                var file = File($"Saga {i:D3}.cbz");
+                var file = File($"Series Title {i:D3}.cbz");
                 file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = i.ToString() });
                 return file;
             }).ToArray();
 
             var group = Group(files);
-            Subject.Identify(group, Language.English, "Saga");
+            Subject.Identify(group, Language.English, "Series Title");
 
             GutterCalls().Should().BeLessOrEqualTo(3);
         }
@@ -408,13 +408,13 @@ namespace NzbDrone.Core.Test.MetadataSource
         {
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(s => s.SearchForNewSeries(It.IsAny<string>(), Language.English, It.IsAny<IReadOnlyCollection<string>>()))
-                  .Returns(new List<Series> { _saga });
+                  .Returns(new List<Series> { _primarySeries });
             Mocker.GetMock<IImportListExclusionService>()
-                  .Setup(s => s.FindByForeignSeriesId(_saga.ForeignSeriesId))
+                  .Setup(s => s.FindByForeignSeriesId(_primarySeries.ForeignSeriesId))
                   .Returns(new ImportListExclusion());
 
-            var group = Group(File("001.cbz", "Saga", "Brian K. Vaughan"), File("002.cbz", "Saga", "Brian K. Vaughan"));
-            _saga.Creators = new List<Creator> { new Creator { Name = "Brian K. Vaughan" } };
+            var group = Group(File("001.cbz", "Series Title", "Moon K. Avenue"), File("002.cbz", "Series Title", "Moon K. Avenue"));
+            _primarySeries.Creators = new List<Creator> { new Creator { Name = "Moon K. Avenue" } };
             Subject.Identify(group, Language.English, "Folder");
 
             group.Candidate.Excluded.Should().BeTrue();
@@ -428,8 +428,8 @@ namespace NzbDrone.Core.Test.MetadataSource
                   .Setup(s => s.SearchForNewSeries(It.IsAny<string>(), It.IsAny<Language>(), It.IsAny<IReadOnlyCollection<string>>()))
                   .Throws(new NzbDrone.Core.MetadataSource.Gutter.GutterException("down"));
 
-            var group = Group(File("Saga 001.cbz"));
-            Subject.Identify(group, Language.English, "Saga");
+            var group = Group(File("Series Title 001.cbz"));
+            Subject.Identify(group, Language.English, "Series Title");
 
             group.Decision.Should().Be(IdentificationDecision.Unknown);
         }

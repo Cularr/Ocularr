@@ -6,20 +6,20 @@
     <ID source="Comic Vine">67890</ID>
   </IDS>
   <Publisher id="pub-001">
-    <Name>Stellar Comics</Name>
+    <Name>Lanternfish Comics</Name>
     <Imprint id="imp-001">Cosmic Division</Imprint>
   </Publisher>
   <Series id="series-001" lang="ja">
-    <Name>The Amazing Adventures</Name>
-    <SortName>Amazing Adventures, The</SortName>
+    <Name>The Series Title</Name>
+    <SortName>Series Title, The</SortName>
     <Volume>3</Volume>
     <Format>Limited Series</Format>
     <StartYear>2020</StartYear>
     <IssueCount>12</IssueCount>
     <VolumeCount>2</VolumeCount>
     <AlternativeNames>
-      <AlternativeName id="alt-001" lang="en">The Amazing Adventures English</AlternativeName>
-      <AlternativeName id="alt-002" lang="de">Die Erstaunlichen Abenteuer</AlternativeName>
+      <AlternativeName id="alt-001" lang="en">Alternate Title</AlternativeName>
+      <AlternativeName id="alt-002" lang="de">Alternate Title</AlternativeName>
     </AlternativeNames>
   </Series>
   <MangaVolume>5</MangaVolume>
@@ -55,9 +55,9 @@
     </Arc>
   </Arcs>
   <Characters>
-    <Character id="char-001">Captain Cosmos</Character>
-    <Character id="char-002">Lady Lightning</Character>
-    <Character id="char-003">The Phantom</Character>
+    <Character id="char-001">Wicker Keeper</Character>
+    <Character id="char-002">Basket Scribe</Character>
+    <Character id="char-003">Marsh Herald</Character>
   </Characters>
   <Teams>
     <Team id="team-001">The Guardians</Team>
@@ -66,20 +66,20 @@
   <Universes>
     <Universe id="uni-001">
       <Name>Prime Universe</Name>
-      <Designation>Earth-616</Designation>
+      <Designation>Reedbank-42</Designation>
     </Universe>
     <Universe id="uni-002">
       <Name>Alternate Universe</Name>
-      <Designation>Earth-1610</Designation>
+      <Designation>Reedbank-87</Designation>
     </Universe>
   </Universes>
   <Locations>
-    <Location id="loc-001">Metro City</Location>
-    <Location id="loc-002">The Watchtower</Location>
+    <Location id="loc-001">Basket Borough</Location>
+    <Location id="loc-002">Wicker Outpost</Location>
   </Locations>
   <Reprints>
-    <Reprint id="rep-001">Amazing Adventures #1 (1962)</Reprint>
-    <Reprint id="rep-002">Amazing Adventures #2 (1962)</Reprint>
+    <Reprint id="rep-001">Series Title #1 (1962)</Reprint>
+    <Reprint id="rep-002">Series Title #2 (1962)</Reprint>
   </Reprints>
   <GTIN>
     <ISBN>978-1234567890</ISBN>

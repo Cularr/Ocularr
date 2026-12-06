@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
     [TestFixture]
     public class SeriesPathLengthFixture : CoreTest<FileNameBuilder>
     {
-        private const string LongTitle = "As a Watchmaker, I Was Kicked Out of the Craftsman's Guild Because My Incompetence Was Deemed Unnecessary, But I Awakened to My True Power in the Depths of the Dungeon";
+        private const string LongTitle = "Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Titl";
 
         private NamingConfig _namingConfig;
 
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         [Test]
         public void should_keep_short_series_folder()
         {
-            Subject.GetSeriesFolder(new Series { Title = "One Piece" }).Should().Be("One Piece");
+            Subject.GetSeriesFolder(new Series { Title = "Series Title" }).Should().Be("Series Title");
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             if (LongTitle.GetByteCount() > FolderLimit)
             {
-                folder.Should().StartWith("As a Watchmaker, I Was Kicked Out").And.EndWith("…");
+                folder.Should().StartWith("Series Title's, Series Title's").And.EndWith("…");
             }
             else
             {
@@ -65,12 +65,12 @@ namespace NzbDrone.Core.Test.OrganizerTests
         [Test]
         public void should_truncate_series_folder_over_name_limit_with_ellipsis()
         {
-            var title = string.Join(" ", Enumerable.Repeat("Watchmaker", 40));
+            var title = string.Join(" ", Enumerable.Repeat("Series Title", 40));
 
             var folder = Subject.GetSeriesFolder(new Series { Title = title });
 
             folder.GetByteCount().Should().BeLessOrEqualTo(FolderLimit);
-            folder.Should().StartWith("Watchmaker Watchmaker").And.EndWith("…");
+            folder.Should().StartWith("Series Title Series Title").And.EndWith("…");
         }
 
         [Test]
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _namingConfig.SeriesFolderFormat = "{Series Title} [{Series GutterId}]";
 
-            var title = string.Join(" ", Enumerable.Repeat("Watchmaker", 40));
+            var title = string.Join(" ", Enumerable.Repeat("Series Title", 40));
             var first = new Series { Title = title + " One", ForeignSeriesId = System.Guid.NewGuid() };
             var second = new Series { Title = title + " Two", ForeignSeriesId = System.Guid.NewGuid() };
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var secondFolder = Subject.GetSeriesFolder(second);
 
             firstFolder.GetByteCount().Should().BeLessOrEqualTo(FolderLimit);
-            firstFolder.Should().StartWith("Watchmaker Watchmaker").And.EndWith($"[{first.ForeignSeriesId}]");
+            firstFolder.Should().StartWith("Series Title Series Title").And.EndWith($"[{first.ForeignSeriesId}]");
             secondFolder.Should().EndWith($"[{second.ForeignSeriesId}]");
             firstFolder.Should().NotBe(secondFolder);
         }
@@ -94,12 +94,12 @@ namespace NzbDrone.Core.Test.OrganizerTests
         [Test]
         public void should_count_bytes_for_multibyte_series_folder()
         {
-            var title = string.Concat(Enumerable.Repeat("無能は不要と言われ時計使いの僕は", 10));
+            var title = string.Concat(Enumerable.Repeat("シリーズタイトルのシリーズ題名", 10));
 
             var folder = Subject.GetSeriesFolder(new Series { Title = title });
 
             folder.GetByteCount().Should().BeLessOrEqualTo(FolderLimit);
-            folder.Should().StartWith("無能は不要と言われ").And.EndWith("…");
+            folder.Should().StartWith("シリーズタイトルの").And.EndWith("…");
         }
 
         [Test]
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var path = BuildLongPath();
 
             path.GetByteCount().Should().BeLessOrEqualTo(LongPathSupport.MaxFilePathLength);
-            Path.GetFileName(path).Should().StartWith("As a Watchmaker").And.Contain("...").And.Contain("Vol01 Ch05").And.EndWith(".cbz");
+            Path.GetFileName(path).Should().StartWith("Series Title's").And.Contain("...").And.Contain("Vol01 Ch05").And.EndWith(".cbz");
         }
 
         private string BuildLongPath()
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var chapters = Builder<Work>.CreateListOfSize(1)
                 .All()
                 .With(e => e.NumberLabel = null)
-                .With(e => e.Title = "The First Adventure")
+                .With(e => e.Title = "The Chapter Title")
                 .With(e => e.VolumeNumber = 1)
                 .With(e => e.Number = 5)
                 .Build().ToList();

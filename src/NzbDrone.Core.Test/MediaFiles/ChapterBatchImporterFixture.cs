@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class ChapterBatchImporterFixture : CoreTest<ChapterBatchImporter>
     {
-        private readonly Series _series = new Series { Id = 1, Title = "One Piece" };
+        private readonly Series _series = new Series { Id = 1, Title = "Series Title" };
         private List<ImportDecision> _imported;
 
         [SetUp]
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_approve_complete_split_replacement_spread_over_folders()
         {
-            var batches = new[] { 1, 2 }.Select(p => new ChapterImportBatch(null, new List<string> { $@"C:\Comics\One Piece\Part {p}\One Piece v03 Ch.115.Part.{p}.of.2.cbz".AsOsAgnostic() }));
+            var batches = new[] { 1, 2 }.Select(p => new ChapterImportBatch(null, new List<string> { $@"C:\Comics\Series Title\Part {p}\Series Title v03 Ch.115.Part.{p}.of.2.cbz".AsOsAgnostic() }));
 
             Subject.Import(batches, ImportMode.Auto, _series, null, null, null);
 
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_hand_evidence_to_decisions()
         {
-            var file = @"C:\Comics\One Piece\One Piece v03 Ch.115.cbz".AsOsAgnostic();
+            var file = @"C:\Comics\Series Title\Series Title v03 Ch.115.cbz".AsOsAgnostic();
             var evidence = new Dictionary<string, LocalWorkEvidence> { { file, new LocalWorkEvidence { Path = file } } };
 
             Subject.Import(new[] { new ChapterImportBatch(null, new List<string> { file }) }, ImportMode.Auto, _series, null, null, evidence);
@@ -68,8 +68,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_identify_pack_members_of_identified_import_without_series_match()
         {
-            var pack = @"C:\Comics\One Piece\One Piece v01-v02.zip".AsOsAgnostic();
-            var member = @"C:\Temp\unpack\One Piece v01.cbz".AsOsAgnostic();
+            var pack = @"C:\Comics\Series Title\Series Title v01-v02.zip".AsOsAgnostic();
+            var member = @"C:\Temp\unpack\Series Title v01.cbz".AsOsAgnostic();
             var extraction = new ArchivePackExtraction { PackPath = pack, StagingFolder = @"C:\Temp\unpack".AsOsAgnostic() };
             extraction.Files.Add(member);
             Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.IsPack(pack)).Returns(true);
@@ -85,9 +85,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_identify_pack_members_of_import_without_identification()
         {
-            var pack = @"C:\Comics\One Piece\One Piece v01-v02.zip".AsOsAgnostic();
+            var pack = @"C:\Comics\Series Title\Series Title v01-v02.zip".AsOsAgnostic();
             var extraction = new ArchivePackExtraction { PackPath = pack, StagingFolder = @"C:\Temp\unpack".AsOsAgnostic() };
-            extraction.Files.Add(@"C:\Temp\unpack\One Piece v01.cbz".AsOsAgnostic());
+            extraction.Files.Add(@"C:\Temp\unpack\Series Title v01.cbz".AsOsAgnostic());
             Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.IsPack(pack)).Returns(true);
             Mocker.GetMock<IArchivePackExtractor>().Setup(s => s.Extract(pack)).Returns(extraction);
             Mocker.GetMock<IDiskScanService>().Setup(s => s.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>())).Returns<string, IEnumerable<string>, bool>((_, f, _) => f.ToList());

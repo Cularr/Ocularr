@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Expected Source: Retail, "eBook-BitBook" release group in Notes field -->
 <ComicInfo>
-  <Title>Daredevil #1</Title>
-  <Series>Daredevil</Series>
+  <Title>Series Title #1</Title>
+  <Series>Series Title</Series>
   <Number>1</Number>
-  <Publisher>Marvel</Publisher>
+  <Publisher>Odd</Publisher>
   <Notes>Comic eBook-BitBook. High quality retail rip.</Notes>
   <PageCount>30</PageCount>
 </ComicInfo>

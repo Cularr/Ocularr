@@ -31,10 +31,10 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.FindCopies(It.IsAny<WorkFile>()))
                   .Returns(new List<WorkFile>());
 
-            _series = new Series { Id = 1, Path = @"C:\Test\Manga\One Piece".AsOsAgnostic(), QualityProfile = new QualityProfile { PartialUpgradeAllowed = true } };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Manga\Weekly Shonen Jump".AsOsAgnostic(), SeriesType = SeriesType.Magazine };
+            _series = new Series { Id = 1, Path = @"C:\Test\Manga\Series Title".AsOsAgnostic(), QualityProfile = new QualityProfile { PartialUpgradeAllowed = true } };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Manga\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine };
             _chapter = new Work { Id = 823, SeriesId = 1, Kind = WorkKind.Chapter, FileState = WorkFileState.Direct };
-            _chapterFile = new WorkFile { Id = 5, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Works = new List<Work> { _chapter } };
+            _chapterFile = new WorkFile { Id = 5, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Works = new List<Work> { _chapter } };
             _chapter.WorkFiles = new List<WorkFile> { _chapterFile };
 
             _localWork = new LocalWork { Series = _series, Works = new List<Work> { new Work { Id = 84, SeriesId = 1, Kind = WorkKind.Volume } } };
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_set_a_covered_chapter_file_aside_before_importing()
         {
-            var path = Path.Combine(_series.Path, "One Piece - c823.cbz");
+            var path = Path.Combine(_series.Path, "Series Title - c823.cbz");
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(path)).Returns(false);
 
             Subject.UpgradeWorkFile(new WorkFile(), _localWork);
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_only_drop_the_record_of_a_missing_hand_over_candidate()
         {
-            var path = Path.Combine(_series.Path, "One Piece - c823.cbz");
+            var path = Path.Combine(_series.Path, "Series Title - c823.cbz");
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(path)).Returns(false);
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(path)).Returns(false);
 

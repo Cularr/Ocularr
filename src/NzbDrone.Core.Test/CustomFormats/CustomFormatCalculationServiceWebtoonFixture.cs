@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.CustomFormats
     [TestFixture]
     public class CustomFormatCalculationServiceWebtoonFixture : CoreTest<CustomFormatCalculationService>
     {
-        private const string Webtoon = "Return of the Blossoming Blade c001 [WEBTOON]";
+        private const string Webtoon = "Series Title c001 [WEBTOON]";
 
         private Series _series;
         private CustomFormat _webtoon;
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().With(s => s.Title = "Return of the Blossoming Blade").Build();
+            _series = Builder<Series>.CreateNew().With(s => s.Title = "Series Title").Build();
             _webtoon = new CustomFormat("Webtoon", new WebtoonSpecification());
 
             Mocker.GetMock<ICustomFormatService>()
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.CustomFormats
             return new WorkFile
             {
                 SceneName = sceneName,
-                RelativePath = "Return of the Blossoming Blade - c001.cbz",
+                RelativePath = "Series Title - c001.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
                 MediaInfo = webtoon.HasValue ? new ComicMediaInfoModel { IsWebtoon = webtoon.Value, ImageWidth = 800, ImageHeight = 12000 } : null
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [Test]
         public void should_match_work_file_measured_as_webtoon()
         {
-            Subject.ParseCustomFormat(WorkFile("Return of the Blossoming Blade c001", true), _series).Should().Contain(_webtoon);
+            Subject.ParseCustomFormat(WorkFile("Series Title c001", true), _series).Should().Contain(_webtoon);
         }
 
         [Test]
@@ -87,13 +87,13 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Return of the Blossoming Blade c001 [WEBTOON].cbz",
+                Path = "/downloads/Series Title c001 [WEBTOON].cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { PageCount = 40 }
             };
 
-            Subject.ParseCustomFormat(localWork, "Return of the Blossoming Blade c001 [WEBTOON].cbz").Should().Contain(_webtoon);
+            Subject.ParseCustomFormat(localWork, "Series Title c001 [WEBTOON].cbz").Should().Contain(_webtoon);
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         public void should_use_webtoon_pack_folder_of_original_file_path()
         {
             var workFile = WorkFile(null, null);
-            workFile.OriginalFilePath = "Return of the Blossoming Blade ch001-158 [WEBTOON]/c001.cbz";
+            workFile.OriginalFilePath = "Series Title ch001-158 [WEBTOON]/c001.cbz";
 
             Subject.ParseCustomFormat(workFile, _series).Should().Contain(_webtoon);
         }
@@ -117,10 +117,10 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Return of the Blossoming Blade ch001-158 [WEBTOON]/c001.cbz",
+                Path = "/downloads/Series Title ch001-158 [WEBTOON]/c001.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
-                FolderChapterInfo = Parser.Parser.ParseTitle("Return of the Blossoming Blade ch001-158 [WEBTOON]")
+                FolderChapterInfo = Parser.Parser.ParseTitle("Series Title ch001-158 [WEBTOON]")
             };
 
             Subject.ParseCustomFormat(localWork, "c001.cbz").Should().Contain(_webtoon);
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Return of the Blossoming Blade [WEBTOON]/c001.cbz",
+                Path = "/downloads/Series Title [WEBTOON]/c001.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English }
             };
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Test.CustomFormats
             {
                 Series = _series,
                 Path = "/downloads/job/c001 [WEBTOON].cbz",
-                SceneName = "Return of the Blossoming Blade c001 (Digital)",
+                SceneName = "Series Title c001 (Digital)",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English }
             };
@@ -161,10 +161,10 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Return of the Blossoming Blade [WEBTOON]/ocularr_unpack/0f1e/c001.cbz",
+                Path = "/downloads/Series Title [WEBTOON]/ocularr_unpack/0f1e/c001.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
-                DownloadItem = new DownloadClientItem { Title = "Return of the Blossoming Blade [WEBTOON]" }
+                DownloadItem = new DownloadClientItem { Title = "Series Title [WEBTOON]" }
             };
 
             Subject.ParseCustomFormat(localWork, "c001.cbz").Should().Contain(_webtoon);
@@ -176,13 +176,13 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Return of the Blossoming Blade c001.cbz",
+                Path = "/downloads/Series Title c001.cbz",
                 Quality = new QualityModel(Quality.WebRipHQ),
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { IsWebtoon = true, ImageWidth = 800, ImageHeight = 12000 }
             };
 
-            Subject.ParseCustomFormat(localWork, "Return of the Blossoming Blade c001.cbz").Should().Contain(_webtoon);
+            Subject.ParseCustomFormat(localWork, "Series Title c001.cbz").Should().Contain(_webtoon);
         }
 
         [Test]

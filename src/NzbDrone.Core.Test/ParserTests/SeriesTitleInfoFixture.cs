@@ -60,12 +60,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_have_year_from_comic_run_marker()
         {
-            const string title = "Batman v2016 #001 (2016)";
+            const string title = "Series Title v2016 #001 (2016)";
 
             var result = Parser.Parser.ParseTitle(title).SeriesTitleInfo;
 
-            result.Title.Should().Be("Batman");
-            result.TitleWithoutYear.Should().Be("Batman");
+            result.Title.Should().Be("Series Title");
+            result.TitleWithoutYear.Should().Be("Series Title");
             result.Year.Should().Be(2016);
         }
     }

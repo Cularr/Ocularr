@@ -25,14 +25,14 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\Manga\Berserk".AsOsAgnostic())
-                                     .With(s => s.Title = "BERSERK")
+                                     .With(s => s.Path = @"C:\Test\Manga\Series Title".AsOsAgnostic())
+                                     .With(s => s.Title = "SERIES TITLE")
                                      .With(s => s.Year = 1989)
-                                     .With(s => s.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Dark Horse Manga", Type = PublisherType.English }, new SeriesPublisher { Name = "Hakusensha", Type = PublisherType.Original } })
-                                     .With(s => s.Overview = "Guts.\n\nThe Black Swordsman.")
+                                     .With(s => s.Publishers = new List<SeriesPublisher> { new SeriesPublisher { Name = "Lagoon Tide Manga", Type = PublisherType.English }, new SeriesPublisher { Name = "Magenta", Type = PublisherType.Original } })
+                                     .With(s => s.Overview = "Tobble.\n\nThe Grey Fencer.")
                                      .With(s => s.ContentRating = "EROTICA")
                                      .With(s => s.Status = SeriesStatusType.Ongoing)
-                                     .With(s => s.Images = new List<MediaCover.MediaCover> { new() { CoverType = MediaCoverTypes.Poster, RemoteUrl = "https://images.example/berserk.jpg" } })
+                                     .With(s => s.Images = new List<MediaCover.MediaCover> { new() { CoverType = MediaCoverTypes.Poster, RemoteUrl = "https://images.example/series-title.jpg" } })
                                      .Build();
 
             Mocker.SetConstant<IMarkdownTextConverter>(new MarkdownTextConverter());
@@ -45,11 +45,11 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
         [Test]
         public void should_write_description_text_without_markdown()
         {
-            _series.Overview = "**Guts** is a [mercenary](https://example.com).\n\n*The Black Swordsman.*";
+            _series.Overview = "**Tobble** is a [mercenary](https://example.com).\n\n*The Grey Fencer.*";
 
             var metadata = JObject.Parse(Subject.SeriesMetadata(_series, SeriesMetadataReason.Scan).Contents)["metadata"];
 
-            metadata["description_text"].Value<string>().Should().Be("Guts is a mercenary. The Black Swordsman.");
+            metadata["description_text"].Value<string>().Should().Be("Tobble is a mercenary. The Grey Fencer.");
             metadata["description_formatted"].Value<string>().Should().Be(_series.Overview);
         }
 
@@ -65,16 +65,16 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
 
             var metadata = json["metadata"];
             metadata["type"].Value<string>().Should().Be("comicSeries");
-            metadata["name"].Value<string>().Should().Be("BERSERK");
-            metadata["publisher"].Value<string>().Should().Be("Hakusensha");
+            metadata["name"].Value<string>().Should().Be("SERIES TITLE");
+            metadata["publisher"].Value<string>().Should().Be("Magenta");
             metadata["year"].Value<int>().Should().Be(1989);
             metadata["comicid"].Value<int>().Should().Be(0);
-            metadata["description_text"].Value<string>().Should().Be("Guts. The Black Swordsman.");
-            metadata["description_formatted"].Value<string>().Should().Be("Guts.\n\nThe Black Swordsman.");
+            metadata["description_text"].Value<string>().Should().Be("Tobble. The Grey Fencer.");
+            metadata["description_formatted"].Value<string>().Should().Be("Tobble.\n\nThe Grey Fencer.");
             metadata["booktype"].Value<string>().Should().Be("Print");
             metadata["age_rating"].Value<string>().Should().Be("17+");
-            metadata["comic_image"].Value<string>().Should().Be("https://images.example/berserk.jpg");
-            metadata["ComicImage"].Value<string>().Should().Be("https://images.example/berserk.jpg");
+            metadata["comic_image"].Value<string>().Should().Be("https://images.example/series-title.jpg");
+            metadata["ComicImage"].Value<string>().Should().Be("https://images.example/series-title.jpg");
             metadata["total_issues"].Value<int>().Should().Be(2);
             metadata["publication_run"].Value<string>().Should().Be("1989 - Present");
             metadata["status"].Value<string>().Should().Be("Continuing");
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
         }
 
         [TestCase("cover.jpg")]
-        [TestCase("Berserk v01.cbz")]
+        [TestCase("Series Title v01.cbz")]
         public void should_ignore_other_files(string file)
         {
             Subject.FindMetadataFile(_series, Path.Combine(_series.Path, file)).Should().BeNull();
@@ -163,9 +163,9 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
             Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Volume 01", "series.json")).Should().BeNull();
         }
 
-        [TestCase("https://images.example/berserk-v01.jpg", ".jpg")]
-        [TestCase("https://images.example/berserk-v01.webp?size=large", ".webp")]
-        [TestCase("https://images.example/cover/berserk-v01", ".jpg")]
+        [TestCase("https://images.example/series-title-v01.jpg", ".jpg")]
+        [TestCase("https://images.example/series-title-v01.webp?size=large", ".webp")]
+        [TestCase("https://images.example/cover/series-title-v01", ".jpg")]
         public void should_write_volume_cover_next_to_volume_file(string url, string extension)
         {
             var workFile = VolumeFile(url);
@@ -173,14 +173,14 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
             var result = Subject.ChapterImages(_series, workFile);
 
             result.Should().ContainSingle();
-            result[0].RelativePath.Should().Be(Path.Combine("Volume 01", "Berserk v01" + extension));
+            result[0].RelativePath.Should().Be(Path.Combine("Volume 01", "Series Title v01" + extension));
             result[0].Url.Should().Be(url);
         }
 
         [Test]
         public void should_not_write_cover_for_chapter_file()
         {
-            var workFile = VolumeFile("https://images.example/berserk-v01.jpg");
+            var workFile = VolumeFile("https://images.example/series-title-v01.jpg");
             workFile.Works.Value[0].Kind = WorkKind.Chapter;
 
             Subject.ChapterImages(_series, workFile).Should().BeEmpty();
@@ -191,13 +191,13 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
         {
             ((MylarMetadataSettings)Subject.Definition.Settings).VolumeCovers = false;
 
-            Subject.ChapterImages(_series, VolumeFile("https://images.example/berserk-v01.jpg")).Should().BeEmpty();
+            Subject.ChapterImages(_series, VolumeFile("https://images.example/series-title-v01.jpg")).Should().BeEmpty();
         }
 
         [Test]
         public void should_not_write_volume_cover_without_poster()
         {
-            var workFile = VolumeFile("https://images.example/berserk-v01.jpg");
+            var workFile = VolumeFile("https://images.example/series-title-v01.jpg");
             workFile.Works.Value[0].Images = new List<MediaCover.MediaCover>();
 
             Subject.ChapterImages(_series, workFile).Should().BeEmpty();
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
         [Test]
         public void should_not_write_volume_cover_for_folder()
         {
-            var workFile = VolumeFile("https://images.example/berserk-v01.jpg");
+            var workFile = VolumeFile("https://images.example/series-title-v01.jpg");
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(Path.Combine(_series.Path, workFile.RelativePath)))
@@ -222,12 +222,12 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.GetFiles(folder, false))
-                  .Returns(new[] { Path.Combine(folder, "Berserk v01.cbz"), Path.Combine(folder, "Berserk v01.jpg") });
+                  .Returns(new[] { Path.Combine(folder, "Series Title v01.cbz"), Path.Combine(folder, "Series Title v01.jpg") });
 
-            var metadata = Subject.FindMetadataFile(_series, Path.Combine(folder, "Berserk v01.jpg"));
+            var metadata = Subject.FindMetadataFile(_series, Path.Combine(folder, "Series Title v01.jpg"));
 
             metadata.Type.Should().Be(MetadataType.ChapterImage);
-            metadata.RelativePath.Should().Be(Path.Combine("Volume 01", "Berserk v01.jpg"));
+            metadata.RelativePath.Should().Be(Path.Combine("Volume 01", "Series Title v01.jpg"));
         }
 
         [Test]
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.GetFiles(folder, false))
-                  .Returns(new[] { Path.Combine(folder, "Berserk v01.cbz"), Path.Combine(folder, "scan.jpg") });
+                  .Returns(new[] { Path.Combine(folder, "Series Title v01.cbz"), Path.Combine(folder, "scan.jpg") });
 
             Subject.FindMetadataFile(_series, Path.Combine(folder, "scan.jpg")).Should().BeNull();
         }
@@ -248,7 +248,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Mylar
             {
                 Id = 1,
                 SeriesId = _series.Id,
-                RelativePath = Path.Combine("Volume 01", "Berserk v01.cbz"),
+                RelativePath = Path.Combine("Volume 01", "Series Title v01.cbz"),
                 Works = new List<Work>
                 {
                     new() { Kind = WorkKind.Volume, VolumeNumber = 1, Images = new List<MediaCover.MediaCover> { new() { CoverType = MediaCoverTypes.Poster, RemoteUrl = url } } }

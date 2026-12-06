@@ -25,8 +25,8 @@ namespace NzbDrone.Api.Test.Series
             return new SeriesResource
             {
                 ForeignSeriesId = _foreignId,
-                Title = "Saga",
-                Path = "/comics/Saga".AsOsAgnostic(),
+                Title = "Series Title",
+                Path = "/comics/Series Title".AsOsAgnostic(),
                 AddOptions = new AddSeriesOptions { UnsortedFiles = unsortedFiles.ToList() }
             };
         }
@@ -43,19 +43,19 @@ namespace NzbDrone.Api.Test.Series
         [Test]
         public void should_add_new_series_with_unsorted_files()
         {
-            Subject.Import(new List<SeriesResource> { Resource(".unsorted/Saga 001.cbz".AsOsAgnostic()) });
+            Subject.Import(new List<SeriesResource> { Resource(".unsorted/Series Title 001.cbz".AsOsAgnostic()) });
 
             Mocker.GetMock<IAddSeriesService>()
-                  .Verify(s => s.AddSeries(It.Is<List<NzbDrone.Core.Comic.Series>>(l => l.Single().AddOptions.UnsortedFiles.Single() == ".unsorted/Saga 001.cbz".AsOsAgnostic()), true), Times.Once());
+                  .Verify(s => s.AddSeries(It.Is<List<NzbDrone.Core.Comic.Series>>(l => l.Single().AddOptions.UnsortedFiles.Single() == ".unsorted/Series Title 001.cbz".AsOsAgnostic()), true), Times.Once());
         }
 
         [Test]
         public void should_import_unsorted_files_into_existing_series()
         {
-            var existing = new NzbDrone.Core.Comic.Series { Id = 3, ForeignSeriesId = _foreignId, Title = "Saga", Path = "/other/Saga".AsOsAgnostic() };
+            var existing = new NzbDrone.Core.Comic.Series { Id = 3, ForeignSeriesId = _foreignId, Title = "Series Title", Path = "/other/Series Title".AsOsAgnostic() };
             Mocker.GetMock<ISeriesService>().Setup(s => s.FindByForeignSeriesId(_foreignId)).Returns(existing);
 
-            var result = Subject.Import(new List<SeriesResource> { Resource(".unsorted/Saga 001.cbz".AsOsAgnostic(), "Saga/Saga 002.cbz".AsOsAgnostic()) });
+            var result = Subject.Import(new List<SeriesResource> { Resource(".unsorted/Series Title 001.cbz".AsOsAgnostic(), "Series Title/Series Title 002.cbz".AsOsAgnostic()) });
 
             Mocker.GetMock<IUnsortedFolderScanner>().Verify(s => s.ImportFiles(existing, _root, It.Is<List<string>>(l => l.Count == 2)), Times.Once());
             Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<List<NzbDrone.Core.Comic.Series>>(l => l.Any()), It.IsAny<bool>()), Times.Never());
@@ -81,11 +81,11 @@ namespace NzbDrone.Api.Test.Series
                   .Returns<List<NzbDrone.Core.Comic.Series>, bool>((s, _) => new AddSeriesResult
                   {
                       Added = s.Take(1).ToList(),
-                      Refused = new List<ValidationFailure> { new ValidationFailure("Path", "Path '/comics/Batman' is already configured for another series") }
+                      Refused = new List<ValidationFailure> { new ValidationFailure("Path", "Path '/comics/Other Series' is already configured for another series") }
                   });
 
             Assert.Throws<ValidationException>(() => Subject.Import(new List<SeriesResource> { Resource(), Resource() }))
-                  .Errors.Should().ContainSingle(e => e.ErrorMessage == "Path '/comics/Batman' is already configured for another series");
+                  .Errors.Should().ContainSingle(e => e.ErrorMessage == "Path '/comics/Other Series' is already configured for another series");
 
             Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<List<NzbDrone.Core.Comic.Series>>(l => l.Count == 2), true), Times.Once());
         }

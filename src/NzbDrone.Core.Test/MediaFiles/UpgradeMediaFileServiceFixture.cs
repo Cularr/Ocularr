@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                 new WorkFile
                                                 {
                                                     Id = 1,
-                                                    RelativePath = @"Volume 01\30.rock.v01c01.pdf",
+                                                    RelativePath = @"Volume 01\30.series.title.v01c01.pdf",
                                                 }
                                             })
                                             .Build()
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                 new WorkFile
                                                 {
                                                     Id = 1,
-                                                    RelativePath = @"Volume 01\30.rock.v01c01.pdf",
+                                                    RelativePath = @"Volume 01\30.series.title.v01c01.pdf",
                                                 }
                                             })
                                             .Build()
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                 new WorkFile
                                                 {
                                                     Id = 1,
-                                                    RelativePath = @"Volume 01\30.rock.v01c01.pdf",
+                                                    RelativePath = @"Volume 01\30.series.title.v01c01.pdf",
                                                 }
                                             })
                                             .TheNext(1)
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                 new WorkFile
                                                 {
                                                     Id = 2,
-                                                    RelativePath = @"Volume 01\30.rock.s01e02.avi",
+                                                    RelativePath = @"Volume 01\30.series.title.s01e02.avi",
                                                 }
                                             })
                                             .Build()
@@ -190,8 +190,8 @@ namespace NzbDrone.Core.Test.MediaFiles
                                             .With(e => e.FileState = WorkFileState.Direct)
                                             .With(e => e.WorkFiles = new List<WorkFile>
                                             {
-                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.rock.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
-                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.rock.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 }
+                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.series.title.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
+                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.series.title.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 }
                                             })
                                             .Build()
                                             .ToList();
@@ -212,9 +212,9 @@ namespace NzbDrone.Core.Test.MediaFiles
                                             .With(e => e.FileState = WorkFileState.Direct)
                                             .With(e => e.WorkFiles = new List<WorkFile>
                                             {
-                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.rock.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
-                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.rock.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 },
-                                                new WorkFile { Id = 3, RelativePath = @"Volume 01\30.rock.v01c01.part3.cbz", IsSplitPart = true, SplitPart = 3 }
+                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.series.title.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
+                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.series.title.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 },
+                                                new WorkFile { Id = 3, RelativePath = @"Volume 01\30.series.title.v01c01.part3.cbz", IsSplitPart = true, SplitPart = 3 }
                                             })
                                             .Build()
                                             .ToList();

@@ -41,7 +41,7 @@ namespace NzbDrone.Api.Test.Works
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(2))
-                  .Returns(new NzbDrone.Core.Comic.Series { Id = 2, Title = "Uzumaki" });
+                  .Returns(new NzbDrone.Core.Comic.Series { Id = 2, Title = "Series Title" });
         }
 
         private List<WorkResource> GetWorksWithImages()
@@ -121,11 +121,11 @@ namespace NzbDrone.Api.Test.Works
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(3))
-                  .Returns(new NzbDrone.Core.Comic.Series { Id = 3, Title = "Weekly Shonen Jump" });
+                  .Returns(new NzbDrone.Core.Comic.Series { Id = 3, Title = "Weekly Series Title Magazine" });
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<NzbDrone.Core.Comic.Series> { new() { Id = 2, Title = "Uzumaki" }, new() { Id = 3, Title = "Weekly Shonen Jump" } });
+                  .Returns(new List<NzbDrone.Core.Comic.Series> { new() { Id = 2, Title = "Series Title" }, new() { Id = 3, Title = "Weekly Series Title Magazine" } });
 
             Mocker.GetMock<IMapWorkCoversToLocal>()
                   .Setup(s => s.ConvertToLocalUrls(It.IsAny<Work>()))

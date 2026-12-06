@@ -23,8 +23,8 @@ namespace NzbDrone.Core.Test.HistoryTests
         [SetUp]
         public void Setup()
         {
-            _series = GivenSeries("one-piece");
-            _magazine = GivenSeries("weekly-shonen-jump");
+            _series = GivenSeries("series-title");
+            _magazine = GivenSeries("weekly-series-title-magazine");
 
             _chapter = Db.Insert(new Work { SeriesId = _series.Id, ForeignWorkId = Guid.NewGuid(), Kind = WorkKind.Chapter, Number = 823, VolumeNumber = 84, Title = "c", Monitored = true });
             Mocker.Resolve<WorkRepository>().InsertLinks(new[] { new Work { Id = _chapter.Id, SeriesId = _magazine.Id, VolumeNumber = 2016, Monitored = false } });

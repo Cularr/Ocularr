@@ -32,24 +32,24 @@ namespace NzbDrone.Core.Test.OrganizerTests
         }
 
         [Test]
-        [TestCase("One Piece - V01C05 - The First Adventure", 1, true, "Volume {volume:00}", @"C:\Test\One Piece\Volume 01\One Piece - V01C05 - The First Adventure.cbz")]
-        [TestCase("One Piece - V01C05 - The First Adventure", 1, true, "Volume {volume}", @"C:\Test\One Piece\Volume 1\One Piece - V01C05 - The First Adventure.cbz")]
-        [TestCase("One Piece - V01C05 - The First Adventure", 1, false, "Volume {volume:00}", @"C:\Test\One Piece\One Piece - V01C05 - The First Adventure.cbz")]
-        [TestCase("One Piece - V01C05 - The First Adventure", 1, false, "Volume {volume}", @"C:\Test\One Piece\One Piece - V01C05 - The First Adventure.cbz")]
-        [TestCase("One Piece - V01C05 - The First Adventure", 1, true, "ReallyUglyVolumeFolder {volume}", @"C:\Test\One Piece\ReallyUglyVolumeFolder 1\One Piece - V01C05 - The First Adventure.cbz")]
-        [TestCase("Attack on Titan - V00C05 - No Regrets", 0, true, "Volume {volume}", @"C:\Test\Attack on Titan\Extras\Attack on Titan - V00C05 - No Regrets.cbz")]
+        [TestCase("Series Title - V01C05 - The Chapter Title", 1, true, "Volume {volume:00}", @"C:\Test\Series Title\Volume 01\Series Title - V01C05 - The Chapter Title.cbz")]
+        [TestCase("Series Title - V01C05 - The Chapter Title", 1, true, "Volume {volume}", @"C:\Test\Series Title\Volume 1\Series Title - V01C05 - The Chapter Title.cbz")]
+        [TestCase("Series Title - V01C05 - The Chapter Title", 1, false, "Volume {volume:00}", @"C:\Test\Series Title\Series Title - V01C05 - The Chapter Title.cbz")]
+        [TestCase("Series Title - V01C05 - The Chapter Title", 1, false, "Volume {volume}", @"C:\Test\Series Title\Series Title - V01C05 - The Chapter Title.cbz")]
+        [TestCase("Series Title - V01C05 - The Chapter Title", 1, true, "ReallyUglyVolumeFolder {volume}", @"C:\Test\Series Title\ReallyUglyVolumeFolder 1\Series Title - V01C05 - The Chapter Title.cbz")]
+        [TestCase("Other Series - V00C05 - Other Chapter Title", 0, true, "Volume {volume}", @"C:\Test\Other Series\Extras\Other Series - V00C05 - Other Chapter Title.cbz")]
         public void CalculateFilePath_VolumeFolder_SingleNumber(string filename, int volumeNumber, bool useVolumeFolder, string volumeFolderFormat, string expectedPath)
         {
             var fakeChapters = Builder<Work>.CreateListOfSize(1)
                 .All()
                 .With(e => e.NumberLabel = null)
-                .With(s => s.Title = volumeNumber == 0 ? "No Regrets" : "The First Adventure")
+                .With(s => s.Title = volumeNumber == 0 ? "Other Chapter Title" : "The Chapter Title")
                 .With(s => s.VolumeNumber = volumeNumber)
                 .With(s => s.Number = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
-                .With(s => s.Title = volumeNumber == 0 ? "Attack on Titan" : "One Piece")
-                .With(s => s.Path = volumeNumber == 0 ? @"C:\Test\Attack on Titan".AsOsAgnostic() : @"C:\Test\One Piece".AsOsAgnostic())
+                .With(s => s.Title = volumeNumber == 0 ? "Other Series" : "Series Title")
+                .With(s => s.Path = volumeNumber == 0 ? @"C:\Test\Other Series".AsOsAgnostic() : @"C:\Test\Series Title".AsOsAgnostic())
                 .With(s => s.VolumeFolder = useVolumeFolder)
                 .With(s => s.Ordering = Order.Hierarchical)
                 .Build();
@@ -66,20 +66,20 @@ namespace NzbDrone.Core.Test.OrganizerTests
         [Test]
         public void should_clean_volume_folder_when_it_contains_illegal_characters_in_series_title()
         {
-            var filename = @"V01C05 - The Rising of the Shield Hero";
+            var filename = @"V01C05 - The Series Title";
             var volumeNumber = 1;
-            var expectedPath = @"C:\Test\The Rising of the Shield Hero\The Rising of the Shield Hero - Fluff Volume 1\V01C05 - The Rising of the Shield Hero.cbz";
+            var expectedPath = @"C:\Test\The Series Title\The Series Title - Subtitle Volume 1\V01C05 - The Series Title.cbz";
 
             var fakeChapters = Builder<Work>.CreateListOfSize(1)
                 .All()
                 .With(e => e.NumberLabel = null)
-                .With(s => s.Title = "The Rising of the Shield Hero")
+                .With(s => s.Title = "The Series Title")
                 .With(s => s.VolumeNumber = volumeNumber)
                 .With(s => s.Number = 5)
                 .Build().ToList();
             var fakeSeries = Builder<Series>.CreateNew()
-                .With(s => s.Title = "The Rising of the Shield Hero: Fluff")
-                .With(s => s.Path = @"C:\Test\The Rising of the Shield Hero".AsOsAgnostic())
+                .With(s => s.Title = "The Series Title: Subtitle")
+                .With(s => s.Path = @"C:\Test\The Series Title".AsOsAgnostic())
                 .With(s => s.VolumeFolder = true)
                 .With(s => s.Ordering = Order.Hierarchical)
                 .Build();

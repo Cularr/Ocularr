@@ -30,7 +30,7 @@ namespace NzbDrone.Api.Test.Release
 
             cacheManager.GetCache<RemoteWork>(typeof(ReleaseController), "remoteWorks").Set("1_guid", new RemoteWork
             {
-                Release = new ReleaseInfo { Title = "WSJ 2016-20" },
+                Release = new ReleaseInfo { Title = "WSTM 2016-20" },
                 ParsedWorkInfo = new ParsedWorkInfo(),
                 Series = _magazine,
                 Works = new List<Work>()
@@ -96,7 +96,7 @@ namespace NzbDrone.Api.Test.Release
         {
             Mocker.Resolve<ICacheManager>().GetCache<RemoteWork>(typeof(ReleaseController), "remoteWorks").Set("1_unparsed", new RemoteWork
             {
-                Release = new ReleaseInfo { Title = "WSJ unparsed" },
+                Release = new ReleaseInfo { Title = "WSTM unparsed" },
                 ParsedWorkInfo = new ParsedWorkInfo(),
                 Works = new List<Work>()
             });

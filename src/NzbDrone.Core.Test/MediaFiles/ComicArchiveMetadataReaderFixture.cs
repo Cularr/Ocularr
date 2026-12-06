@@ -36,22 +36,22 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_fall_back_to_comet_of_archive()
         {
             GivenRealParsers();
-            var path = GivenZip(".cbz", ("Captain Science 001/CoMet.xml", "<comet><series>Captain Science</series><issue>1</issue><writer>Joe Orlando</writer></comet>"), ("Captain Science 001/001.jpg", "page"));
+            var path = GivenZip(".cbz", ("Series Title 001/CoMet.xml", "<comet><series>Series Title</series><issue>1</issue><writer>Cedar Meadow</writer></comet>"), ("Series Title 001/001.jpg", "page"));
 
             var metadata = Subject.ExtractMetadata(path);
 
-            metadata.ComicInfo.Series.Should().Be("Captain Science");
+            metadata.ComicInfo.Series.Should().Be("Series Title");
             metadata.ComicInfo.Number.Should().Be("1");
-            metadata.ComicInfo.Writer.Should().Be("Joe Orlando");
+            metadata.ComicInfo.Writer.Should().Be("Cedar Meadow");
         }
 
         [Test]
         public void should_not_treat_comet_as_existing_comicinfo()
         {
             GivenRealParsers();
-            var path = GivenZip(".cbz", ("CoMet.xml", "<comet><series>Captain Science</series></comet>"), ("001.jpg", "page"));
+            var path = GivenZip(".cbz", ("CoMet.xml", "<comet><series>Series Title</series></comet>"), ("001.jpg", "page"));
             var folder = GivenComicFolder();
-            File.WriteAllText(Path.Combine(folder, "CoMet.xml"), "<comet><series>Captain Science</series></comet>");
+            File.WriteAllText(Path.Combine(folder, "CoMet.xml"), "<comet><series>Series Title</series></comet>");
 
             Subject.ExtractComicInfo(path).Should().BeNull();
             Subject.ExtractComicInfo(folder).Should().BeNull();
@@ -72,22 +72,22 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenRealParsers();
             var folder = GivenComicFolder();
-            File.WriteAllText(Path.Combine(folder, "comet.xml"), "<comet><series>Captain Science</series></comet>");
+            File.WriteAllText(Path.Combine(folder, "comet.xml"), "<comet><series>Series Title</series></comet>");
 
-            Subject.ExtractMetadata(folder).ComicInfo.Series.Should().Be("Captain Science");
+            Subject.ExtractMetadata(folder).ComicInfo.Series.Should().Be("Series Title");
         }
 
         [Test]
         public void should_prefer_root_comicinfo_over_nested_entry()
         {
             GivenRealParsers();
-            var path = GivenZip(".cbz", ("old/ComicInfo.xml", "<ComicInfo><Series>Superman</Series></ComicInfo>"), ("old/MetronInfo.xml", "<MetronInfo><Number>2</Number></MetronInfo>"), ("ComicInfo.xml", "<ComicInfo><Series>Batman</Series></ComicInfo>"), ("MetronInfo.xml", "<MetronInfo><Number>1</Number></MetronInfo>"), ("001.jpg", "page"));
+            var path = GivenZip(".cbz", ("old/ComicInfo.xml", "<ComicInfo><Series>Other Series</Series></ComicInfo>"), ("old/MetronInfo.xml", "<MetronInfo><Number>2</Number></MetronInfo>"), ("ComicInfo.xml", "<ComicInfo><Series>Series Title</Series></ComicInfo>"), ("MetronInfo.xml", "<MetronInfo><Number>1</Number></MetronInfo>"), ("001.jpg", "page"));
 
             var metadata = Subject.ExtractMetadata(path);
 
-            metadata.ComicInfo.Series.Should().Be("Batman");
+            metadata.ComicInfo.Series.Should().Be("Series Title");
             metadata.MetronInfo.Number.Should().Be("1");
-            Subject.ExtractComicInfo(path).Series.Should().Be("Batman");
+            Subject.ExtractComicInfo(path).Series.Should().Be("Series Title");
             Subject.ExtractMetronInfo(path).Number.Should().Be("1");
         }
 
@@ -95,10 +95,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_read_nested_comicinfo_without_root_entry()
         {
             GivenRealParsers();
-            var path = GivenZip(".cbz", ("old/ComicInfo.xml", "<ComicInfo><Series>Superman</Series></ComicInfo>"), ("001.jpg", "page"));
+            var path = GivenZip(".cbz", ("old/ComicInfo.xml", "<ComicInfo><Series>Series Title</Series></ComicInfo>"), ("001.jpg", "page"));
 
-            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("Superman");
-            Subject.ExtractComicInfo(path).Series.Should().Be("Superman");
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("Series Title");
+            Subject.ExtractComicInfo(path).Series.Should().Be("Series Title");
         }
 
         [Test]
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             metadata.ComicInfo.Series.Should().Be("Ocularr Test");
             metadata.ComicInfo.Number.Should().Be("12");
-            metadata.ComicInfo.Writer.Should().Be("Alan Moore");
+            metadata.ComicInfo.Writer.Should().Be("Teal Theater");
             Subject.ExtractComicInfo(path).Should().BeNull();
         }
 
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenRealParsers();
             var path = TestArchives.SetComment(GivenZip(".cbz", ("001.jpg", "page")), ReadAllText("Files/Comics/ComicBookInfo/comictagger-unicode.json"));
 
-            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("ワンピース");
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("シリーズタイトル");
         }
 
         [Test]

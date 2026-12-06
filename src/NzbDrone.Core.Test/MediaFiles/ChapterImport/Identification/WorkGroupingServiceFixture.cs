@@ -43,10 +43,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_group_one_folder_of_one_series()
         {
-            var groups = Group(File("/unsorted/Saga", "Saga 001.cbz", "Saga"),
-                               File("/unsorted/Saga", "Saga 002.cbz", "Saga"),
-                               File("/unsorted/Saga", "Saga 003.cbz", "Saga"),
-                               File("/unsorted/Saga", "Saga 004.cbz"));
+            var groups = Group(File("/unsorted/Series Title", "Series Title 001.cbz", "Series Title"),
+                               File("/unsorted/Series Title", "Series Title 002.cbz", "Series Title"),
+                               File("/unsorted/Series Title", "Series Title 003.cbz", "Series Title"),
+                               File("/unsorted/Series Title", "Series Title 004.cbz"));
 
             groups.Should().ContainSingle().Which.Should().HaveCount(4);
         }
@@ -54,10 +54,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_join_close_file_title_to_folder_majority()
         {
-            var groups = Group(File("/unsorted/Centaur", "A Centaur's Life v01.cbz", "A Centaur's Life"),
-                               File("/unsorted/Centaur", "A Centaur's Life v02.cbz", "A Centaur's Life"),
-                               File("/unsorted/Centaur", "A Centaur's Life v03.cbz", "A Centaur's Life"),
-                               File("/unsorted/Centaur", "Centaur's Life v04.cbz"));
+            var groups = Group(File("/unsorted/Series Title", "A Series Title's Life v01.cbz", "A Series Title's Life"),
+                               File("/unsorted/Series Title", "A Series Title's Life v02.cbz", "A Series Title's Life"),
+                               File("/unsorted/Series Title", "A Series Title's Life v03.cbz", "A Series Title's Life"),
+                               File("/unsorted/Series Title", "Series Title's Life v04.cbz"));
 
             groups.Should().ContainSingle();
         }
@@ -65,10 +65,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_join_other_run_year_to_folder_majority()
         {
-            var groups = Group(File("/unsorted/Batman", "Batman (2011) 001.cbz"),
-                               File("/unsorted/Batman", "Batman (2011) 002.cbz"),
-                               File("/unsorted/Batman", "Batman (2011) 003.cbz"),
-                               File("/unsorted/Batman", "Batman (2016) 001.cbz"));
+            var groups = Group(File("/unsorted/Series Title", "Series Title (2011) 001.cbz"),
+                               File("/unsorted/Series Title", "Series Title (2011) 002.cbz"),
+                               File("/unsorted/Series Title", "Series Title (2011) 003.cbz"),
+                               File("/unsorted/Series Title", "Series Title (2016) 001.cbz"));
 
             groups.Should().HaveCount(2);
         }
@@ -76,10 +76,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_split_mixed_folder()
         {
-            var groups = Group(File("/unsorted/Misc", "Saga 001.cbz", "Saga"),
-                               File("/unsorted/Misc", "Saga 002.cbz", "Saga"),
-                               File("/unsorted/Misc", "Monstress 001.cbz", "Monstress"),
-                               File("/unsorted/Misc", "Monstress 002.cbz", "Monstress"));
+            var groups = Group(File("/unsorted/Misc", "Series Title 001.cbz", "Series Title"),
+                               File("/unsorted/Misc", "Series Title 002.cbz", "Series Title"),
+                               File("/unsorted/Misc", "Other Series 001.cbz", "Other Series"),
+                               File("/unsorted/Misc", "Other Series 002.cbz", "Other Series"));
 
             groups.Should().HaveCount(2);
         }
@@ -87,25 +87,25 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_split_off_outlier()
         {
-            var groups = Group(File("/unsorted/Saga", "Saga 001.cbz", "Saga"),
-                               File("/unsorted/Saga", "Saga 002.cbz", "Saga"),
-                               File("/unsorted/Saga", "Saga 003.cbz", "Saga"),
-                               File("/unsorted/Saga", "Saga 004.cbz", "Saga"),
-                               File("/unsorted/Saga", "Monstress 001.cbz", "Monstress"));
+            var groups = Group(File("/unsorted/Series Title", "Series Title 001.cbz", "Series Title"),
+                               File("/unsorted/Series Title", "Series Title 002.cbz", "Series Title"),
+                               File("/unsorted/Series Title", "Series Title 003.cbz", "Series Title"),
+                               File("/unsorted/Series Title", "Series Title 004.cbz", "Series Title"),
+                               File("/unsorted/Series Title", "Other Series 001.cbz", "Other Series"));
 
             groups.Should().BeEquivalentTo(new[]
             {
-                new List<string> { "Monstress 001.cbz" },
-                new List<string> { "Saga 001.cbz", "Saga 002.cbz", "Saga 003.cbz", "Saga 004.cbz" }
+                new List<string> { "Other Series 001.cbz" },
+                new List<string> { "Series Title 001.cbz", "Series Title 002.cbz", "Series Title 003.cbz", "Series Title 004.cbz" }
             });
         }
 
         [Test]
         public void should_merge_scattered_files_of_one_series()
         {
-            var groups = Group(File("/unsorted/a", "Saga 001.cbz", "Saga"),
-                               File("/unsorted/b", "Saga 002.cbz", "Saga"),
-                               File("/unsorted", "Saga 003.cbz"));
+            var groups = Group(File("/unsorted/a", "Series Title 001.cbz", "Series Title"),
+                               File("/unsorted/b", "Series Title 002.cbz", "Series Title"),
+                               File("/unsorted", "Series Title 003.cbz"));
 
             groups.Should().ContainSingle().Which.Should().HaveCount(3);
         }
@@ -113,22 +113,22 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_prefer_id_over_title()
         {
-            var groups = Group(File("/unsorted", "Saga 001.cbz", "Saga", "123"),
-                               File("/unsorted", "Saga Deluxe 001.cbz", "Saga Deluxe Edition", "123"),
-                               File("/unsorted", "Saga 1 (2012).cbz", "Saga", "456"));
+            var groups = Group(File("/unsorted", "Series Title 001.cbz", "Series Title", "123"),
+                               File("/unsorted", "Series Title Deluxe 001.cbz", "Series Title Deluxe Edition", "123"),
+                               File("/unsorted", "Series Title 1 (2012).cbz", "Series Title", "456"));
 
             groups.Should().BeEquivalentTo(new[]
             {
-                new List<string> { "Saga 001.cbz", "Saga Deluxe 001.cbz" },
-                new List<string> { "Saga 1 (2012).cbz" }
+                new List<string> { "Series Title 001.cbz", "Series Title Deluxe 001.cbz" },
+                new List<string> { "Series Title 1 (2012).cbz" }
             });
         }
 
         [Test]
         public void should_join_untagged_title_to_single_id_group()
         {
-            var groups = Group(File("/unsorted", "Saga 001.cbz", "Saga", "123"),
-                               File("/unsorted/other", "Saga 002.cbz"));
+            var groups = Group(File("/unsorted", "Series Title 001.cbz", "Series Title", "123"),
+                               File("/unsorted/other", "Series Title 002.cbz"));
 
             groups.Should().ContainSingle();
         }
@@ -136,17 +136,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         [Test]
         public void should_not_join_title_of_other_run_to_id_group()
         {
-            var tagged = File("/unsorted", "Batman 001.cbz", "Batman", "123");
+            var tagged = File("/unsorted", "Series Title 001.cbz", "Series Title", "123");
             tagged.SeriesStartYear = 2011;
 
             var groups = Group(tagged,
-                               File("/unsorted/other", "Batman 002.cbz"),
-                               File("/unsorted/reboot", "Batman (2016) 001.cbz"));
+                               File("/unsorted/other", "Series Title 002.cbz"),
+                               File("/unsorted/reboot", "Series Title (2016) 001.cbz"));
 
             groups.Should().BeEquivalentTo(new[]
             {
-                new List<string> { "Batman 001.cbz", "Batman 002.cbz" },
-                new List<string> { "Batman (2016) 001.cbz" }
+                new List<string> { "Series Title 001.cbz", "Series Title 002.cbz" },
+                new List<string> { "Series Title (2016) 001.cbz" }
             });
         }
 
@@ -155,20 +155,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             var groups = Subject.GroupFiles(new List<LocalWorkEvidence>
             {
-                File("/unsorted/New Stuff", "001.cbz", "Saga"),
-                File("/unsorted/New Stuff", "002.cbz", "Saga")
+                File("/unsorted/New Stuff", "001.cbz", "Series Title"),
+                File("/unsorted/New Stuff", "002.cbz", "Series Title")
             });
 
             groups.Should().ContainSingle().Which.Key.Should().Be(WorkGroupingService.SeriesKey(groups[0].Files[0]));
-            groups[0].Key.Should().Contain("saga");
+            groups[0].Key.Should().Contain("seriestitle");
         }
 
         [Test]
         public void should_keep_numberless_titled_file_on_its_own()
         {
-            var groups = Group(File("/unsorted/Marvel", "Spider-Man by Todd Mcfarlane - The Complete Collection (2021) (Digital) (danke-Empire).cbz"),
-                               File("/unsorted/Marvel", "Spider-Man Noir - The Complete Collection (2017) (Digital) (danke-Empire).cbz"),
-                               File("/unsorted/Marvel", "Spider-Man Noir - Eyes Without a Face (2010) (Digital).cbz"));
+            var groups = Group(File("/unsorted/Odd", "Series-Title by Leopard Thyme - The Complete Collection (2021) (Digital) (danke-Empire).cbz"),
+                               File("/unsorted/Odd", "Series Title Noir - The Complete Collection (2017) (Digital) (danke-Empire).cbz"),
+                               File("/unsorted/Odd", "Series Title Noir - Volume Title (2010) (Digital).cbz"));
 
             groups.Should().HaveCount(3);
         }

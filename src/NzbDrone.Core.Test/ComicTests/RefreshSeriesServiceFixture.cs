@@ -234,7 +234,7 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_store_alternate_titles_of_series()
         {
-            var titles = new List<AlternativeTitle> { new AlternativeTitle("Shingeki no Kyojin", AlternativeTitleType.Romanized, Language.Japanese) };
+            var titles = new List<AlternativeTitle> { new AlternativeTitle("Alternate Title", AlternativeTitleType.Romanized, Language.Japanese) };
 
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(_series.ForeignSeriesId, Language.English))
@@ -249,8 +249,8 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_keep_translations_and_original_title_when_metadata_has_no_translations()
         {
-            _series.OriginalTitle = "Shingeki no Kyojin";
-            _series.CleanOriginalTitle = "shingekinokyojin";
+            _series.OriginalTitle = "Alternate Title";
+            _series.CleanOriginalTitle = "alternatetitle";
 
             var newSeriesInfo = _series.JsonClone();
             newSeriesInfo.OriginalTitle = null;
@@ -266,19 +266,19 @@ namespace NzbDrone.Core.Test.ComicTests
                 .Verify(v => v.UpdateTranslations(It.IsAny<int>(), It.IsAny<List<SeriesTranslation>>()), Times.Never());
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Alternate Title" && s.CleanOriginalTitle == "alternatetitle"), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
         public void should_update_translations_and_original_title_when_metadata_has_translations()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.OriginalTitle = "Shingeki no Kyojin";
-            newSeriesInfo.CleanOriginalTitle = "shingekinokyojin";
+            newSeriesInfo.OriginalTitle = "Alternate Title";
+            newSeriesInfo.CleanOriginalTitle = "alternatetitle";
 
             var translations = new List<SeriesTranslation>
             {
-                new SeriesTranslation { Language = Language.Japanese, Title = "Shingeki no Kyojin", CleanTitle = "shingekinokyojin" }
+                new SeriesTranslation { Language = Language.Japanese, Title = "Alternate Title", CleanTitle = "alternatetitle" }
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
@@ -291,7 +291,7 @@ namespace NzbDrone.Core.Test.ComicTests
                 .Verify(v => v.UpdateTranslations(_series.Id, translations), Times.Once());
 
             Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Shingeki no Kyojin" && s.CleanOriginalTitle == "shingekinokyojin"), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.OriginalTitle == "Alternate Title" && s.CleanOriginalTitle == "alternatetitle"), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]

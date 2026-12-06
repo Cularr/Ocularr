@@ -40,10 +40,10 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_find_work_by_title()
         {
-            const string expectedTitle = "Search for Minerva";
+            const string expectedTitle = "Search for Chapter Title";
             GivenWorksWithTitles(expectedTitle);
 
-            Subject.FindWorkByTitle(1, "[ScanTeam] The Promised Neverland Ch.037 - Search for Minerva (2020) (Digital)")
+            Subject.FindWorkByTitle(1, "[ScanTeam] The Series Title Ch.037 - Search for Chapter Title (2020) (Digital)")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -52,10 +52,10 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_find_work_by_title_in_another_language()
         {
-            GivenWorksWithTitles("Die Suche nach Minerva");
-            _works[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Search for Minerva" } };
+            GivenWorksWithTitles("Die Suche nach Alternate Chapter Title DE");
+            _works[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Search for Chapter Title" } };
 
-            Subject.FindWorkByTitle(1, "[ScanTeam] The Promised Neverland Ch.037 - Search for Minerva (2020) (Digital)")
+            Subject.FindWorkByTitle(1, "[ScanTeam] The Series Title Ch.037 - Search for Chapter Title (2020) (Digital)")
                    .Should()
                    .BeSameAs(_works[0]);
         }
@@ -63,10 +63,10 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_ignore_main_works()
         {
-            GivenWorksWithTitles("Search for Minerva");
+            GivenWorksWithTitles("Search for Chapter Title");
             _works[0].CountType = WorkCountType.Main;
 
-            Subject.FindWorkByTitle(1, "[ScanTeam] The Promised Neverland Ch.037 - Search for Minerva (2020) (Digital)")
+            Subject.FindWorkByTitle(1, "[ScanTeam] The Series Title Ch.037 - Search for Chapter Title (2020) (Digital)")
                    .Should()
                    .BeNull();
         }
@@ -74,10 +74,10 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_prefer_longer_match()
         {
-            const string expectedTitle = "The Battle of Trost";
+            const string expectedTitle = "The Battle of Chapter Title";
             GivenWorksWithTitles("The Battle", expectedTitle);
 
-            Subject.FindWorkByTitle(1, "Attack.on.Titan.Ch.007.The.Battle.of.Trost.Digital.FHD-ScanGroup")
+            Subject.FindWorkByTitle(1, "Series.Title.Ch.007.The.Battle.of.Chapter.Title.Digital.FHD-ScanGroup")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.WorkTests
         {
             GivenWorksWithTitles();
 
-            Subject.FindWorkByTitle(1, "One.Piece.Ch.1000.The.New.Emperor.Digital.FHD-ScanTeam")
+            Subject.FindWorkByTitle(1, "Series.Title.Ch.1000.The.Chapter.Title.Digital.FHD-ScanTeam")
                    .Should()
                    .BeNull();
         }
@@ -96,19 +96,19 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_handle_special_works()
         {
-            const string expectedTitle = "Romance Dawn";
-            GivenWorksWithTitles("Romance", expectedTitle, "Romance Dawn 2");
+            const string expectedTitle = "Chapter Title";
+            GivenWorksWithTitles("Chapter", expectedTitle, "Chapter Title 2");
 
-            Subject.FindWorkByTitle(1, "One.Piece.Ch.000.Romance.Dawn.Digital.FHD-ScanGroup")
+            Subject.FindWorkByTitle(1, "Series.Title.Ch.000.Chapter.Title.Digital.FHD-ScanGroup")
                    .Title
                    .Should()
                    .Be(expectedTitle);
         }
 
-        [TestCase("[ScanTeam] One Piece Vol.105 Ch.1060 - The New Emperor (French) (Digital)", "The New Emperor", new[] { "The Will of D.", "The Straw Hat Pirates" })]
-        [TestCase("Naruto.Tome.72.Ch.700.The.Final.Valley.French.Retail.Comic.eBook-ScanGroup", "The Final Valley", new[] { "The Last Battle" })]
-        [TestCase("Dragon.Ball.Super.T21.Ch.088.The.Tournament.of.Power.French.Retail.Comic.eBook-ScanGroup", "The Tournament of Power", new[] { "The Zeno Expo" })]
-        [TestCase("Jujutsu.Kaisen.T27.Ch.200.Shibuya.Incident.French.Retail.Comic.eBook-TONER", "Shibuya Incident", new[] { "The Culling Game" })]
+        [TestCase("[ScanTeam] Series Title Vol.105 Ch.1060 - The Chapter Title (French) (Digital)", "The Chapter Title", new[] { "Other Chapter Title.", "The Third Chapter Title" })]
+        [TestCase("Series.Title.Tome.72.Ch.700.The.Final.Chapter.Title.French.Retail.Comic.eBook-ScanGroup", "The Final Chapter Title", new[] { "The Other Chapter Title" })]
+        [TestCase("Series.Title.T21.Ch.088.The.Tournament.of.Chapter.Title.French.Retail.Comic.eBook-ScanGroup", "The Tournament of Chapter Title", new[] { "The Other Chapter Title" })]
+        [TestCase("Series.Title.T27.Ch.200.Chapter.Title.French.Retail.Comic.eBook-TONER", "Chapter Title", new[] { "The Other Chapter Title" })]
         public void should_handle_special(string releaseTitle, string expectedTitle, string[] rejectedTitles)
         {
             GivenWorksWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
@@ -122,8 +122,8 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_handle_special_with_apostrophe_in_title()
         {
-            var releaseTitle = "[TeamFR] My Hero Academia T39 Ch.410 - All For One's Downfall (VF) [Retail]";
-            var title = "All For One's Downfall";
+            var releaseTitle = "[TeamFR] Series Title T39 Ch.410 - Chapter Title's End (VF) [Retail]";
+            var title = "Chapter Title's End";
 
             GivenWorksWithTitles(title);
 
@@ -133,12 +133,12 @@ namespace NzbDrone.Core.Test.WorkTests
             work.Title.Should().Be(title);
         }
 
-        [TestCase("[ScanTeam] One Piece Ch.1060 - The New Emperor (Digital FHD)", "The New Emperor")]
-        [TestCase("[ScanTeam] One Piece C.1060 - The New Emperor (Digital FHD)", "The New Emperor")]
-        [TestCase("[ScanTeam] One Piece Chapter 1060 - The New Emperor (Digital FHD)", "The New Emperor")]
-        [TestCase("One.Piece.Ch1060.The.New.Emperor.Digital.FHD-ScanGroup", "The New Emperor")]
-        [TestCase("One.Piece.C1060.The.New.Emperor.Digital.FHD-ScanGroup", "The New Emperor")]
-        [TestCase("One.Piece.Chapter.1060.The.New.Emperor.Digital.FHD-ScanGroup", "The New Emperor")]
+        [TestCase("[ScanTeam] Series Title Ch.1060 - The Chapter Title (Digital FHD)", "The Chapter Title")]
+        [TestCase("[ScanTeam] Series Title C.1060 - The Chapter Title (Digital FHD)", "The Chapter Title")]
+        [TestCase("[ScanTeam] Series Title Chapter 1060 - The Chapter Title (Digital FHD)", "The Chapter Title")]
+        [TestCase("Series.Title.Ch1060.The.Chapter.Title.Digital.FHD-ScanGroup", "The Chapter Title")]
+        [TestCase("Series.Title.C1060.The.Chapter.Title.Digital.FHD-ScanGroup", "The Chapter Title")]
+        [TestCase("Series.Title.Chapter.1060.The.Chapter.Title.Digital.FHD-ScanGroup", "The Chapter Title")]
         public void should_handle_all_chapter_abbreviations(string releaseTitle, string expectedTitle)
         {
             GivenWorksWithTitles(expectedTitle, "Wrong Title", "Another Wrong");
@@ -149,12 +149,12 @@ namespace NzbDrone.Core.Test.WorkTests
             work.Title.Should().Be(expectedTitle);
         }
 
-        [TestCase("[ScanTeam] One Piece Vol.105 Ch.1060 - The New Emperor (Digital FHD)", "The New Emperor")]
-        [TestCase("[ScanTeam] One Piece V.105 Ch.1060 - The New Emperor (Digital FHD)", "The New Emperor")]
-        [TestCase("[ScanTeam] One Piece Volume 105 Ch.1060 - The New Emperor (Digital FHD)", "The New Emperor")]
-        [TestCase("One.Piece.Vol105.Ch1060.The.New.Emperor.Digital.FHD-ScanGroup", "The New Emperor")]
-        [TestCase("One.Piece.V105.C1060.The.New.Emperor.Digital.FHD-ScanGroup", "The New Emperor")]
-        [TestCase("One.Piece.Volume.105.Chapter.1060.The.New.Emperor.Digital.FHD-ScanGroup", "The New Emperor")]
+        [TestCase("[ScanTeam] Series Title Vol.105 Ch.1060 - The Chapter Title (Digital FHD)", "The Chapter Title")]
+        [TestCase("[ScanTeam] Series Title V.105 Ch.1060 - The Chapter Title (Digital FHD)", "The Chapter Title")]
+        [TestCase("[ScanTeam] Series Title Volume 105 Ch.1060 - The Chapter Title (Digital FHD)", "The Chapter Title")]
+        [TestCase("Series.Title.Vol105.Ch1060.The.Chapter.Title.Digital.FHD-ScanGroup", "The Chapter Title")]
+        [TestCase("Series.Title.V105.C1060.The.Chapter.Title.Digital.FHD-ScanGroup", "The Chapter Title")]
+        [TestCase("Series.Title.Volume.105.Chapter.1060.The.Chapter.Title.Digital.FHD-ScanGroup", "The Chapter Title")]
         public void should_handle_all_volume_abbreviations(string releaseTitle, string expectedTitle)
         {
             GivenWorksWithTitles(expectedTitle, "Wrong Title", "Another Wrong");
@@ -165,9 +165,9 @@ namespace NzbDrone.Core.Test.WorkTests
             work.Title.Should().Be(expectedTitle);
         }
 
-        [TestCase("[TeamFR] My Hero Academia T39 Ch.410 - Plus Ultra (VF) [Retail FHD]", "Plus Ultra")]
-        [TestCase("My.Hero.Academia.Tome.39.Ch.410.Plus.Ultra.Retail.FHD-ScanGroup", "Plus Ultra")]
-        [TestCase("My.Hero.Academia.T39.Chapter.410.Plus.Ultra.Retail.FHD-ScanGroup", "Plus Ultra")]
+        [TestCase("[TeamFR] Series Title T39 Ch.410 - Chapter Title (VF) [Retail FHD]", "Chapter Title")]
+        [TestCase("Series.Title.Tome.39.Ch.410.Chapter.Title.Retail.FHD-ScanGroup", "Chapter Title")]
+        [TestCase("Series.Title.T39.Chapter.410.Chapter.Title.Retail.FHD-ScanGroup", "Chapter Title")]
         public void should_handle_french_tome_abbreviations(string releaseTitle, string expectedTitle)
         {
             GivenWorksWithTitles(expectedTitle, "Wrong Title", "Another Wrong");

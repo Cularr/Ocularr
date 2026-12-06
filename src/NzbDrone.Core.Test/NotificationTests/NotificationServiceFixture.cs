@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.NotificationTests
 
         private string ImportComplete(params Work[] works)
         {
-            var series = new Series { Title = "Chainsaw Man", Path = @"C:\Comics\Chainsaw Man".AsOsAgnostic(), Tags = new HashSet<int>() };
+            var series = new Series { Title = "Series Title", Path = @"C:\Comics\Series Title".AsOsAgnostic(), Tags = new HashSet<int>() };
             var trackedDownload = new TrackedDownload
             {
                 RemoteWork = new RemoteWork
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 DownloadItem = new DownloadClientItem
                 {
                     DownloadClientInfo = new DownloadClientItemClientInfo(),
-                    OutputPath = new OsPath(@"C:\Downloads\Chainsaw Man".AsOsAgnostic())
+                    OutputPath = new OsPath(@"C:\Downloads\Series Title".AsOsAgnostic())
                 }
             };
 
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.NotificationTests
 
         private string Grab(params Work[] works)
         {
-            var series = new Series { Title = "Chainsaw Man", Tags = new HashSet<int>() };
+            var series = new Series { Title = "Series Title", Tags = new HashSet<int>() };
             var remoteWork = new RemoteWork
             {
                 Series = series,
@@ -91,51 +91,51 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             Grab(new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 5, Title = "Dog" },
                  new Work { Kind = WorkKind.Chapter, VolumeNumber = 1, Number = 6, Title = "Chainsaw" })
-                .Should().Be("Chainsaw Man - Vol 1 Ch 5 + Ch 6 - Dog + Chainsaw [Unknown]");
+                .Should().Be("Series Title - Vol 1 Ch 5 + Ch 6 - Dog + Chainsaw [Unknown]");
         }
 
         [Test]
         public void should_show_volume_range_when_grabbing_multi_volume_pack()
         {
-            Grab(Volumes(1, 2, 3)).Should().Be("Chainsaw Man - Volumes 1-3 [Unknown]");
+            Grab(Volumes(1, 2, 3)).Should().Be("Series Title - Volumes 1-3 [Unknown]");
         }
 
         [Test]
         public void should_show_volume_range_when_multi_volume_pack_is_imported()
         {
-            ImportComplete(Volumes(1, 2, 3)).Should().Be("Chainsaw Man - Volumes 1-3 [Unknown]");
+            ImportComplete(Volumes(1, 2, 3)).Should().Be("Series Title - Volumes 1-3 [Unknown]");
         }
 
         [Test]
         public void should_list_volumes_when_imported_volumes_are_not_contiguous()
         {
-            ImportComplete(Volumes(1, 3)).Should().Be("Chainsaw Man - Volumes 1, 3 [Unknown]");
+            ImportComplete(Volumes(1, 3)).Should().Be("Series Title - Volumes 1, 3 [Unknown]");
         }
 
         [Test]
         public void should_show_volume_when_volume_pack_is_imported()
         {
-            ImportComplete(Volumes(2)).Should().Be("Chainsaw Man - Volume 2 [Unknown]");
+            ImportComplete(Volumes(2)).Should().Be("Series Title - Volume 2 [Unknown]");
         }
 
         [Test]
         public void should_name_imported_volume_without_number_by_series()
         {
-            ImportComplete(new Work { Kind = WorkKind.Volume }).Should().Be("Chainsaw Man [Unknown]");
+            ImportComplete(new Work { Kind = WorkKind.Volume }).Should().Be("Series Title [Unknown]");
         }
 
         [Test]
         public void should_name_label_only_chapter()
         {
             Grab(new Work { Kind = WorkKind.Chapter, NumberLabel = "Alpha", Title = "Origins" })
-                .Should().Be("Chainsaw Man - Ch Alpha - Origins [Unknown]");
+                .Should().Be("Series Title - Ch Alpha - Origins [Unknown]");
         }
 
         [Test]
         public void should_name_work_without_number_by_series()
         {
-            Grab(new Work { Kind = WorkKind.Volume, Title = "Torment" })
-                .Should().Be("Chainsaw Man - Torment [Unknown]");
+            Grab(new Work { Kind = WorkKind.Volume, Title = "Chapter Title" })
+                .Should().Be("Series Title - Chapter Title [Unknown]");
         }
 
         [Test]

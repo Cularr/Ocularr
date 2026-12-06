@@ -21,10 +21,10 @@ namespace NzbDrone.Core.Test.ValidationTests
                             };
         }
 
-        [TestCase(@"C:\Comics\.ignore\Saga")]
-        [TestCase(@"C:\Comics\.unsorted\Saga")]
+        [TestCase(@"C:\Comics\.ignore\Series Title")]
+        [TestCase(@"C:\Comics\.unsorted\Series Title")]
         [TestCase(@"C:\Comics\.Unsorted")]
-        [TestCase(@"C:\Comics\.IGNORE\Saga\Volume 1")]
+        [TestCase(@"C:\Comics\.IGNORE\Series Title\Volume 1")]
         public void should_not_be_valid_inside_reserved_folder(string path)
         {
             var series = Builder<Series>.CreateNew().With(s => s.Path = path.AsOsAgnostic()).Build();
@@ -32,9 +32,9 @@ namespace NzbDrone.Core.Test.ValidationTests
             _validator.Validate(series).IsValid.Should().BeFalse();
         }
 
-        [TestCase(@"C:\Comics\Saga")]
-        [TestCase(@"C:\Comics\.ignored\Saga")]
-        [TestCase(@"C:\Comics\Saga.unsorted")]
+        [TestCase(@"C:\Comics\Series Title")]
+        [TestCase(@"C:\Comics\.ignored\Series Title")]
+        [TestCase(@"C:\Comics\Series Title.unsorted")]
         public void should_be_valid_outside_reserved_folders(string path)
         {
             var series = Builder<Series>.CreateNew().With(s => s.Path = path.AsOsAgnostic()).Build();

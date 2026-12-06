@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail3"));
 
             _series = Builder<Series>.CreateNew()
-                                     .With(e => e.Path = @"C:\Test\One Piece".AsOsAgnostic())
+                                     .With(e => e.Path = @"C:\Test\Series Title".AsOsAgnostic())
                                      .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                      .Build();
 
@@ -70,10 +70,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
                 Works = new List<Work> { new Work() },
-                Path = @"C:\Test\Unsorted\One Piece V03C115 ScanHD Spanish - DCP .cbz"
+                Path = @"C:\Test\Unsorted\Series Title V03C115 ScanHD Spanish - DCP .cbz"
             };
 
-            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\One Piece V03C115 ScanHD Spanish - DCP .cbz".AsOsAgnostic() });
+            GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\Series Title V03C115 ScanHD Spanish - DCP .cbz".AsOsAgnostic() });
         }
 
         private void GivenSpecifications(params Mock<IImportDecisionEngineSpecification>[] mocks)
@@ -160,9 +160,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenSpecifications(_pass1);
             GivenVideoFiles(new List<string>
             {
-                @"C:\Test\Unsorted\One Piece - Ch01.cbz".AsOsAgnostic(),
-                @"C:\Test\Unsorted\One Piece - Ch02.cbz".AsOsAgnostic(),
-                @"C:\Test\Unsorted\One Piece - Ch03.cbz".AsOsAgnostic()
+                @"C:\Test\Unsorted\Series Title - Ch01.cbz".AsOsAgnostic(),
+                @"C:\Test\Unsorted\Series Title - Ch02.cbz".AsOsAgnostic(),
+                @"C:\Test\Unsorted\Series Title - Ch03.cbz".AsOsAgnostic()
             });
 
             Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(_series.Id)).Returns(seriesWorks);
@@ -228,9 +228,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _mediaFiles = new List<string>
                 {
-                    "One Piece V03C115 ScanHD - DCP .cbz",
-                    "One Piece V03C115 ScanHD - DCP .cbz",
-                    "One Piece V03C115 ScanHD - DCP .cbz"
+                    "Series Title V03C115 ScanHD - DCP .cbz",
+                    "Series Title V03C115 ScanHD - DCP .cbz",
+                    "Series Title V03C115 ScanHD - DCP .cbz"
                 };
 
             GivenVideoFiles(_mediaFiles);
@@ -250,9 +250,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _mediaFiles = new List<string>
                 {
-                    "One Piece V03C115 ScanHD - DCP .cbz",
-                    "One Piece V03C115 ScanHD - DCP .cbz",
-                    "One Piece V03C115 ScanHD - DCP .cbz"
+                    "Series Title V03C115 ScanHD - DCP .cbz",
+                    "Series Title V03C115 ScanHD - DCP .cbz",
+                    "Series Title V03C115 ScanHD - DCP .cbz"
                 };
 
             GivenVideoFiles(_mediaFiles);
@@ -275,7 +275,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _mediaFiles = new List<string>
                 {
-                    "One Piece V03C115 ScanHD - DCP .cbz"
+                    "Series Title V03C115 ScanHD - DCP .cbz"
                 };
 
             GivenVideoFiles(_mediaFiles);
@@ -295,7 +295,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             GivenSpecifications(_pass1, duplicate);
             GivenAugmentationSuccess();
-            GivenVideoFiles(Enumerable.Range(1, parts).Select(p => $@"C:\Test\Unsorted\One Piece v03 Ch.115.Part.{p}.of.2.cbz".AsOsAgnostic()));
+            GivenVideoFiles(Enumerable.Range(1, parts).Select(p => $@"C:\Test\Unsorted\Series Title v03 Ch.115.Part.{p}.of.2.cbz".AsOsAgnostic()));
 
             var result = Subject.GetImportDecisions(_mediaFiles, _series);
 
@@ -309,7 +309,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenAugmentationSuccess();
             GivenSpecifications(_pass1);
 
-            var downloadClientItemInfo = Parser.Parser.ParseTitle("One Piece v01-03 (Digital) (Group)");
+            var downloadClientItemInfo = Parser.Parser.ParseTitle("Series Title v01-03 (Digital) (Group)");
 
             var result = Subject.GetImportDecisions(_mediaFiles, _series, new DownloadClientItem(), downloadClientItemInfo, null, true);
 
@@ -355,15 +355,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             GivenSpecifications(_pass1);
             GivenVideoFiles(new List<string>
             {
-                @"C:\Test\Unsorted\One Piece - Vol01 Ch05.cbz".AsOsAgnostic(),
-                @"C:\Test\Unsorted\One Piece - SP05.cbz".AsOsAgnostic()
+                @"C:\Test\Unsorted\Series Title - Vol01 Ch05.cbz".AsOsAgnostic(),
+                @"C:\Test\Unsorted\Series Title - SP05.cbz".AsOsAgnostic()
             });
 
             Mocker.GetMock<IDetectSample>()
                   .Setup(s => s.IsSample(It.IsAny<Series>(), It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns<Series, string, bool>((_, path, isSpecial) => path.Contains("SP05") && !isSpecial ? DetectSampleResult.Sample : DetectSampleResult.NotSample);
 
-            var downloadClientItemInfo = Parser.Parser.ParseTitle("One Piece - Vol01 Ch05 (Digital)");
+            var downloadClientItemInfo = Parser.Parser.ParseTitle("Series Title - Vol01 Ch05 (Digital)");
 
             var result = Subject.GetImportDecisions(_mediaFiles, _series, new DownloadClientItem(), downloadClientItemInfo, null, true);
 

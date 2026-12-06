@@ -224,17 +224,17 @@ namespace NzbDrone.Core.Test.RootFolderTests
             Mocker.GetMock<IRootFolderRepository>().Setup(s => s.Get(1)).Returns(rootFolder);
             Mocker.GetMock<ISeriesRepository>().Setup(s => s.AllSeriesPaths()).Returns(new Dictionary<int, string>());
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(rootFolder.Path)).Returns(new[] { letter, ignored });
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(letter)).Returns(new[] { Path.Combine(letter, "Saga") });
-            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(ignored)).Returns(new[] { Path.Combine(ignored, "Saga") });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(letter)).Returns(new[] { Path.Combine(letter, "Series Title") });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(ignored)).Returns(new[] { Path.Combine(ignored, "Series Title") });
 
-            Subject.Get(1, false).UnmappedFolders.Should().ContainSingle().Which.Path.Should().Be(Path.Combine(letter, "Saga"));
+            Subject.Get(1, false).UnmappedFolders.Should().ContainSingle().Which.Path.Should().Be(Path.Combine(letter, "Series Title"));
         }
 
         [Test]
         public void should_list_unsorted_items_for_single_root_folder_only()
         {
             var rootFolder = new RootFolder { Id = 1, Path = @"C:\Comics".AsOsAgnostic() };
-            var items = new List<UnsortedItem> { new UnsortedItem { Name = "Saga", GroupKey = "title:saga" } };
+            var items = new List<UnsortedItem> { new UnsortedItem { Name = "Series Title", GroupKey = "title:seriestitle" } };
 
             Mocker.GetMock<IRootFolderRepository>().Setup(s => s.Get(1)).Returns(rootFolder);
             Mocker.GetMock<IRootFolderRepository>().Setup(s => s.All()).Returns(new List<RootFolder> { rootFolder });

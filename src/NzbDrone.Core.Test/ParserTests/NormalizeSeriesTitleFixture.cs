@@ -22,13 +22,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("peri.od", "period")]
         [TestCase("this.^&%^**$%@#$!That", "thisthat")]
         [TestCase("test/test", "testtest")]
-        [TestCase("90210", "90210")]
-        [TestCase("24", "24")]
+        [TestCase("12345", "12345")]
+        [TestCase("12", "12")]
         [TestCase("Test: Something à Deux", "testsomethingdeux")]
         [TestCase("Parler à", "parlera")]
-        [TestCase("Ríkið", "rikid")]
-        [TestCase("ＦＡＩＲＹ ＴＡＩＬ １００ ＹＥＡＲＳ ＱＵＥＳＴ", "fairytail100yearsquest")]
-        [TestCase("恋文と１３歳の女優", "恋文と13歳の女優")]
+        [TestCase("Séries Títleð", "seriestitled")]
+        [TestCase("ＳＥＲＩＥＳ １００ ＴＩＴＬＥ", "series100title")]
+        [TestCase("シリーズ１３タイトル", "シリーズ13タイトル")]
         public void should_remove_special_characters_and_casing(string dirty, string clean)
         {
             var result = dirty.CleanSeriesTitle();

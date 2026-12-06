@@ -17,12 +17,12 @@ namespace NzbDrone.Core.Test.NotificationTests.MediaBrowser
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Title = "Saga", Year = 2012 };
+            _series = new Series { Id = 1, Title = "Series Title", Year = 2012 };
 
             var json = @"{ ""Items"": [
-                { ""Name"": ""Saga"", ""Path"": ""/comics/Saga (Other)"", ""ProviderIds"": { ""BakaId"": 1 } },
-                { ""Name"": ""Saga"", ""Path"": ""/comics/Saga"", ""ProviderIds"": { ""BakaId"": 7 } },
-                { ""Name"": ""Saga Deluxe"", ""Path"": ""/comics/Saga Deluxe"", ""ProviderIds"": { ""AniList"": ""3"" } }
+                { ""Name"": ""Series Title"", ""Path"": ""/comics/Series Title (Other)"", ""ProviderIds"": { ""BakaId"": 1 } },
+                { ""Name"": ""Series Title"", ""Path"": ""/comics/Series Title"", ""ProviderIds"": { ""BakaId"": 7 } },
+                { ""Name"": ""Series Title Deluxe"", ""Path"": ""/comics/Series Title Deluxe"", ""ProviderIds"": { ""AniList"": ""3"" } }
             ] }";
 
             Mocker.GetMock<IHttpClient>()
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.NotificationTests.MediaBrowser
         [Test]
         public void should_match_series_by_mangabaka_id()
         {
-            Subject.GetPaths(new MediaBrowserSettings { Host = "localhost", ApiKey = "key" }, _series).Should().BeEquivalentTo(new[] { "/comics/Saga" });
+            Subject.GetPaths(new MediaBrowserSettings { Host = "localhost", ApiKey = "key" }, _series).Should().BeEquivalentTo(new[] { "/comics/Series Title" });
         }
 
         [Test]

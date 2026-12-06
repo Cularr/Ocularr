@@ -119,16 +119,16 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_find_series_by_exact_url()
         {
-            _stored.Add(new WorkExternalLink { WorkId = 7, Name = "Metron", ExternalId = "1", Url = "https://metron.cloud/issue/saga-2012-1/" });
+            _stored.Add(new WorkExternalLink { WorkId = 7, Name = "Metron", ExternalId = "1", Url = "https://metron.cloud/issue/series-title-2012-1/" });
             GivenWorkInSeries(7, 1);
 
-            Subject.FindSeriesByLink(new ExternalLink { Url = "https://metron.cloud/issue/saga-2012-1/" }).Select(s => s.Id).Should().Equal(1);
+            Subject.FindSeriesByLink(new ExternalLink { Url = "https://metron.cloud/issue/series-title-2012-1/" }).Select(s => s.Id).Should().Equal(1);
         }
 
         [Test]
         public void should_find_series_by_comicvine_issue_url_with_other_slug()
         {
-            _stored.Add(new WorkExternalLink { WorkId = 7, Name = "Comic Vine", ExternalId = "140529", Url = "https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/" });
+            _stored.Add(new WorkExternalLink { WorkId = 7, Name = "Comic Vine", ExternalId = "140529", Url = "https://comicvine.gamespot.com/series-title/4000-140529/" });
             GivenWorkInSeries(7, 1);
 
             Subject.FindSeriesByLink(new ExternalLink { Url = "https://comicvine.gamespot.com/issue/4000-140529/" }).Select(s => s.Id).Should().Equal(1);

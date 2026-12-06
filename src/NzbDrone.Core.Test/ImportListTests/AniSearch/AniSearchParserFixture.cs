@@ -35,8 +35,8 @@ namespace NzbDrone.Core.Test.ImportListTests.AniSearch
         {
             var items = Parser(AniSearchStatus.All).ParseResponse(GivenResponse(Ratings));
 
-            var onePiece = items.First();
-            onePiece.ExternalLinks.Select(l => (l.Name, l.ExternalId)).Should().Equal(("aniSearch", "724"), ("MyAnimeList", "13"));
+            var firstItem = items.First();
+            firstItem.ExternalLinks.Select(l => (l.Name, l.ExternalId)).Should().Equal(("aniSearch", "724"), ("MyAnimeList", "13"));
         }
 
         [Test]

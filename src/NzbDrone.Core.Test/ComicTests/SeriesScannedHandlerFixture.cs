@@ -80,8 +80,8 @@ namespace NzbDrone.Core.Test.ComicTests
         public void should_import_listed_unsorted_files_before_clearing_add_options()
         {
             var series = Builder<Series>.CreateNew()
-                                        .With(s => s.Path = "/comics/Saga".AsOsAgnostic())
-                                        .With(s => s.AddOptions = new AddSeriesOptions { UnsortedFiles = new List<string> { ".unsorted/Saga 001.cbz".AsOsAgnostic(), "Other/Saga 002.cbz".AsOsAgnostic() } })
+                                        .With(s => s.Path = "/comics/Series Title".AsOsAgnostic())
+                                        .With(s => s.AddOptions = new AddSeriesOptions { UnsortedFiles = new List<string> { ".unsorted/Series Title 001.cbz".AsOsAgnostic(), "Other/Series Title 002.cbz".AsOsAgnostic() } })
                                         .Build();
 
             var calls = new List<string>();

@@ -33,10 +33,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Path = @"C:\Test\One Piece".AsOsAgnostic(), SeriesType = SeriesType.Manga, Monitored = true };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Shonen Jump".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
+            _series = new Series { Id = 1, Path = @"C:\Test\Series Title".AsOsAgnostic(), SeriesType = SeriesType.Manga, Monitored = true };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
             _chapter = new Work { Id = 823, SeriesId = 1, Kind = WorkKind.Chapter };
-            _imported = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Quality = new QualityModel(Quality.RetailLQ), Works = new List<Work> { _chapter } };
+            _imported = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Quality = new QualityModel(Quality.RetailLQ), Works = new List<Work> { _chapter } };
             _links = new List<WorkLink> { new() { WorkId = 823, SeriesId = 1, Monitored = true }, new() { WorkId = 823, SeriesId = 2, Monitored = true } };
             _files = new List<WorkFile> { _imported };
             _magazineWorks = new SeriesWorks { Works = new List<Work> { new() { Id = 823, SeriesId = 2, Kind = WorkKind.Chapter } } };
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IMoveWorkFiles>()
                   .Setup(s => s.LinkWorkFile(It.IsAny<WorkFile>(), _magazine, It.IsAny<List<Work>>(), It.IsAny<TransferMode>()))
-                  .Callback<WorkFile, Series, List<Work>, TransferMode>((f, s, w, m) => f.RelativePath = "WSJ - One Piece 823.cbz")
+                  .Callback<WorkFile, Series, List<Work>, TransferMode>((f, s, w, m) => f.RelativePath = "Series Title Magazine - Series Title 823.cbz")
                   .Returns<WorkFile, Series, List<Work>, TransferMode>((f, s, w, m) => f);
         }
 
@@ -79,10 +79,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         private void VerifyLinked(TransferMode mode)
         {
             Mocker.GetMock<IMoveWorkFiles>()
-                  .Verify(v => v.LinkWorkFile(It.Is<WorkFile>(f => f != _imported && f.SeriesId == 2 && f.Path == Path.Combine(_series.Path, "One Piece - c823.cbz")), _magazine, It.IsAny<List<Work>>(), mode), Times.Once());
+                  .Verify(v => v.LinkWorkFile(It.Is<WorkFile>(f => f != _imported && f.SeriesId == 2 && f.Path == Path.Combine(_series.Path, "Series Title - c823.cbz")), _magazine, It.IsAny<List<Work>>(), mode), Times.Once());
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Add(It.Is<WorkFile>(f => f.SeriesId == 2 && f.RelativePath == "WSJ - One Piece 823.cbz" && f.VolumeNumber == 2016 && f.Works.Value.Single().Id == 823)), Times.Once());
+                  .Verify(v => v.Add(It.Is<WorkFile>(f => f.SeriesId == 2 && f.RelativePath == "Series Title Magazine - Series Title 823.cbz" && f.VolumeNumber == 2016 && f.Works.Value.Single().Id == 823)), Times.Once());
         }
 
         private void VerifyNothing()
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_link_into_a_series_that_has_its_own_file()
         {
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSJ 2016-20.cbz", Works = new List<Work> { _chapter } });
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine 2016-20.cbz", Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var issue = new Work { Id = 900, SeriesId = 2, Kind = WorkKind.Magazine };
             _magazineWorks.Works.Add(issue);
             _magazineWorks.Bindings = new List<WorkBinding> { new() { SeriesId = 2, ParentWorkId = 900, ChildWorkId = 823 } };
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSJ 2016-20.cbz", Works = new List<Work> { issue } });
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine 2016-20.cbz", Works = new List<Work> { issue } });
 
             Import();
 
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _imported.IsSplitPart = true;
             _imported.SplitPart = 2;
             _imported.SplitTotal = 2;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSJ part 1.cbz", IsSplitPart = true, SplitPart = 1, SplitTotal = 2, Works = new List<Work> { _chapter } });
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine part 1.cbz", IsSplitPart = true, SplitPart = 1, SplitTotal = 2, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _imported.IsSplitPart = true;
             _imported.SplitPart = 2;
             _imported.SplitTotal = 2;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSJ part 2.cbz", IsSplitPart = true, SplitPart = 2, SplitTotal = 2, Works = new List<Work> { _chapter } });
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine part 2.cbz", IsSplitPart = true, SplitPart = 2, SplitTotal = 2, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -250,7 +250,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Import();
 
-            named.Should().Be("One Piece - c823.cbz");
+            named.Should().Be("Series Title - c823.cbz");
         }
 
         [Test]

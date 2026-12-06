@@ -3,20 +3,20 @@
     "result": "success",
     "data": {
         "220571": [
-            "Is This a Zombie? Of the Dead",
-            "Kore wa Zombie Desuka?",
-            "Kore wa Zombie Desuka? Of the Dead",
-            "Kore wa Zombie Desuka Of the Dead",
-            "Kore wa Zombie Desu ka - Of the Dead",
-            "Kore wa Zombie Desu ka of the Dead"
+            "Is This a Series Title? Of the Alternate Title",
+            "Series Title?",
+            "Series Title? Of the Alternate Title",
+            "Series Title Of the Alternate Title",
+            "Series Title ka - Of the Alternate Title",
+            "Series Title ka of the Alternate Title"
         ],
         "79151": [
-            "Fate Stay Night",
-            "Fate/Zero",
-            "Fate Zero",
-            "Fate/Zero (2012)",
-            "Fate Zero S2",
-            "Fate Zero"
+            "Alternate Title",
+            "Series/Title",
+            "Series Title",
+            "Series/Title (2012)",
+            "Series Title S2",
+            "Series Title"
         ]
     },
     "message": ""

@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000001"))
-                                     .With(s => s.Path = @"C:\comics\Saga".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\comics\Series Title".AsOsAgnostic())
                                      .With(s => s.MainTitle = "Title1")
                                      .With(s => s.MainOverview = "Overview1")
                                      .Build();

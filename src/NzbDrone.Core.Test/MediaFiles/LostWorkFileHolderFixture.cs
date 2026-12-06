@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_hand_file_to_series_when_only_magazine_holds_it()
         {
-            _files.Add(new WorkFile { Id = 21, SeriesId = 2, RelativePath = "WSJ 179.cbz", Works = new List<Work> { new() { Id = 179 } } });
+            _files.Add(new WorkFile { Id = 21, SeriesId = 2, RelativePath = "Series Title Magazine 179.cbz", Works = new List<Work> { new() { Id = 179 } } });
 
             Refresh();
 

@@ -33,15 +33,15 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
         }
 
-        [TestCase("The Mist", "M\\The Mist")]
+        [TestCase("The Series Title", "S\\The Series Title")]
         [TestCase("A", "A\\A")]
-        [TestCase("30 Rock", "3\\30 Rock")]
-        [TestCase("The '80s Greatest", "8\\The '80s Greatest")]
-        [TestCase("좀비버스", "좀\\좀비버스")]
-        [TestCase("¡Mucha Lucha!", "M\\¡Mucha Lucha!")]
-        [TestCase(".hack", "H\\hack")]
-        [TestCase("Ütopya", "U\\Ütopya")]
-        [TestCase("Æon Flux", "A\\Æon Flux")]
+        [TestCase("30 Series Title", "3\\30 Series Title")]
+        [TestCase("The '80s Series Title", "8\\The '80s Series Title")]
+        [TestCase("시리즈 제목", "시\\시리즈 제목")]
+        [TestCase("¡Series Title!", "S\\¡Series Title!")]
+        [TestCase(".series-title", "S\\series-title")]
+        [TestCase("Ü Series Title", "U\\Ü Series Title")]
+        [TestCase("Æ Series Title", "A\\Æ Series Title")]
 
         public void should_get_expected_folder_name_back(string title, string expected)
         {
@@ -54,10 +54,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_be_able_to_use_lower_case_first_character()
         {
-            _series.Title = "Westworld";
+            _series.Title = "Series Title";
             _namingConfig.SeriesFolderFormat = "{series titlefirstcharacter}\\{series title}";
 
-            Subject.GetSeriesFolder(_series).Should().Be("w\\westworld");
+            Subject.GetSeriesFolder(_series).Should().Be("s\\series title");
         }
     }
 }

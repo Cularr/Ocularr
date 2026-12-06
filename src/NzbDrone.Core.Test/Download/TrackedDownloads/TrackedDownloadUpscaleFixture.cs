@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_use_remapped_quality_for_queued_upscale()
         {
-            var trackedDownload = Track("Choujin X v07 Digital FHD Upscaled");
+            var trackedDownload = Track("Series Title v07 Digital FHD Upscaled");
 
             trackedDownload.RemoteWork.ParsedWorkInfo.Quality.Quality.Source.Should().Be(QualitySource.WebRip);
         }
@@ -52,9 +52,9 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_keep_quality_for_queued_release_without_marker()
         {
-            var trackedDownload = Track("Choujin X v07 Digital FHD");
+            var trackedDownload = Track("Series Title v07 Digital FHD");
 
-            trackedDownload.RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(QualityParser.ParseQuality("Choujin X v07 Digital FHD").Quality);
+            trackedDownload.RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(QualityParser.ParseQuality("Series Title v07 Digital FHD").Quality);
         }
     }
 }

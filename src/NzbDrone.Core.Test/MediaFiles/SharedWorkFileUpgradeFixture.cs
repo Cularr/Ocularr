@@ -28,11 +28,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Path = @"C:\Test\One Piece".AsOsAgnostic(), Monitored = true };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Shonen Jump".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
+            _series = new Series { Id = 1, Path = @"C:\Test\Series Title".AsOsAgnostic(), Monitored = true };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
             _chapter = new Work { Id = 823, SeriesId = 1, Kind = WorkKind.Chapter };
-            _imported = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "One Piece - c823.cbz", Works = new List<Work> { _chapter } };
-            _copy = new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSJ - One Piece 823.cbz", Works = new List<Work> { _chapter } };
+            _imported = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Works = new List<Work> { _chapter } };
+            _copy = new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine - Series Title 823.cbz", Works = new List<Work> { _chapter } };
             _localWork = new LocalWork { Series = _series, Works = new List<Work> { _chapter } };
 
             Mocker.GetMock<IConfigService>().SetupGet(s => s.SharedWorkFiles).Returns(SharedWorkFileMode.HardLink);
@@ -73,20 +73,20 @@ namespace NzbDrone.Core.Test.MediaFiles
             Import();
 
             Mocker.GetMock<ILinkedWorkFileService>()
-                  .Verify(v => v.Relink(_imported, Path.Combine(_series.Path, "One Piece - c823.cbz"), _copy, ".cbz"), Times.Once());
+                  .Verify(v => v.Relink(_imported, Path.Combine(_series.Path, "Series Title - c823.cbz"), _copy, ".cbz"), Times.Once());
             VerifyNotLinked();
         }
 
         [Test]
         public void should_give_replaced_copy_the_extension_of_the_new_file()
         {
-            _imported.RelativePath = "One Piece - c823.cbr";
+            _imported.RelativePath = "Series Title - c823.cbr";
             _localWork.ReplacedCopies.Add(_copy);
 
             Import();
 
             Mocker.GetMock<ILinkedWorkFileService>()
-                  .Verify(v => v.Relink(_imported, Path.Combine(_series.Path, "One Piece - c823.cbr"), _copy, ".cbr"), Times.Once());
+                  .Verify(v => v.Relink(_imported, Path.Combine(_series.Path, "Series Title - c823.cbr"), _copy, ".cbr"), Times.Once());
         }
 
         [Test]

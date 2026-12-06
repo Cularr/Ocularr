@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 Number = "1",
                 Series = new MetronInfoSeries { Name = "Test Manga", AlternativeNames = new List<MetronInfoAlternativeName> { new() { Id = "123", Name = "テストマンガ", Language = "ja" } } },
-                Stories = new List<MetronInfoStory> { new() { Id = "456", Title = "Search for Minerva" } }
+                Stories = new List<MetronInfoStory> { new() { Id = "456", Title = "Chapter Title" } }
             };
 
             GivenWritableFile(ComicTagTestFormat.MetronInfo, existing);
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<ISeriesTranslationService>()
                   .Setup(s => s.GetTranslations(It.IsAny<int>()))
                   .Returns(new List<SeriesTranslation> { new() { Language = Language.Japanese, Title = "テストマンガ" } });
-            _file.Works.Value[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Search for Minerva" } };
+            _file.Works.Value[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Chapter Title" } };
 
             Subject.WriteTags(_file, false);
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IMetronInfoMapper>()
                   .Setup(s => s.ConvertFromComicInfo(It.IsAny<ComicInfoModel>(), It.IsAny<Series>()))
                   .Returns<ComicInfoModel, Series>((c, s) => new MetronInfoMapper().ConvertFromComicInfo(c, s));
-            _file.Works.Value[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Search for Minerva" } };
+            _file.Works.Value[0].Titles = new List<WorkTitle> { new() { Language = Language.English, Title = "Chapter Title" } };
 
             Subject.WriteTags(_file, false);
 

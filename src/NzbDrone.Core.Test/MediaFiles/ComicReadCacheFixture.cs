@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _path = @"C:\Comics\Saga\Saga 001.cbz".AsOsAgnostic();
+            _path = @"C:\Comics\Series Title\Series Title 001.cbz".AsOsAgnostic();
 
             Mocker.SetConstant<ICacheManager>(new CacheManager());
 
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private string GivenFolder(params string[] pages)
         {
-            var folder = @"C:\Comics\Saga\Saga 002".AsOsAgnostic();
+            var folder = @"C:\Comics\Series Title\Series Title 002".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(folder)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(folder, true)).Returns(pages);

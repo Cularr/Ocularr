@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         {
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));
 
-            _series = new Series { Id = 2, Title = "Uzumaki" };
+            _series = new Series { Id = 2, Title = "Series Title" };
             _volume = GivenWork(5, WorkKind.Volume, CoverUrl);
             _folder = Path.Combine(Mocker.Resolve<IAppFolderInfo>().GetMediaCoverPath(), "works", "5");
             _coverPath = Path.Combine(_folder, CoverUrl.SHA256Hash()[..20] + ".jpg");

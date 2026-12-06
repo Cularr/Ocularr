@@ -262,12 +262,12 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
             result[0].Tags.Should().Contain(2);
         }
 
-        private List<Series> GivenBatmanSeries()
+        private List<Series> GivenSeriesRows()
         {
             var series = new List<Series>
             {
-                new Series { Id = 1, Title = "Batman", Year = 1940, Path = @"C:\Comics\Batman".AsOsAgnostic() },
-                new Series { Id = 2, Title = "Batman", Year = 2016, Path = @"C:\Other\Batman (2016)".AsOsAgnostic() }
+                new Series { Id = 1, Title = "Series Title", Year = 1940, Path = @"C:\Comics\Series Title".AsOsAgnostic() },
+                new Series { Id = 2, Title = "Series Title", Year = 2016, Path = @"C:\Other\Series Title (2016)".AsOsAgnostic() }
             };
 
             Mocker.GetMock<IBuildSeriesPaths>()
@@ -287,13 +287,13 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
         [Test]
         public void should_refuse_two_series_moving_to_same_path()
         {
-            var series = GivenBatmanSeries();
+            var series = GivenSeriesRows();
             var newRoot = @"C:\New".AsOsAgnostic();
             series.ForEach(s => s.RootFolderPath = newRoot);
             GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
 
             Assert.Throws<ValidationException>(() => Subject.UpdateSeries(series, true))
-                  .Message.Should().Contain($"Path '{Path.Combine(newRoot, "Batman")}' is already configured for another series");
+                  .Message.Should().Contain($"Path '{Path.Combine(newRoot, "Series Title")}' is already configured for another series");
 
             Mocker.GetMock<ISeriesRepository>().Verify(v => v.UpdateMany(It.IsAny<List<Series>>()), Times.Never());
             Mocker.GetMock<IManageCommandQueue>().Verify(v => v.Push(It.IsAny<BulkMoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
         [TestCase(false)]
         public void should_refuse_path_of_saved_series_outside_request(bool moveFiles)
         {
-            var series = GivenBatmanSeries();
+            var series = GivenSeriesRows();
             var newRoot = @"C:\Comics".AsOsAgnostic();
             series[1].RootFolderPath = newRoot;
             GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
@@ -316,10 +316,10 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
         [Test]
         public void should_refuse_path_still_used_by_other_selected_series()
         {
-            var series = GivenBatmanSeries();
+            var series = GivenSeriesRows();
             var newRoot = @"C:\New".AsOsAgnostic();
-            series[1].Title = "Batman Rebirth";
-            series[1].Path = Path.Combine(newRoot, "Batman");
+            series[1].Title = "Other Series";
+            series[1].Path = Path.Combine(newRoot, "Series Title");
             series.ForEach(s => s.RootFolderPath = newRoot);
             GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
 
@@ -329,9 +329,9 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
         [Test]
         public void should_refuse_path_reserved_by_pending_move()
         {
-            var series = GivenBatmanSeries();
+            var series = GivenSeriesRows();
             var newRoot = @"C:\New".AsOsAgnostic();
-            var moving = new Series { Id = 1, Title = "Batman", Path = series[0].Path, PendingPath = Path.Combine(newRoot, "Batman") };
+            var moving = new Series { Id = 1, Title = "Series Title", Path = series[0].Path, PendingPath = Path.Combine(newRoot, "Series Title") };
             series[1].RootFolderPath = newRoot;
             GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));
             GivenPendingMove(new[] { 1 });
@@ -343,7 +343,7 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
         [Test]
         public void should_not_check_series_without_root_folder_change()
         {
-            var series = GivenBatmanSeries();
+            var series = GivenSeriesRows();
             series[1].Path = series[0].Path;
             series[1].RootFolderPath = "";
             GivenSavedPaths(series.ToDictionary(s => s.Id, s => s.Path));

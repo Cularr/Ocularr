@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Expected Source: Digital, publisher name "Viz" matched by PublisherRegex -->
 <ComicInfo>
-  <Title>Naruto Vol. 1</Title>
-  <Series>Naruto</Series>
+  <Title>Series Title Vol. 1</Title>
+  <Series>Series Title</Series>
   <Number>1</Number>
   <Publisher>Viz</Publisher>
   <PageCount>24</PageCount>

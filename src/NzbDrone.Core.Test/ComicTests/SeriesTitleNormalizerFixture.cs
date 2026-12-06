@@ -8,26 +8,26 @@ namespace NzbDrone.Core.Test.ComicTests
     [TestFixture]
     public class SeriesTitleNormalizerFixture
     {
-        [TestCase("A to Z", "00000000-0000-0000-0000-000000281588", "to z")]
+        [TestCase("A to Z Series Title", "00000000-0000-0000-0000-000000281588", "to z series title")]
         public void should_normalize_title_of_former_precomputed_series(string title, string foreignSeriesId, string expected)
         {
             SeriesTitleNormalizer.Normalize(title, new Guid(foreignSeriesId)).Should().Be(expected);
         }
 
-        [TestCase("2 Broke Girls", "2 broke girls")]
-        [TestCase("Archer (2009)", "archer 2009")]
-        [TestCase("The Office (US)", "office us")]
-        [TestCase("The Mentalist", "mentalist")]
-        [TestCase("The Good Wife", "good wife")]
-        [TestCase("The Newsroom (2012)", "newsroom 2012")]
-        [TestCase("Special Agent Oso", "special agent oso")]
-        [TestCase("A.N.T. Farm", "ant farm")]
-        [TestCase("A.I.C.O. -Incarnation-", "aico incarnation")]
-        [TestCase("A.D. The Bible Continues", "ad the bible continues")]
-        [TestCase("A.P. Bio", "ap bio")]
-        [TestCase("A-Team", "ateam")]
-        [TestCase("The A-Team", "ateam")]
-        [TestCase("And Just Like That", "and just like that")]
+        [TestCase("2 Series Title", "2 series title")]
+        [TestCase("Series Title (2009)", "series title 2009")]
+        [TestCase("The Series Title (US)", "series title us")]
+        [TestCase("The Series Title", "series title")]
+        [TestCase("The Other Series", "other series")]
+        [TestCase("The Series Title (2012)", "series title 2012")]
+        [TestCase("Special Series Title", "special series title")]
+        [TestCase("B.C.D. Series Title", "bcd series title")]
+        [TestCase("B.J.D.P. -Series Title-", "bjdp series title")]
+        [TestCase("B.E. The Series Title Blossoms", "be the series title blossoms")]
+        [TestCase("B.Q. Series Title", "bq series title")]
+        [TestCase("A-Series", "aseries")]
+        [TestCase("The A-Series", "aseries")]
+        [TestCase("And Series Title", "and series title")]
         public void should_normalize_title(string title, string expected)
         {
             SeriesTitleNormalizer.Normalize(title, Guid.Empty).Should().Be(expected);

@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             var item1 = new ImportListItemInfo()
             {
-                Title = "Re:Zero -Starting Life in Another World-"
+                Title = "Series:Title -Alternate Title-"
             };
 
             _list1Series = new List<ImportListItemInfo>() { item1 };

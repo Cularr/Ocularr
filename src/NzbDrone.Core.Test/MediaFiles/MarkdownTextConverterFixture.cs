@@ -8,8 +8,8 @@ namespace NzbDrone.Core.Test.MediaFiles
     [TestFixture]
     public class MarkdownTextConverterFixture : CoreTest<MarkdownTextConverter>
     {
-        [TestCase("**Guts** is a *mercenary*.", "Guts is a mercenary.")]
-        [TestCase("__Guts__ is a _mercenary_.", "Guts is a mercenary.")]
+        [TestCase("**Tobble** is a *mercenary*.", "Tobble is a mercenary.")]
+        [TestCase("__Tobble__ is a _mercenary_.", "Tobble is a mercenary.")]
         [TestCase("~~old~~ new", "old new")]
         [TestCase("Use `code` here", "Use code here")]
         [TestCase("Read [the wiki](https://example.com/wiki) first", "Read the wiki first")]
@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("See <https://example.com>", "See https://example.com")]
         [TestCase("snake_case_name stays", "snake_case_name stays")]
         [TestCase("5 * 3 * 2", "5 * 3 * 2")]
-        [TestCase("Tom &amp; Jerry", "Tom & Jerry")]
+        [TestCase("Series &amp; Title", "Series & Title")]
         [TestCase("Line one<br>Line two", "Line one\nLine two")]
         [TestCase("A <b>bold</b> claim", "A bold claim")]
         [TestCase(@"Escaped \*stars\*", "Escaped *stars*")]

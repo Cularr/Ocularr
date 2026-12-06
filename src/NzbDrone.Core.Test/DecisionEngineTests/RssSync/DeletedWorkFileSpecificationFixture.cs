@@ -141,10 +141,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(2))
-                  .Returns(new Series { Id = 2, Path = @"C:\Magazines\Jump".AsOsAgnostic() });
+                  .Returns(new Series { Id = 2, Path = @"C:\Magazines\Series Title Magazine".AsOsAgnostic() });
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.FileExists(Path.Combine(@"C:\Magazines\Jump".AsOsAgnostic(), _firstFile.RelativePath)))
+                  .Setup(v => v.FileExists(Path.Combine(@"C:\Magazines\Series Title Magazine".AsOsAgnostic(), _firstFile.RelativePath)))
                   .Returns(true);
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();

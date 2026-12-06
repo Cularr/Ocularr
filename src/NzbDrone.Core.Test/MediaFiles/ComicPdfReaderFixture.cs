@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private string GivenPdf()
         {
             var path = GetTempFilePath() + ".pdf";
-            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Saga)", null));
+            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Series Title)", null));
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(path)).Returns(() =>
             {

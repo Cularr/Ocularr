@@ -56,12 +56,12 @@ namespace NzbDrone.Core.Test.ProgressMessagingTests
         [Test]
         public void should_shorten_long_titles_in_client_message()
         {
-            var title = "As a Watchmaker, I Was Kicked Out of the Craftsman's Guild Because My Incompetence Was Deemed Unnecessary, But I Awakened to My True Power in the Depths of the Dungeon";
+            var title = "Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Title's, Series Titl";
             var logEvent = LogEventInfo.Create(LogLevel.Info, "Test", null, "Updating {0}", new object[] { title });
 
             var message = ProgressMessageTarget.GetClientMessage(logEvent);
 
-            message.Should().StartWith("Updating As a Watchmaker").And.EndWith("…");
+            message.Should().StartWith("Updating Series Title").And.EndWith("…");
             message.Length.Should().BeLessOrEqualTo("Updating ".Length + 60);
         }
 
@@ -80,10 +80,10 @@ namespace NzbDrone.Core.Test.ProgressMessagingTests
         [Test]
         public void should_keep_short_values_and_paths_in_client_message()
         {
-            var path = @"C:\Bibliothek\Download\Neuer Ordner\As a Watchmaker, I Was Kicked Out of the Craftsman's Guild Because My Incompetence".AsOsAgnostic();
-            var logEvent = LogEventInfo.Create(LogLevel.Info, "Test", null, "Moving {0} to '{1}'", new object[] { "One Piece", path });
+            var path = @"C:\Bibliothek\Download\Neuer Ordner\Series Title's, Series Title's, Series Title's, Series Title's, Series Title'".AsOsAgnostic();
+            var logEvent = LogEventInfo.Create(LogLevel.Info, "Test", null, "Moving {0} to '{1}'", new object[] { "Series Title", path });
 
-            ProgressMessageTarget.GetClientMessage(logEvent).Should().Be($"Moving One Piece to '{path}'");
+            ProgressMessageTarget.GetClientMessage(logEvent).Should().Be($"Moving Series Title to '{path}'");
         }
     }
 }

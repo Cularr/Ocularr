@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.ComicTests
         {
             Mocker.SetConstant<IAlternativeTitleRepository>(Mocker.Resolve<AlternativeTitleRepository>());
 
-            _series = new Series { Id = 1, Title = "One Piece", CleanTitle = "onepiece" };
+            _series = new Series { Id = 1, Title = "Series Title", CleanTitle = "seriestitle" };
         }
 
         private static AlternativeTitle Title(string title, Language language = null)
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_insert_new_titles()
         {
-            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Pirate Story"), Title("Piraten", Language.German) }, _series);
+            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Alternate Title"), Title("Alternate Title DE", Language.German) }, _series);
 
             AllStoredModels.Should().HaveCount(2);
             AllStoredModels.Should().OnlyContain(t => t.SeriesId == _series.Id);
@@ -40,9 +40,9 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_store_series_title_once_and_skip_duplicates()
         {
-            Subject.UpdateTitles(new List<AlternativeTitle> { Title("One Piece"), Title("Pirate Story"), Title("Pirate-Story") }, _series);
+            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Series Title"), Title("Alternate Title"), Title("Alternate-Title") }, _series);
 
-            AllStoredModels.Select(t => t.Title).Should().BeEquivalentTo(new[] { "One Piece", "Pirate Story" });
+            AllStoredModels.Select(t => t.Title).Should().BeEquivalentTo(new[] { "Series Title", "Alternate Title" });
         }
 
         [Test]
@@ -58,10 +58,10 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_update_changed_and_delete_removed_titles()
         {
-            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Pirate Story"), Title("Gone") }, _series);
-            var id = AllStoredModels.Single(t => t.Title == "Pirate Story").Id;
+            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Alternate Title"), Title("Gone") }, _series);
+            var id = AllStoredModels.Single(t => t.Title == "Alternate Title").Id;
 
-            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Pirate Story", Language.German) }, _series);
+            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Alternate Title", Language.German) }, _series);
 
             AllStoredModels.Should().ContainSingle();
             AllStoredModels.Single().Id.Should().Be(id);
@@ -71,15 +71,15 @@ namespace NzbDrone.Core.Test.ComicTests
         [Test]
         public void should_find_series_by_clean_title()
         {
-            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Pirate Story") }, _series);
+            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Alternate Title") }, _series);
 
-            Subject.FindSeriesIdsByCleanTitles(new List<string> { "piratestory" }).Should().Equal(_series.Id);
+            Subject.FindSeriesIdsByCleanTitles(new List<string> { "alternatetitle" }).Should().Equal(_series.Id);
         }
 
         [Test]
         public void should_delete_titles_when_series_deleted()
         {
-            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Pirate Story") }, _series);
+            Subject.UpdateTitles(new List<AlternativeTitle> { Title("Alternate Title") }, _series);
 
             Subject.HandleAsync(new SeriesDeletedEvent(new List<Series> { _series }, false, false));
 

@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_buffer_pages_when_replacing_leading_comic_info()
         {
             var path = GivenArchiveWithComicInfoFirst();
-            Subject.WriteMetadata(TestArchives.CreateZip(GetTempFilePath() + ".cbz", ("001.jpg", "page")), new ComicInfoModel { Series = "Warm" }, null);
+            Subject.WriteMetadata(TestArchives.CreateZip(GetTempFilePath() + ".cbz", ("001.jpg", "page")), new ComicInfoModel { Series = "Series Title" }, null);
 
             var before = GC.GetAllocatedBytesForCurrentThread();
             Subject.WriteMetadata(path, new ComicInfoModel { Series = "Fresh" }, null);

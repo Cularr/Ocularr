@@ -2,10 +2,10 @@
 <!-- Expected Source: WebRip, "MangaPlus" in Notes field -->
 <MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Publisher>
-    <Name>Shueisha</Name>
+    <Name>Condor</Name>
   </Publisher>
   <Series lang="en">
-    <Name>Jujutsu Kaisen</Name>
+    <Name>Series Title</Name>
     <Format>Single Issue</Format>
     <StartYear>2018</StartYear>
   </Series>

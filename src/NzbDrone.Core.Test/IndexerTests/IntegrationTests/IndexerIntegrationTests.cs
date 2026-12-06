@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.IndexerTests.IntegrationTests
 
             _sequentialSearchCriteria = new SequentialChapterSearchCriteria()
             {
-                SceneTitles = new List<string> { "Steins;Gate" },
+                SceneTitles = new List<string> { "Series;Title" },
                 AbsoluteChapterNumber = 1
             };
         }

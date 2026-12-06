@@ -43,8 +43,8 @@ namespace NzbDrone.Core.Test.WorkTests
             _series = Builder<Series>.CreateNew()
                 .With(s => s.Id = 0)
                 .With(s => s.ForeignSeriesId = Guid.NewGuid())
-                .With(s => s.TitleSlug = "one-piece")
-                .With(s => s.Path = "/comics/one-piece")
+                .With(s => s.TitleSlug = "series-title")
+                .With(s => s.Path = "/comics/series-title")
                 .With(s => s.Tags = new HashSet<int>())
                 .With(s => s.SeriesType = SeriesType.Manga)
                 .With(s => s.Language = Language.German)
@@ -57,8 +57,8 @@ namespace NzbDrone.Core.Test.WorkTests
             _magazine = Builder<Series>.CreateNew()
                 .With(s => s.Id = 0)
                 .With(s => s.ForeignSeriesId = Guid.NewGuid())
-                .With(s => s.TitleSlug = "weekly-shonen-jump")
-                .With(s => s.Path = "/comics/weekly-shonen-jump")
+                .With(s => s.TitleSlug = "weekly-series-title-magazine")
+                .With(s => s.Path = "/comics/weekly-series-title-magazine")
                 .With(s => s.Tags = new HashSet<int>())
                 .With(s => s.SeriesType = SeriesType.Magazine)
                 .With(s => s.Language = Language.Japanese)
@@ -226,11 +226,11 @@ namespace NzbDrone.Core.Test.WorkTests
 
             var info = MagazineInfo();
             var shared = info.Works.Single(w => w.ForeignWorkId == _shared);
-            shared.Title = "Romance Dawn";
-            shared.MainTitle = "Romance Dawn";
+            shared.Title = "Chapter Title";
+            shared.MainTitle = "Chapter Title";
             Subject.RefreshWorks(_magazine, info);
 
-            SeriesWorks(_series.Id).Single().Title.Should().Be("Romance Dawn");
+            SeriesWorks(_series.Id).Single().Title.Should().Be("Chapter Title");
         }
 
         [Test]

@@ -27,12 +27,12 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _series = Builder<Series>
                 .CreateNew()
-                .With(s => s.Title = "One Piece")
+                .With(s => s.Title = "Series Title")
                 .With(s => s.Creators = [
                     new Creator
                     {
-                        Name = "Eiichiro Oda",
-                        OriginalName = "尾田栄一郎",
+                        Name = "Crystal Pretzel",
+                        OriginalName = "鈴木栄二郎",
                         Roles = [CreatorRole.StoryAndArt]
                     }
                 ])
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             _chapter = Builder<Work>.CreateNew()
                 .With(e => e.NumberLabel = null)
-                .With(e => e.Title = "Romance Dawn")
+                .With(e => e.Title = "Chapter Title")
                 .With(e => e.VolumeNumber = 1)
                 .With(e => e.Number = 1)
                 .With(e => e.AbsoluteNumber = 1)
@@ -79,10 +79,10 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _series.Creators =
             [
-                new Creator { Name = "Tsugumi Ohba", Roles = [CreatorRole.Story] }
+                new Creator { Name = "Candy Mule", Roles = [CreatorRole.Story] }
             ];
 
-            BuildFileName("{Creator Story}").Should().Be("Tsugumi Ohba");
+            BuildFileName("{Creator Story}").Should().Be("Candy Mule");
         }
 
         [Test]
@@ -90,16 +90,16 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _series.Creators =
             [
-                new Creator { Name = "Takeshi Obata", Roles = [CreatorRole.Art] }
+                new Creator { Name = "Cactus Lodge", Roles = [CreatorRole.Art] }
             ];
 
-            BuildFileName("{Creator Art}").Should().Be("Takeshi Obata");
+            BuildFileName("{Creator Art}").Should().Be("Cactus Lodge");
         }
 
         [Test]
         public void should_format_creator_story_and_art_token()
         {
-            BuildFileName("{Creator StoryAndArt}").Should().Be("Eiichiro Oda");
+            BuildFileName("{Creator StoryAndArt}").Should().Be("Crystal Pretzel");
         }
 
         [Test]
@@ -227,10 +227,10 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _series.Creators =
             [
-                new Creator { Name = "Tsugumi Ohba", OriginalName = "大場つぐみ", Roles = [CreatorRole.Story] }
+                new Creator { Name = "Candy Mule", OriginalName = "田中さくら", Roles = [CreatorRole.Story] }
             ];
 
-            BuildFileName("{Creator Original Story}").Should().Be("大場つぐみ");
+            BuildFileName("{Creator Original Story}").Should().Be("田中さくら");
         }
 
         [Test]
@@ -238,10 +238,10 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _series.Creators =
             [
-                new Creator { Name = "Tsugumi Ohba", OriginalName = null, Roles = [CreatorRole.Story] }
+                new Creator { Name = "Candy Mule", OriginalName = null, Roles = [CreatorRole.Story] }
             ];
 
-            BuildFileName("{Creator Original Story}").Should().Be("Tsugumi Ohba");
+            BuildFileName("{Creator Original Story}").Should().Be("Candy Mule");
         }
 
         [Test]
@@ -249,16 +249,16 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _series.Creators =
             [
-                new Creator { Name = "Takeshi Obata", OriginalName = "小畑健", Roles = [CreatorRole.Art] }
+                new Creator { Name = "Cactus Lodge", OriginalName = "小林誠", Roles = [CreatorRole.Art] }
             ];
 
-            BuildFileName("{Creator Original Art}").Should().Be("小畑健");
+            BuildFileName("{Creator Original Art}").Should().Be("小林誠");
         }
 
         [Test]
         public void should_format_creator_original_story_and_art_token()
         {
-            BuildFileName("{Creator Original StoryAndArt}").Should().Be("尾田栄一郎");
+            BuildFileName("{Creator Original StoryAndArt}").Should().Be("鈴木栄二郎");
         }
 
         [Test]
@@ -278,7 +278,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _namingConfig.SeriesFolderFormat = "{Series Title} ({Creator StoryAndArt})";
 
-            Subject.GetSeriesFolder(_series).Should().Be("One Piece (Eiichiro Oda)");
+            Subject.GetSeriesFolder(_series).Should().Be("Series Title (Crystal Pretzel)");
         }
 
         [Test]
@@ -286,7 +286,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _namingConfig.VolumeFolderFormat = "Volume {volume:00} ({Creator StoryAndArt})";
 
-            Subject.GetVolumeFolder(_series, 1, _namingConfig).Should().Be("Volume 01 (Eiichiro Oda)");
+            Subject.GetVolumeFolder(_series, 1, _namingConfig).Should().Be("Volume 01 (Crystal Pretzel)");
         }
     }
 }

@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                   {
                       new() { Name = "AniList", Url = "https://anilist.co/manga/30013" },
                       new() { Name = "Kitsu", Url = "https://kitsu.io/manga/38" },
-                      new() { Name = "MangaBaka", Url = "https://mangabaka.org/manga/377/ONE-PIECE" },
+                      new() { Name = "MangaBaka", Url = "https://mangabaka.org/manga/377/SERIES-TITLE" },
                       new() { Name = "MyAnimeList", Url = "https://myanimelist.net/manga/13" },
                       new() { Name = "MangaUpdates", Url = null }
                   });

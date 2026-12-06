@@ -2,7 +2,7 @@
 <ComicInfo xmlns:xsd="http://www.w3.org/2001/XMLSchema"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
            xsi:noNamespaceSchemaLocation="ComicInfo.xsd">
-  <Series>The Amazing Adventures</Series>
+  <Series>The Series Title</Series>
   <Number>42</Number>
   <Volume>3</Volume>
   <Title>Into the Unknown</Title>
@@ -17,7 +17,7 @@
   <Letterer>Mark Lee</Letterer>
   <CoverArtist>Tom Brown</CoverArtist>
   <Editor>Sara Davis</Editor>
-  <Publisher>Stellar Comics</Publisher>
+  <Publisher>Lanternfish Comics</Publisher>
   <Genre>Superhero, Adventure</Genre>
   <PageCount>24</PageCount>
   <LanguageISO>en</LanguageISO>

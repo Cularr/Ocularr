@@ -27,12 +27,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series = Builder<Series>
                     .CreateNew()
                     .With(s => s.Ordering = Order.Sequential)
-                    .With(s => s.Title = "Sequential Series")
+                    .With(s => s.Title = "Series Title")
                     .Build();
 
             _chapter = Builder<Work>.CreateNew()
                             .With(e => e.NumberLabel = null)
-                            .With(e => e.Title = "City Sushi")
+                            .With(e => e.Title = "Chapter Title")
                             .With(e => e.VolumeNumber = 15)
                             .With(e => e.Number = 6)
                             .With(e => e.AbsoluteNumber = 100)
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
-                   .Should().Be("Sequential Series V15C06");
+                   .Should().Be("Series Title V15C06");
         }
 
         [Test]
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
-                   .Should().Be("Sequential Series 100 [OcularrTest]");
+                   .Should().Be("Series Title 100 [OcularrTest]");
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} V{volume:00}C{chapter:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
-                   .Should().Be("Sequential Series V15C06 [OcularrTest]");
+                   .Should().Be("Series Title V15C06 [OcularrTest]");
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
-                .Should().Be("Sequential Series V15C06");
+                .Should().Be("Series Title V15C06");
         }
     }
 }

@@ -8,18 +8,18 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class IssueLabelParserFixture : CoreTest
     {
-        [TestCase("All-New X-Men 1.MU v2 (2017).cbr", "All-New X-Men", "1.MU")]
-        [TestCase("Amazing Spider-Man #078.BEY (2022) (Digital) (Zone-Empire).cbr", "Amazing Spider-Man", "078.BEY")]
-        [TestCase("Amazing Spider-Man #078.bey (2022).cbr", "Amazing Spider-Man", "078.bey")]
-        [TestCase("Avengers #27AU (2013) (Digital).cbz", "Avengers", "27AU")]
-        [TestCase("Avengers #27AU(2013).cbz", "Avengers", "27AU")]
-        [TestCase("Avengers Issue #27AU (2013).cbz", "Avengers", "27AU")]
-        [TestCase("Avengers Issue#27AU (2013).cbz", "Avengers", "27AU")]
-        [TestCase("Amazing Spider-Man #078.bey(2022).cbr", "Amazing Spider-Man", "078.bey")]
-        [TestCase("batman #B01 title (DC).cbz", "batman", "B01")]
-        [TestCase("Universe X #X (2001).cbr", "Universe X", "X")]
-        [TestCase("Universe X #X (Digital).cbr", "Universe X", "X")]
-        [TestCase("God Is Dead - The Book of Acts #Alpha (2014).cbz", "God Is Dead - The Book of Acts", "Alpha")]
+        [TestCase("All-New Series Title 1.MU v2 (2017).cbr", "All-New Series Title", "1.MU")]
+        [TestCase("Series-Title #078.BEY (2022) (Digital) (Zone-Empire).cbr", "Series-Title", "078.BEY")]
+        [TestCase("Series-Title #078.bey (2022).cbr", "Series-Title", "078.bey")]
+        [TestCase("Series Title #27AU (2013) (Digital).cbz", "Series Title", "27AU")]
+        [TestCase("Series Title #27AU(2013).cbz", "Series Title", "27AU")]
+        [TestCase("Series Title Issue #27AU (2013).cbz", "Series Title", "27AU")]
+        [TestCase("Series Title Issue#27AU (2013).cbz", "Series Title", "27AU")]
+        [TestCase("Series-Title #078.bey(2022).cbr", "Series-Title", "078.bey")]
+        [TestCase("seriestitle #B01 title (DC).cbz", "seriestitle", "B01")]
+        [TestCase("Series Title X #X (2001).cbr", "Series Title X", "X")]
+        [TestCase("Series Title X #X (Digital).cbr", "Series Title X", "X")]
+        [TestCase("Series Title - Volume Title #Alpha (2014).cbz", "Series Title - Volume Title", "Alpha")]
         public void should_parse_issue_label(string postTitle, string title, string label)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -32,8 +32,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullVolume.Should().BeFalse();
         }
 
-        [TestCase("The.Uncanny.X-Men.-001.(1997).cbr", "The Uncanny X-Men")]
-        [TestCase("Uncanny X-Men #-1 (1997) (Digital).cbz", "Uncanny X-Men")]
+        [TestCase("The.Uncanny.Series-Title.-001.(1997).cbr", "The Uncanny Series-Title")]
+        [TestCase("Uncanny Series-Title #-1 (1997) (Digital).cbz", "Uncanny Series-Title")]
         public void should_parse_negative_issue(string postTitle, string title)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("Action Comic #008 [GroupY] [ScanFHD].cbz", "Action Comic", 8)]
-        [TestCase("Blue Beetle #½.cbr", "Blue Beetle", 0.5)]
+        [TestCase("Series Title #½.cbr", "Series Title", 0.5)]
         [TestCase("Series Title - Issue#12 (2020).cbz", "Series Title", 12)]
         public void should_keep_plain_issue_numbers(string postTitle, string title, double number)
         {
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - Ch.010a [Group].cbz")]
         [TestCase("Series.Title.Vol.01.Ch.001.WEB.cbz")]
         [TestCase("Series Title v01 c001.HQ.cbz")]
-        [TestCase("ドルおじ ＃ドールに沼ったおじさんの話 第01-02巻 [Doll Oji #Doll Ni Numatta Ojisan No Hanashi vol 01-02]")]
+        [TestCase("シリーズタイトル ＃アザーシリーズ 第01-02巻 [Series Title #Other Series vol 01-02]")]
         [TestCase("Some show 69. Blm (29.10.2023) ScanFHD Digital #turkseed")]
         [TestCase("Dubbed show 79.BLM Sezon Finali(25.06.2023) ScanHD Digital")]
         [TestCase("Series Title Ch 001.HQ (2020).cbz")]

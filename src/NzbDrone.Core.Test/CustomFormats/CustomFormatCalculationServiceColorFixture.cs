@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().With(s => s.Title = "Chainsaw Man").Build();
+            _series = Builder<Series>.CreateNew().With(s => s.Title = "Series Title").Build();
             _color = new CustomFormat("Color", new ColorSpecification { Value = (int)ComicColor.Color });
 
             Mocker.GetMock<ICustomFormatService>()
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.CustomFormats
             return new WorkFile
             {
                 SceneName = sceneName,
-                RelativePath = "Chainsaw Man - Vol01.cbz",
+                RelativePath = "Series Title - Vol01.cbz",
                 Quality = new QualityModel(Quality.DigitalHQ),
                 Languages = new List<Language> { Language.English },
                 MediaInfo = profile.HasValue ? new ComicMediaInfoModel { ColorProfile = profile.Value } : null
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         {
             var remoteWork = new RemoteWork
             {
-                ParsedWorkInfo = Parser.Parser.ParseTitle("Chainsaw Man - Digital Colored Comics v01 (2022) (Colored Council)"),
+                ParsedWorkInfo = Parser.Parser.ParseTitle("Series Title - Digital Colored Comics v01 (2022) (Colored Council)"),
                 Series = _series,
                 Languages = new List<Language> { Language.English }
             };
@@ -60,20 +60,20 @@ namespace NzbDrone.Core.Test.CustomFormats
         [Test]
         public void should_match_work_file_with_detected_color()
         {
-            Subject.ParseCustomFormat(WorkFile("Chainsaw Man v01 (Digital)", ComicColorProfile.StandardRGB), _series).Should().Contain(_color);
+            Subject.ParseCustomFormat(WorkFile("Series Title v01 (Digital)", ComicColorProfile.StandardRGB), _series).Should().Contain(_color);
         }
 
         [Test]
         public void should_use_title_when_work_file_color_is_unknown()
         {
-            Subject.ParseCustomFormat(WorkFile("Chainsaw Man - Digital Colored Comics v01", null), _series).Should().Contain(_color);
+            Subject.ParseCustomFormat(WorkFile("Series Title - Digital Colored Comics v01", null), _series).Should().Contain(_color);
         }
 
         [Test]
         public void should_use_file_name_when_scene_name_and_color_are_unknown()
         {
             var workFile = WorkFile(null, null);
-            workFile.RelativePath = "Chainsaw Man v01 Full Color.cbz";
+            workFile.RelativePath = "Series Title v01 Full Color.cbz";
 
             Subject.ParseCustomFormat(workFile, _series).Should().Contain(_color);
         }
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         [Test]
         public void should_prefer_detected_grayscale_over_title()
         {
-            Subject.ParseCustomFormat(WorkFile("Chainsaw Man - Digital Colored Comics v01", ComicColorProfile.Grayscale), _series).Should().BeEmpty();
+            Subject.ParseCustomFormat(WorkFile("Series Title - Digital Colored Comics v01", ComicColorProfile.Grayscale), _series).Should().BeEmpty();
         }
 
         [Test]
@@ -90,13 +90,13 @@ namespace NzbDrone.Core.Test.CustomFormats
             var localWork = new LocalWork
             {
                 Series = _series,
-                Path = "/downloads/Chainsaw Man v01.cbz",
+                Path = "/downloads/Series Title v01.cbz",
                 Quality = new QualityModel(Quality.DigitalHQ),
                 Languages = new List<Language> { Language.English },
                 MediaInfo = new ComicMediaInfoModel { ColorProfile = ComicColorProfile.StandardRGB }
             };
 
-            Subject.ParseCustomFormat(localWork, "Chainsaw Man v01.cbz").Should().Contain(_color);
+            Subject.ParseCustomFormat(localWork, "Series Title v01.cbz").Should().Contain(_color);
         }
 
         [Test]
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.CustomFormats
         {
             var history = new WorkHistory
             {
-                SourceTitle = "Chainsaw Man - Digital Colored Comics v01 (2022) (Colored Council)",
+                SourceTitle = "Series Title - Digital Colored Comics v01 (2022) (Colored Council)",
                 Quality = new QualityModel(Quality.DigitalHQ),
                 Languages = new List<Language> { Language.English },
                 Data = new Dictionary<string, string>()
@@ -112,7 +112,7 @@ namespace NzbDrone.Core.Test.CustomFormats
 
             var blocklist = new Blocklist
             {
-                SourceTitle = "Chainsaw Man - Digital Colored Comics v01 (2022) (Colored Council)",
+                SourceTitle = "Series Title - Digital Colored Comics v01 (2022) (Colored Council)",
                 Quality = new QualityModel(Quality.DigitalHQ),
                 Languages = new List<Language> { Language.English }
             };

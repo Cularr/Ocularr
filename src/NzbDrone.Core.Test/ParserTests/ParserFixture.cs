@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.ParserTests
             seriesTitleInfo.Year.Should().Be(year);
         }
 
-        [TestCase("Chainsaw Man (2020-2021) v01 (Digital) (1r0n)", " (Digital) (1r0n)")]
+        [TestCase("Series Title (2020-2021) v01 (Digital) (1r0n)", " (Digital) (1r0n)")]
         [TestCase("Who Am I? v02 (Digital) [ENG]", " (Digital) [ENG]")]
         [TestCase("Series [] v03 [ITA]", " [ITA]")]
         [TestCase("Title [ScanHD] v04 [ITA]", " [ITA]")]
@@ -106,10 +106,10 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseTitle.Should().Be(releaseTitle);
         }
 
-        [TestCase("Босх: Спадок (Series: Legacy) v02.Ch.001 (2023) Digital ScanFHD Ukr/Eng", "Босх: Спадок", "Series: Legacy")]
-        [TestCase("Босх: Спадок / Series: Legacy / v02.Ch.001-004 of 10 (2023) Digital ScanFHD Ukr/Eng", "Босх: Спадок", "Series: Legacy")]
-        [TestCase("Босх: Спадок AKA Series: Legacy v02 ScanFHD Digital-APEX", "Босх: Спадок", "Series: Legacy")]
-        [TestCase("Босх.Спадок.AKA.Series.Legacy.v02.ScanFHD.Digital-APEX", "Босх Спадок", "Series Legacy")]
+        [TestCase("Название серии: Название серии (Series: Legacy) v02.Ch.001 (2023) Digital ScanFHD Ukr/Eng", "Название серии: Название серии", "Series: Legacy")]
+        [TestCase("Название серии: Название серии / Series: Legacy / v02.Ch.001-004 of 10 (2023) Digital ScanFHD Ukr/Eng", "Название серии: Название серии", "Series: Legacy")]
+        [TestCase("Название серии: Название серии AKA Series: Legacy v02 ScanFHD Digital-APEX", "Название серии: Название серии", "Series: Legacy")]
+        [TestCase("Название.серии.AKA.Series.Legacy.v02.ScanFHD.Digital-APEX", "Название серии", "Series Legacy")]
         [TestCase("[Judas] Series E (Series J) (Volume 04) [Retail ScanFHD] (Batch)", "Series E", "Series J")]
         [TestCase("Serie / Series [v01.Ch.002] [MULTI] [ScanFHD] [Digital]", "Serie", "Series")]
         public void should_parse_multiple_series_titles(string postTitle, params string[] titles)
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.ParserTests
             seriesTitleInfo.AllTitles.Should().BeEquivalentTo(titles);
         }
 
-        [TestCase("[Reza] Series in Russian - v01.Ch.008 [Digital ScanFHD] (Tokidoki Bosotto Russiago de Dereru Tonari no Alya-san)", "Unknown")]
+        [TestCase("[Reza] Series in Russian - v01.Ch.008 [Digital ScanFHD] (Alternate Title Russiago de Series Title no Other-san)", "Unknown")]
         public void should_parse_language_after_parsing_title(string postTitle, string expectedLanguage)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

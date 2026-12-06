@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Datastore
         [SetUp]
         public void Setup()
         {
-            _series = Db.Insert(new Series { Title = "One Piece", CleanTitle = "onepiece", SortTitle = "one piece", TitleSlug = "one-piece", Path = "/series/one-piece", ForeignSeriesId = Guid.NewGuid(), QualityProfileId = 1 });
+            _series = Db.Insert(new Series { Title = "Series Title", CleanTitle = "seriestitle", SortTitle = "series title", TitleSlug = "series-title", Path = "/series/series-title", ForeignSeriesId = Guid.NewGuid(), QualityProfileId = 1 });
 
             Db.Insert(new WorkFile { SeriesId = _series.Id, RelativePath = "c823.cbz", Quality = new QualityModel(Quality.ScanLQ), Languages = new List<Language>() });
         }

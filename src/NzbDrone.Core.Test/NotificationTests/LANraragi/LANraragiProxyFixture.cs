@@ -50,14 +50,14 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         [Test]
         public void should_read_metadata()
         {
-            GivenResponse("{\"arcid\":\"" + ArchiveId + "\",\"title\":\"Fate GO MEMO\",\"tags\":\"parody:fate grand order, group:wadamemo, date_added:1553537258\",\"summary\":null}");
+            GivenResponse("{\"arcid\":\"" + ArchiveId + "\",\"title\":\"Series Title\",\"tags\":\"parody:other series, group:wadamemo, date_added:1553537258\",\"summary\":null}");
 
             var metadata = Subject.GetMetadata(_settings, ArchiveId);
 
             _request.Url.ToString().Should().Be($"http://localhost:3000/api/archives/{ArchiveId}/metadata");
             metadata.Id.Should().Be(ArchiveId);
-            metadata.Title.Should().Be("Fate GO MEMO");
-            metadata.Tags.Should().Be("parody:fate grand order, group:wadamemo, date_added:1553537258");
+            metadata.Title.Should().Be("Series Title");
+            metadata.Tags.Should().Be("parody:other series, group:wadamemo, date_added:1553537258");
         }
 
         [Test]
@@ -72,20 +72,20 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         [Test]
         public void should_update_metadata_in_form_body()
         {
-            Subject.UpdateMetadata(_settings, ArchiveId, "Sousou no Frieren Vol. 1", "series:Sousou no Frieren, date_added:1553537258", null);
+            Subject.UpdateMetadata(_settings, ArchiveId, "Series Title Vol. 1", "series:Series Title, date_added:1553537258", null);
 
             _request.Method.Should().Be(System.Net.Http.HttpMethod.Put);
             _request.Url.ToString().Should().Be($"http://localhost:3000/api/archives/{ArchiveId}/metadata");
             _request.Headers.ContentType.Should().Be("application/x-www-form-urlencoded");
-            Body.Should().Be("tags=series%3ASousou%20no%20Frieren%2C%20date_added%3A1553537258&title=Sousou%20no%20Frieren%20Vol.%201");
+            Body.Should().Be("tags=series%3ASeries%20Title%2C%20date_added%3A1553537258&title=Series%20Title%20Vol.%201");
         }
 
         [Test]
         public void should_send_long_summary_in_body_not_url()
         {
-            var summary = string.Concat(Enumerable.Repeat("デンジは悪魔の力を持つ少年。", 70));
+            var summary = string.Concat(Enumerable.Repeat("少年は苗箱の日誌をつけている。", 70));
 
-            Subject.UpdateMetadata(_settings, ArchiveId, null, "series:Chainsaw Man", summary);
+            Subject.UpdateMetadata(_settings, ArchiveId, null, "series:Series Title", summary);
 
             _request.Url.Query.Should().BeEmpty();
             _request.Headers.ContentType.Should().StartWith("multipart/form-data");
@@ -102,13 +102,13 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
                   .Callback<HttpRequest>(requests.Add)
                   .Returns<HttpRequest>(r => new HttpResponse(r, new HttpHeader(), "{\"operation\":\"create_tankoubon\",\"tankoubon_id\":\"TANK_1688616437\",\"success\":1}"));
 
-            Subject.CreateTankoubon(_settings, "Sousou no Frieren", "ocularr:3f8a2c1e-7b4d-4e9a-9c2f-1d5e6a7b8c9d").Should().Be("TANK_1688616437");
+            Subject.CreateTankoubon(_settings, "Series Title", "ocularr:3f8a2c1e-7b4d-4e9a-9c2f-1d5e6a7b8c9d").Should().Be("TANK_1688616437");
 
             requests.Should().HaveCount(2);
             requests[0].Method.Should().Be(System.Net.Http.HttpMethod.Put);
             requests[0].Url.ToString().Should().Be("http://localhost:3000/api/tankoubons");
             requests[0].Headers.ContentType.Should().Be("application/x-www-form-urlencoded");
-            Encoding.UTF8.GetString(requests[0].ContentData).Should().Be("name=Sousou%20no%20Frieren");
+            Encoding.UTF8.GetString(requests[0].ContentData).Should().Be("name=Series%20Title");
             requests[1].Method.Should().Be(System.Net.Http.HttpMethod.Put);
             requests[1].Url.ToString().Should().Be("http://localhost:3000/api/tankoubons/TANK_1688616437");
             var body = Newtonsoft.Json.Linq.JObject.Parse(Encoding.UTF8.GetString(requests[1].ContentData));
@@ -119,14 +119,14 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
         [Test]
         public void should_read_all_tankoubons()
         {
-            GivenResponse("{\"filtered\":2,\"result\":[{\"archives\":[],\"id\":\"TANK_1688616437\",\"name\":\"Favourites\",\"summary\":\"\",\"tags\":\"\"},{\"archives\":[\"" + ArchiveId + "\"],\"id\":\"TANK_1688616500\",\"name\":\"Sousou no Frieren\",\"summary\":\"\",\"tags\":\"ocularr:3f8a2c1e-7b4d-4e9a-9c2f-1d5e6a7b8c9d\"}],\"total\":2}");
+            GivenResponse("{\"filtered\":2,\"result\":[{\"archives\":[],\"id\":\"TANK_1688616437\",\"name\":\"Favourites\",\"summary\":\"\",\"tags\":\"\"},{\"archives\":[\"" + ArchiveId + "\"],\"id\":\"TANK_1688616500\",\"name\":\"Series Title\",\"summary\":\"\",\"tags\":\"ocularr:3f8a2c1e-7b4d-4e9a-9c2f-1d5e6a7b8c9d\"}],\"total\":2}");
 
             var tankoubons = Subject.GetTankoubons(_settings);
 
             _request.Url.ToString().Should().Be("http://localhost:3000/api/tankoubons?page=-1");
             tankoubons.Should().HaveCount(2);
             tankoubons[1].Id.Should().Be("TANK_1688616500");
-            tankoubons[1].Name.Should().Be("Sousou no Frieren");
+            tankoubons[1].Name.Should().Be("Series Title");
             tankoubons[1].Tags.Should().Be("ocularr:3f8a2c1e-7b4d-4e9a-9c2f-1d5e6a7b8c9d");
         }
 

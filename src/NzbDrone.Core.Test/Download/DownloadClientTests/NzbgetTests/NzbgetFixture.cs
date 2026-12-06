@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
                 FileSizeLo = 1000,
                 RemainingSizeLo = 10,
                 Category = "comic",
-                NzbName = "One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam",
+                NzbName = "Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam",
                 Parameters = new List<NzbgetParameter> { new NzbgetParameter { Name = "drone", Value = "id" } }
             };
 
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
             {
                 FileSizeLo = 1000,
                 Category = "comic",
-                Name = "One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam",
+                Name = "Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam",
                 DestDir = "somedirectory",
                 Parameters = new List<NzbgetParameter> { new NzbgetParameter { Name = "drone", Value = "id" } },
                 ParStatus = "Some Error",
@@ -67,8 +67,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
             {
                 FileSizeLo = 1000,
                 Category = "comic",
-                Name = "One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam",
-                DestDir = "/remote/mount/comic/One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam",
+                Name = "Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam",
+                DestDir = "/remote/mount/comic/Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam",
                 Parameters = new List<NzbgetParameter> { new NzbgetParameter { Name = "drone", Value = "id" } },
                 ParStatus = "SUCCESS",
                 UnpackStatus = "NONE",
@@ -80,8 +80,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
 
             _downloadClientItem = Builder<DownloadClientItem>
                                   .CreateNew()
-                                  .With(d => d.DownloadId = "_One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam_0")
-                                  .With(d => d.OutputPath = new OsPath("/remote/mount/comic/One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam".AsOsAgnostic()))
+                                  .With(d => d.DownloadId = "_Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam_0")
+                                  .With(d => d.OutputPath = new OsPath("/remote/mount/comic/Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam".AsOsAgnostic()))
                                   .Build();
 
             Mocker.GetMock<INzbgetProxy>()
@@ -425,14 +425,14 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
         {
             Mocker.GetMock<IRemotePathMappingService>()
                 .Setup(v => v.RemapRemoteToLocal("127.0.0.1", It.IsAny<OsPath>()))
-                .Returns(new OsPath(@"O:\mymount\One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam".AsOsAgnostic()));
+                .Returns(new OsPath(@"O:\mymount\Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam".AsOsAgnostic()));
 
             GivenQueue(null);
             GivenHistory(_completed);
 
             var result = Subject.GetItems().Single();
 
-            result.OutputPath.Should().Be(@"O:\mymount\One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam".AsOsAgnostic());
+            result.OutputPath.Should().Be(@"O:\mymount\Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam".AsOsAgnostic());
         }
 
         [Test]
@@ -483,7 +483,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbgetTests
         [Test]
         public void should_use_final_dir_when_set_instead_of_dest_dir()
         {
-            _completed.FinalDir = "/remote/mount/comic2/One.Piece.Ch.1000.The.New.Emperor.1080p.Digital-ScanTeam";
+            _completed.FinalDir = "/remote/mount/comic2/Series.Title.Ch.1000.The.Chapter.Title.1080p.Digital-ScanTeam";
 
             GivenQueue(null);
             GivenHistory(_completed);

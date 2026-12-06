@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().With(s => s.Title = "Choujin X").With(s => s.Ordering = Order.Hierarchical).Build();
+            _series = Builder<Series>.CreateNew().With(s => s.Title = "Series Title").With(s => s.Ordering = Order.Hierarchical).Build();
             _special1 = Builder<Work>.CreateNew().With(e => e.Title = "Extra").With(e => e.VolumeNumber = 0).With(e => e.Number = 5).With(e => e.NumberLabel = null).Build();
             _special2 = Builder<Work>.CreateNew().With(e => e.Title = "Bonus").With(e => e.VolumeNumber = 0).With(e => e.Number = 6).With(e => e.NumberLabel = null).Build();
             _special3 = Builder<Work>.CreateNew().With(e => e.Title = "Omake").With(e => e.VolumeNumber = 0).With(e => e.Number = 7).With(e => e.NumberLabel = null).Build();
@@ -48,19 +48,19 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_name_special_with_sp_marker()
         {
             Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile)
-                   .Should().Be("Choujin X - SP05 Digital HQ");
+                   .Should().Be("Series Title - SP05 Digital HQ");
         }
 
         [Test]
         public void should_name_multi_chapter_special_as_range()
         {
             Subject.BuildFileName(new List<Work> { _special1, _special2 }, _series, _workFile)
-                   .Should().Be("Choujin X - SP05-SP06 Digital HQ");
+                   .Should().Be("Series Title - SP05-SP06 Digital HQ");
         }
 
-        [TestCase("One Piece", "{Series.Title}.V{volume:00}C{chapter:00}", "One.Piece - SP05", "One Piece")]
-        [TestCase("SP4RX", "{Series Title - }Vol{volume:00} Ch{chapter:00}", "SP4RX - SP05", "SP4RX")]
-        [TestCase("Choujin X", "[{Release Group}] {Series Title} - Vol{volume:00} Ch{chapter:00}", "[OcularrTest] Choujin X - SP05", "Choujin X")]
+        [TestCase("Series Title", "{Series.Title}.V{volume:00}C{chapter:00}", "Series.Title - SP05", "Series Title")]
+        [TestCase("SERIES4TITLE", "{Series Title - }Vol{volume:00} Ch{chapter:00}", "SERIES4TITLE - SP05", "SERIES4TITLE")]
+        [TestCase("Series Title", "[{Release Group}] {Series Title} - Vol{volume:00} Ch{chapter:00}", "[OcularrTest] Series Title - SP05", "Series Title")]
         public void should_parse_series_title_of_special_back(string seriesTitle, string format, string expected, string parsedTitle)
         {
             _series.Title = seriesTitle;
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:00} - {Chapter Title}";
             _special1.Title = "- SP01";
 
-            Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile).Should().Be("Choujin X - SP05 - - SP01");
+            Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile).Should().Be("Series Title - SP05 - - SP01");
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _special1.VolumeNumber = 1;
             _special1.Title = "- SP01";
 
-            Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile).Should().Be("Choujin X - Vol01 Ch05 - - SP01");
+            Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile).Should().Be("Series Title - Vol01 Ch05 - - SP01");
         }
 
         [Test]
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _special1.VolumeNumber = 2;
 
             Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile)
-                   .Should().Be("Choujin X - Vol02 Ch05 Digital HQ");
+                   .Should().Be("Series Title - Vol02 Ch05 Digital HQ");
         }
 
         [TestCase(MultiChapterStyle.Extend)]
@@ -120,21 +120,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             parsed.ChapterNumbers.Should().Equal(5m, 6m, 7m);
         }
 
-        [TestCase("{Series Title} Vol{volume:00} Ch{chapter:00} {Quality Full}", "Choujin X - SP05 Digital HQ")]
-        [TestCase("{Series Title}.V{volume:00}C{chapter:00}", "Choujin X - SP05")]
-        [TestCase("Vol{volume:00} Ch{chapter:00} {Series Title}", "SP05 Choujin X")]
-        [TestCase("{Release Hash }Vol{volume:00} Ch{chapter:00} {Series Title}", "SP05 Choujin X")]
-        [TestCase("{Series Title} - Vol{volume:00}Ch{chapter:00000}", "Choujin X - SP00005")]
-        [TestCase("{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}", "Choujin.X - SP05 Extra")]
-        [TestCase("{Series Title}.(V{volume:00}C{chapter:00}).{Quality Full}", "Choujin X - SP05 Digital HQ")]
-        [TestCase("{Series Title} - Vol{volume:00} Ch{chapter:00}{.Quality Full}", "Choujin X - SP05 Digital HQ")]
-        [TestCase("(V{volume:00}C{chapter:00}) {Series Title}", "SP05 Choujin X")]
-        [TestCase("{Series Title} - ( Vol{volume:00} Ch{chapter:00} )", "Choujin X - SP05")]
-        [TestCase("{Series Title} - (V{volume:00}C{chapter:00} {Chapter Title})", "Choujin X - (SP05 Extra)")]
-        [TestCase("[{Series Title} - V{volume:00}C{chapter:00}]", "[Choujin X - SP05]")]
-        [TestCase("{Series Title} (V{volume:00}C{chapter:00} {Quality Full})", "Choujin X - (SP05 Digital HQ)")]
-        [TestCase("(V{volume:00}C{chapter:00} {Series Title})", "(SP05 Choujin X)")]
-        [TestCase("{Series Title - }Vol{volume:00} Ch{chapter:00}", "Choujin X - SP05")]
+        [TestCase("{Series Title} Vol{volume:00} Ch{chapter:00} {Quality Full}", "Series Title - SP05 Digital HQ")]
+        [TestCase("{Series Title}.V{volume:00}C{chapter:00}", "Series Title - SP05")]
+        [TestCase("Vol{volume:00} Ch{chapter:00} {Series Title}", "SP05 Series Title")]
+        [TestCase("{Release Hash }Vol{volume:00} Ch{chapter:00} {Series Title}", "SP05 Series Title")]
+        [TestCase("{Series Title} - Vol{volume:00}Ch{chapter:00000}", "Series Title - SP00005")]
+        [TestCase("{Series.Title}.V{volume:00}C{chapter:00}.{Chapter.Title}", "Series.Title - SP05 Extra")]
+        [TestCase("{Series Title}.(V{volume:00}C{chapter:00}).{Quality Full}", "Series Title - SP05 Digital HQ")]
+        [TestCase("{Series Title} - Vol{volume:00} Ch{chapter:00}{.Quality Full}", "Series Title - SP05 Digital HQ")]
+        [TestCase("(V{volume:00}C{chapter:00}) {Series Title}", "SP05 Series Title")]
+        [TestCase("{Series Title} - ( Vol{volume:00} Ch{chapter:00} )", "Series Title - SP05")]
+        [TestCase("{Series Title} - (V{volume:00}C{chapter:00} {Chapter Title})", "Series Title - (SP05 Extra)")]
+        [TestCase("[{Series Title} - V{volume:00}C{chapter:00}]", "[Series Title - SP05]")]
+        [TestCase("{Series Title} (V{volume:00}C{chapter:00} {Quality Full})", "Series Title - (SP05 Digital HQ)")]
+        [TestCase("(V{volume:00}C{chapter:00} {Series Title})", "(SP05 Series Title)")]
+        [TestCase("{Series Title - }Vol{volume:00} Ch{chapter:00}", "Series Title - SP05")]
         public void should_put_dash_before_special_marker_in_custom_formats(string format, string expected)
         {
             _namingConfig.HierarchicalChapterFormat = format;
@@ -147,8 +147,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             parsed.ChapterNumbers.Should().Equal(5m);
         }
 
-        [TestCase("{Series Title} (V{volume:00}C{chapter:00}) {Chapter Title}", "Choujin X - SP05 Extra", "Choujin X - SP05-SP06 Extra + Bonus")]
-        [TestCase("{Series Title} [V{volume:00}C{chapter:00}] {Chapter Title}", "Choujin X - SP05 Extra", "Choujin X - SP05-SP06 Extra + Bonus")]
+        [TestCase("{Series Title} (V{volume:00}C{chapter:00}) {Chapter Title}", "Series Title - SP05 Extra", "Series Title - SP05-SP06 Extra + Bonus")]
+        [TestCase("{Series Title} [V{volume:00}C{chapter:00}] {Chapter Title}", "Series Title - SP05 Extra", "Series Title - SP05-SP06 Extra + Bonus")]
         public void should_name_and_parse_wrapped_specials(string format, string single, string multi)
         {
             _namingConfig.HierarchicalChapterFormat = format;
@@ -162,8 +162,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Parser.Parser.ParseTitle(multiName + ".cbz").ChapterNumbers.Should().Equal(5m, 6m);
         }
 
-        [TestCase("{Series Title} (V{volume:00}C{chapter:00}) {Chapter Title}", "Choujin X - SP05 SP06 Extra + Bonus")]
-        [TestCase("{Series Title} [V{volume:00}C{chapter:00}] {Chapter Title}", "Choujin X - SP05 SP06 Extra + Bonus")]
+        [TestCase("{Series Title} (V{volume:00}C{chapter:00}) {Chapter Title}", "Series Title - SP05 SP06 Extra + Bonus")]
+        [TestCase("{Series Title} [V{volume:00}C{chapter:00}] {Chapter Title}", "Series Title - SP05 SP06 Extra + Bonus")]
         public void should_separate_duplicated_wrapped_specials(string format, string expected)
         {
             _namingConfig.HierarchicalChapterFormat = format;
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             var name = Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile);
             var parsed = Parser.Parser.ParseTitle(name + ".cbz");
 
-            name.Should().Be("Choujin X - SP05 2 Years Later");
+            name.Should().Be("Series Title - SP05 2 Years Later");
             parsed.ChapterNumbers.Should().Equal(5m);
             parsed.IsSplitChapter.Should().BeFalse();
         }
@@ -219,7 +219,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             var name = Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile);
             var parsed = Parser.Parser.ParseTitle(name + ".cbz");
 
-            name.Should().Be("Choujin X - SP05.2 Digital HQ");
+            name.Should().Be("Series Title - SP05.2 Digital HQ");
             parsed.Should().NotBeNull();
             parsed.VolumeNumbers.Should().Equal(0);
             parsed.ChapterNumbers.Should().Equal(5m);
@@ -233,7 +233,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             var name = Subject.BuildFileName(new List<Work> { _special1, _special2 }, _series, _workFile);
             var parsed = Parser.Parser.ParseTitle(name + ".cbz");
 
-            parsed.SeriesTitle.Should().Be("Choujin X");
+            parsed.SeriesTitle.Should().Be("Series Title");
             parsed.VolumeNumbers.Should().Equal(0);
             parsed.ChapterNumbers.Should().Equal(5m, 6m);
             parsed.Special.Should().BeTrue();

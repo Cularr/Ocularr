@@ -33,9 +33,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
         }
 
-        [TestCase("The Mist", 2017, "2017\\The Mist")]
+        [TestCase("The Series Title", 2017, "2017\\The Series Title")]
         [TestCase("A", 2021, "2021\\A")]
-        [TestCase("30 Rock", 2006, "2006\\30 Rock")]
+        [TestCase("30 Series Title", 2006, "2006\\30 Series Title")]
         public void should_get_expected_folder_name_back(string title, int year, string expected)
         {
             _series.Title = title;

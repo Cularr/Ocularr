@@ -25,47 +25,47 @@ namespace NzbDrone.Core.Test.MetadataSource
         }
 
         [Test]
-        public void should_prefer_the_walking_dead_over_talking_dead_when_searching_for_the_walking_dead()
+        public void should_prefer_the_series_title_over_other_series_when_searching_for_the_series_title()
         {
-            WithSeries("Talking Dead");
-            WithSeries("The Walking Dead");
+            WithSeries("Other Series");
+            WithSeries("The Series Title");
 
-            _series.Sort(new SearchSeriesComparer("the walking dead"));
+            _series.Sort(new SearchSeriesComparer("the series title"));
 
-            _series.First().Title.Should().Be("The Walking Dead");
+            _series.First().Title.Should().Be("The Series Title");
         }
 
         [Test]
-        public void should_prefer_the_walking_dead_over_talking_dead_when_searching_for_walking_dead()
+        public void should_prefer_the_series_title_over_other_series_when_searching_for_series_title()
         {
-            WithSeries("Talking Dead");
-            WithSeries("The Walking Dead");
+            WithSeries("Other Series");
+            WithSeries("The Series Title");
 
-            _series.Sort(new SearchSeriesComparer("walking dead"));
+            _series.Sort(new SearchSeriesComparer("series title"));
 
-            _series.First().Title.Should().Be("The Walking Dead");
+            _series.First().Title.Should().Be("The Series Title");
         }
 
         [Test]
-        public void should_prefer_blacklist_over_the_blacklist_when_searching_for_blacklist()
+        public void should_prefer_series_title_over_the_series_title_when_searching_for_series_title()
         {
-            WithSeries("The Blacklist");
-            WithSeries("Blacklist");
+            WithSeries("The Series Title");
+            WithSeries("Series Title");
 
-            _series.Sort(new SearchSeriesComparer("blacklist"));
+            _series.Sort(new SearchSeriesComparer("series title"));
 
-            _series.First().Title.Should().Be("Blacklist");
+            _series.First().Title.Should().Be("Series Title");
         }
 
         [Test]
-        public void should_prefer_the_blacklist_over_blacklist_when_searching_for_the_blacklist()
+        public void should_prefer_the_series_title_over_series_title_when_searching_for_the_series_title()
         {
-            WithSeries("Blacklist");
-            WithSeries("The Blacklist");
+            WithSeries("Series Title");
+            WithSeries("The Series Title");
 
-            _series.Sort(new SearchSeriesComparer("the blacklist"));
+            _series.Sort(new SearchSeriesComparer("the series title"));
 
-            _series.First().Title.Should().Be("The Blacklist");
+            _series.First().Title.Should().Be("The Series Title");
         }
     }
 }

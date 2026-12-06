@@ -2,10 +2,10 @@
 <!-- Expected Source: Cam, "CAM Scan" in Notes field -->
 <MetronInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Publisher>
-    <Name>Viz Media</Name>
+    <Name>Reedstamp Tent</Name>
   </Publisher>
   <Series lang="en">
-    <Name>Bleach</Name>
+    <Name>Series Title</Name>
     <Format>Single Issue</Format>
     <StartYear>2001</StartYear>
   </Series>

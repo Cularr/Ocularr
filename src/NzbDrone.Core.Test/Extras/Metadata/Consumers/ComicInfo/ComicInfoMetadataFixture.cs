@@ -24,15 +24,15 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\Manga\Berserk".AsOsAgnostic())
-                                     .With(s => s.Title = "BERSERK")
+                                     .With(s => s.Path = @"C:\Test\Manga\Series Title".AsOsAgnostic())
+                                     .With(s => s.Title = "SERIES TITLE")
                                      .Build();
 
             _workFile = new WorkFile
             {
                 Id = 3,
                 SeriesId = _series.Id,
-                RelativePath = Path.Combine("Volume 01", "Berserk v01.cbz")
+                RelativePath = Path.Combine("Volume 01", "Series Title v01.cbz")
             };
 
             Mocker.SetConstant<IComicInfoXmlWriter>(new ComicInfoXmlWriter());
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
 
             Mocker.GetMock<IComicTagBuilder>()
                   .Setup(s => s.BuildTag(_workFile, tagSeries))
-                  .Returns(new ComicTag { Series = "BERSERK", Number = "1", Volume = 1 });
+                  .Returns(new ComicTag { Series = "SERIES TITLE", Number = "1", Volume = 1 });
         }
 
         [Test]
@@ -57,9 +57,9 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
         {
             var result = Subject.ChapterMetadata(_series, _workFile);
 
-            result.RelativePath.Should().Be(Path.Combine("Volume 01", "Berserk v01.xml"));
-            result.Contents.Should().Be(new ComicInfoXmlWriter().Write(new ComicInfoModel { Series = "BERSERK", Number = "1", Volume = 1 }));
-            result.Contents.Should().Contain("<ComicInfo").And.Contain("<Series>BERSERK</Series>");
+            result.RelativePath.Should().Be(Path.Combine("Volume 01", "Series Title v01.xml"));
+            result.Contents.Should().Be(new ComicInfoXmlWriter().Write(new ComicInfoModel { Series = "SERIES TITLE", Number = "1", Volume = 1 }));
+            result.Contents.Should().Contain("<ComicInfo").And.Contain("<Series>SERIES TITLE</Series>");
         }
 
         [Test]
@@ -109,9 +109,9 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
             Subject.ChapterImages(_series, _workFile).Should().BeEmpty();
         }
 
-        [TestCase("Berserk v01.xml", "Berserk v01.cbz")]
-        [TestCase("Berserk Ch 001.XML", "Berserk Ch 001.pdf")]
-        [TestCase("Berserk v01.xml", "Berserk v01.CBZ")]
+        [TestCase("Series Title v01.xml", "Series Title v01.cbz")]
+        [TestCase("Series Title Ch 001.XML", "Series Title Ch 001.pdf")]
+        [TestCase("Series Title v01.xml", "Series Title v01.CBZ")]
         public void should_find_own_metadata_files(string file, string workFile)
         {
             GivenFileExists(Path.Combine(_series.Path, "Volume 01", workFile));
@@ -125,9 +125,9 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
         [Test]
         public void should_find_own_metadata_file_named_by_folder()
         {
-            GivenFileExists(Path.Combine(_series.Path, "Jujutsu Kaisen v04 Ch.008", "abc.cbz"));
+            GivenFileExists(Path.Combine(_series.Path, "Series Title v04 Ch.008", "abc.cbz"));
 
-            var metadata = Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Jujutsu Kaisen v04 Ch.008", "abc.xml"));
+            var metadata = Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Series Title v04 Ch.008", "abc.xml"));
 
             metadata.Type.Should().Be(MetadataType.ChapterMetadata);
         }
@@ -135,14 +135,14 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicInfo
         [Test]
         public void should_ignore_xml_without_matching_work_file()
         {
-            GivenFileExists(Path.Combine(_series.Path, "Jujutsu Kaisen v04 Ch.008", "abc.cbz"));
+            GivenFileExists(Path.Combine(_series.Path, "Series Title v04 Ch.008", "abc.cbz"));
 
-            Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Jujutsu Kaisen v04 Ch.008", "notes.xml")).Should().BeNull();
-            Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Volume 01", "Berserk v01.xml")).Should().BeNull();
+            Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Series Title v04 Ch.008", "notes.xml")).Should().BeNull();
+            Subject.FindMetadataFile(_series, Path.Combine(_series.Path, "Volume 01", "Series Title v01.xml")).Should().BeNull();
         }
 
-        [TestCase("Berserk v01.nfo")]
-        [TestCase("Berserk v01.cbz")]
+        [TestCase("Series Title v01.nfo")]
+        [TestCase("Series Title v01.cbz")]
         [TestCase("ComicInfo.xml")]
         [TestCase("MetronInfo.xml")]
         [TestCase("cover.xml")]

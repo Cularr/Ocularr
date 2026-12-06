@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Title = "Saga", Path = @"C:\Comics\Saga".AsOsAgnostic() };
+            _series = new Series { Id = 1, Title = "Series Title", Path = @"C:\Comics\Series Title".AsOsAgnostic() };
             _imported = null;
 
             Mocker.GivenPdfReader();
@@ -60,8 +60,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_decide_listed_files_together()
         {
-            var first = Unsorted("Saga 001 Part 1.cbz");
-            var second = Unsorted("Saga 001 Part 2.cbz");
+            var first = Unsorted("Series Title 001 Part 1.cbz");
+            var second = Unsorted("Series Title 001 Part 2.cbz");
 
             Subject.ProcessFiles(new List<string> { first, second }, ImportMode.Move, _series, null);
 
@@ -72,8 +72,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_apply_unsorted_upgrade_rule_to_pack_members()
         {
-            var pack = Unsorted("Saga v01-02.zip");
-            var staged = @"C:\Temp\ocularr_unpack\pack\Saga v01.cbz".AsOsAgnostic();
+            var pack = Unsorted("Series Title v01-02.zip");
+            var staged = @"C:\Temp\ocularr_unpack\pack\Series Title v01.cbz".AsOsAgnostic();
             var extraction = new ArchivePackExtraction { PackPath = pack, StagingFolder = Path.GetDirectoryName(staged) };
             extraction.Files.Add(staged);
 
@@ -91,8 +91,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_parse_each_parent_folder_and_import_together()
         {
-            var first = Unsorted(@"Saga v01 (Digital) (danke-Empire)\Saga 001.cbz");
-            var second = Unsorted(@"Saga v01 (Digital) (other)\Saga 002.cbz");
+            var first = Unsorted(@"Series Title v01 (Digital) (danke-Empire)\Series Title 001.cbz");
+            var second = Unsorted(@"Series Title v01 (Digital) (other)\Series Title 002.cbz");
 
             Subject.ProcessFiles(new List<string> { first, second }, ImportMode.Move, _series, null);
 
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_import_locked_comic_folder()
         {
-            var folder = Unsorted(@"Saga 001");
+            var folder = Unsorted(@"Series Title 001");
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(folder)).Returns(false);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(folder)).Returns(true);
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_count_pdf_kept_open_by_scan_as_locked()
         {
             var path = GetTempFilePath() + ".pdf";
-            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Saga)", null));
+            File.WriteAllBytes(path, TestBooks.Pdf("/Title (Series Title)", null));
             Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(path)).Returns(() => new FileStream(path, FileMode.Open, FileAccess.Read));
             Mocker.GetMock<IDiskProvider>().Setup(s => s.IsFileLocked(path)).Returns<string>(IsLocked);
 
@@ -152,8 +152,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_remove_only_emptied_unsorted_folders()
         {
-            var emptied = Unsorted(@"Saga v01\Saga 001.cbz");
-            var kept = Unsorted(@"Saga v02\Saga 002.cbz");
+            var emptied = Unsorted(@"Series Title v01\Series Title 001.cbz");
+            var kept = Unsorted(@"Series Title v02\Series Title 002.cbz");
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(Path.GetDirectoryName(emptied), true)).Returns(new string[0]);
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_hand_identification_evidence_to_decisions()
         {
-            var file = Unsorted(@"Saga\Saga 001.cbz");
+            var file = Unsorted(@"Series Title\Series Title 001.cbz");
             var evidence = new Dictionary<string, LocalWorkEvidence> { { file, new LocalWorkEvidence { Path = file } } };
 
             Subject.ProcessFiles(new List<string> { file }, ImportMode.Move, _series, evidence);

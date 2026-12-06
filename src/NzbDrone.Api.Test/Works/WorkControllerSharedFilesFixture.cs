@@ -39,8 +39,8 @@ namespace NzbDrone.Api.Test.Works
             var profile = new LazyLoaded<QualityProfile>(new QualityProfile());
             var series = new List<NzbDrone.Core.Comic.Series>
             {
-                new() { Id = 1, Title = "One Piece", Path = "/manga/One Piece", QualityProfile = profile },
-                new() { Id = 2, Title = "Weekly Shonen Jump", Path = "/manga/Weekly Shonen Jump", QualityProfile = profile }
+                new() { Id = 1, Title = "Series Title", Path = "/manga/Series Title", QualityProfile = profile },
+                new() { Id = 2, Title = "Weekly Series Title Magazine", Path = "/manga/Weekly Series Title Magazine", QualityProfile = profile }
             };
 
             Mocker.GetMock<ISeriesService>()
@@ -69,24 +69,24 @@ namespace NzbDrone.Api.Test.Works
         [Test]
         public void should_map_a_file_of_another_series_with_its_own_path()
         {
-            GivenFiles(new WorkFile { Id = 10, SeriesId = 1, RelativePath = "One Piece 823.cbz" });
+            GivenFiles(new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title 823.cbz" });
 
             var resource = Get();
 
             resource.WorkFileIds.Should().Equal(10);
-            resource.WorkFiles.Single().Path.Should().Be(Path.Combine("/manga/One Piece", "One Piece 823.cbz"));
+            resource.WorkFiles.Single().Path.Should().Be(Path.Combine("/manga/Series Title", "Series Title 823.cbz"));
         }
 
         [Test]
         public void should_only_list_own_files_when_the_series_has_one()
         {
-            GivenFiles(new WorkFile { Id = 10, SeriesId = 1, RelativePath = "One Piece 823.cbz" },
-                       new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSJ 823.cbz" });
+            GivenFiles(new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title 823.cbz" },
+                       new WorkFile { Id = 11, SeriesId = 2, RelativePath = "WSTM 823.cbz" });
 
             var resource = Get();
 
             resource.WorkFileIds.Should().Equal(11);
-            resource.WorkFiles.Single().Path.Should().Be(Path.Combine("/manga/Weekly Shonen Jump", "WSJ 823.cbz"));
+            resource.WorkFiles.Single().Path.Should().Be(Path.Combine("/manga/Weekly Series Title Magazine", "WSTM 823.cbz"));
         }
     }
 }

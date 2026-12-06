@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.ComicTags
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Title = "Saga" };
+            _series = new Series { Id = 1, Title = "Series Title" };
         }
 
         private void GivenTarget(ComicTagsTarget target)

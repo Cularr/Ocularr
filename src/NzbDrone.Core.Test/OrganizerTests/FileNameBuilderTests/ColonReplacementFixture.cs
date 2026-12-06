@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _series = Builder<Series>
                     .CreateNew()
-                    .With(s => s.Title = "CSI: Vegas")
+                    .With(s => s.Title = "Series: Title")
                     .Build();
 
             _namingConfig = NamingConfig.Default;
@@ -60,14 +60,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.HierarchicalChapterFormat = "{Series Title}";
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
-                   .Should().Be("CSI - Vegas");
+                   .Should().Be("Series - Title");
         }
 
-        [TestCase("CSI: Vegas", ColonReplacementFormat.Smart, "CSI - Vegas")]
-        [TestCase("CSI: Vegas", ColonReplacementFormat.Dash, "CSI- Vegas")]
-        [TestCase("CSI: Vegas", ColonReplacementFormat.Delete, "CSI Vegas")]
-        [TestCase("CSI: Vegas", ColonReplacementFormat.SpaceDash, "CSI - Vegas")]
-        [TestCase("CSI: Vegas", ColonReplacementFormat.SpaceDashSpace, "CSI - Vegas")]
+        [TestCase("Series: Title", ColonReplacementFormat.Smart, "Series - Title")]
+        [TestCase("Series: Title", ColonReplacementFormat.Dash, "Series- Title")]
+        [TestCase("Series: Title", ColonReplacementFormat.Delete, "Series Title")]
+        [TestCase("Series: Title", ColonReplacementFormat.SpaceDash, "Series - Title")]
+        [TestCase("Series: Title", ColonReplacementFormat.SpaceDashSpace, "Series - Title")]
         public void should_replace_colon_followed_by_space_with_expected_result(string seriesName, ColonReplacementFormat replacementFormat, string expected)
         {
             _series.Title = seriesName;

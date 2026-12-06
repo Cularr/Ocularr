@@ -14,16 +14,16 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
     [TestFixture]
     public class CoverYearSeriesFixture : CoreTest<ParsingService>
     {
-        private Series _batman1940;
-        private Series _batman2011;
-        private Series _batman2016;
+        private Series _series1940;
+        private Series _series2011;
+        private Series _series2016;
 
         [SetUp]
         public void Setup()
         {
-            _batman1940 = GivenSeries(1, 1940, (1m, "1940-04-25"), (50m, "1948-10-13"));
-            _batman2011 = GivenSeries(2, 2011, (1m, "2011-09-21"));
-            _batman2016 = GivenSeries(3, 2016, (1m, "2016-06-15"), (50m, "2018-07-04"));
+            _series1940 = GivenSeries(1, 1940, (1m, "1940-04-25"), (50m, "1948-10-13"));
+            _series2011 = GivenSeries(2, 2011, (1m, "2011-09-21"));
+            _series2016 = GivenSeries(3, 2016, (1m, "2016-06-15"), (50m, "2018-07-04"));
 
             Mocker.GetMock<IAlternativeTitleService>()
                   .Setup(s => s.FindSeriesIdsByCleanTitles(It.IsAny<List<string>>()))
@@ -38,13 +38,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Returns(new List<Series>());
 
             Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.FindAllByTitle("Batman"))
-                  .Returns(new List<Series> { _batman1940, _batman2011, _batman2016 });
+                  .Setup(s => s.FindAllByTitle("Series Title"))
+                  .Returns(new List<Series> { _series1940, _series2011, _series2016 });
         }
 
         private Series GivenSeries(int id, int year, params (decimal Number, string ReleaseDate)[] issues)
         {
-            var series = new Series { Id = id, Title = "Batman", CleanTitle = "batman", Year = year, SeriesType = SeriesType.Comic, ForeignSeriesId = Guid.NewGuid() };
+            var series = new Series { Id = id, Title = "Series Title", CleanTitle = "seriestitle", Year = year, SeriesType = SeriesType.Comic, ForeignSeriesId = Guid.NewGuid() };
             var works = new SeriesWorks();
 
             foreach (var (number, releaseDate) in issues)
@@ -57,10 +57,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             return series;
         }
 
-        [TestCase("Batman 050 (2018) (Digital) (Zone-Empire).cbr", 3)]
-        [TestCase("Batman 050 (1948) (Digital).cbr", 1)]
-        [TestCase("Batman 001 (2011) (Digital) (Zone-Empire).cbr", 2)]
-        [TestCase("Batman 001 (2016) (Digital) (Zone-Empire).cbr", 3)]
+        [TestCase("Series Title 050 (2018) (Digital) (Zone-Empire).cbr", 3)]
+        [TestCase("Series Title 050 (1948) (Digital).cbr", 1)]
+        [TestCase("Series Title 001 (2011) (Digital) (Zone-Empire).cbr", 2)]
+        [TestCase("Series Title 001 (2016) (Digital) (Zone-Empire).cbr", 3)]
         public void should_pick_the_series_whose_issue_fits_the_cover_year(string title, int seriesId)
         {
             Subject.GetSeriesMatch(title).Series.Id.Should().Be(seriesId);
@@ -69,13 +69,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_map_release_to_the_series_whose_issue_fits_the_cover_year()
         {
-            var remoteWork = Subject.Map(Parser.Parser.ParseTitle("Batman 050 (2018) (Digital) (Zone-Empire).cbr"), Guid.Empty);
+            var remoteWork = Subject.Map(Parser.Parser.ParseTitle("Series Title 050 (2018) (Digital) (Zone-Empire).cbr"), Guid.Empty);
 
-            remoteWork.Series.Should().Be(_batman2016);
+            remoteWork.Series.Should().Be(_series2016);
         }
 
-        [TestCase("Batman 050 (Digital) (Zone-Empire).cbr")]
-        [TestCase("Batman 050 (2030) (Digital) (Zone-Empire).cbr")]
+        [TestCase("Series Title 050 (Digital) (Zone-Empire).cbr")]
+        [TestCase("Series Title 050 (2030) (Digital) (Zone-Empire).cbr")]
         public void should_keep_series_ambiguous_without_a_fitting_cover_year(string title)
         {
             var result = Subject.GetSeriesMatch(title);
@@ -87,11 +87,11 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_not_use_cover_year_for_manga()
         {
-            _batman2016.SeriesType = SeriesType.Manga;
-            _batman1940.SeriesType = SeriesType.Manga;
-            _batman2011.SeriesType = SeriesType.Manga;
+            _series2016.SeriesType = SeriesType.Manga;
+            _series1940.SeriesType = SeriesType.Manga;
+            _series2011.SeriesType = SeriesType.Manga;
 
-            Subject.GetSeriesMatch("Batman 050 (2018) (Digital) (Zone-Empire).cbr").Series.Should().BeNull();
+            Subject.GetSeriesMatch("Series Title 050 (2018) (Digital) (Zone-Empire).cbr").Series.Should().BeNull();
         }
     }
 }

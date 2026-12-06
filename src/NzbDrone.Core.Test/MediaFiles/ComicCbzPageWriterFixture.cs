@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_copy_comet_when_converting()
         {
-            var path = GivenZip(".cbz", ("comet.xml", "<comet><series>Captain Science</series></comet>"), ("001.jpg", "page"));
+            var path = GivenZip(".cbz", ("comet.xml", "<comet><series>Series Title</series></comet>"), ("001.jpg", "page"));
 
             using var buffer = new MemoryStream();
 

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
     [TestFixture]
     public class ImportDecisionMakerEvidenceFixture : CoreTest<ImportDecisionMaker>
     {
-        private readonly string _file = @"C:\Downloads\Saga\Saga 001.cbz".AsOsAgnostic();
+        private readonly string _file = @"C:\Downloads\Series Title\Series Title 001.cbz".AsOsAgnostic();
         private Series _series;
         private LocalWorkEvidence _evidence;
         private LocalWorkEvidence _augmented;
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Title = "Saga", Path = @"C:\Comics\Saga".AsOsAgnostic() };
+            _series = new Series { Id = 1, Title = "Series Title", Path = @"C:\Comics\Series Title".AsOsAgnostic() };
             _evidence = new LocalWorkEvidence { Path = _file };
             _augmented = null;
 
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
         [Test]
         public void should_not_attach_evidence_of_other_file()
         {
-            Decide(new Dictionary<string, LocalWorkEvidence> { { @"C:\Downloads\Saga\Saga 002.cbz".AsOsAgnostic(), _evidence } });
+            Decide(new Dictionary<string, LocalWorkEvidence> { { @"C:\Downloads\Series Title\Series Title 002.cbz".AsOsAgnostic(), _evidence } });
 
             _augmented.Should().BeNull();
         }
