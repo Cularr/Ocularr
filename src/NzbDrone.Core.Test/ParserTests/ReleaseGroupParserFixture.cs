@@ -45,7 +45,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Exiled-Destiny] Series Title", "Exiled-Destiny")]
         [TestCase("Series.Title.v01.Ch.009.Digital.FHD-VARYG", "VARYG")]
         [TestCase("Series (1997) - v01.Ch.001-002 - Backup (Retail.FHD-TheSickle[TAoE])", "TAoE")]
-        [TestCase("Series Title Vol.01 [Retail FHD] [Data Lass]", null)]
+        [TestCase("Series Title Vol.01 [Retail FHD] [Data Lass]", "Data Lass")]
+        [TestCase("Series Title Vol.01 [Retail FHD] 24-bit [Data Lass]", "Data Lass")]
+        [TestCase("Series Title Vol.01 [Retail FHD] 24-bit", null)]
         [TestCase("Series Title Vol.01 [Retail FHD]-DataLass", "DataLass")]
         [TestCase("Series Title Vol.01 Retail HD-ZR-", "ZR")]
         [TestCase("Series.Title.2009.Vol.01.Retail.FHD-D-Z0N3", "D-Z0N3")]
@@ -255,6 +257,54 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_trailing_bracketed_release_group()
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup("Series Title 21 - Ch.026 [Tritinia]").Should().Be("Tritinia");
+        }
+
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Lantern scan]", "Lantern scan")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Pebble Moon Scans]", "Pebble Moon Scans")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Kite & Oak Scans]", "Kite & Oak Scans")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Willow.Scans]", "Willow.Scans")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Ember-Scans]", "Ember-Scans")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Digital Heron]", "Digital Heron")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Larkspur]", "Larkspur")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Quillmark]", "Quillmark")]
+        public void should_parse_multi_word_trailing_bracketed_release_group(string title, string expected)
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
+        }
+
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [CAM]")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Scan SD]")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Retail FHD]")]
+        [TestCase("Series Title - V01C01 - Chapter Title [Scan MQ]")]
+        [TestCase("Series Title v01 [Digital HQ].cbz")]
+        [TestCase("Series Title v01 [Digital Master].cbz")]
+        [TestCase("Series Title - 01 [ScanFHD eng].cbz")]
+        [TestCase("Series Title [Digital] [Chapter 00-139]")]
+        [TestCase("Series Title [Digital] [Volume 01-05]")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [www.examplecomics.net]")]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [examplecomics.to].cbz")]
+        [TestCase("Series Title v01 [www.examplecomics.info].cbz")]
+        [TestCase("Series Title [Volumes 01-41].cbz")]
+        [TestCase("Series Title [Ch001-100].cbz")]
+        [TestCase("Series Title v01 [Retail FullHD].cbz")]
+        [TestCase("Series Title v01 [Retail Full HD].cbz")]
+        [TestCase("Series Title v01 [Digital 2K].cbz")]
+        [TestCase("Series Title v01 [Web Rip HD].cbz")]
+        [TestCase("Series Title v01 [Camera Scan].cbz")]
+        [TestCase("Series Title Magazine 2026 [No.32].cbz")]
+        [TestCase("Series Title [001-100].cbz")]
+        [TestCase("Series Title v01 [read.examplecomics.com].cbz")]
+        [TestCase("Series Title v01 [EXAMPLERAW.APP].cbz")]
+        [TestCase("Series Title v07 Ch.059.1 [HD SCANlation].cbz")]
+        [TestCase("Series Title - V01C01 [Scan MQ Proper].cbz")]
+        [TestCase("Series Title - V01C01 [Digital HQ REAL REPACK].cbz")]
+        [TestCase("Series Title (01-04) (Kite Oak) (2017) [Digital-2100] [Manga FR]")]
+        [TestCase("Series Title T21 [Manga Français]")]
+        [TestCase("Series Title T21 [Manga Francais]")]
+        [TestCase("Series Title T21 [Manga French]")]
+        public void should_not_parse_trailing_quality_tags_as_release_group(string title)
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }
 
         [TestCase("Series.Title.v02.Ch.004.Digital.HD-EVL-RP", "EVL")]

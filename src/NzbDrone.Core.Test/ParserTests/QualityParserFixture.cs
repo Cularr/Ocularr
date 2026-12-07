@@ -77,6 +77,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.264.Cam.Scan-DIMENSION", false)]
         [TestCase("[Aquila] Series Title's Chapter Title Ch.100 [CAM Scan]", false)]
         [TestCase("Series.Title.Ch.004.Scan.Cam.480i-LQ", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [CAM]", false)]
         public void should_parse_cam_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.CamELQ, proper);
@@ -100,6 +101,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[CR] Series Title - 004 [Scan SD][48CE2D0F]", false)]
         [TestCase("[SubsPlease] Series Title (Scan SD) [AB649D32].cbz", false)]
         [TestCase("[Erai-raws] Series Title [Scan LQ][Multiple Subtitle].cbz", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Digital] [Scan]", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Scan] [Digital]", false)]
+        [TestCase("Series Title - Ch. 1100 [WebRip] [EN] [Scan]", false)]
         public void should_parse_scan_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.ScanLQ, proper);
@@ -312,6 +316,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版] - MangaRoo", false)]
         [TestCase("シリーズタイトル 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", false)]
         [TestCase("シリーズタイトル 第05巻 [電子版]", false)]
+        [TestCase("[Quillmark] Series Title - #1100 [Digital].cbz", false)]
+        [TestCase("[MangaDex] Series Title - #1100 [Digital].cbz", false)]
         public void should_parse_digital_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
@@ -393,6 +399,16 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.Ch.004.ITA.WEBMux-NovaRip", false)]
         [TestCase("Series.Title.Ch.001.WEBRip.SD-SeriesDex", false)]
         [TestCase("[SeriesDex] Series Title - 004 [WebRip SD][48CE2D0F]", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Lantern scan]", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Moth Scanlation]", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Master Heron Scans]", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Digital Heron]", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Digital]", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Master]", false)]
+        [TestCase("Series Title - Ch. 1100 [WebRip] [EN] [Digital]", false)]
+        [TestCase("Series Title - Ch. 1100 [WebRip] [EN] [Master]", false)]
+        [TestCase("Series.Title.Ch.1100.(WebRip).[EN].[Digital].[Lantern.scan].cbz", false)]
+        [TestCase("Series.Title.Ch.1100.(WebRip).[Digital].[EN].cbz", false)]
         public void should_parse_webrip_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipLQ, proper);
@@ -419,6 +435,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title 42 Ch.013 WEB-RIP FHD 2019", false)]
         [TestCase("Series.Title.Ch.004.ITA.WEBMux.FHD-NovaRip", false)]
         [TestCase("Series.Title.Vol.01.WEB-Rip.FHD-Telly", false)]
+        [TestCase("Series Title - Ch. 1100 (WebRip 1600x2400) [EN] [Lantern scan]", false)]
         public void should_parse_webrip_hq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.WebRipHQ, proper);

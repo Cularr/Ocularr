@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -77,8 +78,7 @@ namespace NzbDrone.Core.Parser
             var normalizedName = name.Replace('_', ' ').Trim();
             var result = ParseQualityModifiers(name, normalizedName);
 
-            var sourceMatches = SourceRegex().Matches(normalizedName);
-            var sourceMatch = sourceMatches.OfType<Match>().LastOrDefault();
+            var sourceMatch = SelectSourceMatch(normalizedName, SourceRegex().Matches(normalizedName).ToList());
             var tier = ParseResolutionTier(normalizedName);
 
             if (tier != ResolutionTier.Unknown)
@@ -299,6 +299,41 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
+        private static Match SelectSourceMatch(string name, List<Match> sourceMatches)
+        {
+            var trailingTags = TrailingTagsRegex().Match(name);
+
+            if (sourceMatches.Count == 0 || !trailingTags.Success)
+            {
+                return sourceMatches.LastOrDefault();
+            }
+
+            var groupTag = trailingTags.Groups["tag"].Captures.Last();
+            var candidates = sourceMatches.Where(m => !ReleaseGroupParser.IsBracketReleaseGroup(groupTag.Value) || m.Index < groupTag.Index || m.Index >= groupTag.Index + groupTag.Length).ToList();
+
+            if (candidates.Count == 0)
+            {
+                return sourceMatches.Last();
+            }
+
+            var tags = BracketTagRegex().Matches(name);
+            var explicitWebRip = candidates.LastOrDefault(m => ExplicitWebRipRegex().IsMatch(m.Groups["webrip"].Value) && tags.Any(t => t.Index < m.Index && m.Index + m.Length < t.Index + t.Length));
+
+            if (explicitWebRip == null)
+            {
+                return candidates.Last();
+            }
+
+            var trailing = candidates.Where(m => m.Index > explicitWebRip.Index && m.Index >= trailingTags.Index).ToList();
+
+            if (trailing.Count == 0)
+            {
+                return candidates.Last();
+            }
+
+            return trailing.LastOrDefault(m => m.Groups["scan"].Success || m.Groups["camera"].Success) ?? candidates.Last(m => m.Index <= explicitWebRip.Index || m.Index < trailingTags.Index);
+        }
+
         private static ResolutionTier ParseResolutionTier(string name)
         {
             var wxhMatch = WidthHeightRegex().Match(name);
@@ -446,6 +481,12 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"[(\[](?<tag>[^()\[\]]+)[)\]]")]
         private static partial Regex BracketTagRegex();
+
+        [GeneratedRegex(@"(?:[\s.]*\[(?<tag>[^\[\]]*)\])+\s*(?:\.[a-z0-9]{2,4})?$", RegexOptions.IgnoreCase)]
+        private static partial Regex TrailingTagsRegex();
+
+        [GeneratedRegex(@"^Web[\s._-]?Rip$", RegexOptions.IgnoreCase)]
+        private static partial Regex ExplicitWebRipRegex();
 
         // Scene group quality indicators
         // Known groups and their typical quality levels

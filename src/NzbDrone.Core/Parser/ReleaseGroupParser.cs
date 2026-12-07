@@ -7,8 +7,28 @@ namespace NzbDrone.Core.Parser;
 
 public static class ReleaseGroupParser
 {
-    private static readonly Regex ReleaseGroupRegex = new(@"-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?<part2>-[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)?(?!.+?(?:Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)))(?<!(?:-EN|-ES|-DE|-FR|-IT|-JP|-KR|-CN|-TW|-CAT|-GER|-FRA|-FRE|-ITA|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2})(?:\k<part2>)?)(?:\b|[-._ ]|$)|[-._ ]\[(?!(?:EN|ENG|ES|DE|FR|IT|JP|KR|CN|TW|CAT|GER|FRA|FRE|ITA)\])(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)\]$",
+    private const string BracketLanguageTags = "EN|ENG|ES|DE|FR|IT|JP|KR|CN|TW|CAT|GER|FRA|FRE|ITA";
+
+    private const string SourceTerms = "Retail|Scan|Digital|Hybrid|WebRip|Cam";
+
+    private const string ResolutionTerms = "HD|SD|FHD|UHD|4K";
+
+    private const string BracketGroupPattern = @"[A-Za-zÀ-ÖØ-öø-ÿ0-9](?:[A-Za-zÀ-ÖØ-öø-ÿ0-9 &.'-]*[A-Za-zÀ-ÖØ-öø-ÿ0-9])?";
+
+    private static readonly Regex ReleaseGroupRegex = new(@"-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?<part2>-[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)?(?!.+?(?:Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)))(?<!(?:-EN|-ES|-DE|-FR|-IT|-JP|-KR|-CN|-TW|-CAT|-GER|-FRA|-FRE|-ITA|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2})(?:\k<part2>)?)(?:\b|[-._ ]|$)|[-._ ](?<bracket>\[)(?!(?:" + BracketLanguageTags + @")\])(?<releasegroup>" + BracketGroupPattern + @")\]$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex BracketReleaseGroupRegex = new(@"^(?!(?:" + BracketLanguageTags + @")$)" + BracketGroupPattern + "$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex BracketWordSeparatorRegex = new(@"[ &.'-]+", RegexOptions.Compiled);
+
+    private static readonly Regex SingleWordRegex = new(@"^[A-Za-zÀ-ÖØ-öø-ÿ0-9]+$", RegexOptions.Compiled);
+
+    private static readonly Regex BracketMarkerWordRegex = new(@"^(\d{4}(-\d+)*|vol(ume)?s?\d*|v\d+|ch(apter)?s?\d*|c\d+|issues?)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex WebsiteReleaseGroupRegex = new(@"^([-a-z0-9]+\.)+(com|net|org|io|de|to|me|info|co|cc|xyz|app)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex BracketTagWordRegex = new(@"^(\d+|\d+[pi]|\d+x\d+|No|Web|Rip|Manga|Subbed|Phone|Photo|Comic|eBook|Proper|Fix|Real|Repack|English|French|Fran[cç]ais|Full|Ultra|High|Medium|Low|Very|Quality|" + BracketLanguageTags + @"|(?=\w)(" + SourceTerms + @"|Scanlation|Camera|Master)?(" + ResolutionTerms + @"|FullHD|UltraHD|2K|ELQ|VLQ|LQ|MQ|HQ|UHQ|Trash|SVG|Vector|EPS)?)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex InvalidReleaseGroupRegex = new(@"^([sevc]\d+|[0-9a-f]{8})$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -25,7 +45,7 @@ public static class ReleaseGroupParser
 
     private static readonly Regex RawReleaseGroupRegex = new(@"\][ ]-[ ](?<releasegroup>[A-Za-z0-9]+)$", RegexOptions.Compiled);
 
-    private static readonly Regex QualityTermRegex = new(@"^(Retail|Scan|Digital|Hybrid|WebRip|Cam|HD|SD|FHD|UHD|4K)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex QualityTermRegex = new(@"^(" + SourceTerms + "|" + ResolutionTerms + ")$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex FileFormatOrMonthRegex = new(@"^(cb[rz7t]|epub|pdf|jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -36,6 +56,23 @@ public static class ReleaseGroupParser
     private static readonly RegexReplace CleanReleaseGroupRegex = new(@"^(.*?[-._ ](S\d+E\d+|V\d+(?:[-._ ]?C(?:h(?:apter)?)?\.?\d+)?|(?:Ch(?:apter)?\.?[ ]?|C\.?)\d+|\d{3})(?=[-._ ]|$))|(-(RP|1|NZBGeek|\[N-Z-B\]|Obfuscated|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+$",
         string.Empty,
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    internal static bool IsBracketReleaseGroup(string group)
+    {
+        if (!BracketReleaseGroupRegex.IsMatch(group) || WebsiteReleaseGroupRegex.IsMatch(group) || InvalidReleaseGroupRegex.IsMatch(group) || PlatformReleaseGroupRegex.IsMatch(group))
+        {
+            return false;
+        }
+
+        var words = BracketWordSeparatorRegex.Split(group).Where(w => w.Length > 0).ToList();
+
+        if (words.Any(w => BracketMarkerWordRegex.IsMatch(w) || FileFormatOrMonthRegex.IsMatch(w)))
+        {
+            return false;
+        }
+
+        return !words.All(w => BracketTagWordRegex.IsMatch(w));
+    }
 
     public static bool HasRawReleaseGroup(string title)
     {
@@ -103,7 +140,7 @@ public static class ReleaseGroupParser
         {
             var subgroup = earlyFansubMatch.Groups["subgroup"].Value;
 
-            if (!subgroup.Contains("www.") && !Regex.IsMatch(subgroup, @"^[-a-z0-9]+\.(com|net|org|io|de)$", RegexOptions.IgnoreCase) && !PlatformReleaseGroupRegex.IsMatch(subgroup))
+            if (!subgroup.Contains("www.") && !WebsiteReleaseGroupRegex.IsMatch(subgroup) && !PlatformReleaseGroupRegex.IsMatch(subgroup))
             {
                 return subgroup;
             }
@@ -147,7 +184,15 @@ public static class ReleaseGroupParser
 
         if (matches.Count != 0)
         {
-            var group = matches.OfType<Match>().Last().Groups["releasegroup"].Value;
+            var last = matches.OfType<Match>().Last();
+            var match = matches.OfType<Match>().LastOrDefault(m => !m.Groups["bracket"].Success || SingleWordRegex.IsMatch(m.Groups["releasegroup"].Value) || IsBracketReleaseGroup(m.Groups["releasegroup"].Value));
+
+            if (match == null || (match != last && last.Groups["releasegroup"].Value.Contains('-')))
+            {
+                return null;
+            }
+
+            var group = match.Groups["releasegroup"].Value;
 
             if (int.TryParse(group, out _))
             {
