@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
+using NzbDrone.Common.Exceptions;
 using NzbDrone.Common.Processes;
 
 namespace NzbDrone.Host

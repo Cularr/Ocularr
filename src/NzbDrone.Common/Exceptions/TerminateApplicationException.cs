@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace NzbDrone.Host
+namespace NzbDrone.Common.Exceptions
 {
     public class TerminateApplicationException : ApplicationException
     {

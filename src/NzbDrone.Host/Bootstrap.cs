@@ -180,7 +180,7 @@ namespace NzbDrone.Host
                 using var host = builder.Build();
                 shouldRestart = RunWithRestartCheck(host);
             }
-            catch (Exception e) when (usePlugins)
+            catch (Exception e) when (usePlugins && e is not TerminateApplicationException)
             {
                 Logger.Warn(e, "Error starting with plugins enabled");
 

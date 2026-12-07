@@ -5,6 +5,7 @@ using NLog;
 using NLog.Config;
 using NLog.Targets;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Exceptions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Sentry;
 
@@ -206,8 +207,14 @@ namespace NzbDrone.Common.Instrumentation
                 c.ForLogger("Microsoft.AspNetCore.HttpOverrides*").WriteToNil(LogLevel.Debug);
                 c.ForLogger("Microsoft.Hosting.Lifetime*").WriteToNil(LogLevel.Info);
                 c.ForLogger("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware").WriteToNil(LogLevel.Fatal);
+                c.ForLogger("Microsoft.*").FilterDynamicIgnore(IsApplicationTermination, true).WriteToNil();
                 c.ForLogger("Ocularr.Http.Authentication.ApiKeyAuthenticationHandler").WriteToNil(LogLevel.Info);
             });
+        }
+
+        private static bool IsApplicationTermination(LogEventInfo logEvent)
+        {
+            return logEvent.Exception is TerminateApplicationException;
         }
 
         public static Logger GetLogger(Type obj)
