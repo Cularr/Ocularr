@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Download
 
         public bool IgnoreDownload(TrackedDownload trackedDownload)
         {
-            var series = trackedDownload.RemoteWork.Series;
+            var series = trackedDownload.RemoteWork?.Series;
 
             if (series == null)
             {
@@ -35,19 +35,19 @@ namespace NzbDrone.Core.Download
             var chapters = trackedDownload.RemoteWork.Works;
 
             var downloadIgnoredEvent = new DownloadIgnoredEvent
-                                      {
-                                          SeriesId = series.Id,
-                                          WorkIds = chapters.Select(e => e.Id).ToList(),
-                                          Languages = trackedDownload.RemoteWork.Languages,
-                                          Quality = trackedDownload.RemoteWork.ParsedWorkInfo.Quality,
-                                          SourceTitle = trackedDownload.DownloadItem.Title,
-                                          DownloadClientInfo = trackedDownload.DownloadItem.DownloadClientInfo,
-                                          DownloadId = trackedDownload.DownloadItem.DownloadId,
-                                          TrackedDownload = trackedDownload,
-                                          Message = "Manually ignored"
-                                      };
-
+            {
+                SeriesId = series.Id,
+                WorkIds = chapters.Select(e => e.Id).ToList(),
+                Languages = trackedDownload.RemoteWork.Languages,
+                Quality = trackedDownload.RemoteWork.ParsedWorkInfo.Quality,
+                SourceTitle = trackedDownload.DownloadItem.Title,
+                DownloadClientInfo = trackedDownload.DownloadItem.DownloadClientInfo,
+                DownloadId = trackedDownload.DownloadItem.DownloadId,
+                TrackedDownload = trackedDownload,
+                Message = "Manually ignored"
+            };
             _eventAggregator.PublishEvent(downloadIgnoredEvent);
+
             return true;
         }
     }
