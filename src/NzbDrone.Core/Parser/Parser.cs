@@ -964,7 +964,7 @@ namespace NzbDrone.Core.Parser
 
             var match = YearInTitleRegex().Match(title);
 
-            if (!match.Success)
+            if (!match.Success || Convert.ToInt32(match.Groups["year"].Value) > DateTime.Today.Year + 1)
             {
                 seriesTitleInfo.TitleWithoutYear = title;
 

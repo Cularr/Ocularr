@@ -54,6 +54,14 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("1234.2022.v03.Ch.014.ScanHD.Scan-DIMENSION", "1234", 2022)]
         [TestCase("1234-2022-v03.Ch.014-ScanHD-Scan-DIMENSION", "1234", 2022)]
         [TestCase("1234_2022_v03_Ch_014_ScanHD_Scan-DIMENSION", "1234", 2022)]
+        [TestCase("Series 2099 v03.Ch.014 ScanHD Scan-DIMENSION", "Series 2099")]
+        [TestCase("Series 2099 (2026) v03.Ch.014 ScanHD Scan-DIMENSION", "Series 2099", 2026)]
+        [TestCase("Series.2099.2026.v03.Ch.014.ScanHD.Scan-DIMENSION", "Series 2099", 2026)]
+        [TestCase("Series (2022) (US) v03.Ch.014 ScanHD Scan-DIMENSION", "Series", 2022)]
+        [TestCase("Series 2099 (2026) {gutter-31b9ed1a-d31e-860c-9776-26a12907ce5b} v03.Ch.014 ScanHD Scan-DIMENSION", "Series 2099", 2026)]
+        [TestCase("Series {mangabaka-1234} v03.Ch.014 ScanHD Scan-DIMENSION", "Series {mangabaka-1234}")]
+        [TestCase("Series 2012–2022 v03.Ch.014 ScanHD Scan-DIMENSION", "Series 2012–2022")]
+        [TestCase("Series 2010s-2020s v03.Ch.014 ScanHD Scan-DIMENSION", "Series 2010s-2020s")]
         public void should_parse_series_title_info(string postTitle, string titleWithoutYear, int year = 0)
         {
             var seriesTitleInfo = Parser.Parser.ParseTitle(postTitle).SeriesTitleInfo;
