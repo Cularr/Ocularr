@@ -22,7 +22,7 @@ function useSelectedSeriesTitles() {
 
     const sorted = orderBy(series, ['sortTitle']);
 
-    return sorted.map((s) => s.title);
+    return sorted.map(({ id, title }) => ({ id, title }));
   }, [allSeries, seriesIds]);
 
   return { seriesIds, seriesTitles };

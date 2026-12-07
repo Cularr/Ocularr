@@ -50,8 +50,8 @@ function OrganizeSeriesModalContent({
         </div>
 
         <ul>
-          {seriesTitles.map((title) => {
-            return <li key={title}>{title}</li>;
+          {seriesTitles.map(({ id, title }) => {
+            return <li key={id}>{title}</li>;
           })}
         </ul>
       </ModalBody>
