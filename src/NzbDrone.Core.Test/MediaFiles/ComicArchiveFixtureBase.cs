@@ -38,6 +38,11 @@ namespace NzbDrone.Core.Test.MediaFiles
             return TestArchives.CreateZip(GetTempFilePath() + extension, entries);
         }
 
+        protected string GivenZip(string extension, params TestZipEntry[] entries)
+        {
+            return TestArchives.CreateZip(GetTempFilePath() + extension, entries);
+        }
+
         protected string GivenComicFolder()
         {
             var folder = Path.Combine(TempFolder, "Series c001");

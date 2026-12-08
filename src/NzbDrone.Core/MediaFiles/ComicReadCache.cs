@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
@@ -58,7 +59,9 @@ namespace NzbDrone.Core.MediaFiles
 
             if (_diskProvider.FileExists(path))
             {
-                return FileVersion(path);
+                var sidecar = Path.ChangeExtension(path, ".xml");
+
+                return sidecar != path && _diskProvider.FileExists(sidecar) ? $"{FileVersion(path)}|{FileVersion(sidecar)}" : FileVersion(path);
             }
 
             if (!_diskProvider.FolderExists(path))

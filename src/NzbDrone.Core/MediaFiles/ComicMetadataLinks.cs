@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -11,6 +12,7 @@ namespace NzbDrone.Core.MediaFiles
         public const int MaxLinks = 6;
 
         private static readonly Regex UrlRegex = new(@"https?://[^\s,;""'<>]+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex UrlStopRegex = new(@"[\s,;""'<>]", RegexOptions.Compiled);
         private static readonly Regex ComicVineOriginRegex = new(@"\busing\s+info\s+from\s+Comic\s?Vine\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex TaggerIssueIdRegex = new(@"\[Issue ID (?<id>\d+)\]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ComicVineIssueUrlRegex = new(@"\bcomicvine\.gamespot\.com/(?:[^/\s]+/)?4000-(?<id>\d+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -32,6 +34,11 @@ namespace NzbDrone.Core.MediaFiles
             ReadNotes(metadata?.ComicInfo?.Notes, links);
 
             return links.DistinctBy(l => new { l.Name, l.ExternalId, l.Url }).Take(MaxLinks).ToList();
+        }
+
+        public static string EscapeTagUrl(this string url)
+        {
+            return UrlStopRegex.Replace(url, m => Uri.EscapeDataString(m.Value));
         }
 
         public static bool IsComicVineIssue(ExternalLink link)

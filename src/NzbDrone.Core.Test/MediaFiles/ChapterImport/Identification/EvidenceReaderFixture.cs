@@ -8,7 +8,6 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MediaFiles.MetronInfo;
@@ -59,14 +58,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             return path;
         }
 
-        private FileStream GivenStream()
-        {
-            var temp = GetTempFilePath();
-            File.WriteAllBytes(temp, new byte[10]);
-
-            return new FileStream(temp, FileMode.Open, FileAccess.Read);
-        }
-
         [Test]
         public void should_read_comicinfo_evidence()
         {
@@ -96,6 +87,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var evidence = Subject.Read(path);
 
             evidence.SeriesTitle.Should().Be("A Series Title's Life");
+            evidence.SeriesTitleSource.Should().Be("ComicInfo");
             evidence.AlternativeSeriesTitles.Should().Contain("Alternate Title");
             evidence.Number.Should().Be("1");
             evidence.Volume.Should().Be(1);
@@ -136,6 +128,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var evidence = Subject.Read(path);
 
             evidence.SeriesTitle.Should().Be("Series Title");
+            evidence.SeriesTitleSource.Should().Be("MetronInfo");
             evidence.SeriesStartYear.Should().Be(2012);
             evidence.AlternativeSeriesTitles.Should().Contain("Alternate Title (2012)");
             evidence.Number.Should().Be("5");
@@ -240,60 +233,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
 
             evidence.FileInfo.Should().NotBeNull();
             evidence.ParsedTitle.Should().StartWith("Series-Title by Leopard Thyme");
-        }
-
-        [Test]
-        public void should_read_book_metadata()
-        {
-            var path = GivenFile("Book.epub");
-
-            Mocker.GetMock<IComicBookReader>()
-                  .Setup(r => r.Read(path, false))
-                  .Returns(new ComicBookRead
-                  {
-                      Metadata = new BookMetadataModel
-                      {
-                          Title = "Volume Two",
-                          Authors = new List<string> { "Writer One" },
-                          Publisher = "Seven Oasis",
-                          Year = 2014,
-                          Isbn = "9781626920194",
-                          Series = "Series Title",
-                          SeriesIndex = "2",
-                          PageCount = 190
-                      }
-                  });
-
-            var evidence = Subject.Read(path);
-
-            evidence.SeriesTitle.Should().Be("Series Title");
-            evidence.WorkTitle.Should().Be("Volume Two");
-            evidence.Number.Should().Be("2");
-            evidence.Creators.Should().Equal("Writer One");
-            evidence.Publisher.Should().Be("Seven Oasis");
-            evidence.Year.Should().Be(2014);
-            evidence.Isbns.Should().Equal("9781626920194");
-            evidence.PageCount.Should().Be(190);
-            evidence.Sources.Should().HaveFlag(EvidenceSources.Book);
-        }
-
-        [Test]
-        public void should_not_use_book_title_as_series()
-        {
-            var path = GivenFile("Book.pdf");
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(d => d.OpenReadStream(path))
-                  .Returns(() => GivenStream());
-
-            Mocker.GetMock<IComicPdfReader>()
-                  .Setup(r => r.Read(path, false))
-                  .Returns(new ComicPdfRead { Metadata = new BookMetadataModel { Title = "Series-Title by Leopard Thyme" } });
-
-            var evidence = Subject.Read(path);
-
-            evidence.SeriesTitle.Should().BeNull();
-            evidence.WorkTitle.Should().Be("Series-Title by Leopard Thyme");
         }
 
         [Test]

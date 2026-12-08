@@ -195,7 +195,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             return (_seriesExternalLinkService.GetBySeriesId(series.Id) ?? [])
                 .Where(l => l.RelationshipType == RelationshipType.Source && l.Url.IsNotNullOrWhiteSpace())
-                .Select(l => l.Url)
+                .Select(l => l.Url.EscapeTagUrl())
                 .Distinct()
                 .ToList();
         }

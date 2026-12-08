@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -12,12 +13,17 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         public static string CreateZip(string path, params (string Name, string Content)[] entries)
         {
+            return CreateZip(path, entries.Select(e => new TestZipEntry(e.Name, e.Content)).ToArray());
+        }
+
+        public static string CreateZip(string path, params TestZipEntry[] entries)
+        {
             using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
 
-            foreach (var (name, content) in entries)
+            foreach (var entry in entries)
             {
-                using var writer = new StreamWriter(archive.CreateEntry(name, CompressionLevel.NoCompression).Open());
-                writer.Write(content);
+                using var writer = new StreamWriter(archive.CreateEntry(entry.Name, CompressionLevel.NoCompression).Open());
+                writer.Write(entry.Content);
             }
 
             return path;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
+using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 {
@@ -71,9 +72,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
             foreach (var file in match.Files)
             {
-                if (TagConflict(file, candidate) is { } tagSeries)
+                if (TagConflict(file, candidate, series.Title) is { } conflict)
                 {
-                    match.TagConflicts[file.Path] = $"Tags say series {tagSeries}, release is {series.Title}";
+                    match.TagConflicts[file.Path] = conflict;
                 }
             }
 
@@ -82,22 +83,19 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         public string FindTagConflict(LocalWorkEvidence file, Comic.Series series)
         {
-            var tagSeries = file == null ? null : TagConflict(file, _seriesCandidateService.GetCandidate(series));
-
-            return tagSeries == null ? null : $"Tags say series {tagSeries}, grabbed for {series.Title}";
+            return file == null ? null : TagConflict(file, _seriesCandidateService.GetCandidate(series), series.Title);
         }
 
-        private static string TagConflict(LocalWorkEvidence file, CandidateSeries candidate)
+        private static string TagConflict(LocalWorkEvidence file, CandidateSeries candidate, string seriesTitle)
         {
             var ids = SeriesDistanceCalculator.IdAgreement(file.Links, candidate);
-            var described = file.HasTagSeries ? file.SeriesTitle : string.Join(", ", file.Links.Select(l => $"{l.Name} {l.ExternalId}"));
 
             if (ids.HasValue)
             {
-                return ids.Value ? null : described;
+                return ids.Value ? null : $"Tag links ({string.Join(", ", file.Links.Select(l => l.ExternalId.IsNullOrWhiteSpace() ? l.Url : $"{l.Name} {l.ExternalId}"))}) belong to another series than \"{seriesTitle}\"";
             }
 
-            return file.HasTagSeries && TagTitleDistance(file, candidate.Titles) > CorroborationThreshold ? described : null;
+            return file.HasTagSeries && TagTitleDistance(file, candidate.Titles) > CorroborationThreshold ? $"{file.SeriesTitleSource ?? "Tag"} series \"{file.SeriesTitle}\" doesn't match \"{seriesTitle}\"" : null;
         }
 
         public void Decide(LocalSeriesGroup group, List<CandidateSeries> candidates)

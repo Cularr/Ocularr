@@ -39,6 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             var file = File(name);
             file.SeriesTitle = series;
+            file.SeriesTitleSource = "ComicInfo";
             file.Publisher = publisher;
             file.Sources = EvidenceSources.Tags;
 
@@ -313,7 +314,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var match = Subject.MatchNamedSeries(groups, _centaur);
 
             match.Files.Should().HaveCount(2);
-            match.TagConflicts.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, string>(tagged.Path, "Tags say series Other Series, release is A Series Title's Life"));
+            match.TagConflicts.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, string>(tagged.Path, "ComicInfo series \"Other Series\" doesn't match \"A Series Title's Life\""));
         }
 
         [Test]
@@ -321,15 +322,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         {
             var file = Tagged("A Series Title's Life 01.cbz", "A Series Title's Life");
             file.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "2016" });
+            file.Links.Add(new ExternalLink { Url = "https://example.org/issue/1" });
             var candidate = Candidate(_centaur);
             candidate.Links.Add(new ExternalLink { Name = "Metron", ExternalId = "2011" });
 
             Mocker.GetMock<ISeriesCandidateService>().Setup(s => s.GetCandidate(_centaur)).Returns(candidate);
 
-            Subject.FindTagConflict(file, _centaur).Should().Be("Tags say series A Series Title's Life, grabbed for A Series Title's Life");
+            Subject.FindTagConflict(file, _centaur).Should().Be("Tag links (Metron 2016, https://example.org/issue/1) belong to another series than \"A Series Title's Life\"");
         }
 
-        [TestCase("Other Series", "Tags say series Other Series, grabbed for A Series Title's Life")]
+        [TestCase("Other Series", "ComicInfo series \"Other Series\" doesn't match \"A Series Title's Life\"")]
         [TestCase("Alternate Title", null)]
         [TestCase(null, null)]
         public void should_report_tags_naming_other_series(string tagSeries, string expected)

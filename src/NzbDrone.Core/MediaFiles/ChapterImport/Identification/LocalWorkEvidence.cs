@@ -37,6 +37,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         public List<ExternalLink> Links { get; set; } = new();
         public List<string> Isbns { get; set; } = new();
         public string SeriesTitle { get; set; }
+        public string SeriesTitleSource { get; set; }
         public List<string> AlternativeSeriesTitles { get; set; } = new();
         public int? SeriesStartYear { get; set; }
         public string WorkTitle { get; set; }

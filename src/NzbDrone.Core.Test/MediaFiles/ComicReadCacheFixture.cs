@@ -42,6 +42,18 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_not_return_cached_value_after_sidecar_was_added()
+        {
+            Subject.Set(_path, "metadata", "cached");
+
+            var sidecar = @"C:\Comics\Series Title\Series Title 001.xml".AsOsAgnostic();
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(sidecar)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFileSize(sidecar)).Returns(10);
+
+            Subject.TryGet<string>(_path, "metadata", out _).Should().BeFalse();
+        }
+
+        [Test]
         public void should_not_return_cached_value_for_replaced_file()
         {
             Subject.Set(_path, "pages", "cached");

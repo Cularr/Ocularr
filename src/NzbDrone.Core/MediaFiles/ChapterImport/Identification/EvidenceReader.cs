@@ -134,11 +134,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 }
                 else if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
                 {
-                    ReadBook(evidence, _comicPdfReader.Read(path, forImport).Metadata);
+                    ReadBook(evidence, path, _comicPdfReader.Read(path, forImport).Metadata);
                 }
                 else if (extension.ToLowerInvariant() is ".epub" or ".mobi" or ".azw" or ".azw3")
                 {
-                    ReadBook(evidence, _comicBookReader.Read(path, forImport).Metadata);
+                    ReadBook(evidence, path, _comicBookReader.Read(path, forImport).Metadata);
                 }
             }
             catch (Exception ex)
@@ -153,8 +153,14 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         private void ReadComic(LocalWorkEvidence evidence, string path, bool isFolder)
         {
-            var metadata = _comicReadCache.ExtractMetadata(_comicArchiveMetadataReader, path);
+            ReadTags(evidence, _comicReadCache.ExtractMetadata(_comicArchiveMetadataReader, path));
 
+            evidence.PageCount = isFolder ? _diskProvider.GetFiles(path, true).Count(ComicFolder.IsPage) : _comicReadCache.GetImageEntries(_comicArchiveService, path).Count;
+            evidence.Sources |= EvidenceSources.Container;
+        }
+
+        private static void ReadTags(LocalWorkEvidence evidence, ComicMetadata metadata)
+        {
             if (metadata?.ComicInfo != null)
             {
                 ApplyComicInfo(evidence, metadata.ComicInfo);
@@ -171,9 +177,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 .Where(i => i != null)
                 .Distinct()
                 .ToList();
-
-            evidence.PageCount = isFolder ? _diskProvider.GetFiles(path, true).Count(ComicFolder.IsPage) : _comicReadCache.GetImageEntries(_comicArchiveService, path).Count;
-            evidence.Sources |= EvidenceSources.Container;
 
             if (evidence.HasTagSeries || evidence.Number != null || evidence.Volume.HasValue)
             {
@@ -195,6 +198,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
         private static void ApplyComicInfo(LocalWorkEvidence evidence, ComicInfoModel info)
         {
             evidence.SeriesTitle = LocalWorkEvidence.Cap(info.Series);
+            evidence.SeriesTitleSource = evidence.HasTagSeries ? "ComicInfo" : null;
             AddTitle(evidence, info.LocalizedSeries);
             AddTitle(evidence, info.AlternateSeries);
             evidence.Number = LocalWorkEvidence.Cap(info.Number);
@@ -211,6 +215,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
 
         private static void ApplyMetronInfo(LocalWorkEvidence evidence, MetronInfoModel info)
         {
+            evidence.SeriesTitleSource = info.Series?.Name.IsNotNullOrWhiteSpace() == true ? "MetronInfo" : evidence.SeriesTitleSource;
             evidence.SeriesTitle = LocalWorkEvidence.Cap(info.Series?.Name) ?? evidence.SeriesTitle;
             evidence.SeriesStartYear = info.Series?.StartYear ?? evidence.SeriesStartYear;
             info.Series?.AlternativeNames?.ForEach(n => AddTitle(evidence, n.Name));
@@ -238,14 +243,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             }
         }
 
-        private void ReadBook(LocalWorkEvidence evidence, BookMetadataModel book)
+        private void ReadBook(LocalWorkEvidence evidence, string path, BookMetadataModel book)
         {
             if (book == null || book.IsEmpty)
             {
+                ReadTags(evidence, new ComicMetadata { ComicInfo = _comicArchiveMetadataReader.ExtractSidecarComicInfo(path) });
                 return;
             }
 
             evidence.SeriesTitle = LocalWorkEvidence.Cap(book.Series);
+            evidence.SeriesTitleSource = evidence.HasTagSeries ? "Book metadata" : null;
             evidence.Number = LocalWorkEvidence.Cap(book.SeriesIndex);
             evidence.WorkTitle = LocalWorkEvidence.Cap(book.Title);
             evidence.Creators = book.Authors.Select(LocalWorkEvidence.Cap).Where(a => a != null).Distinct().ToList();

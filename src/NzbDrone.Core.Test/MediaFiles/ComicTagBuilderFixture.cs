@@ -7,6 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -73,6 +74,25 @@ namespace NzbDrone.Core.Test.MediaFiles
                   });
 
             BuildComicInfo(_file).Web.Should().Be("https://anilist.co/manga/1 https://mangabaka.org/2");
+        }
+
+        [Test]
+        public void should_write_links_that_read_back_unchanged()
+        {
+            _file.Series.Value.Id = 1;
+
+            Mocker.GetMock<ISeriesExternalLinkService>()
+                  .Setup(s => s.GetBySeriesId(1))
+                  .Returns(new List<ExternalLink>
+                  {
+                      new() { Name = "Source", Url = "https://example.com/series/1,series-title", RelationshipType = RelationshipType.Source },
+                      new() { Name = "Other", Url = "https://example.com/series/2 series title", RelationshipType = RelationshipType.Source }
+                  });
+
+            var comicInfo = BuildComicInfo(_file);
+
+            comicInfo.Web.Should().Be("https://example.com/series/1%2Cseries-title https://example.com/series/2%20series%20title");
+            new ComicTagMapper(new MetronInfoMapper(), new MarkdownTextConverter()).FromComicInfo(comicInfo).Links.Should().Equal("https://example.com/series/1%2Cseries-title", "https://example.com/series/2%20series%20title");
         }
 
         [TestCase("2002-05-14", "2002-05-14", 2002, 5, 14)]

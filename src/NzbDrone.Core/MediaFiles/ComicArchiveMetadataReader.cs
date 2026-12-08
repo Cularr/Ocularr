@@ -15,6 +15,7 @@ namespace NzbDrone.Core.MediaFiles
         ComicInfoModel ExtractComicInfo(string archivePath);
         MetronInfoModel ExtractMetronInfo(string archivePath);
         ComicMetadata ExtractMetadata(string archivePath);
+        ComicInfoModel ExtractSidecarComicInfo(string path);
     }
 
     public class ComicArchiveMetadataReader : IComicArchiveMetadataReader
@@ -156,7 +157,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (archive == null)
                 {
-                    return metadata;
+                    return WithSidecarComicInfo(archivePath, metadata);
                 }
 
                 if (archive.Entries.Any(e => !e.IsDirectory && e.IsEncrypted))
@@ -266,6 +267,27 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _logger.Warn(ex, "Failed to extract metadata from archive: {0}", archivePath);
             }
+
+            return metadata.IsEncrypted ? metadata : WithSidecarComicInfo(archivePath, metadata);
+        }
+
+        public ComicInfoModel ExtractSidecarComicInfo(string path)
+        {
+            try
+            {
+                using var sidecar = ReadFolderXml(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + ".xml");
+                return sidecar == null ? null : _comicInfoXmlParser.Parse(sidecar);
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Failed to parse ComicInfo sidecar of: {0}", path);
+                return null;
+            }
+        }
+
+        private ComicMetadata WithSidecarComicInfo(string path, ComicMetadata metadata)
+        {
+            metadata.ComicInfo ??= ExtractSidecarComicInfo(path);
 
             return metadata;
         }

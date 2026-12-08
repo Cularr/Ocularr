@@ -159,6 +159,47 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_read_comicinfo_sidecar_of_archive_without_comicinfo()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", new TestZipEntry("001.jpg", "page"));
+            File.WriteAllText(Path.ChangeExtension(path, "xml"), "<ComicInfo><Series>Series Title</Series><Number>1</Number></ComicInfo>");
+
+            var metadata = Subject.ExtractMetadata(path);
+
+            metadata.ComicInfo.Series.Should().Be("Series Title");
+            metadata.ComicInfo.Number.Should().Be("1");
+        }
+
+        [Test]
+        public void should_prefer_embedded_comicinfo_over_sidecar()
+        {
+            GivenRealParsers();
+            var path = GivenZip(".cbz", new TestZipEntry("ComicInfo.xml", "<ComicInfo><Series>Embedded</Series></ComicInfo>"), new TestZipEntry("001.jpg", "page"));
+            File.WriteAllText(Path.ChangeExtension(path, "xml"), "<ComicInfo><Series>Sidecar</Series></ComicInfo>");
+
+            Subject.ExtractMetadata(path).ComicInfo.Series.Should().Be("Embedded");
+        }
+
+        [Test]
+        public void should_read_comicinfo_sidecar_of_book()
+        {
+            GivenRealParsers();
+            var path = Path.Combine(TempFolder, "Series Title 001.pdf");
+            File.WriteAllText(Path.ChangeExtension(path, "xml"), "<ComicInfo><Series>Series Title</Series></ComicInfo>");
+
+            Subject.ExtractSidecarComicInfo(path).Series.Should().Be("Series Title");
+        }
+
+        [Test]
+        public void should_return_null_without_comicinfo_sidecar()
+        {
+            GivenRealParsers();
+
+            Subject.ExtractSidecarComicInfo(Path.Combine(TempFolder, "Series Title 001.pdf")).Should().BeNull();
+        }
+
+        [Test]
         public void should_ignore_comment_that_is_not_comicbookinfo()
         {
             GivenRealParsers();
