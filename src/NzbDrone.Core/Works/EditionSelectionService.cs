@@ -10,6 +10,7 @@ namespace NzbDrone.Core.Works
     public interface IEditionSelectionService
     {
         void SelectFromFiles(Series series);
+        WorkCollection SelectDefault(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, bool? monitored);
     }
 
     public class EditionSelectionService : IEditionSelectionService
@@ -17,16 +18,19 @@ namespace NzbDrone.Core.Works
         private readonly IWorkService _workService;
         private readonly IQualityProfileService _qualityProfileService;
         private readonly ISeriesService _seriesService;
+        private readonly IWorkCollectionRepository _collectionRepository;
         private readonly Logger _logger;
 
         public EditionSelectionService(IWorkService workService,
                                        IQualityProfileService qualityProfileService,
                                        ISeriesService seriesService,
+                                       IWorkCollectionRepository collectionRepository,
                                        Logger logger)
         {
             _workService = workService;
             _qualityProfileService = qualityProfileService;
             _seriesService = seriesService;
+            _collectionRepository = collectionRepository;
             _logger = logger;
         }
 
@@ -41,8 +45,7 @@ namespace NzbDrone.Core.Works
 
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
             var fileCounts = seriesWorks.Collections.ToDictionary(c => c.Id, c => CountCoveredFiles(seriesWorks, c, withFiles));
-            var preferred = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
-            var selected = DefaultCollectionSelector.Select(series.Ordering, seriesWorks.Collections, seriesWorks.Members, preferred, fileCounts);
+            var selected = Select(series, seriesWorks.Collections, seriesWorks.Members, fileCounts);
 
             if (selected == null || selected.Id == series.SelectedCollectionId)
             {
@@ -53,6 +56,26 @@ namespace NzbDrone.Core.Works
 
             series.SelectedCollectionId = selected.Id;
             _seriesService.UpdateSeries(series);
+        }
+
+        public WorkCollection SelectDefault(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, bool? monitored)
+        {
+            var selected = Select(series, collections, members, null);
+
+            if (selected is { Monitored: false } && (monitored ?? series.AddOptions.MonitorsOnAdd()))
+            {
+                selected.Monitored = true;
+                _collectionRepository.SetFields(selected, c => c.Monitored);
+            }
+
+            return selected;
+        }
+
+        private WorkCollection Select(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, Dictionary<int, int> fileCounts)
+        {
+            var preferred = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
+
+            return DefaultCollectionSelector.Select(series.Ordering, collections, members, preferred, fileCounts);
         }
 
         private static int CountCoveredFiles(SeriesWorks seriesWorks, WorkCollection collection, HashSet<int> withFiles)

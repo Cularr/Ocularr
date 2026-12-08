@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -32,6 +33,8 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
                 .Setup(s => s.GetTagChanges(It.IsAny<Series>()))
                 .Returns(new AutoTaggingChanges());
 
+            Mocker.SetConstant<IEditionSwitchService>(Mocker.Resolve<EditionSwitchService>());
+
             Mocker.GetMock<ISeriesRepository>()
                 .Setup(s => s.Get(It.IsAny<int>()))
                 .Returns(_storedSeries);
@@ -41,11 +44,19 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
                 .Returns<Series>(r => r);
         }
 
-        private void GivenCollection(int id, WorkKind kind)
+        private WorkCollection GivenCollection(int id, WorkKind kind)
         {
+            var collections = new List<WorkCollection>
+            {
+                new WorkCollection { Id = 1, SeriesId = _series.Id, Kind = WorkKind.Volume, Monitored = true },
+                new WorkCollection { Id = id, SeriesId = _series.Id, Kind = kind }
+            };
+
             Mocker.GetMock<IWorkCollectionRepository>()
-                .Setup(s => s.Find(id))
-                .Returns(new WorkCollection { Id = id, Kind = kind });
+                .Setup(s => s.GetBySeriesId(_series.Id))
+                .Returns(collections);
+
+            return collections[1];
         }
 
         [TestCase(WorkKind.Volume, Order.Hierarchical)]
@@ -76,6 +87,24 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
             Subject.UpdateSeries(_series);
 
             taggedOrdering.Should().Be(Order.Sequential);
+        }
+
+        [Test]
+        public void should_evaluate_auto_tags_after_moving_toggle()
+        {
+            bool? taggedMonitored = null;
+
+            Mocker.GetMock<IAutoTaggingService>()
+                .Setup(s => s.GetTagChanges(It.IsAny<Series>()))
+                .Callback<Series>(s => taggedMonitored = s.SelectedCollection?.Value?.Monitored)
+                .Returns(new AutoTaggingChanges());
+
+            _series.SelectedCollectionId = 2;
+            GivenCollection(2, WorkKind.Chapter);
+
+            Subject.UpdateSeries(_series);
+
+            taggedMonitored.Should().BeTrue();
         }
 
         [Test]

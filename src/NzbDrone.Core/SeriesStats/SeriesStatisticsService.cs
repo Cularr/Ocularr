@@ -32,6 +32,7 @@ namespace NzbDrone.Core.SeriesStats
             var volumeStatistics = _seriesStatisticsRepository.SeriesStatistics();
             var volumeWorkStatistics = _seriesStatisticsRepository.VolumeStatistics().ToLookup(s => s.SeriesId);
             var seriesProfiles = _seriesService.GetAllSeriesQualityProfiles();
+            var hiddenEditions = _seriesStatisticsRepository.HiddenEditionsMonitored();
             var profiles = _qualityProfileService.All().ToDictionary(p => p.Id);
 
             return volumeStatistics
@@ -40,7 +41,10 @@ namespace NzbDrone.Core.SeriesStats
                 {
                     var profileId = seriesProfiles.GetValueOrDefault(s.Key);
                     profiles.TryGetValue(profileId, out var profile);
-                    return MapSeriesStatistics(s.ToList(), volumeWorkStatistics[s.Key].ToList(), profile);
+                    var statistics = MapSeriesStatistics(s.ToList(), volumeWorkStatistics[s.Key].ToList(), profile);
+                    statistics.HiddenEditionsMonitored = hiddenEditions.GetValueOrDefault(s.Key);
+
+                    return statistics;
                 })
                 .ToList();
         }
@@ -56,7 +60,10 @@ namespace NzbDrone.Core.SeriesStats
 
             var profile = _qualityProfileService.Get(qualityProfileId);
 
-            return MapSeriesStatistics(stats, _seriesStatisticsRepository.VolumeStatistics(seriesId), profile);
+            var statistics = MapSeriesStatistics(stats, _seriesStatisticsRepository.VolumeStatistics(seriesId), profile);
+            statistics.HiddenEditionsMonitored = _seriesStatisticsRepository.HiddenEditionsMonitored(seriesId).GetValueOrDefault(seriesId);
+
+            return statistics;
         }
 
         private SeriesStatistics MapSeriesStatistics(List<VolumeStatistics> volumeStatistics, List<VolumeStatistics> volumeWorkStatistics, QualityProfile profile)
@@ -68,6 +75,8 @@ namespace NzbDrone.Core.SeriesStats
                 WorkFileCount = volumeStatistics.Sum(s => s.WorkFileCount),
                 FileCount = volumeStatistics.Sum(s => s.FileCount),
                 ChapterCount = volumeStatistics.Sum(s => s.ChapterCount),
+                EditionChapterCount = volumeStatistics.Sum(s => s.EditionChapterCount),
+                EditionWorkFileCount = volumeStatistics.Sum(s => s.EditionWorkFileCount),
                 TotalChapterCount = volumeStatistics.Sum(s => s.TotalChapterCount),
                 MonitoredChapterCount = volumeStatistics.Sum(s => s.MonitoredChapterCount),
                 SizeOnDisk = volumeStatistics.Sum(s => s.SizeOnDisk),

@@ -6,7 +6,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Works.Events;
 
 namespace NzbDrone.Core.Works
@@ -25,8 +24,9 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly IWorkFileStateService _fileStateService;
         private readonly IWorkLayoutService _layoutService;
+        private readonly IWorkInheritanceService _inheritanceService;
         private readonly IWorkTitleService _titleService;
-        private readonly IQualityProfileService _qualityProfileService;
+        private readonly IEditionSelectionService _editionSelectionService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -37,8 +37,9 @@ namespace NzbDrone.Core.Works
                                   IWorkCollectionMemberRepository memberRepository,
                                   IWorkFileStateService fileStateService,
                                   IWorkLayoutService layoutService,
+                                  IWorkInheritanceService inheritanceService,
                                   IWorkTitleService titleService,
-                                  IQualityProfileService qualityProfileService,
+                                  IEditionSelectionService editionSelectionService,
                                   IEventAggregator eventAggregator,
                                   Logger logger)
         {
@@ -49,8 +50,9 @@ namespace NzbDrone.Core.Works
             _memberRepository = memberRepository;
             _fileStateService = fileStateService;
             _layoutService = layoutService;
+            _inheritanceService = inheritanceService;
             _titleService = titleService;
-            _qualityProfileService = qualityProfileService;
+            _editionSelectionService = editionSelectionService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -66,12 +68,13 @@ namespace NzbDrone.Core.Works
             var previouslySharing = _fileStateService.GetSharingSeriesIds(series.Id);
             var works = SyncWorks(series, seriesInfo, out var added, out var inserted, out var updated, out var removed, out var changed);
             SyncCollections(series, seriesInfo.Collections, works, seriesInfo.WorksStale);
-            var bindings = SyncBindings(series, seriesInfo.Bindings, works, seriesInfo.WorksStale, out var rebound);
+            var newBindings = SyncBindings(series, seriesInfo.Bindings, works, seriesInfo.WorksStale, out var rebound);
             changed = changed.Concat(works.Values.Where(w => rebound.Contains(w.Id) && !inserted.Contains(w))).DistinctBy(w => w.Id).ToList();
-            MonitorAddedByVolume(series.Id, added, bindings, works);
-            UnmonitorReaddedWorks(series, added, inserted, works.Count > added.Count || removed.Any());
             _fileStateService.Recalculate(series.Id, previouslySharing);
-            _layoutService.Recalculate(series);
+            var hasExisting = works.Count > added.Count || removed.Any();
+            _layoutService.Recalculate(series, hasExisting ? added : new List<Work>());
+            _inheritanceService.Inherit(series.Id, added, newBindings);
+            UnmonitorReaddedWorks(series, added, inserted, hasExisting);
             _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(series, added, updated, removed));
 
             _logger.Info("Finished work refresh for series: {0}.", series);
@@ -111,7 +114,7 @@ namespace NzbDrone.Core.Works
                 existing[newId] = replaced;
             }
 
-            var monitorNew = existing.Count == 0 ? series.Monitored : series.MonitorNewItems == NewItemMonitorTypes.All;
+            var monitorNew = existing.Count == 0 ? series.AddOptions.MonitorsOnAdd() : series.MonitorNewItems != NewItemMonitorTypes.None;
             var toInsert = new List<Work>();
             var toUpdate = new List<Work>();
             var toChange = new List<Work>();
@@ -232,7 +235,7 @@ namespace NzbDrone.Core.Works
                     collection.Format = remote.Collection.Format;
                     collection.ForeignEditionId = remote.Collection.ForeignEditionId;
                     collection.EditionName = remote.Collection.EditionName;
-                    _collectionRepository.Update(collection);
+                    _collectionRepository.SetFields(collection, c => c.Kind, c => c.Language, c => c.Medium, c => c.Format, c => c.ForeignEditionId, c => c.EditionName);
                 }
                 else
                 {
@@ -251,7 +254,9 @@ namespace NzbDrone.Core.Works
 
             _collectionRepository.DeleteMany(existing.Values.ToList());
 
-            if (series.SelectedCollectionId.HasValue && existing.Values.Any(c => c.Id == series.SelectedCollectionId.Value))
+            var removedSelected = existing.Values.FirstOrDefault(c => c.Id == series.SelectedCollectionId);
+
+            if (removedSelected != null)
             {
                 series.SelectedCollectionId = null;
             }
@@ -260,15 +265,8 @@ namespace NzbDrone.Core.Works
 
             if (!series.SelectedCollectionId.HasValue)
             {
-                series.SelectedCollectionId = SelectDefaultCollection(series, _collectionRepository.GetBySeriesId(series.Id), members)?.Id;
+                series.SelectedCollectionId = _editionSelectionService.SelectDefault(series, _collectionRepository.GetBySeriesId(series.Id), members, removedSelected?.Monitored)?.Id;
             }
-        }
-
-        private WorkCollection SelectDefaultCollection(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members)
-        {
-            var preferred = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
-
-            return DefaultCollectionSelector.Select(series.Ordering, collections, members, preferred);
         }
 
         private List<WorkBinding> SyncBindings(Series series, List<ForeignWorkBinding> remoteBindings, Dictionary<Guid, Work> works, bool keepMissing, out HashSet<int> rebound)
@@ -287,7 +285,7 @@ namespace NzbDrone.Core.Works
             _bindingRepository.InsertMany(newBindings);
             rebound = newBindings.Concat(existing.Values).Select(b => b.ParentWorkId).ToHashSet();
 
-            return bindings;
+            return newBindings;
         }
 
         private void SyncMembers(Series series, List<WorkCollectionMember> members, bool keepMissing)
@@ -361,30 +359,6 @@ namespace NzbDrone.Core.Works
             _workRepository.SetMonitored(series.Id, released.Select(w => w.Id), false);
 
             _logger.Warn("Series {0} ({1}) had {2} old works appear, unmonitored released works to prevent unexpected downloads.", series.ForeignSeriesId, series.Title, oldWorks.Count);
-        }
-
-        private void MonitorAddedByVolume(int seriesId, List<Work> added, List<WorkBinding> bindings, Dictionary<Guid, Work> works)
-        {
-            var worksById = works.Values.ToDictionary(w => w.Id);
-            var changed = new List<Work>();
-
-            foreach (var work in added.Where(w => w.Kind != WorkKind.Volume).OrderBy(w => w.Kind == WorkKind.PartialChapter))
-            {
-                var parentKind = work.Kind == WorkKind.PartialChapter ? WorkKind.Chapter : WorkKind.Volume;
-                var volumes = bindings.Where(b => b.ChildWorkId == work.Id)
-                    .Select(b => worksById[b.ParentWorkId])
-                    .Where(p => p.Kind == parentKind)
-                    .ToList();
-
-                if (volumes.Any() && work.Monitored != volumes.Any(v => v.Monitored))
-                {
-                    work.Monitored = !work.Monitored;
-                    changed.Add(work);
-                }
-            }
-
-            _workRepository.SetMonitored(seriesId, changed.Where(w => w.Monitored).Select(w => w.Id), true);
-            _workRepository.SetMonitored(seriesId, changed.Where(w => !w.Monitored).Select(w => w.Id), false);
         }
 
         private static CollectionIdentity CollectionKey(WorkCollection collection)

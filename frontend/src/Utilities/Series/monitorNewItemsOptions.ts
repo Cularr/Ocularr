@@ -9,6 +9,12 @@ const monitorNewItemsOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
+    key: 'inEdition',
+    get value() {
+      return translate('MonitorNewWorksInEdition');
+    },
+  },
+  {
     key: 'none',
     get value() {
       return translate('MonitorNoNewVolumes');

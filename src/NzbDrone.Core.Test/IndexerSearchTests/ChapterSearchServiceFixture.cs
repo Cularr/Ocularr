@@ -86,6 +86,33 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public void should_not_search_missing_chapters_of_unmonitored_edition()
+        {
+            var wanted = GivenWork(1, WorkKind.Chapter);
+            GivenWork(2, WorkKind.Chapter).InMonitoredEdition = false;
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(wanted, true, false), Times.Once());
+        }
+
+        [Test]
+        public void should_only_search_unmonitored_missing_chapters_of_selected_edition()
+        {
+            var unmonitored = GivenWork(1, WorkKind.Chapter);
+            unmonitored.Monitored = false;
+            var hidden = GivenWork(2, WorkKind.Chapter);
+            hidden.InEdition = false;
+            hidden.InMonitoredEdition = false;
+
+            Subject.Execute(new MissingChapterSearchCommand(_series.Id) { Monitored = false, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(It.IsAny<Work>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(unmonitored, true, false), Times.Once());
+        }
+
+        [Test]
         public void should_not_search_missing_partial_chapters()
         {
             var volume = GivenWork(21, WorkKind.Volume);
@@ -330,7 +357,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
         private static bool Matches(PagingSpec<Work> spec, Order ordering, WorkKind kind = WorkKind.Chapter)
         {
-            var work = new Work { Monitored = true, Kind = kind, Series = new Series { Monitored = true, Ordering = ordering } };
+            var work = new Work { Monitored = true, Kind = kind, Series = new Series { Ordering = ordering } };
 
             return spec.FilterExpressions.All(f => f.Compile()(work));
         }

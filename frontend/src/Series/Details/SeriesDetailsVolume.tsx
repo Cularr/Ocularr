@@ -36,6 +36,7 @@ import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageWorksOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import RetagPreviewModal from 'Retag/RetagPreviewModal';
+import getSeriesMonitored from 'Series/getSeriesMonitored';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
 import VolumeInteractiveSearchModal from 'Series/Search/VolumeInteractiveSearchModal';
 import { Statistics } from 'Series/Series';
@@ -47,7 +48,7 @@ import isBefore from 'Utilities/Date/isBefore';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import getToggledRange from 'Utilities/Table/getToggledRange';
-import { getChildWorksByParentId } from 'Work/getChildWorks';
+import { getChildWorksByParentId, getEditionWorks } from 'Work/getChildWorks';
 import useWork, { getQueryKey, useToggleWorksMonitored } from 'Work/useWork';
 import useWorks, { useSortedWorks } from 'Work/useWorks';
 import Work from 'Work/Work';
@@ -184,17 +185,13 @@ function SeriesDetailsVolume({
   onExpandPress,
 }: SeriesDetailsVolumeProps) {
   const executeCommand = useExecuteCommand();
-  const {
-    monitored: seriesMonitored,
-    path,
-    ordering,
-    chapterTerm,
-    title: seriesTitle,
-  } = useSingleSeries(seriesId)!;
+  const series = useSingleSeries(seriesId)!;
+  const { path, ordering, chapterTerm, title: seriesTitle } = series;
+  const seriesMonitored = getSeriesMonitored(series);
   const items = useSortedWorks(works, ordering);
   const { data: seriesWorks } = useWorks({ seriesId }, { isShared: false });
   const childWorksByParentId = useMemo(
-    () => getChildWorksByParentId(seriesWorks.filter((work) => work.inEdition)),
+    () => getChildWorksByParentId(getEditionWorks(seriesWorks)),
     [seriesWorks]
   );
   const [expandedWorkIds, setExpandedWorkIds] = useState<Set<number>>(
@@ -518,7 +515,9 @@ function SeriesDetailsVolume({
         <div className={styles.left}>
           <MonitorToggleButton
             monitored={monitored}
-            isDisabled={!seriesMonitored && !monitored}
+            isDisabled={
+              !monitored && !queueWorks.some((w) => w.inMonitoredEdition)
+            }
             isSaving={volumeWorkId ? isTogglingVolumeMonitored : isToggling}
             size={24}
             title={monitorVolumeLabel}

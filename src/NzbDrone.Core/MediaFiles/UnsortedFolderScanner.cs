@@ -288,7 +288,6 @@ namespace NzbDrone.Core.MediaFiles
 
             series.RootFolderPath = rootFolder.Path;
             series.QualityProfileId = rootFolder.DefaultQualityProfileId;
-            series.Monitored = rootFolder.DefaultMonitorOption != MonitorTypes.None;
             series.MonitorNewItems = rootFolder.DefaultNewItemMonitorOption;
             series.Tags = rootFolder.DefaultTags;
             series.Language = language;

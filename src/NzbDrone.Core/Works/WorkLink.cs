@@ -11,6 +11,7 @@ namespace NzbDrone.Core.Works
         public int? VolumeNumber { get; set; }
         public int? AbsoluteNumber { get; set; }
         public bool InEdition { get; set; } = true;
+        public bool InMonitoredEdition { get; set; } = true;
         public DateTime? LastSearchTime { get; set; }
         public DateTime Added { get; set; }
 
@@ -23,6 +24,7 @@ namespace NzbDrone.Core.Works
                 work.VolumeNumber = link.VolumeNumber;
                 work.AbsoluteNumber = link.AbsoluteNumber;
                 work.InEdition = link.InEdition;
+                work.InMonitoredEdition = link.InMonitoredEdition;
                 work.LastSearchTime = link.LastSearchTime;
                 work.Added = link.Added;
             }

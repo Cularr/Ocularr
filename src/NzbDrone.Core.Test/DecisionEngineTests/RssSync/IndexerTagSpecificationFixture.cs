@@ -48,7 +48,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _specification = Mocker.Resolve<IndexerTagSpecification>();
 
             _fakeSeries = Builder<Series>.CreateNew()
-                .With(c => c.Monitored = true)
                 .With(c => c.Tags = new HashSet<int>())
                 .Build();
 

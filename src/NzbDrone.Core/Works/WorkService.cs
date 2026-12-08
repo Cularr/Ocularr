@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Works
         WorkCoverage GetCoverage(List<Work> works);
         WorkCoverage GetCoverage(RemoteWork subject);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
-        List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
+        List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials, bool includeAllEditions = false);
         void UpdateWork(Work work);
         void UpdateWorks(List<Work> works);
         void UpdateLastSearchTime(List<Work> works);
@@ -278,9 +278,9 @@ namespace NzbDrone.Core.Works
             return _workRepository.WorksWithoutFiles(pagingSpec, includeSpecials, seriesTags);
         }
 
-        public List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials)
+        public List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials, bool includeAllEditions = false)
         {
-            return _workRepository.WorksBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored, includeSpecials);
+            return _workRepository.WorksBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored, includeSpecials, includeAllEditions);
         }
 
         public void UpdateWork(Work work)
@@ -300,7 +300,7 @@ namespace NzbDrone.Core.Works
 
         public void UpdateLayout(List<Work> works)
         {
-            _workRepository.SetFields(works, w => w.VolumeNumber, w => w.AbsoluteNumber, w => w.InEdition);
+            _workRepository.SetFields(works, w => w.VolumeNumber, w => w.AbsoluteNumber, w => w.InEdition, w => w.InMonitoredEdition);
         }
 
         public void SetMonitored(int seriesId, IEnumerable<int> workIds, bool monitored)
@@ -314,7 +314,7 @@ namespace NzbDrone.Core.Works
             work.SeriesId = seriesId ?? work.SeriesId;
 
             var workIds = work.Kind is WorkKind.Volume or WorkKind.Chapter or WorkKind.Magazine
-                ? GetSeriesWorks(work.SeriesId).GetCoveredIds(new[] { work })
+                ? GetSeriesWorks(work.SeriesId).GetToggledIds(new[] { work })
                 : new HashSet<int> { work.Id };
 
             _workRepository.SetMonitored(work.SeriesId, workIds, monitored);
@@ -336,7 +336,7 @@ namespace NzbDrone.Core.Works
 
                 if (parents.Any())
                 {
-                    ids.UnionWith(GetSeriesWorks(series.Key).GetCoveredIds(parents));
+                    ids.UnionWith(GetSeriesWorks(series.Key).GetToggledIds(parents));
                 }
 
                 _workRepository.SetMonitored(series.Key, ids, monitored);

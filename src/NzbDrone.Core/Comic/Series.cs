@@ -6,6 +6,7 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Comic
 {
@@ -34,7 +35,6 @@ namespace NzbDrone.Core.Comic
 
         public ReleaseSchedule ReleaseSchedule { get; set; }
 
-        public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
         public bool VolumeFolder { get; set; }
@@ -73,6 +73,7 @@ namespace NzbDrone.Core.Comic
         public DateTime? LastReleased { get; set; }
 
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
+        public LazyLoaded<WorkCollection> SelectedCollection { get; set; }
         public Language Language { get; set; }
         public Language OriginalLanguage { get; set; }
         public string OriginalTitle { get; set; }
@@ -124,7 +125,6 @@ namespace NzbDrone.Core.Comic
             QualityProfileId = otherSeries.QualityProfileId;
 
             VolumeFolder = otherSeries.VolumeFolder;
-            Monitored = otherSeries.Monitored;
             MonitorNewItems = otherSeries.MonitorNewItems;
 
             Ordering = otherSeries.Ordering;

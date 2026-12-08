@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.Framework
         {
             using var conn = database.OpenConnection();
 
-            conn.Execute("INSERT INTO \"WorkLinks\" (\"SeriesId\", \"WorkId\", \"Monitored\", \"VolumeNumber\", \"AbsoluteNumber\", \"InEdition\", \"LastSearchTime\", \"Added\") VALUES (@SeriesId, @Id, @Monitored, @VolumeNumber, @AbsoluteNumber, @InEdition, @LastSearchTime, @Added)", works);
+            conn.Execute("INSERT INTO \"WorkLinks\" (\"SeriesId\", \"WorkId\", \"Monitored\", \"VolumeNumber\", \"AbsoluteNumber\", \"InEdition\", \"InMonitoredEdition\", \"LastSearchTime\", \"Added\") VALUES (@SeriesId, @Id, @Monitored, @VolumeNumber, @AbsoluteNumber, @InEdition, @InMonitoredEdition, @LastSearchTime, @Added)", works);
         }
 
         public static void ApplyLinks(IDatabase database, List<Work> works)

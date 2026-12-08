@@ -28,7 +28,7 @@ public class CalendarFeedController : Controller
     }
 
     [HttpGet("Ocularr.ics")]
-    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool firstChaptersOnly = false, bool asAllDay = false, bool includeSpecials = true)
+    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool firstChaptersOnly = false, bool asAllDay = false, bool includeSpecials = true, bool allEditions = false)
     {
         var start = DateTime.Today.AddDays(-pastDays);
         var end = DateTime.Today.AddDays(futureDays);
@@ -39,7 +39,7 @@ public class CalendarFeedController : Controller
             parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
         }
 
-        var chapters = _workService.WorksBetweenDates(start, end, unmonitored, includeSpecials);
+        var chapters = _workService.WorksBetweenDates(start, end, unmonitored, includeSpecials, allEditions);
         var seriesById = _seriesService.FindSeries(chapters.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
         var calendar = new Ical.Net.Calendar
         {

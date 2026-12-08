@@ -29,8 +29,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             _series = new Series { Id = 1, Path = @"C:\Test\Manga".AsOsAgnostic(), SeriesType = SeriesType.Manga };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true, Added = new DateTime(2019, 1, 1) };
-            _other = new Series { Id = 3, Path = @"C:\Test\Other".AsOsAgnostic(), SeriesType = SeriesType.Manga, Monitored = true, Added = new DateTime(2020, 1, 1) };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Added = new DateTime(2019, 1, 1) };
+            _other = new Series { Id = 3, Path = @"C:\Test\Other".AsOsAgnostic(), SeriesType = SeriesType.Manga, Added = new DateTime(2020, 1, 1) };
             _workFile = new WorkFile { Id = 20, SeriesId = 1, RelativePath = "Manga - c179.cbz", Works = new List<Work> { new() { Id = 179 } } };
             _files = new List<WorkFile> { _workFile };
 

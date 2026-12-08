@@ -27,7 +27,6 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
             _series = Builder<Series>.CreateListOfSize(5)
                 .All()
                 .With(s => s.QualityProfileId = 1)
-                .With(s => s.Monitored)
                 .With(s => s.VolumeFolder)
                 .With(s => s.Path = @"C:\Test\name".AsOsAgnostic())
                 .With(s => s.RootFolderPath = "")

@@ -12,7 +12,7 @@ using NzbDrone.Core.Works;
 namespace NzbDrone.Core.Test.WorkTests
 {
     [TestFixture]
-    public class WorkMonitoredServiceFixture : CoreTest<WorkMonitoredService>
+    public partial class WorkMonitoredServiceFixture : CoreTest<WorkMonitoredService>
     {
         private Series _series;
         private SeriesWorks _seriesWorks;

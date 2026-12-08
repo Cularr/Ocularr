@@ -20,6 +20,8 @@ namespace NzbDrone.Core.SeriesStats
         public int WorkFileCount { get; set; }
         public int FileCount { get; set; }
         public int ChapterCount { get; set; }
+        public int EditionChapterCount { get; set; }
+        public int EditionWorkFileCount { get; set; }
         public int AvailableChapterCount { get; set; }
         public int TotalChapterCount { get; set; }
         public int MonitoredChapterCount { get; set; }

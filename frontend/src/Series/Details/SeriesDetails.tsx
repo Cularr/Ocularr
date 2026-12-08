@@ -37,17 +37,14 @@ import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import RetagPreviewModal from 'Retag/RetagPreviewModal';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
+import getSeriesMonitored from 'Series/getSeriesMonitored';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
 import MonitoringOptionsModal from 'Series/MonitoringOptions/MonitoringOptionsModal';
 import { Image, SeriesStatus, Statistics } from 'Series/Series';
 import SeriesGenres from 'Series/SeriesGenres';
 import SeriesPoster from 'Series/SeriesPoster';
 import { getSeriesStatusDetails } from 'Series/SeriesStatus';
-import {
-  useSeriesIndex,
-  useSingleSeries,
-  useToggleSeriesMonitored,
-} from 'Series/useSeries';
+import { useSeriesIndex, useSingleSeries } from 'Series/useSeries';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -68,6 +65,7 @@ import SeriesAlternateTitles from './SeriesAlternateTitles';
 import SeriesDetailsCreditLabels from './SeriesDetailsCreditLabels';
 import SeriesDetailsHiddenWorks from './SeriesDetailsHiddenWorks';
 import SeriesDetailsLinks from './SeriesDetailsLinks';
+import SeriesDetailsMonitoredToggle from './SeriesDetailsMonitoredToggle';
 import SeriesDetailsPath from './SeriesDetailsPath';
 import SeriesDetailsProvider from './SeriesDetailsProvider';
 import SeriesDetailsVolume from './SeriesDetailsVolume';
@@ -114,11 +112,9 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   const executeCommand = useExecuteCommand();
 
   const series = useSingleSeries(seriesId);
-  const { toggleSeriesMonitored, isTogglingSeriesMonitored } =
-    useToggleSeriesMonitored(seriesId);
   const { data: allSeries } = useSeriesIndex();
 
-  const monitored = series?.monitored ?? false;
+  const monitored = series ? getSeriesMonitored(series) : false;
 
   const {
     isFetching: isWorksFetching,
@@ -369,12 +365,6 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     []
   );
 
-  const handleMonitorToggle = useCallback(() => {
-    toggleSeriesMonitored({
-      monitored: !monitored,
-    });
-  }, [toggleSeriesMonitored, monitored]);
-
   const handleRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
@@ -471,8 +461,8 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   } = series;
 
   const {
-    chapterCount = 0,
-    workFileCount = 0,
+    editionChapterCount: chapterCount = 0,
+    editionWorkFileCount: workFileCount = 0,
     fileCount = 0,
     sizeOnDisk = 0,
   } = statistics;
@@ -707,26 +697,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
                 <div className={styles.detailsChips}>
                   <div className={styles.chipsRow}>
-                    <Link
-                      className={styles.monitoredToggle}
-                      isDisabled={isTogglingSeriesMonitored}
-                      aria-pressed={monitored}
-                      onPress={handleMonitorToggle}
-                    >
-                      <Label
-                        className={styles.detailsLabel}
-                        size={sizes.LARGE}
-                        icon={icons.MONITORED}
-                        iconFilled={monitored}
-                        interactive={true}
-                      >
-                        <span className={styles.monitoredText}>
-                          {monitored
-                            ? translate('Monitored')
-                            : translate('Unmonitored')}
-                        </span>
-                      </Label>
-                    </Link>
+                    <SeriesDetailsMonitoredToggle series={series} />
 
                     {hiddenMonitoredWorks.count ? (
                       <Tooltip

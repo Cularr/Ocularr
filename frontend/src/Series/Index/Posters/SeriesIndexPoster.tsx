@@ -5,6 +5,9 @@ import { useExecuteCommand } from 'Commands/useCommands';
 import Link from 'Components/Link/Link';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
+import getSeriesMonitored, {
+  getSeriesMonitoredLabel,
+} from 'Series/getSeriesMonitored';
 import SeriesIndexProgressBar from 'Series/Index/ProgressBar/SeriesIndexProgressBar';
 import SeriesIndexPosterSelect from 'Series/Index/Select/SeriesIndexPosterSelect';
 import SeriesIndexActions from 'Series/Index/SeriesIndexActions';
@@ -117,9 +120,10 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     return null;
   }
 
+  const monitored = getSeriesMonitored(series);
+
   const {
     title,
-    monitored,
     status,
     path,
     titleSlug,
@@ -151,9 +155,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
 
   const statusBadge = getStatusBadge(status, showStatuses);
 
-  const monitoredLabel = monitored
-    ? translate('Monitored')
-    : translate('Unmonitored');
+  const monitoredLabel = getSeriesMonitoredLabel(series);
 
   return (
     <div className={styles.content}>

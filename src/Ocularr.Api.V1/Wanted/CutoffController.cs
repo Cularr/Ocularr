@@ -61,11 +61,11 @@ public class CutoffController : WorkControllerWithSignalR
 
         if (monitored)
         {
-            pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+            pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.InMonitoredEdition == true);
         }
         else
         {
-            pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+            pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.InMonitoredEdition == false);
         }
 
         if (seriesIds?.Any() == true)

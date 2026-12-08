@@ -35,7 +35,6 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
   };
 
   series.addOptions = addOptions;
-  series.monitored = true;
   series.monitorNewItems = monitorNewItems;
   series.qualityProfileId = qualityProfileId;
   series.rootFolderPath = rootFolderPath;

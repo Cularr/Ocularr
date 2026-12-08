@@ -13,12 +13,14 @@ public class VolumePassController : Controller
     private readonly ISeriesService _seriesService;
     private readonly IWorkMonitoredService _workMonitoredService;
     private readonly IWorkService _workService;
+    private readonly IEditionMonitoredService _editionMonitoredService;
 
-    public VolumePassController(ISeriesService seriesService, IWorkMonitoredService workMonitoredService, IWorkService workService)
+    public VolumePassController(ISeriesService seriesService, IWorkMonitoredService workMonitoredService, IWorkService workService, IEditionMonitoredService editionMonitoredService)
     {
         _seriesService = seriesService;
         _workMonitoredService = workMonitoredService;
         _workService = workService;
+        _editionMonitoredService = editionMonitoredService;
     }
 
     [HttpPost]
@@ -33,7 +35,7 @@ public class VolumePassController : Controller
 
             if (s.Monitored.HasValue)
             {
-                series.Monitored = s.Monitored.Value;
+                _editionMonitoredService.SetSelectedEditionMonitored(series, s.Monitored.Value);
             }
 
             if (s.Volumes.Any())
@@ -51,7 +53,7 @@ public class VolumePassController : Controller
 
             if (resource.MonitoringOptions != null && resource.MonitoringOptions.Monitor == MonitorTypes.None)
             {
-                series.Monitored = false;
+                _editionMonitoredService.SetSelectedEditionMonitored(series, false);
             }
 
             _workMonitoredService.SetWorkMonitoredStatus(series, resource.MonitoringOptions.ToModel());

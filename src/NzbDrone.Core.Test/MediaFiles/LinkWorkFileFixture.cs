@@ -27,8 +27,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Path = @"C:\Test\Series Title".AsOsAgnostic(), Monitored = true };
-            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine, Monitored = true };
+            _series = new Series { Id = 1, Path = @"C:\Test\Series Title".AsOsAgnostic() };
+            _magazine = new Series { Id = 2, Path = @"C:\Test\Weekly Series Title Magazine".AsOsAgnostic(), SeriesType = SeriesType.Magazine };
             _chapter = new Work { Id = 823, SeriesId = 1, Kind = WorkKind.Chapter };
             _imported = new WorkFile { Id = 10, SeriesId = 1, RelativePath = "Series Title - c823.cbz", Works = new List<Work> { _chapter } };
 

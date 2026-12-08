@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Comic
         private readonly IBuildSeriesPaths _seriesPathBuilder;
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly IManageCommandQueue _commandQueueManager;
-        private readonly IWorkCollectionRepository _collectionRepository;
+        private readonly IEditionSwitchService _editionSwitchService;
         private readonly ISeriesPathClashService _seriesPathClashService;
         private readonly Logger _logger;
 
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Comic
                              IBuildSeriesPaths seriesPathBuilder,
                              IAutoTaggingService autoTaggingService,
                              IManageCommandQueue commandQueueManager,
-                             IWorkCollectionRepository collectionRepository,
+                             IEditionSwitchService editionSwitchService,
                              ISeriesPathClashService seriesPathClashService,
                              Logger logger)
         {
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Comic
             _seriesPathBuilder = seriesPathBuilder;
             _autoTaggingService = autoTaggingService;
             _commandQueueManager = commandQueueManager;
-            _collectionRepository = collectionRepository;
+            _editionSwitchService = editionSwitchService;
             _seriesPathClashService = seriesPathClashService;
             _logger = logger;
         }
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Comic
         public Series UpdateSeries(Series series, bool publishUpdatedEvent = true)
         {
             var storedSeries = GetSeries(series.Id);
-            UpdateOrderingFromEdition(series, storedSeries);
+            _editionSwitchService.Apply(series, storedSeries);
 
             // Never update AddOptions when updating a series, keep it the same as the existing stored series.
             series.AddOptions = storedSeries.AddOptions;
@@ -474,23 +474,6 @@ namespace NzbDrone.Core.Comic
 
             _seriesRepository.SetFields(series, s => s.Tags);
             _eventAggregator.PublishEvent(new SeriesBulkEditedEvent(series));
-        }
-
-        private void UpdateOrderingFromEdition(Series series, Series storedSeries)
-        {
-            if (!series.SelectedCollectionId.HasValue || series.SelectedCollectionId == storedSeries.SelectedCollectionId)
-            {
-                return;
-            }
-
-            var collection = _collectionRepository.Find(series.SelectedCollectionId.Value);
-
-            if (collection == null)
-            {
-                return;
-            }
-
-            series.Ordering = DefaultCollectionSelector.OrderingFor(collection.Kind);
         }
 
         private sealed record TitleRank(int Position, int Length, Series Series);

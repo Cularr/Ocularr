@@ -31,12 +31,34 @@ export const FILTERS: Filter[] = [
       },
     ],
   },
+  {
+    key: 'monitoredAllEditions',
+    label: () => translate('MonitoredAllEditions'),
+    filters: [
+      {
+        key: 'unmonitored',
+        value: [false],
+        type: 'equal',
+      },
+      {
+        key: 'includeAllEditions',
+        value: [true],
+        type: 'equal',
+      },
+    ],
+  },
 ];
 
 export const FILTER_BUILDER: FilterBuilderProp<CalendarItem>[] = [
   {
     name: 'unmonitored',
     label: () => translate('IncludeUnmonitored'),
+    type: 'equal',
+    valueType: filterBuilderValueTypes.BOOL,
+  },
+  {
+    name: 'includeAllEditions',
+    label: () => translate('IncludeAllEditions'),
     type: 'equal',
     valueType: filterBuilderValueTypes.BOOL,
   },
@@ -90,7 +112,7 @@ const useCalendar = () => {
     return getPopulatableRange(dates[0], dates[dates.length - 1], view);
   }, [dates, view]);
 
-  const { includeUnmonitored, includeSpecials, tags } = useMemo(() => {
+  const calendarFilters = useMemo(() => {
     const selectedFilters = findSelectedFilters(
       selectedFilterKey,
       FILTERS,
@@ -100,11 +122,19 @@ const useCalendar = () => {
     return selectedFilters.reduce<{
       includeUnmonitored: boolean;
       includeSpecials: boolean;
+      includeAllEditions: boolean;
       tags?: number[] | undefined;
     }>(
       (acc, filter) => {
         if (filter.key === 'unmonitored' && Array.isArray(filter.value)) {
           acc.includeUnmonitored = (filter.value as boolean[]).includes(true);
+        }
+
+        if (
+          filter.key === 'includeAllEditions' &&
+          Array.isArray(filter.value)
+        ) {
+          acc.includeAllEditions = (filter.value as boolean[]).includes(true);
         }
 
         if (filter.key === 'includeSpecials' && Array.isArray(filter.value)) {
@@ -120,6 +150,7 @@ const useCalendar = () => {
       {
         includeUnmonitored: true,
         includeSpecials: true,
+        includeAllEditions: false,
       }
     );
   }, [customFilters, selectedFilterKey]);
@@ -129,9 +160,7 @@ const useCalendar = () => {
     queryParams: {
       start,
       end,
-      includeUnmonitored,
-      includeSpecials,
-      tags,
+      ...calendarFilters,
     },
     queryOptions: {
       enabled: !!time && !!start && !!end,

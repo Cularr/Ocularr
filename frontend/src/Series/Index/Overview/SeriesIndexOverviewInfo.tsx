@@ -20,7 +20,7 @@ interface SeriesIndexOverviewInfoProps {
   showPath: boolean;
   showSizeOnDisk: boolean;
   showTags: boolean;
-  monitored: boolean;
+  monitoredLabel: string;
   nextReleasing?: string;
   publisher?: string;
   qualityProfile?: QualityProfileModel;
@@ -47,7 +47,7 @@ const SeriesIndexOverviewInfo = forwardRef<
     showPath,
     showSizeOnDisk,
     showTags,
-    monitored,
+    monitoredLabel,
     nextReleasing,
     publisher,
     qualityProfile,
@@ -96,7 +96,7 @@ const SeriesIndexOverviewInfo = forwardRef<
   if (showMonitored || sortKey === 'monitored') {
     chips.push(
       <span key="monitored" className={styles.chip}>
-        {monitored ? translate('Monitored') : translate('Unmonitored')}
+        {monitoredLabel}
       </span>
     );
   }

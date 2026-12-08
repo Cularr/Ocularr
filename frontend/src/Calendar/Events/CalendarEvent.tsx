@@ -38,6 +38,7 @@ interface CalendarEventProps {
   releaseDate?: string;
   releaseDateUtc: string;
   monitored: boolean;
+  inMonitoredEdition: boolean;
   hasFile: boolean;
   grabbed?: boolean;
   onEventModalOpenToggle: (isOpen: boolean) => void;
@@ -58,6 +59,7 @@ function CalendarEvent(props: CalendarEventProps) {
     releaseDate,
     releaseDateUtc,
     monitored,
+    inMonitoredEdition,
     hasFile,
     grabbed,
     onEventModalOpenToggle,
@@ -94,7 +96,7 @@ function CalendarEvent(props: CalendarEventProps) {
 
   const startTime = moment(releaseDateUtc);
   const isDownloading = !!(queueItem || grabbed);
-  const isMonitored = series.monitored && monitored;
+  const isMonitored = inMonitoredEdition && monitored;
   const statusStyle = getStatusStyle(
     hasFile,
     isDownloading,

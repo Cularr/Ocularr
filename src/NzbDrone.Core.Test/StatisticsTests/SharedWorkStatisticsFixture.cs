@@ -33,7 +33,7 @@ public class SharedWorkStatisticsFixture : DbTest<StatisticsRepository, Series>
         var series = Builder<Series>.CreateNew()
                                     .With(s => s.ForeignSeriesId = new Guid($"00000000-0000-0000-0000-{number:000000000000}"))
                                     .With(s => s.TitleSlug = $"title-slug-{number}")
-                                    .With(s => s.Monitored = monitored)
+                                    .With(s => s.SelectedCollectionId = Db.Insert(new WorkCollection { Kind = WorkKind.Volume, Monitored = monitored }).Id)
                                     .With(s => s.Path = $"/tv/Title {number}".AsOsAgnostic())
                                     .With(s => s.Tags = new HashSet<int>())
                                     .BuildNew();
@@ -60,7 +60,7 @@ public class SharedWorkStatisticsFixture : DbTest<StatisticsRepository, Series>
 
         Mocker.Resolve<WorkRepository>().InsertLinks(new[]
         {
-            new Work { Id = chapter.Id, SeriesId = _magazine.Id, VolumeNumber = 2016, Monitored = monitoredInMagazine, InEdition = true }
+            new Work { Id = chapter.Id, SeriesId = _magazine.Id, VolumeNumber = 2016, Monitored = monitoredInMagazine, InEdition = true, InMonitoredEdition = false }
         });
 
         return chapter;

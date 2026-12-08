@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Works
         public string Format { get; set; }
         public Guid? ForeignEditionId { get; set; }
         public string EditionName { get; set; }
+        public bool Monitored { get; set; }
 
         public bool Synthetic => !ForeignCollectionId.HasValue;
 

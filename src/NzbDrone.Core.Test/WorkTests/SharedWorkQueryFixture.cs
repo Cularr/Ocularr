@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Test.WorkTests
             var series = Builder<Series>.CreateNew()
                                         .With(s => s.ForeignSeriesId = Guid.NewGuid())
                                         .With(s => s.TitleSlug = slug)
-                                        .With(s => s.Monitored = true)
                                         .With(s => s.Tags = new HashSet<int>())
                                         .BuildNew();
 

@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _monitoredChapterSpecification = Mocker.Resolve<MonitoredChapterSpecification>();
 
             _fakeSeries = Builder<Series>.CreateNew()
-                .With(c => c.Monitored = true)
                 .Build();
 
             _firstChapter = new Work { Monitored = true };
@@ -70,10 +69,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void not_monitored_series_should_be_skipped()
+        public void work_of_unmonitored_edition_should_be_skipped()
         {
-            _fakeSeries.Monitored = false;
-            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
+            _firstChapter.InMonitoredEdition = false;
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new()).Reason.Should().Be(DownloadRejectionReason.CollectionNotMonitored);
+        }
+
+        [Test]
+        public void work_of_monitored_hidden_edition_should_be_accepted()
+        {
+            _firstChapter.InEdition = false;
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void works_of_monitored_hidden_edition_should_be_accepted_when_selected_edition_is_off()
+        {
+            _firstChapter.InEdition = false;
+            _secondChapter.InMonitoredEdition = false;
+
+            _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
+            _monitoredChapterSpecification.IsSatisfiedBy(new RemoteWork { Series = _fakeSeries, Works = new List<Work> { _secondChapter } }, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -108,7 +124,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_for_single_chapter_search()
         {
-            _fakeSeries.Monitored = false;
             _monitoredChapterSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleChapterSearchCriteria())).Accepted.Should().BeTrue();
         }
 

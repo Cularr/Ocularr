@@ -527,7 +527,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.ChapterTerm = gutterSeries.ChapterTerm?.Trim().ToLowerInvariant() ?? string.Empty;
             series.Images = gutterSeries.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>();
             series.ExternalLinks = MapExternalLinks(gutterSeries.ExternalLinks);
-            series.Monitored = true;
 
             series.Translations = translations;
             series.Localize(translations);

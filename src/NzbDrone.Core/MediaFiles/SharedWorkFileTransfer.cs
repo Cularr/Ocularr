@@ -76,9 +76,7 @@ namespace NzbDrone.Core.MediaFiles
             var links = _workLinkRepository.GetByWorkIds(workIds)
                                            .Where(l => l.SeriesId != series.Id && (excludedSeriesIds == null || !excludedSeriesIds.Contains(l.SeriesId)))
                                            .ToList();
-            var candidates = links.SeriesLinkedToAll(workIds)
-                                  .Where(id => links.Where(l => l.SeriesId == id).All(l => l.Monitored))
-                                  .ToList();
+            var candidates = links.SeriesWantingAll(workIds);
 
             if (candidates.Empty())
             {
@@ -86,7 +84,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return _seriesService.GetSeries(candidates)
-                                 .Where(s => s.Monitored)
                                  .OrderByOwner()
                                  .ToList();
         }

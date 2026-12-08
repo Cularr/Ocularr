@@ -23,3 +23,7 @@ export function getChildWorksByParentId(works: readonly Work[]) {
 }
 
 export default getChildWorks;
+
+export function getEditionWorks(works: readonly Work[]) {
+  return works.filter((work) => work.inEdition);
+}

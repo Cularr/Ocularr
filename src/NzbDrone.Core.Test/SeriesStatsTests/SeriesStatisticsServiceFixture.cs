@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Profiles.Qualities;
@@ -33,6 +34,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             Mocker.GetMock<ISeriesStatisticsRepository>().Setup(s => s.SeriesStatistics(1)).Returns(_seriesRows);
             Mocker.GetMock<ISeriesStatisticsRepository>().Setup(s => s.SeriesStatistics()).Returns(_seriesRows);
             Mocker.GetMock<ISeriesStatisticsRepository>().Setup(s => s.VolumeStatistics(1)).Returns(_volumeRows);
+            Mocker.GetMock<ISeriesStatisticsRepository>().Setup(s => s.HiddenEditionsMonitored(It.IsAny<int?>())).Returns(new Dictionary<int, int> { { 1, 2 } });
             Mocker.GetMock<ISeriesStatisticsRepository>().Setup(s => s.VolumeStatistics()).Returns(_volumeRows);
             Mocker.GetMock<ISeriesService>().Setup(s => s.GetAllSeriesQualityProfiles()).Returns(new Dictionary<int, int>());
             Mocker.GetMock<IQualityProfileService>().Setup(s => s.All()).Returns(new List<QualityProfile>());
@@ -45,6 +47,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             stats.TotalChapterCount.Should().Be(5);
             stats.WorkFileCount.Should().Be(1);
+            stats.HiddenEditionsMonitored.Should().Be(2);
             stats.VolumeStatistics.Select(v => v.WorkId).Should().Equal(10, 20);
         }
 
@@ -54,6 +57,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             var stats = Subject.SeriesStatistics().Single();
 
             stats.TotalChapterCount.Should().Be(5);
+            stats.HiddenEditionsMonitored.Should().Be(2);
             stats.VolumeStatistics.Select(v => v.WorkId).Should().Equal(10, 20);
         }
     }

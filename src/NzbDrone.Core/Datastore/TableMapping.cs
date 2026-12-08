@@ -133,7 +133,8 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Translations)
                   .Ignore(s => s.ExternalLinks)
-                  .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
+                  .HasOne(s => s.QualityProfile, s => s.QualityProfileId)
+                  .HasOne(s => s.SelectedCollection, s => s.SelectedCollectionId ?? 0);
 
             Mapper.Entity<SeriesTranslation>("SeriesTranslations").RegisterModel();
 
@@ -207,6 +208,7 @@ namespace NzbDrone.Core.Datastore
                   .MapToTable(w => w.VolumeNumber, "WorkLinks")
                   .MapToTable(w => w.AbsoluteNumber, "WorkLinks")
                   .MapToTable(w => w.InEdition, "WorkLinks")
+                  .MapToTable(w => w.InMonitoredEdition, "WorkLinks")
                   .MapToTable(w => w.LastSearchTime, "WorkLinks")
                   .MapToTable(w => w.Added, "WorkLinks")
                   .Ignore(w => w.AllTitles)

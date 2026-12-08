@@ -16,7 +16,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.WorkTests
 {
     [TestFixture]
-    public class RefreshWorkServiceFixture : DbTest<RefreshWorkService, Work>
+    public partial class RefreshWorkServiceFixture : DbTest<RefreshWorkService, Work>
     {
         private Series _series;
         private Guid _volume1;
@@ -42,10 +42,10 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
             Mocker.SetConstant<IWorkCollectionMemberRepository>(Mocker.Resolve<WorkCollectionMemberRepository>());
+            Mocker.SetConstant<IEditionSelectionService>(Mocker.Resolve<EditionSelectionService>());
 
             _series = Builder<Series>.CreateNew()
                 .With(s => s.Id = 1)
-                .With(s => s.Monitored = true)
                 .With(s => s.MonitorNewItems = NewItemMonitorTypes.None)
                 .With(s => s.SelectedCollectionId = null)
                 .Build();
@@ -263,77 +263,6 @@ namespace NzbDrone.Core.Test.WorkTests
 
             StoredWork(newChapter.ForeignWorkId).Monitored.Should().BeTrue();
             ExceptionVerification.ExpectedWarns(1);
-        }
-
-        [Test]
-        public void should_use_monitor_new_items_for_works_added_later()
-        {
-            Subject.RefreshWorks(_series, GivenInfo());
-
-            var chapter3 = Guid.NewGuid();
-            var info = GivenInfo();
-            info.Works.Add(ForeignWork(chapter3, WorkKind.Chapter, 2m));
-
-            Subject.RefreshWorks(_series, info);
-
-            StoredWork(chapter3).Monitored.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_monitor_work_added_later_to_monitored_volume()
-        {
-            Subject.RefreshWorks(_series, GivenInfo());
-
-            var chapter3 = Guid.NewGuid();
-            var info = GivenInfo();
-            info.Works.Add(ForeignWork(chapter3, WorkKind.Chapter, 2m));
-            info.Bindings.Add(new ForeignWorkBinding(_volume1, chapter3));
-
-            Subject.RefreshWorks(_series, info);
-
-            StoredWork(chapter3).Monitored.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_not_monitor_work_added_later_to_unmonitored_volume()
-        {
-            _series.MonitorNewItems = NewItemMonitorTypes.All;
-
-            Subject.RefreshWorks(_series, GivenInfo());
-
-            var volume = StoredWork(_volume1);
-            volume.Monitored = false;
-            Mocker.Resolve<IWorkRepository>().Update(volume);
-
-            var chapter3 = Guid.NewGuid();
-            var info = GivenInfo();
-            info.Works.Add(ForeignWork(chapter3, WorkKind.Chapter, 2m));
-            info.Bindings.Add(new ForeignWorkBinding(_volume1, chapter3));
-
-            Subject.RefreshWorks(_series, info);
-
-            StoredWork(chapter3).Monitored.Should().BeFalse();
-        }
-
-        [TestCase(true, NewItemMonitorTypes.None)]
-        [TestCase(false, NewItemMonitorTypes.All)]
-        public void should_monitor_partial_chapter_added_later_like_its_chapter(bool chapterMonitored, NewItemMonitorTypes monitorNewItems)
-        {
-            Subject.RefreshWorks(_series, GivenInfo());
-
-            _series.MonitorNewItems = monitorNewItems;
-            var chapter = StoredWork(_chapter1);
-            chapter.Monitored = chapterMonitored;
-            Mocker.Resolve<IWorkRepository>().Update(chapter);
-
-            var partial = Guid.NewGuid();
-            var info = GivenInfo();
-            info.Works.Add(ForeignWork(partial, WorkKind.PartialChapter, 1.1m));
-            info.Bindings.Add(new ForeignWorkBinding(_chapter1, partial));
-
-            Subject.RefreshWorks(_series, info);
-
-            StoredWork(partial).Monitored.Should().Be(chapterMonitored);
         }
 
         [Test]

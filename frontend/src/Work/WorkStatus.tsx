@@ -5,7 +5,6 @@ import Icon from 'Components/Icon';
 import ProgressBar from 'Components/ProgressBar';
 import StatusIndicator from 'Components/StatusIndicator';
 import { icons, kinds, sizes } from 'Helpers/Props';
-import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import getWorkStatus from 'Work/getWorkStatus';
 import useWork, { WorkEntity } from 'Work/useWork';
@@ -26,7 +25,6 @@ function WorkStatus({
   workFileIds,
 }: WorkStatusProps) {
   const work = useWork(workId, workEntity);
-  const series = useSingleSeries(work?.seriesId);
   const queueItem = useQueueItemForWork(workId);
   const workFiles = useWorkFilesById(workFileIds);
   const workFile =
@@ -71,7 +69,7 @@ function WorkStatus({
     );
   }
 
-  const status = getWorkStatus(work, false, series?.monitored ?? true);
+  const status = getWorkStatus(work, false, work.inMonitoredEdition);
 
   if (status === 'downloaded') {
     const label = translate('WorkDownloaded');

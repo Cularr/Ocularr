@@ -10,6 +10,9 @@ public class SeriesStatisticsResource
     public int WorkFileCount { get; set; }
     public int FileCount { get; set; }
     public int ChapterCount { get; set; }
+    public int EditionChapterCount { get; set; }
+    public int EditionWorkFileCount { get; set; }
+    public int HiddenEditionsMonitored { get; set; }
     public int TotalChapterCount { get; set; }
     public int MonitoredChapterCount { get; set; }
     public long SizeOnDisk { get; set; }
@@ -41,6 +44,9 @@ public static class SeriesStatisticsResourceMapper
             WorkFileCount = model.WorkFileCount,
             FileCount = model.FileCount,
             ChapterCount = model.ChapterCount,
+            EditionChapterCount = model.EditionChapterCount,
+            EditionWorkFileCount = model.EditionWorkFileCount,
+            HiddenEditionsMonitored = model.HiddenEditionsMonitored,
             TotalChapterCount = model.TotalChapterCount,
             MonitoredChapterCount = model.MonitoredChapterCount,
             SizeOnDisk = model.SizeOnDisk,

@@ -197,10 +197,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_hold_for_unmonitored_series()
+        public void should_not_hold_for_link_of_unmonitored_edition()
         {
-            _holder.Monitored = false;
             GivenLinkedSeries((_holder, true));
+            Mocker.GetMock<IWorkLinkRepository>()
+                  .Setup(s => s.GetByWorkIds(It.IsAny<List<int>>()))
+                  .Returns(new List<WorkLink> { new WorkLink { SeriesId = _holder.Id, WorkId = 1, Monitored = true, InMonitoredEdition = false } });
 
             Subject.FindHolders(new Series { Id = 1 }, new List<int> { 1 }).Should().BeEmpty();
         }
@@ -208,7 +210,6 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_hold_for_unmonitored_link()
         {
-            _holder.Monitored = true;
             GivenLinkedSeries((_holder, false));
 
             Subject.FindHolders(new Series { Id = 1 }, new List<int> { 1 }).Should().BeEmpty();
@@ -217,9 +218,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_allow_monitored_magazine_last()
         {
-            var magazine = new Series { Id = 3, Monitored = true, SeriesType = SeriesType.Magazine, Added = System.DateTime.UtcNow.AddDays(-1) };
-            var unmonitored = new Series { Id = 4, Monitored = true, Added = System.DateTime.UtcNow.AddDays(-2) };
-            _holder.Monitored = true;
+            var magazine = new Series { Id = 3, SeriesType = SeriesType.Magazine, Added = System.DateTime.UtcNow.AddDays(-1) };
+            var unmonitored = new Series { Id = 4, Added = System.DateTime.UtcNow.AddDays(-2) };
             _holder.Added = System.DateTime.UtcNow;
             GivenLinkedSeries((magazine, true), (unmonitored, false), (_holder, true));
 
@@ -229,8 +229,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_plan_hand_over_to_series_when_only_magazine_holds()
         {
-            var magazine = new Series { Id = 3, Monitored = true, SeriesType = SeriesType.Magazine };
-            _holder.Monitored = true;
+            var magazine = new Series { Id = 3, SeriesType = SeriesType.Magazine };
             GivenLinkedSeries((magazine, true), (_holder, true));
             GivenFile(3, null, null, 1);
 

@@ -55,6 +55,12 @@ namespace NzbDrone.Core.Comic
                 return;
             }
 
+            if (!series.SelectedCollectionId.HasValue)
+            {
+                _logger.Debug("[{0}] has no edition yet, keeping post-add actions", series.Title);
+                return;
+            }
+
             _logger.Info("[{0}] was recently added, performing post-add actions", series.Title);
 
             if (addOptions.UnsortedFiles?.Count > 0)

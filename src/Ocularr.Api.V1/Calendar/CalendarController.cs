@@ -35,11 +35,11 @@ namespace Ocularr.Api.V1.Calendar
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<WorkResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, bool includeSpecials = true, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
+        public Ok<List<WorkResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, bool includeSpecials = true, bool includeAllEditions = false, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
         {
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
-            var chapters = _workService.WorksBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
+            var chapters = _workService.WorksBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials, includeAllEditions);
             var seriesById = _seriesService.FindSeries(chapters.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
             var result = new List<Work>();

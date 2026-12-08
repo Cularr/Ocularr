@@ -24,10 +24,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            if (!subject.Series.Monitored)
+            if (subject.Works.Any(chapter => !chapter.InMonitoredEdition))
             {
-                _logger.Debug("{0} is present in the DB but not tracked. Rejecting", subject.Series);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.SeriesNotMonitored, "Series is not monitored");
+                _logger.Debug("{0} is present in the DB but its edition is not tracked. Rejecting", subject.Series);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.CollectionNotMonitored, "Edition is not monitored");
             }
 
             var monitoredCount = subject.Works.Count(chapter => chapter.Monitored);

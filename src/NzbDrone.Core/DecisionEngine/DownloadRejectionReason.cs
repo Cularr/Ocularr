@@ -81,5 +81,6 @@ public enum DownloadRejectionReason
     BeforeReleaseDate,
     MultipleSeries,
     NotComic,
-    CoverYearMismatch
+    CoverYearMismatch,
+    CollectionNotMonitored
 }

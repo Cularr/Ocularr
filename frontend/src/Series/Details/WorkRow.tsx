@@ -39,6 +39,7 @@ interface WorkRowProps {
   countType: WorkCountType;
   workFileIds: number[];
   monitored: boolean;
+  inMonitoredEdition: boolean;
   volumeNumber?: number;
   number?: number;
   numberLabel?: string;
@@ -82,6 +83,7 @@ function WorkRow({
   countType,
   workFileIds,
   monitored,
+  inMonitoredEdition,
   volumeNumber,
   number,
   numberLabel,
@@ -111,7 +113,6 @@ function WorkRow({
   const {
     title: seriesTitle,
     chapterTerm,
-    monitored: seriesMonitored,
     ordering,
     seriesType,
   } = useSingleSeries(seriesId)!;
@@ -163,7 +164,7 @@ function WorkRow({
               <MonitorToggleButton
                 className={isChild ? groupingStyles.childToggle : undefined}
                 monitored={monitored}
-                isDisabled={!seriesMonitored && !monitored}
+                isDisabled={!inMonitoredEdition && !monitored}
                 isSaving={isSaving}
                 onPress={handleMonitorWorkPress}
               />

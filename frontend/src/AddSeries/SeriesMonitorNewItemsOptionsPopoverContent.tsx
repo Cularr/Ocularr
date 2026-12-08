@@ -12,6 +12,11 @@ function SeriesMonitorNewItemsOptionsPopoverContent() {
       />
 
       <DescriptionListItem
+        title={translate('MonitorNewWorksInEdition')}
+        data={translate('MonitorNewWorksInEditionDescription')}
+      />
+
+      <DescriptionListItem
         title={translate('MonitorNoNewVolumes')}
         data={translate('MonitorNoNewVolumesDescription')}
       />

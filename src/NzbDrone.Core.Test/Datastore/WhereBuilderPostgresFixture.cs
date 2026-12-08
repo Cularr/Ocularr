@@ -47,6 +47,16 @@ namespace NzbDrone.Core.Test.Datastore
         }
 
         [Test]
+        public void where_or_with_bool_variable()
+        {
+            var includeAll = false;
+            _subject = Where(x => includeAll || x.Id == 10);
+
+            _subject.ToString().Should().Be($"(@Clause1_P1 OR (\"Series\".\"Id\" = @Clause1_P2))");
+            _subject.Parameters.Get<bool>("Clause1_P1").Should().BeFalse();
+        }
+
+        [Test]
         public void where_equal_property()
         {
             var movie = new Series { Id = 10 };

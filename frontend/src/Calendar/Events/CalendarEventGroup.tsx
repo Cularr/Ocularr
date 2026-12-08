@@ -73,7 +73,7 @@ function CalendarEventGroup({
           grabbed++;
         }
 
-        if (series.monitored && event.monitored) {
+        if (event.inMonitoredEdition && event.monitored) {
           monitored++;
         }
 
@@ -88,7 +88,7 @@ function CalendarEventGroup({
         anyMonitored: monitored > 0,
         allAbsoluteNumbers: absoluteNumbers === events.length,
       };
-    }, [series, events]);
+    }, [events]);
 
   const anyDownloading = isDownloading || anyGrabbed;
 

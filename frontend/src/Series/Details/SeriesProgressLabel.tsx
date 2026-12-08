@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useQueueDetailsForSeries } from 'Activity/Queue/Details/QueueDetailsProvider';
 import Label from 'Components/Label';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
+import { getEditionWorks } from 'Work/getChildWorks';
+import useWorks from 'Work/useWorks';
 
 function getChapterCountKind(
   monitored: boolean,
@@ -53,7 +55,14 @@ function SeriesProgressLabel({
   chapterCount,
   workFileCount,
 }: SeriesProgressLabelProps) {
-  const queueDetails = useQueueDetailsForSeries(seriesId);
+  const { data } = useWorks({ seriesId }, { isShared: false });
+  const works = useMemo(() => getEditionWorks(data), [data]);
+  const queueDetails = useQueueDetailsForSeries(
+    seriesId,
+    undefined,
+    undefined,
+    works
+  );
 
   const newDownloads = queueDetails.count - queueDetails.worksWithFiles;
   const text = newDownloads

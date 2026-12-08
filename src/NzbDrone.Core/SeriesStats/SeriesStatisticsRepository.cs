@@ -14,12 +14,15 @@ namespace NzbDrone.Core.SeriesStats
         List<VolumeStatistics> SeriesStatistics(int seriesId);
         List<VolumeStatistics> VolumeStatistics();
         List<VolumeStatistics> VolumeStatistics(int seriesId);
+        Dictionary<int, int> HiddenEditionsMonitored(int? seriesId = null);
     }
 
     public class SeriesStatisticsRepository : ISeriesStatisticsRepository
     {
         private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" JOIN \"WorkLinks\" ON \"WorkLinks\".\"WorkId\" = \"Works\".\"Id\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
         private const string _selectWorkFilesTemplate = "SELECT /**select**/ FROM \"WorkFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+
+        private const string HasFileSql = @"""FileState"" IN (1, 2)";
 
         private readonly IMainDatabase _database;
 
@@ -61,6 +64,22 @@ namespace NzbDrone.Core.SeriesStats
                 x => (x.SeriesId, x.WorkId));
         }
 
+        public Dictionary<int, int> HiddenEditionsMonitored(int? seriesId = null)
+        {
+            var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
+            var seriesFilter = seriesId.HasValue ? @"AND ""WorkCollections"".""SeriesId"" = @seriesId" : string.Empty;
+            var sql = $@"SELECT ""WorkCollections"".""SeriesId"" AS Key, COUNT(*) AS Value FROM ""WorkCollections""
+                         INNER JOIN ""Series"" ON ""Series"".""Id"" = ""WorkCollections"".""SeriesId""
+                         WHERE ""WorkCollections"".""Monitored"" = {trueIndicator} AND (""Series"".""SelectedCollectionId"" IS NULL OR ""Series"".""SelectedCollectionId"" <> ""WorkCollections"".""Id"")
+                         {seriesFilter}
+                         GROUP BY ""WorkCollections"".""SeriesId""";
+
+            using (var conn = _database.OpenConnection())
+            {
+                return conn.Query<KeyValuePair<int, int>>(sql, new { seriesId }).ToDictionary(x => x.Key, x => x.Value);
+            }
+        }
+
         private List<VolumeStatistics> MapResults(List<VolumeStatistics> chaptersResult, List<VolumeStatistics> filesResult)
         {
             return MapResults(chaptersResult, filesResult, x => (x.SeriesId, x.VolumeNumber));
@@ -99,8 +118,12 @@ namespace NzbDrone.Core.SeriesStats
 
         private SqlBuilder ChaptersBuilder(DateTime currentDate)
         {
+            var edition = WorkAxisSql.Condition(_database.DatabaseType);
+
             return ChapterColumns(currentDate, @"COALESCE(""WorkLinks"".""VolumeNumber"", 0) AS VolumeNumber")
-            .Where(WorkAxisSql.Condition(_database.DatabaseType))
+            .Select($@"SUM(CASE WHEN {edition} AND ({ChapterCountSql()}) THEN 1 ELSE 0 END) AS EditionChapterCount,
+                       SUM(CASE WHEN {edition} AND {HasFileSql} THEN 1 ELSE 0 END) AS EditionWorkFileCount")
+            .Where(WorkAxisSql.SeriesCondition(_database.DatabaseType))
             .GroupBy<Work>(x => x.SeriesId)
             .GroupBy(@"COALESCE(""WorkLinks"".""VolumeNumber"", 0)");
         }
@@ -125,14 +148,21 @@ namespace NzbDrone.Core.SeriesStats
             .Select($@"""WorkLinks"".""SeriesId"" AS SeriesId,
                              {groupColumn},
                              COUNT(*) AS TotalChapterCount,
-                             SUM(CASE WHEN ""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS AvailableChapterCount,
-                             SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND (""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate)) OR ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS ChapterCount,
-                             SUM(CASE WHEN ""FileState"" IN (1, 2) THEN 1 ELSE 0 END) AS WorkFileCount,
+                             SUM(CASE WHEN ""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate OR {HasFileSql} THEN 1 ELSE 0 END) AS AvailableChapterCount,
+                             SUM(CASE WHEN {ChapterCountSql()} THEN 1 ELSE 0 END) AS ChapterCount,
+                             SUM(CASE WHEN {HasFileSql} THEN 1 ELSE 0 END) AS WorkFileCount,
                              SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END) AS MonitoredChapterCount,
                              MIN(CASE WHEN ""ReleaseDateUtc"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS NextReleasingString,
                              MAX(CASE WHEN ""ReleaseDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS PreviousReleasingString,
                              MAX(""ReleaseDate"") AS LastReleasedString",
                 parameters);
+        }
+
+        private string ChapterCountSql()
+        {
+            var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
+
+            return $@"(""Monitored"" = {trueIndicator} AND (""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate)) OR {HasFileSql}";
         }
 
         private string VolumeMembersSql(bool includeVolume)

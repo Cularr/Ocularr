@@ -51,12 +51,32 @@ namespace NzbDrone.Core.Works
             return covered;
         }
 
+        public HashSet<int> GetToggledIds(IEnumerable<Work> parents)
+        {
+            var hiddenIds = Works.Where(w => !w.InEdition).Select(w => w.Id).ToHashSet();
+            var hiddenParentIds = parents.Where(p => hiddenIds.Contains(p.Id)).Select(p => p.Id).ToHashSet();
+            var selectedParents = parents.Where(p => !hiddenParentIds.Contains(p.Id)).ToList();
+            var ids = selectedParents.Any() ? GetCoveredIds(selectedParents) : new HashSet<int>();
+
+            ids.UnionWith(hiddenParentIds);
+
+            return ids;
+        }
+
         public HashSet<int> GetEditionIds(int? selectedCollectionId)
         {
             var memberIds = Members.Where(m => m.CollectionId == selectedCollectionId).Select(m => m.WorkId).ToHashSet();
             var members = Works.Where(w => memberIds.Contains(w.Id)).ToList();
 
             return members.Any() ? GetCoveredIds(members) : Works.Select(w => w.Id).ToHashSet();
+        }
+
+        public HashSet<int> GetMonitoredEditionIds()
+        {
+            var monitored = Collections.Where(c => c.Monitored).Select(c => c.Id).ToHashSet();
+            var memberIds = Members.Where(m => monitored.Contains(m.CollectionId)).Select(m => m.WorkId).ToHashSet();
+
+            return GetCoveredIds(Works.Where(w => memberIds.Contains(w.Id)));
         }
 
         public bool Covers(HashSet<int> coveredIds, Work work)
@@ -195,6 +215,7 @@ namespace NzbDrone.Core.Works
                 ? Members.Where(m => m.CollectionId == selectedCollectionId.Value).ToDictionary(m => m.WorkId, m => m.Position)
                 : new Dictionary<int, int>();
             var editionIds = GetEditionIds(selectedCollectionId);
+            var monitoredIds = GetMonitoredEditionIds();
 
             var ordered = Works
                 .GroupBy(w => w.Kind)
@@ -207,8 +228,9 @@ namespace NzbDrone.Core.Works
                 var volumeNumber = (int?)GetVolumeNumber(o.Work, selectedCollectionId);
                 var absoluteNumber = positions.TryGetValue(o.Work.Id, out var position) ? position : o.Position;
                 var inEdition = editionIds.Contains(o.Work.Id);
+                var inMonitoredEdition = monitoredIds.Contains(o.Work.Id);
 
-                if (o.Work.VolumeNumber == volumeNumber && o.Work.AbsoluteNumber == absoluteNumber && o.Work.InEdition == inEdition)
+                if (o.Work.VolumeNumber == volumeNumber && o.Work.AbsoluteNumber == absoluteNumber && o.Work.InEdition == inEdition && o.Work.InMonitoredEdition == inMonitoredEdition)
                 {
                     return false;
                 }
@@ -216,6 +238,7 @@ namespace NzbDrone.Core.Works
                 o.Work.VolumeNumber = volumeNumber;
                 o.Work.AbsoluteNumber = absoluteNumber;
                 o.Work.InEdition = inEdition;
+                o.Work.InMonitoredEdition = inMonitoredEdition;
                 return true;
             }).Select(o => o.Work).ToList();
         }

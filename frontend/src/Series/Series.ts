@@ -69,7 +69,7 @@ export interface ExternalLink {
   externalId?: string;
 }
 
-export type MonitorNewItems = 'all' | 'none';
+export type MonitorNewItems = 'all' | 'inEdition' | 'none';
 
 export type CoverType = 'poster' | 'banner' | 'fanart' | 'volume';
 
@@ -82,6 +82,9 @@ export interface Image {
 export interface Statistics {
   volumeCount: number;
   chapterCount: number;
+  editionChapterCount: number;
+  editionWorkFileCount: number;
+  hiddenEditionsMonitored: number;
   workFileCount: number;
   fileCount: number;
   percentOfChapters: number;
@@ -111,6 +114,7 @@ export interface Collection {
   format?: string;
   editionName?: string;
   synthetic: boolean;
+  monitored: boolean;
   workIds: number[];
 }
 
@@ -149,7 +153,6 @@ interface Series extends ModelBase {
   lastReleased?: string;
   genres: string[];
   images: Image[];
-  monitored: boolean;
   monitorNewItems: MonitorNewItems;
   publishers?: SeriesPublisher[];
   chapterTerm?: string;

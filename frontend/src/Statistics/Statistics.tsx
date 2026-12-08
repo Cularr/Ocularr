@@ -11,11 +11,11 @@ import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, kinds } from 'Helpers/Props';
 import formatBytes from 'Utilities/Number/formatBytes';
-import roundNumber from 'Utilities/Number/roundNumber';
 import translate from 'Utilities/String/translate';
 import BarChart, { BarChartItem } from './Charts/BarChart';
 import DoughnutChart, { DoughnutChartItem } from './Charts/DoughnutChart';
-import getWorkItems from './getWorkItems';
+import getSummaryItems from './getSummaryItems';
+import getWorkItems, { getVisibleWorkKinds } from './getWorkItems';
 import StatisticsFilterModal from './StatisticsFilterModal';
 import {
   setStatisticsOption,
@@ -38,109 +38,7 @@ function Statistics() {
   }, []);
 
   const summaryItems = useMemo<SummaryItem[]>(() => {
-    if (!data) {
-      return [];
-    }
-
-    const totalCount =
-      data.volumeTotalCount + data.chapterTotalCount + data.magazineTotalCount;
-    const downloadedCount =
-      data.volumeDownloadedCount +
-      data.chapterDownloadedCount +
-      data.magazineDownloadedCount;
-    const downloadedPercent = totalCount
-      ? roundNumber((downloadedCount / totalCount) * 100)
-      : 0;
-
-    const getCompletedPercent = (downloaded: number, missing: number) => {
-      return downloaded + missing
-        ? roundNumber((downloaded / (downloaded + missing)) * 100)
-        : 0;
-    };
-
-    const averageSizePerVolume = data.volumesWithFilesCount
-      ? data.volumeSizeOnDisk / data.volumesWithFilesCount
-      : 0;
-    const averageSizePerChapter = data.chaptersWithFilesCount
-      ? data.chapterSizeOnDisk / data.chaptersWithFilesCount
-      : 0;
-
-    return [
-      {
-        label: translate('Series'),
-        value: data.seriesCount.toLocaleString(),
-        secondary: `${data.monitoredSeriesCount.toLocaleString()} ${translate(
-          'Monitored'
-        )} · ${data.completedSeriesCount.toLocaleString()} ${translate(
-          'Completed'
-        )}`,
-      },
-      {
-        label: translate('Volumes'),
-        value: data.volumeTotalCount.toLocaleString(),
-        secondary: `${data.volumeMonitoredCount.toLocaleString()} ${translate(
-          'Monitored'
-        )}`,
-      },
-      {
-        label: translate('Chapters'),
-        value: data.chapterTotalCount.toLocaleString(),
-        secondary: `${data.chapterMonitoredCount.toLocaleString()} ${translate(
-          'Monitored'
-        )}`,
-      },
-      ...(data.magazineTotalCount
-        ? [
-            {
-              label: translate('Magazines'),
-              value: data.magazineTotalCount.toLocaleString(),
-              secondary: `${data.magazineMonitoredCount.toLocaleString()} ${translate(
-                'Monitored'
-              )}`,
-            },
-          ]
-        : []),
-      {
-        label: translate('WorkFiles'),
-        value: data.workFileCount.toLocaleString(),
-        secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
-      },
-      {
-        label: translate('MissingVolumes'),
-        value: data.volumeMissingCount.toLocaleString(),
-        secondary: `${getCompletedPercent(
-          data.volumeDownloadedCount,
-          data.volumeMissingCount
-        )}% ${translate('Completed')}`,
-      },
-      {
-        label: translate('MissingChapters'),
-        value: data.chapterMissingCount.toLocaleString(),
-        secondary: `${getCompletedPercent(
-          data.chapterDownloadedCount,
-          data.chapterMissingCount
-        )}% ${translate('Completed')}`,
-      },
-      ...(data.magazineTotalCount
-        ? [
-            {
-              label: translate('MissingMagazines'),
-              value: data.magazineMissingCount.toLocaleString(),
-              secondary: `${getCompletedPercent(
-                data.magazineDownloadedCount,
-                data.magazineMissingCount
-              )}% ${translate('Completed')}`,
-            },
-          ]
-        : []),
-      {
-        label: translate('SizeOnDisk'),
-        value: formatBytes(data.sizeOnDisk),
-        secondary: `${formatBytes(averageSizePerVolume)} ${translate(
-          'PerVolume'
-        )} · ${formatBytes(averageSizePerChapter)} ${translate('PerChapter')}`,
-      },
-    ];
+    return data ? getSummaryItems(data) : [];
   }, [data]);
 
   const statusItems = useMemo<DoughnutChartItem[]>(() => {
@@ -236,28 +134,16 @@ function Statistics() {
     ].filter((item) => item.value > 0);
   }, [colors, data]);
 
-  const volumeItems = useMemo<DoughnutChartItem[]>(() => {
+  const workCharts = useMemo(() => {
     if (!data) {
       return [];
     }
 
-    return getWorkItems(data, 'volume', colors);
-  }, [colors, data]);
-
-  const chapterItems = useMemo<DoughnutChartItem[]>(() => {
-    if (!data) {
-      return [];
-    }
-
-    return getWorkItems(data, 'chapter', colors);
-  }, [colors, data]);
-
-  const magazineItems = useMemo<DoughnutChartItem[]>(() => {
-    if (!data) {
-      return [];
-    }
-
-    return getWorkItems(data, 'magazine', colors);
+    return getVisibleWorkKinds(data).map(({ kind, label }) => ({
+      kind,
+      label,
+      items: getWorkItems(data, kind, colors),
+    }));
   }, [colors, data]);
 
   const qualityProfileItems = useMemo<BarChartItem[]>(() => {
@@ -358,19 +244,13 @@ function Statistics() {
             </div>
 
             <div className={styles.charts}>
-              <DoughnutChart title={translate('Volumes')} items={volumeItems} />
-
-              <DoughnutChart
-                title={translate('Chapters')}
-                items={chapterItems}
-              />
-
-              {data.magazineTotalCount ? (
+              {workCharts.map(({ kind, label, items }) => (
                 <DoughnutChart
-                  title={translate('Magazines')}
-                  items={magazineItems}
+                  key={kind}
+                  title={translate(label)}
+                  items={items}
                 />
-              ) : null}
+              ))}
             </div>
 
             <div className={styles.charts}>

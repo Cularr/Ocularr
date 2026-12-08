@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Works
 
             if (previouslyReleased != null && previouslyReleased.Any())
             {
-                var missing = _workService.GetWorks(series.Id, previouslyReleased).Where(w => !w.HasFile).ToList();
+                var missing = _workService.GetWorks(series.Id, previouslyReleased).Where(w => !w.HasFile && w.Monitored && w.InMonitoredEdition).ToList();
 
                 if (missing.Any())
                 {
@@ -57,12 +57,6 @@ namespace NzbDrone.Core.Works
         {
             if (message.Series.AddOptions != null)
             {
-                return;
-            }
-
-            if (!message.Series.Monitored)
-            {
-                _logger.Debug("Series is not monitored");
                 return;
             }
 

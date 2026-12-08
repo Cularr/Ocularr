@@ -3,7 +3,26 @@ import { DoughnutChartItem } from './Charts/DoughnutChart';
 import { ChartColors } from './useChartColors';
 import { Statistics } from './useStatistics';
 
-type WorkKind = 'volume' | 'chapter' | 'magazine';
+export type WorkKind = 'volume' | 'chapter' | 'issue' | 'magazine';
+
+export interface WorkKindLabels {
+  kind: WorkKind;
+  label: string;
+  missingLabel?: string;
+}
+
+const WORK_KINDS: WorkKindLabels[] = [
+  { kind: 'volume', label: 'Volumes', missingLabel: 'MissingVolumes' },
+  { kind: 'chapter', label: 'Chapters', missingLabel: 'MissingChapters' },
+  { kind: 'issue', label: 'Issues', missingLabel: 'MissingIssues' },
+  { kind: 'magazine', label: 'Magazines', missingLabel: 'MissingMagazines' },
+];
+
+export function getVisibleWorkKinds(data: Statistics): WorkKindLabels[] {
+  return WORK_KINDS.filter(
+    ({ kind }) => kind === 'volume' || data[`${kind}TotalCount`]
+  );
+}
 
 function getWorkItems(
   data: Statistics,

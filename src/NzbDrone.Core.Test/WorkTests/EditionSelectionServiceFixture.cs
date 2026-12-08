@@ -135,5 +135,36 @@ namespace NzbDrone.Core.Test.WorkTests
             _series.SelectedCollectionId.Should().Be(1);
             Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
         }
+
+        [TestCase(MonitorTypes.All, true)]
+        [TestCase(MonitorTypes.Future, true)]
+        [TestCase(MonitorTypes.None, false)]
+        public void should_start_default_edition_by_monitor_option_on_add(MonitorTypes monitor, bool monitored)
+        {
+            _series.AddOptions = new AddSeriesOptions { Monitor = monitor };
+
+            var selected = Subject.SelectDefault(_series, _seriesWorks.Collections, _seriesWorks.Members, null);
+
+            selected.Id.Should().Be(1);
+            selected.Monitored.Should().Be(monitored);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_carry_toggle_of_removed_selected_edition(bool monitored)
+        {
+            _series.AddOptions = null;
+
+            Subject.SelectDefault(_series, _seriesWorks.Collections, _seriesWorks.Members, monitored).Monitored.Should().Be(monitored);
+        }
+
+        [Test]
+        public void should_keep_default_edition_on_when_it_was_already_monitored()
+        {
+            _series.AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None };
+            _seriesWorks.Collections[0].Monitored = true;
+
+            Subject.SelectDefault(_series, _seriesWorks.Collections, _seriesWorks.Members, false).Monitored.Should().BeTrue();
+        }
     }
 }

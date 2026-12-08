@@ -9,6 +9,7 @@ using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 using Ocularr.Api.V1.Series;
 
@@ -80,6 +81,32 @@ namespace NzbDrone.Api.Test.Series
 
             Mocker.GetMock<IManageCommandQueue>()
                   .Verify(v => v.Push(It.IsAny<Command>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_change_editions_when_saving_fails()
+        {
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.UpdateSeries(It.IsAny<List<NzbDrone.Core.Comic.Series>>(), It.IsAny<bool>()))
+                  .Throws(new FluentValidation.ValidationException("Path is used by another series"));
+
+            Assert.Throws<FluentValidation.ValidationException>(() => Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Monitored = false }));
+
+            Mocker.GetMock<IEditionMonitoredService>()
+                  .Verify(v => v.SetSelectedEditionMonitored(It.IsAny<NzbDrone.Core.Comic.Series>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_save_series_with_new_edition_toggle_before_persisting_it()
+        {
+            _series.ForEach(s => s.SelectedCollection = new WorkCollection { Monitored = true });
+
+            Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Monitored = false });
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.UpdateSeries(It.Is<List<NzbDrone.Core.Comic.Series>>(l => l.All(s => !s.SelectedCollection.Value.Monitored)), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<IEditionMonitoredService>()
+                  .Verify(v => v.SetSelectedEditionMonitored(It.IsAny<NzbDrone.Core.Comic.Series>(), false), Times.Exactly(2));
         }
 
         [Test]

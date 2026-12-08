@@ -33,6 +33,11 @@ public class StatisticsResource : RestResource
     public int ChapterDownloadedCount { get; set; }
     public int ChapterMissingCount { get; set; }
     public int ChapterUnreleasedCount { get; set; }
+    public int IssueTotalCount { get; set; }
+    public int IssueMonitoredCount { get; set; }
+    public int IssueDownloadedCount { get; set; }
+    public int IssueMissingCount { get; set; }
+    public int IssueUnreleasedCount { get; set; }
     public int MagazineTotalCount { get; set; }
     public int MagazineMonitoredCount { get; set; }
     public int MagazineDownloadedCount { get; set; }
@@ -46,6 +51,9 @@ public class StatisticsResource : RestResource
     public int ChapterFileCount { get; set; }
     public long ChapterSizeOnDisk { get; set; }
     public int ChaptersWithFilesCount { get; set; }
+    public int IssueFileCount { get; set; }
+    public long IssueSizeOnDisk { get; set; }
+    public int IssuesWithFilesCount { get; set; }
     public int MagazineFileCount { get; set; }
     public long MagazineSizeOnDisk { get; set; }
     public int MagazinesWithFilesCount { get; set; }
@@ -88,6 +96,11 @@ public static class StatisticsResourceMapper
             ChapterDownloadedCount = model.ChapterDownloadedCount,
             ChapterMissingCount = model.ChapterMissingCount,
             ChapterUnreleasedCount = model.ChapterUnreleasedCount,
+            IssueTotalCount = model.IssueTotalCount,
+            IssueMonitoredCount = model.IssueMonitoredCount,
+            IssueDownloadedCount = model.IssueDownloadedCount,
+            IssueMissingCount = model.IssueMissingCount,
+            IssueUnreleasedCount = model.IssueUnreleasedCount,
             MagazineTotalCount = model.MagazineTotalCount,
             MagazineMonitoredCount = model.MagazineMonitoredCount,
             MagazineDownloadedCount = model.MagazineDownloadedCount,
@@ -101,6 +114,9 @@ public static class StatisticsResourceMapper
             ChapterFileCount = model.ChapterFileCount,
             ChapterSizeOnDisk = model.ChapterSizeOnDisk,
             ChaptersWithFilesCount = model.ChaptersWithFilesCount,
+            IssueFileCount = model.IssueFileCount,
+            IssueSizeOnDisk = model.IssueSizeOnDisk,
+            IssuesWithFilesCount = model.IssuesWithFilesCount,
             MagazineFileCount = model.MagazineFileCount,
             MagazineSizeOnDisk = model.MagazineSizeOnDisk,
             MagazinesWithFilesCount = model.MagazinesWithFilesCount,

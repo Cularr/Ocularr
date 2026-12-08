@@ -24,6 +24,7 @@ import {
 import { repopulatePage } from 'Utilities/pagePopulator';
 import SignalRLogger from 'Utilities/SignalRLogger';
 import Work from 'Work/Work';
+import { isSameWorkLink, updateCalendarWork } from 'Work/workLinks';
 import { WorkFile } from 'WorkFile/WorkFile';
 
 type SignalRAction = 'sync' | 'created' | 'updated' | 'deleted';
@@ -112,8 +113,7 @@ function SignalRListener() {
 
     if (name === 'calendar') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Work;
-        updateQueryClientItem(queryClient, ['/calendar'], updatedItem, true);
+        updateCalendarWork(queryClient, body.resource as Work);
 
         return;
       }
@@ -387,9 +387,6 @@ function SignalRListener() {
 }
 
 export default SignalRListener;
-
-const isSameWorkLink = (item: Work, updatedItem: Work) =>
-  item.id === updatedItem.id && item.seriesId === updatedItem.seriesId;
 
 const updatePagedItem = <T extends ModelBase>(
   queryClient: ReturnType<typeof useQueryClient>,

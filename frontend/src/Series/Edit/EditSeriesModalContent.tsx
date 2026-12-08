@@ -36,6 +36,7 @@ import translate from 'Utilities/String/translate';
 import getEditionOptions, { getEditionOrder } from './getEditionOptions';
 import RootFolderModal from './RootFolder/RootFolderModal';
 import { RootFolderUpdated } from './RootFolder/RootFolderModalContent';
+import useEditSeriesMonitored from './useEditSeriesMonitored';
 import styles from './EditSeriesModalContent.module.css';
 
 export interface EditSeriesModalContentProps {
@@ -53,7 +54,6 @@ function EditSeriesModalContent({
 
   const {
     title,
-    monitored,
     monitorNewItems,
     volumeFolder,
     qualityProfileId,
@@ -69,8 +69,20 @@ function EditSeriesModalContent({
 
   const { pendingChanges, setPendingChange, hasPendingChanges } =
     usePendingChangesStore<Series>({}, series);
+  const {
+    monitored,
+    isMonitoredChanged,
+    isSavingMonitored,
+    saveMonitoredError,
+    handleMonitoredChange,
+    saveMonitored,
+  } = useEditSeriesMonitored(
+    series,
+    pendingChanges.selectedCollectionId ?? selectedCollectionId,
+    onModalClose
+  );
   const { onClose, pendingChangesModalProps } = useUnsavedChanges({
-    hasUnsavedChanges: hasPendingChanges,
+    hasUnsavedChanges: hasPendingChanges || isMonitoredChanged,
     onDiscard: onModalClose,
   });
 
@@ -89,7 +101,6 @@ function EditSeriesModalContent({
   const { settings, ...otherSettings } = useMemo(() => {
     return selectSettings(
       {
-        monitored,
         monitorNewItems,
         volumeFolder,
         qualityProfileId,
@@ -103,7 +114,6 @@ function EditSeriesModalContent({
       saveError
     );
   }, [
-    monitored,
     monitorNewItems,
     volumeFolder,
     qualityProfileId,
@@ -164,10 +174,7 @@ function EditSeriesModalContent({
     } else {
       setIsConfirmMoveModalOpen(false);
 
-      saveSeries({
-        ...series,
-        ...pendingChanges,
-      });
+      saveSeries({ ...series, ...pendingChanges }, false, saveMonitored);
     }
   }, [
     series,
@@ -175,25 +182,20 @@ function EditSeriesModalContent({
     isConfirmMoveModalOpen,
     pendingChanges,
     saveSeries,
+    saveMonitored,
   ]);
 
   const handleMoveSeriesPress = useCallback(() => {
     setIsConfirmMoveModalOpen(false);
 
-    saveSeries(
-      {
-        ...series,
-        ...pendingChanges,
-      },
-      true
-    );
-  }, [series, pendingChanges, saveSeries]);
+    saveSeries({ ...series, ...pendingChanges }, true, saveMonitored);
+  }, [series, pendingChanges, saveSeries, saveMonitored]);
 
   useEffect(() => {
-    if (!isSaving && wasSaving && !saveError) {
+    if (!isSaving && wasSaving && !saveError && !isMonitoredChanged) {
       onModalClose();
     }
-  }, [isSaving, wasSaving, saveError, onModalClose]);
+  }, [isSaving, wasSaving, saveError, isMonitoredChanged, onModalClose]);
 
   return (
     <ModalContent onModalClose={onClose}>
@@ -201,17 +203,19 @@ function EditSeriesModalContent({
 
       <ModalBody>
         <Form {...otherSettings}>
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('Monitored')}</FormLabel>
+          {selectedCollectionId ? (
+            <FormRow size={sizes.MEDIUM}>
+              <FormLabel>{translate('Monitored')}</FormLabel>
 
-            <FormInputHelpText text={translate('MonitoredWorksHelpText')} />
-            <FormInput
-              type={inputTypes.CHECK}
-              name="monitored"
-              {...settings.monitored}
-              onChange={handleInputChange}
-            />
-          </FormRow>
+              <FormInputHelpText text={translate('MonitoredWorksHelpText')} />
+              <FormInput
+                type={inputTypes.CHECK}
+                name="monitored"
+                value={monitored}
+                onChange={handleMonitoredChange}
+              />
+            </FormRow>
+          ) : null}
 
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>
@@ -352,8 +356,8 @@ function EditSeriesModalContent({
         <Button onPress={onModalClose}>{translate('Cancel')}</Button>
 
         <SpinnerErrorButton
-          error={saveError}
-          isSpinning={isSaving}
+          error={saveError ?? saveMonitoredError}
+          isSpinning={isSaving || isSavingMonitored}
           onPress={handleSavePress}
         >
           {translate('Save')}

@@ -15,7 +15,7 @@ using NzbDrone.Core.Works;
 namespace NzbDrone.Core.Test.WorkTests
 {
     [TestFixture]
-    public class WorkServiceFixture : CoreTest<WorkService>
+    public partial class WorkServiceFixture : CoreTest<WorkService>
     {
         private Series _series;
         private WorkFile _workFile;

@@ -49,7 +49,6 @@ namespace NzbDrone.Core.Test.WorkTests
                 .With(s => s.SeriesType = SeriesType.Manga)
                 .With(s => s.Language = Language.German)
                 .With(s => s.OriginalLanguage = Language.Japanese)
-                .With(s => s.Monitored = true)
                 .With(s => s.MonitorNewItems = NewItemMonitorTypes.None)
                 .With(s => s.SelectedCollectionId = null)
                 .Build();
@@ -63,7 +62,7 @@ namespace NzbDrone.Core.Test.WorkTests
                 .With(s => s.SeriesType = SeriesType.Magazine)
                 .With(s => s.Language = Language.Japanese)
                 .With(s => s.OriginalLanguage = Language.Japanese)
-                .With(s => s.Monitored = false)
+                .With(s => s.AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None })
                 .With(s => s.MonitorNewItems = NewItemMonitorTypes.None)
                 .With(s => s.SelectedCollectionId = null)
                 .Build();

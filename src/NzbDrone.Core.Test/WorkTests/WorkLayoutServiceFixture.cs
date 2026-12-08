@@ -4,7 +4,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
-using NzbDrone.Core.Comic.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -94,19 +93,6 @@ namespace NzbDrone.Core.Test.WorkTests
             updated.Select(w => w.Id).Should().BeEquivalentTo(_seriesWorks.Works.Select(w => w.Id));
         }
 
-        private void GivenEditionSwitch(bool seriesMonitored)
-        {
-            _series.SelectedCollectionId = 10;
-            Subject.Recalculate(_series);
-            Mocker.GetMock<IWorkService>().Invocations.Clear();
-
-            var oldSeries = new Series { Id = _series.Id, SelectedCollectionId = 10 };
-            _series.SelectedCollectionId = 20;
-            _series.Monitored = seriesMonitored;
-
-            Subject.Handle(new SeriesEditedEvent(_series, oldSeries));
-        }
-
         [Test]
         public void should_not_change_monitoring_when_recalculating()
         {
@@ -120,12 +106,48 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_not_change_monitoring_when_collection_changes()
+        public void should_not_change_edition_toggles_when_recalculating()
         {
-            GivenEditionSwitch(true);
+            _series.SelectedCollectionId = 20;
+            _seriesWorks.Collections.Single(c => c.Id == 10).Monitored = true;
 
+            Subject.Recalculate(_series);
+
+            _seriesWorks.Collections.Select(c => c.Monitored).Should().Equal(true, false);
+        }
+
+        [TestCase(NewItemMonitorTypes.InEdition, false)]
+        [TestCase(NewItemMonitorTypes.All, true)]
+        public void should_unmonitor_added_work_outside_monitored_editions_only_for_new_works_in_edition(NewItemMonitorTypes monitorNewItems, bool monitored)
+        {
+            _series.SelectedCollectionId = 10;
+            _series.MonitorNewItems = monitorNewItems;
+            _seriesWorks.Collections.Single(c => c.Id == 10).Monitored = true;
+            _otherChapter.Monitored = true;
+            var added = new Work { Id = _otherChapter.Id, Kind = WorkKind.Chapter, Monitored = true };
+
+            Subject.Recalculate(_series, new List<Work> { added });
+
+            added.Monitored.Should().Be(monitored);
             Mocker.GetMock<IWorkService>()
-                  .Verify(v => v.SetMonitored(It.IsAny<int>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetMonitored(_series.Id, It.Is<IEnumerable<int>>(ids => ids.Contains(_otherChapter.Id)), false), monitored ? Times.Never() : Times.Once());
+        }
+
+        [Test]
+        public void should_keep_added_works_of_selected_and_monitored_hidden_editions_for_new_works_in_edition()
+        {
+            _series.SelectedCollectionId = 10;
+            _series.MonitorNewItems = NewItemMonitorTypes.InEdition;
+            _seriesWorks.Collections.ForEach(c => c.Monitored = true);
+            var added = new List<Work>
+            {
+                new Work { Id = _chapter.Id, Kind = WorkKind.Chapter, Monitored = true },
+                new Work { Id = _otherChapter.Id, Kind = WorkKind.Chapter, Monitored = true }
+            };
+
+            Subject.Recalculate(_series, added);
+
+            added.Should().OnlyContain(w => w.Monitored);
         }
     }
 }

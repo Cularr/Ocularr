@@ -81,16 +81,14 @@ namespace NzbDrone.Core.MediaFiles
 
             var links = _workLinkRepository.GetByWorkIds(workIds);
             var targetIds = links.Where(l => l.SeriesId != source.SeriesId)
-                                 .SeriesLinkedToAll(workIds)
-                                 .Where(id => links.Where(l => l.SeriesId == id).All(l => l.Monitored))
-                                 .ToList();
+                                 .SeriesWantingAll(workIds);
 
             if (targetIds.Empty())
             {
                 return;
             }
 
-            foreach (var target in _seriesService.GetSeries(targetIds).Where(s => s.Monitored))
+            foreach (var target in _seriesService.GetSeries(targetIds))
             {
                 if (!Holds(target, source, workIds))
                 {
@@ -124,14 +122,14 @@ namespace NzbDrone.Core.MediaFiles
         {
             var mode = _configService.SharedWorkFiles;
 
-            if (mode == SharedWorkFileMode.None || !target.Monitored)
+            if (mode == SharedWorkFileMode.None)
             {
                 return;
             }
 
             var seriesWorks = _workService.GetSeriesWorks(target.Id);
             var deletedIds = _workService.GetWorksMissingFromDisk(target.Id).ToHashSet();
-            var monitoredIds = seriesWorks.Works.Where(w => w.Monitored && !deletedIds.Contains(w.Id)).Select(w => w.Id).ToHashSet();
+            var monitoredIds = seriesWorks.Works.Where(w => w.Monitored && w.InMonitoredEdition && !deletedIds.Contains(w.Id)).Select(w => w.Id).ToHashSet();
             var candidateIds = monitoredIds.Where(id => onlyWorkIds == null || onlyWorkIds.Contains(id)).ToList();
 
             if (candidateIds.Empty())

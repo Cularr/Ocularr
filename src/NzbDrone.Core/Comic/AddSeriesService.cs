@@ -184,11 +184,6 @@ namespace NzbDrone.Core.Comic
             newSeries.SortTitle = SeriesTitleNormalizer.Normalize(newSeries.Title, newSeries.ForeignSeriesId);
             newSeries.Added = DateTime.UtcNow;
 
-            if (newSeries.AddOptions != null && newSeries.AddOptions.Monitor == MonitorTypes.None)
-            {
-                newSeries.Monitored = false;
-            }
-
             var validationResult = _addSeriesValidator.Validate(newSeries);
 
             if (!validationResult.IsValid)

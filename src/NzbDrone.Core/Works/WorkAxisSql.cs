@@ -21,5 +21,35 @@ namespace NzbDrone.Core.Works
                          INNER JOIN ""Works"" AS ""AxisChapters"" ON ""AxisChapters"".""Id"" = ""AxisLinks"".""WorkId""
                          WHERE ""AxisLinks"".""SeriesId"" = ""WorkLinks"".""SeriesId"" AND ""AxisChapters"".""Kind"" = {chapter} AND ""AxisLinks"".""InEdition"" = {trueIndicator})))))";
         }
+
+        public static string SeriesCondition(DatabaseType databaseType)
+        {
+            return $"({Condition(databaseType)} OR {MonitoredEditionCondition(databaseType)})";
+        }
+
+        public static string MonitoredEditionCondition(DatabaseType databaseType)
+        {
+            return $@"({HiddenMonitored("WorkLinks", databaseType)}
+                         AND ""Works"".""Kind"" IN ({(int)WorkKind.Chapter}, {(int)WorkKind.Magazine}, {(int)WorkKind.Volume})
+                         AND NOT (""Works"".""Kind"" = {(int)WorkKind.Volume} AND EXISTS (SELECT 1 FROM ""WorkBindings"" AS ""HiddenBindings""
+                         INNER JOIN ""WorkLinks"" AS ""HiddenChildren"" ON ""HiddenChildren"".""WorkId"" = ""HiddenBindings"".""ChildWorkId"" AND ""HiddenChildren"".""SeriesId"" = ""HiddenBindings"".""SeriesId""
+                         INNER JOIN ""Works"" AS ""HiddenChapters"" ON ""HiddenChapters"".""Id"" = ""HiddenBindings"".""ChildWorkId"" AND ""HiddenChapters"".""Kind"" = {(int)WorkKind.Chapter}
+                         WHERE ""HiddenBindings"".""ParentWorkId"" = ""Works"".""Id"" AND ""HiddenBindings"".""SeriesId"" = ""WorkLinks"".""SeriesId""
+                         AND {HiddenMonitored("HiddenChildren", databaseType)})))";
+        }
+
+        private static string HiddenMonitored(string links, DatabaseType databaseType)
+        {
+            var falseIndicator = databaseType == DatabaseType.PostgreSQL ? "false" : "0";
+
+            return $@"""{links}"".""InEdition"" = {falseIndicator} AND {Wanted(links, databaseType)}";
+        }
+
+        public static string Wanted(string links, DatabaseType databaseType)
+        {
+            var trueIndicator = databaseType == DatabaseType.PostgreSQL ? "true" : "1";
+
+            return $@"""{links}"".""InMonitoredEdition"" = {trueIndicator} AND ""{links}"".""Monitored"" = {trueIndicator}";
+        }
     }
 }

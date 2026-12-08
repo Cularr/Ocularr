@@ -14,6 +14,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.ImportListTests
 {
@@ -43,15 +44,14 @@ namespace NzbDrone.Core.Test.ImportListTests
             _list1Series = new List<ImportListItemInfo>() { item1 };
 
             _existingSeries = Builder<Series>.CreateListOfSize(3)
+                .All()
+                .With(s => s.SelectedCollection = new WorkCollection { Monitored = true })
                 .TheFirst(1)
                 .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000006"))
-                .With(s => s.Monitored = true)
                 .TheNext(1)
                 .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000007"))
-                .With(s => s.Monitored = true)
                 .TheNext(1)
                 .With(s => s.ForeignSeriesId = new Guid("00000000-0000-0000-0000-000000000008"))
-                .With(s => s.Monitored = true)
                 .Build().ToList();
 
             _list2Series = Builder<ImportListItemInfo>.CreateListOfSize(3)
@@ -338,7 +338,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importListFetch.Series.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var monitored = _existingSeries.Count(x => x.Monitored);
+            var monitored = _existingSeries.Count(x => x.SelectedCollection.Value.Monitored);
 
             Subject.Execute(_commandAll);
 
@@ -348,8 +348,8 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.DeleteSeries(It.IsAny<List<int>>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
 
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == monitored && s.All(m => !m.Monitored)), false), Times.Once());
+            Mocker.GetMock<IEditionMonitoredService>().Verify(v => v.SetSelectedEditionMonitored(It.IsAny<Series>(), false), Times.Exactly(monitored));
+            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == monitored), false), Times.Once());
         }
 
         [Test]
@@ -367,8 +367,8 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Subject.Execute(_commandAll);
 
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
+            Mocker.GetMock<IEditionMonitoredService>()
+                  .Verify(v => v.SetSelectedEditionMonitored(It.IsAny<Series>(), false), Times.Once());
         }
 
         [Test]
@@ -386,8 +386,8 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Subject.Execute(_commandAll);
 
-            Mocker.GetMock<ISeriesService>()
-                .Verify(v => v.UpdateSeries(It.Is<List<Series>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
+            Mocker.GetMock<IEditionMonitoredService>()
+                .Verify(v => v.SetSelectedEditionMonitored(It.IsAny<Series>(), false), Times.Once());
         }
 
         [Test]
@@ -555,7 +555,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddSeriesService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Series>>(t => t.Count == 1 && t.First().Monitored == expectedSeriesMonitored), It.IsAny<bool>()));
+                  .Verify(v => v.AddSeries(It.Is<List<Series>>(t => t.Count == 1 && (t.First().AddOptions.Monitor != MonitorTypes.None) == expectedSeriesMonitored), It.IsAny<bool>()));
         }
 
         [Test]

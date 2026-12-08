@@ -40,7 +40,7 @@ namespace NzbDrone.Api.Test.Wanted
 
         private bool Matches(Order ordering, WorkKind kind = WorkKind.Chapter)
         {
-            var work = new Work { Monitored = true, Kind = kind, Series = new NzbDrone.Core.Comic.Series { Monitored = true, Ordering = ordering } };
+            var work = new Work { Monitored = true, Kind = kind, Series = new NzbDrone.Core.Comic.Series { Ordering = ordering } };
 
             return _spec.FilterExpressions.All(f => f.Compile()(work));
         }

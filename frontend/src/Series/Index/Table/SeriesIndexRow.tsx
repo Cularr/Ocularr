@@ -13,7 +13,8 @@ import Column from 'Components/Table/Column';
 import useCountryName from 'Internationalization/useCountryName';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
-import { Statistics } from 'Series/Series';
+import getSeriesMonitored from 'Series/getSeriesMonitored';
+import { MonitorNewItems, Statistics } from 'Series/Series';
 import SeriesBanner from 'Series/SeriesBanner';
 import SeriesMovePending from 'Series/SeriesMovePending';
 import { useSeriesTableOptions } from 'Series/seriesOptionsStore';
@@ -34,6 +35,12 @@ import SeriesStatusCell from './SeriesStatusCell';
 import TagsCell from './TagsCell';
 import VolumesCell from './VolumesCell';
 import styles from './SeriesIndexRow.module.css';
+
+const MONITOR_NEW_ITEMS_LABELS: Record<MonitorNewItems, string> = {
+  all: 'VolumesMonitoredAll',
+  inEdition: 'Edition',
+  none: 'VolumesMonitoredNone',
+};
 
 interface SeriesIndexRowProps {
   seriesId: number;
@@ -124,7 +131,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
 
   const {
     title,
-    monitored,
     monitorNewItems,
     status,
     path,
@@ -185,7 +191,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
               key={name}
               className={styles[name]}
               seriesId={seriesId}
-              monitored={monitored}
+              monitored={getSeriesMonitored(series)}
               status={status}
               isSelectMode={isSelectMode}
               component={VirtualTableRowCell}
@@ -361,7 +367,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
             <VirtualTableRowCell key={name} className={styles[name]}>
               <SeriesIndexProgressBar
                 seriesId={seriesId}
-                monitored={monitored}
+                monitored={getSeriesMonitored(series)}
                 status={status}
                 chapterCount={chapterCount}
                 workFileCount={workFileCount}
@@ -386,7 +392,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
               <SeriesIndexProgressBar
                 seriesId={seriesId}
                 volumeWorkId={latestVolume.workId}
-                monitored={monitored}
+                monitored={getSeriesMonitored(series)}
                 status={status}
                 chapterCount={volumeStatistics.chapterCount}
                 workFileCount={volumeStatistics.workFileCount}
@@ -551,9 +557,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
         if (name === 'monitorNewItems') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              {monitorNewItems === 'all'
-                ? translate('VolumesMonitoredAll')
-                : translate('VolumesMonitoredNone')}
+              {translate(MONITOR_NEW_ITEMS_LABELS[monitorNewItems])}
             </VirtualTableRowCell>
           );
         }

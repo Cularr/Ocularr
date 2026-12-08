@@ -3,6 +3,7 @@ import * as orders from 'Utilities/Series/orders';
 import translate from 'Utilities/String/translate';
 import getVolumeTitle from 'Volume/getVolumeTitle';
 import { hasWorkNumber } from 'Work/getChapterLabel';
+import { getEditionWorks } from 'Work/getChildWorks';
 import { getVolumeChapters } from 'Work/useWorks';
 import Work from 'Work/Work';
 import { getWorkTerm } from 'Work/workTerms';
@@ -125,7 +126,7 @@ export default function getDetailsBoxes(
   allWorks: readonly Work[],
   workFiles: readonly WorkFile[]
 ): DetailsBox[] {
-  const works = allWorks.filter((work) => work.inEdition);
+  const works = getEditionWorks(allWorks);
 
   if (series.ordering === orders.CHRONOLOGICAL) {
     return getYearBoxes(works, workFiles);

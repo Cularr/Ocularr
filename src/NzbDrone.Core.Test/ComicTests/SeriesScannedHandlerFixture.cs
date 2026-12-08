@@ -43,6 +43,21 @@ namespace NzbDrone.Core.Test.ComicTests
         }
 
         [Test]
+        public void should_keep_add_options_until_series_has_an_edition()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.SelectedCollectionId = null)
+                                        .With(s => s.AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None })
+                                        .Build();
+
+            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+
+            series.AddOptions.Should().NotBeNull();
+            Mocker.GetMock<ISeriesService>().Verify(v => v.RemoveAddOptions(series), Times.Never());
+            Mocker.GetMock<IWorkMonitoredService>().Verify(v => v.SetWorkMonitoredStatus(series, It.IsAny<MonitoringOptions>()), Times.Never());
+        }
+
+        [Test]
         public void should_select_edition_from_files_before_setting_monitored_works()
         {
             var series = Builder<Series>.CreateNew()

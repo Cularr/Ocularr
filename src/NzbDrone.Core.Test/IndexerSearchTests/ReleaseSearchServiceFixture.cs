@@ -66,7 +66,6 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _series = Builder<Series>.CreateNew()
                 .With(v => v.Id = 1)
                 .With(v => v.Title = "Series Title")
-                .With(v => v.Monitored = true)
                 .With(v => v.SelectedCollectionId = null)
                 .With(v => v.Tags = tags)
                 .Build();

@@ -19,6 +19,9 @@ import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getPublisher, { getPublisherNames } from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
+import getSeriesMonitored, {
+  withSelectedEditionMonitored,
+} from './getSeriesMonitored';
 import Series, { Statistics, Volume } from './Series';
 import { useSeriesOptions } from './seriesOptionsStore';
 import { CONTINUING_STATUSES, ENDED_STATUSES } from './SeriesStatus';
@@ -102,7 +105,7 @@ const SORT_PREDICATES = {
   status: (item: Series, _: SortDirection) => {
     let result = 0;
 
-    if (item.monitored) {
+    if (getSeriesMonitored(item)) {
       result += 2;
     }
 
@@ -191,11 +194,14 @@ const SORT_PREDICATES = {
   },
 
   monitorNewItems: (item: Series, _: SortDirection) => {
-    return item.monitorNewItems === 'all' ? 1 : 0;
+    return ['none', 'inEdition', 'all'].indexOf(item.monitorNewItems);
   },
 } as const;
 
 const FILTER_PREDICATES = {
+  monitored: (item: Series, filterValue: boolean, type: FilterType) =>
+    getFilterTypePredicate(type)(getSeriesMonitored(item), filterValue),
+
   workProgress: (item: Series, filterValue: number, type: FilterType) => {
     const { statistics } = item;
     const chapterCount = statistics?.chapterCount ?? 0;
@@ -723,10 +729,6 @@ interface DeleteSeriesPayload {
   addImportListExclusion?: boolean;
 }
 
-interface ToggleSeriesMonitoredPayload {
-  monitored: boolean;
-}
-
 interface ToggleVolumeMonitoredPayload {
   workId: number;
   monitored: boolean;
@@ -769,7 +771,7 @@ export const useSaveSeries = () => {
   const { mutate, isPending, error } = useApiMutation<
     Series,
     SaveSeriesRequest,
-    { data: SaveSeriesRequest; moveFiles: boolean }
+    { data: SaveSeriesRequest; moveFiles: boolean; afterSave?: () => void }
   >({
     path: '/series',
     method: 'PUT',
@@ -778,7 +780,9 @@ export const useSaveSeries = () => {
       queryParams: { moveFiles },
     }),
     mutationOptions: {
-      onSuccess: (updatedSeries) => {
+      onSuccess: (updatedSeries, { afterSave }) => {
+        afterSave?.();
+
         const previousSeries = queryClient
           .getQueryData<Series[]>(['/series'])
           ?.find((series) => series.id === updatedSeries.id);
@@ -823,7 +827,8 @@ export const useSaveSeries = () => {
         translations,
         ...payload
       }: SaveSeriesPayload,
-      moveFiles = false
+      moveFiles = false,
+      afterSave?: () => void
     ) => {
       mutate({
         data: {
@@ -831,6 +836,7 @@ export const useSaveSeries = () => {
           volumes: volumes?.map(({ statistics, ...volume }) => volume),
         },
         moveFiles,
+        afterSave,
       });
     },
     [mutate]
@@ -875,43 +881,7 @@ export const useDeleteSeries = (
   };
 };
 
-export const useToggleSeriesMonitored = (seriesId: number) => {
-  const queryClient = useQueryClient();
-  const series = useSingleSeries(seriesId);
-
-  const { mutate, isPending, error } = useApiMutation<
-    Series,
-    ToggleSeriesMonitoredPayload
-  >({
-    path: '/series',
-    method: 'PUT',
-    mutationOptions: {
-      onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
-          }
-
-          return oldSeries.map((series) =>
-            series.id === updatedSeries.id ? updatedSeries : series
-          );
-        });
-      },
-    },
-  });
-  const toggleSeriesMonitored = useCallback(
-    (payload: ToggleSeriesMonitoredPayload) => {
-      return mutate({ ...series, ...payload });
-    },
-    [series, mutate]
-  );
-
-  return {
-    toggleSeriesMonitored,
-    isTogglingSeriesMonitored: isPending,
-    toggleSeriesMonitoredError: error,
-  };
-};
+export { default as useToggleSeriesMonitored } from './useToggleSeriesMonitored';
 
 export const useToggleVolumeMonitored = (seriesId: number) => {
   const queryClient = useQueryClient();
@@ -971,6 +941,8 @@ export const useUpdateSeriesMonitor = (shouldFetchWorksAfterUpdate = false) => {
     method: 'POST',
     mutationOptions: {
       onSuccess: (_, variables) => {
+        queryClient.invalidateQueries({ queryKey: ['/calendar'] });
+
         if (shouldFetchWorksAfterUpdate) {
           variables.series.forEach((s) => {
             queryClient.invalidateQueries({
@@ -990,6 +962,10 @@ export const useUpdateSeriesMonitor = (shouldFetchWorksAfterUpdate = false) => {
 
           return oldSeries.map((series) => {
             const updatedSeries = updatedSeriesById.get(series.id);
+            const monitored =
+              variables.monitoringOptions?.monitor === 'none'
+                ? false
+                : updatedSeries?.monitored;
 
             if (!updatedSeries) {
               return series;
@@ -997,7 +973,7 @@ export const useUpdateSeriesMonitor = (shouldFetchWorksAfterUpdate = false) => {
 
             return {
               ...series,
-              monitored: updatedSeries.monitored ?? series.monitored,
+              collections: withSelectedEditionMonitored(series, monitored),
               volumes: series.volumes.map((volume) => {
                 const updatedVolume = updatedSeries.volumes?.find(
                   (s) => s.workId === volume.workId
@@ -1036,7 +1012,8 @@ export const useSaveSeriesEditor = () => {
     path: '/series/editor',
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeries) => {
+      onSuccess: (updatedSeries, { monitored }) => {
+        queryClient.invalidateQueries({ queryKey: ['/calendar'] });
         queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
@@ -1059,8 +1036,11 @@ export const useSaveSeriesEditor = () => {
                 collections,
                 ...propsToUpdate
               } = updatedSeriesData;
-
-              return { ...series, ...propsToUpdate };
+              return {
+                ...series,
+                ...propsToUpdate,
+                collections: withSelectedEditionMonitored(series, monitored),
+              };
             }
 
             return series;

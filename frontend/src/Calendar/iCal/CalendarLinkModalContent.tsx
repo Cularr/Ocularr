@@ -25,17 +25,19 @@ function CalendarLinkModalContent({
 }: CalendarLinkModalContentProps) {
   const [state, setState] = useState<{
     unmonitored: boolean;
+    allEditions: boolean;
     firstChaptersOnly: boolean;
     asAllDay: boolean;
     tags: number[];
   }>({
     unmonitored: false,
+    allEditions: false,
     firstChaptersOnly: false,
     asAllDay: false,
     tags: [],
   });
 
-  const { unmonitored, firstChaptersOnly, asAllDay, tags } = state;
+  const { unmonitored, allEditions, firstChaptersOnly, asAllDay, tags } = state;
 
   const handleInputChange = useCallback(({ name, value }: InputChanged) => {
     setState((prevState) => ({ ...prevState, [name]: value }));
@@ -53,6 +55,10 @@ function CalendarLinkModalContent({
 
     if (unmonitored) {
       icalUrl += 'unmonitored=true&';
+    }
+
+    if (allEditions) {
+      icalUrl += 'allEditions=true&';
     }
 
     if (firstChaptersOnly) {
@@ -73,7 +79,7 @@ function CalendarLinkModalContent({
       iCalHttpUrl: `${window.location.protocol}//${icalUrl}`,
       iCalWebCalUrl: `webcal://${icalUrl}`,
     };
-  }, [unmonitored, firstChaptersOnly, asAllDay, tags]);
+  }, [unmonitored, allEditions, firstChaptersOnly, asAllDay, tags]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -90,6 +96,16 @@ function CalendarLinkModalContent({
               type={inputTypes.CHECK}
               name="unmonitored"
               value={unmonitored}
+              onChange={handleInputChange}
+            />
+          </FormRow>
+
+          <FormRow>
+            <FormLabel>{translate('IncludeAllEditions')}</FormLabel>
+            <FormInput
+              type={inputTypes.CHECK}
+              name="allEditions"
+              value={allEditions}
               onChange={handleInputChange}
             />
           </FormRow>

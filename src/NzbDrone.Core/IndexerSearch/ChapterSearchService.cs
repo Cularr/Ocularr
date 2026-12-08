@@ -119,6 +119,8 @@ namespace NzbDrone.Core.IndexerSearch
             _logger.ProgressInfo("Completed search for {0} works. {1} reports downloaded.", works.Count, downloadedCount);
         }
 
+        private static bool IsWanted(Work work) => work.Monitored && work.InMonitoredEdition;
+
         private static IEnumerable<Work> GetIssues(SeriesWorks seriesWorks, Work work)
         {
             if (work.Kind is not (WorkKind.Chapter or WorkKind.PartialChapter))
@@ -186,7 +188,8 @@ namespace NzbDrone.Core.IndexerSearch
             if (message.SeriesId.HasValue)
             {
                 chapters = _workService.GetWorksBySeries(message.SeriesId.Value)
-                                          .Where(e => e.Monitored == monitored &&
+                                          .Where(e => IsWanted(e) == monitored &&
+                                                 (monitored || e.InEdition) &&
                                                  e.Kind != WorkKind.PartialChapter &&
                                                  !e.HasFile &&
                                                  (!e.ReleaseDateUtc.HasValue || e.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
@@ -204,11 +207,11 @@ namespace NzbDrone.Core.IndexerSearch
 
                 if (monitored)
                 {
-                    pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+                    pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.InMonitoredEdition == true);
                 }
                 else
                 {
-                    pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+                    pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.InMonitoredEdition == false);
                 }
 
                 if (message.SeriesIds?.Any() == true)
@@ -265,11 +268,11 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (monitored)
             {
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.InMonitoredEdition == true);
             }
             else
             {
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.InMonitoredEdition == false);
             }
 
             if (message.SeriesIds?.Any() == true)

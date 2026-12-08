@@ -83,7 +83,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Verify(s => s.AddSeries(It.Is<Series>(n => n.ForeignSeriesId == _remote.ForeignSeriesId &&
                                                               n.RootFolderPath == _root &&
                                                               n.QualityProfileId == 2 &&
-                                                              n.Monitored &&
                                                               n.MonitorNewItems == NewItemMonitorTypes.None &&
                                                               n.Tags.SequenceEqual(new[] { 7 }) &&
                                                               n.AddOptions.Monitor == MonitorTypes.Future &&
@@ -112,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.ScanAll();
 
-            Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<Series>(n => !n.Monitored)), Times.Once());
+            Mocker.GetMock<IAddSeriesService>().Verify(s => s.AddSeries(It.Is<Series>(n => n.AddOptions.Monitor == MonitorTypes.None)), Times.Once());
         }
 
         [Test]

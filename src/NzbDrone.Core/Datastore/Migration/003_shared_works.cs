@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("VolumeNumber").AsInt32().Nullable()
                 .WithColumn("AbsoluteNumber").AsInt32().Nullable()
                 .WithColumn("InEdition").AsBoolean().NotNullable().WithDefaultValue(true)
+                .WithColumn("InMonitoredEdition").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
                 .WithColumn("Added").AsDateTimeOffset().NotNullable();
 
@@ -51,6 +52,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_WorkBindings_ParentWorkId").OnTable("WorkBindings").OnColumn("ParentWorkId");
 
             Execute.WithConnection(MergeSharedWorks);
+
+            Alter.Table("WorkCollections").AddColumn("Monitored").AsBoolean().NotNullable().WithDefaultValue(false);
 
             Delete.Index("IX_Works_SeriesId_ForeignWorkId").OnTable("Works");
 

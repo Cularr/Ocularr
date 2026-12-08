@@ -1,6 +1,7 @@
 import React from 'react';
 import DescriptionList from 'Components/DescriptionList/DescriptionList';
 import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem';
+import { getSelectedEdition } from 'Series/getSeriesMonitored';
 import { getSeriesStatusGroup } from 'Series/SeriesStatus';
 import { useSeriesIndex } from 'Series/useSeries';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -24,7 +25,7 @@ export default function SeriesIndexFooter() {
     const {
       statistics = {
         volumeCount: 0,
-        chapterCount: 0,
+        editionChapterCount: 0,
         fileCount: 0,
         sizeOnDisk: 0,
       },
@@ -32,12 +33,12 @@ export default function SeriesIndexFooter() {
 
     const {
       volumeCount = 0,
-      chapterCount = 0,
+      editionChapterCount: chapterCount = 0,
       fileCount = 0,
       sizeOnDisk = 0,
     } = statistics;
 
-    const edition = s.collections?.find((c) => c.id === s.selectedCollectionId);
+    const edition = getSelectedEdition(s);
 
     volumes += volumeCount;
 
@@ -59,7 +60,7 @@ export default function SeriesIndexFooter() {
       continuing++;
     }
 
-    if (s.monitored) {
+    if (edition?.monitored) {
       monitored++;
     }
 

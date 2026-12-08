@@ -34,6 +34,7 @@ namespace NzbDrone.Core.Comic
     public enum NewItemMonitorTypes
     {
         All,
-        None
+        None,
+        InEdition
     }
 }

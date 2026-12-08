@@ -43,17 +43,28 @@ namespace NzbDrone.Core.Works
 
             _logger.Debug("[{0}] Setting work monitored status to {1}", series.Title, monitoringOptions.Monitor);
 
+            var editions = GetEditions(seriesWorks, series.SelectedCollectionId);
+            var editionWorks = editions.SelectMany(e => e).ToHashSet();
+
             if (monitoringOptions.Monitor == MonitorTypes.Unknown)
             {
-                SetLegacyMonitoredStatus(works, monitoringOptions);
+                SetLegacyMonitoredStatus(works, editionWorks, monitoringOptions);
             }
             else
             {
-                var monitored = GetMonitoredWorks(seriesWorks, monitoringOptions.Monitor);
+                var monitored = GetMonitoredWorks(seriesWorks, editions, editionWorks, monitoringOptions.Monitor);
 
-                foreach (var work in works)
+                foreach (var work in editionWorks)
                 {
                     work.Monitored = monitored.Contains(work);
+                }
+            }
+
+            if (monitoringOptions is AddSeriesOptions)
+            {
+                foreach (var work in works.Where(w => !editionWorks.Contains(w)))
+                {
+                    work.Monitored = false;
                 }
             }
 
@@ -62,10 +73,39 @@ namespace NzbDrone.Core.Works
             _seriesService.UpdateSeries(series);
         }
 
-        private static HashSet<Work> GetMonitoredWorks(SeriesWorks seriesWorks, MonitorTypes monitor)
+        private static bool IsRegular(Work work) => work.CountType != WorkCountType.Extra;
+
+        private static List<HashSet<Work>> GetEditions(SeriesWorks seriesWorks, int? selectedCollectionId)
+        {
+            var editions = new List<HashSet<Work>> { seriesWorks.Works.Where(w => w.InEdition).ToHashSet() };
+
+            foreach (var collectionId in seriesWorks.Members.Select(m => m.CollectionId).Where(id => id != selectedCollectionId).Distinct())
+            {
+                var editionIds = seriesWorks.GetEditionIds(collectionId);
+
+                editions.Add(seriesWorks.Works.Where(w => editionIds.Contains(w.Id) && !w.InEdition && w.Kind is WorkKind.Volume or WorkKind.Magazine).ToHashSet());
+            }
+
+            return editions;
+        }
+
+        private static HashSet<Work> GetMonitoredWorks(SeriesWorks seriesWorks, List<HashSet<Work>> editions, HashSet<Work> editionWorks, MonitorTypes monitor)
+        {
+            switch (monitor)
+            {
+                case MonitorTypes.MonitorSpecials:
+                    return editionWorks.Where(w => w.Monitored || w.CountType == WorkCountType.Extra).ToHashSet();
+                case MonitorTypes.UnmonitorSpecials:
+                    return editionWorks.Where(w => w.Monitored && w.CountType != WorkCountType.Extra).ToHashSet();
+                default:
+                    return editions.SelectMany(e => GetMonitoredEditionWorks(seriesWorks, e, monitor).Where(e.Contains)).ToHashSet();
+            }
+        }
+
+        private static HashSet<Work> GetMonitoredEditionWorks(SeriesWorks seriesWorks, HashSet<Work> edition, MonitorTypes monitor)
         {
             var works = seriesWorks.Works;
-            var regular = works.Where(w => w.InEdition && w.CountType != WorkCountType.Extra).ToList();
+            var regular = edition.Where(IsRegular).ToList();
             var volumes = regular.Where(w => w.Kind == WorkKind.Volume && w.Number.HasValue).OrderBy(w => w.Number).ToList();
 
             IEnumerable<Work> WithChildren(Work parent)
@@ -103,23 +143,19 @@ namespace NzbDrone.Core.Works
                 case MonitorTypes.LatestVolume:
 #pragma warning restore CS0612
                     return WithChildren(volumes.LastOrDefault()).ToHashSet();
-                case MonitorTypes.MonitorSpecials:
-                    return works.Where(w => w.Monitored || (w.InEdition && w.CountType == WorkCountType.Extra)).ToHashSet();
-                case MonitorTypes.UnmonitorSpecials:
-                    return works.Where(w => w.Monitored && (!w.InEdition || w.CountType != WorkCountType.Extra)).ToHashSet();
                 default:
-                    return works.Where(w => w.Monitored).ToHashSet();
+                    return edition.Where(w => w.Monitored).ToHashSet();
             }
         }
 
-        private static void SetLegacyMonitoredStatus(List<Work> works, MonitoringOptions monitoringOptions)
+        private static void SetLegacyMonitoredStatus(List<Work> works, HashSet<Work> editionWorks, MonitoringOptions monitoringOptions)
         {
-            foreach (var work in works.Where(w => w.InEdition && w.HasFile))
+            foreach (var work in works.Where(w => editionWorks.Contains(w) && w.HasFile))
             {
                 work.Monitored = !monitoringOptions.IgnoreChaptersWithFiles;
             }
 
-            foreach (var work in works.Where(w => w.InEdition && !w.HasFile && w.ReleaseDateUtc.HasValue && w.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
+            foreach (var work in works.Where(w => editionWorks.Contains(w) && !w.HasFile && w.ReleaseDateUtc.HasValue && w.ReleaseDateUtc.Value.Before(DateTime.UtcNow)))
             {
                 work.Monitored = !monitoringOptions.IgnoreChaptersWithoutFiles;
             }

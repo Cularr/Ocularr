@@ -17,7 +17,7 @@ namespace NzbDrone.Core.AutoTagging.Specifications
 
         protected override bool IsSatisfiedByWithoutNegate(Series series)
         {
-            return series.Monitored;
+            return series.IsSelectedEditionMonitored();
         }
 
         public override NzbDroneValidationResult Validate()

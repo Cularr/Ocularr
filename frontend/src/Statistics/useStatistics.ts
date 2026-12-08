@@ -62,6 +62,11 @@ export interface Statistics {
   chapterDownloadedCount: number;
   chapterMissingCount: number;
   chapterUnreleasedCount: number;
+  issueTotalCount: number;
+  issueMonitoredCount: number;
+  issueDownloadedCount: number;
+  issueMissingCount: number;
+  issueUnreleasedCount: number;
   magazineTotalCount: number;
   magazineMonitoredCount: number;
   magazineDownloadedCount: number;
@@ -75,6 +80,9 @@ export interface Statistics {
   chapterFileCount: number;
   chapterSizeOnDisk: number;
   chaptersWithFilesCount: number;
+  issueFileCount: number;
+  issueSizeOnDisk: number;
+  issuesWithFilesCount: number;
   magazineFileCount: number;
   magazineSizeOnDisk: number;
   magazinesWithFilesCount: number;

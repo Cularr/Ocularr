@@ -6,6 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Commands;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Works;
 using Ocularr.Http;
 
 namespace Ocularr.Api.V1.Series;
@@ -18,14 +19,16 @@ public class SeriesEditorController : Controller
     private readonly SeriesEditorValidator _seriesEditorValidator;
     private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly ISeriesExternalLinkService _seriesExternalLinkService;
+    private readonly IEditionMonitoredService _editionMonitoredService;
 
-    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, ISeriesTranslationService seriesTranslationService, ISeriesExternalLinkService seriesExternalLinkService)
+    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, ISeriesTranslationService seriesTranslationService, ISeriesExternalLinkService seriesExternalLinkService, IEditionMonitoredService editionMonitoredService)
     {
         _seriesService = seriesService;
         _commandQueueManager = commandQueueManager;
         _seriesEditorValidator = seriesEditorValidator;
         _seriesTranslationService = seriesTranslationService;
         _seriesExternalLinkService = seriesExternalLinkService;
+        _editionMonitoredService = editionMonitoredService;
     }
 
     [HttpPut]
@@ -38,9 +41,9 @@ public class SeriesEditorController : Controller
 
         foreach (var series in seriesToUpdate)
         {
-            if (resource.Monitored.HasValue)
+            if (resource.Monitored.HasValue && series.SelectedCollection?.Value != null)
             {
-                series.Monitored = resource.Monitored.Value;
+                series.SelectedCollection.Value.Monitored = resource.Monitored.Value;
             }
 
             if (resource.MonitorNewItems.HasValue)
@@ -106,6 +109,11 @@ public class SeriesEditorController : Controller
         }
 
         var updated = _seriesService.UpdateSeries(seriesToUpdate, resource.MoveFiles);
+
+        if (resource.Monitored.HasValue)
+        {
+            updated.ForEach(s => _editionMonitoredService.SetSelectedEditionMonitored(s, resource.Monitored.Value));
+        }
 
         var updatedSeries = updated.ToResource();
 

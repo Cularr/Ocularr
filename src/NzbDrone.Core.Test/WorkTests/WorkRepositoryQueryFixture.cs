@@ -26,8 +26,8 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
-            _monitoredSeries = GivenSeries("monitored", true, new HashSet<int> { 10, 20 });
-            _unmonitoredSeries = GivenSeries("unmonitored", false, new HashSet<int> { 30 });
+            _monitoredSeries = GivenSeries("monitored", new HashSet<int> { 10, 20 });
+            _unmonitoredSeries = GivenSeries("unmonitored", new HashSet<int> { 30 });
 
             _qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
             {
@@ -35,12 +35,11 @@ namespace NzbDrone.Core.Test.WorkTests
             };
         }
 
-        private Series GivenSeries(string slug, bool monitored, HashSet<int> tags)
+        private Series GivenSeries(string slug, HashSet<int> tags)
         {
             var series = Builder<Series>.CreateNew()
                                         .With(s => s.ForeignSeriesId = Guid.NewGuid())
                                         .With(s => s.TitleSlug = slug)
-                                        .With(s => s.Monitored = monitored)
                                         .With(s => s.QualityProfileId = PROFILE_ID)
                                         .With(s => s.Tags = tags)
                                         .BuildNew();
@@ -50,7 +49,7 @@ namespace NzbDrone.Core.Test.WorkTests
             return series;
         }
 
-        private Work GivenWork(Series series, int releaseDays, WorkFileState fileState = WorkFileState.Missing, bool monitored = true, bool inEdition = true, int? volumeNumber = null, WorkKind kind = WorkKind.Chapter)
+        private Work GivenWork(Series series, int releaseDays, WorkFileState fileState = WorkFileState.Missing, bool monitored = true, bool inEdition = true, int? volumeNumber = null, WorkKind kind = WorkKind.Chapter, bool? inMonitoredEdition = null)
         {
             var work = Builder<Work>.CreateNew()
                                     .With(w => w.Id = 0)
@@ -60,6 +59,7 @@ namespace NzbDrone.Core.Test.WorkTests
                                     .With(w => w.VolumeNumber = volumeNumber)
                                     .With(w => w.Monitored = monitored)
                                     .With(w => w.InEdition = inEdition)
+                                    .With(w => w.InMonitoredEdition = inMonitoredEdition ?? (inEdition && series != _unmonitoredSeries))
                                     .With(w => w.FileState = fileState)
                                     .With(w => w.ReleaseDateUtc = DateTime.UtcNow.AddDays(releaseDays))
                                     .BuildNew();
@@ -177,23 +177,35 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_not_get_missing_works_outside_edition()
+        public void should_get_missing_works_of_monitored_hidden_edition_but_not_of_unmonitored_edition()
         {
             var missing = GivenWork(_monitoredSeries, -5);
+            var hidden = GivenWork(_monitoredSeries, -5, inEdition: false, inMonitoredEdition: true);
             GivenWork(_monitoredSeries, -5, inEdition: false);
 
-            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(missing.Id);
+            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().BeEquivalentTo(new[] { missing.Id, hidden.Id });
         }
 
         [Test]
-        public void should_not_get_cutoff_unmet_works_outside_edition()
+        public void should_get_cutoff_unmet_works_of_monitored_hidden_edition_but_not_of_unmonitored_edition()
         {
             var below = GivenWork(_monitoredSeries, -5, WorkFileState.Direct);
+            var hidden = GivenWork(_monitoredSeries, -5, WorkFileState.Direct, inEdition: false, inMonitoredEdition: true);
             var other = GivenWork(_monitoredSeries, -5, WorkFileState.Direct, inEdition: false);
             GivenFile(_monitoredSeries, Quality.ScanLQ, below);
+            GivenFile(_monitoredSeries, Quality.ScanLQ, hidden);
             GivenFile(_monitoredSeries, Quality.ScanLQ, other);
 
-            Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, false).Records.Select(w => w.Id).Should().Equal(below.Id);
+            Subject.WorksWhereCutoffUnmet(PagingSpec(), _qualitiesBelowCutoff, false).Records.Select(w => w.Id).Should().BeEquivalentTo(new[] { below.Id, hidden.Id });
+        }
+
+        [Test]
+        public void should_not_get_unmonitored_works_of_hidden_edition_as_missing()
+        {
+            var missing = GivenWork(_monitoredSeries, -5);
+            GivenWork(_monitoredSeries, -5, monitored: false, inEdition: false, inMonitoredEdition: true);
+
+            Subject.WorksWithoutFiles(PagingSpec(), true).Records.Select(w => w.Id).Should().Equal(missing.Id);
         }
 
         [Test]
@@ -303,6 +315,24 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), true, true)
                    .Select(w => w.Id)
                    .Should().Equal(inside.Id);
+        }
+
+        [TestCase(false, false, 2)]
+        [TestCase(true, false, 2)]
+        [TestCase(false, true, 3)]
+        [TestCase(true, true, 4)]
+        public void should_get_works_between_dates_of_monitored_or_all_editions(bool includeUnmonitored, bool includeAllEditions, int count)
+        {
+            var works = new List<Work>
+            {
+                GivenWork(_monitoredSeries, 1),
+                GivenWork(_monitoredSeries, 1, inEdition: false, inMonitoredEdition: true),
+                GivenWork(_monitoredSeries, 1, inEdition: false, inMonitoredEdition: false),
+                GivenWork(_monitoredSeries, 1, monitored: false, inEdition: false, inMonitoredEdition: false)
+            };
+
+            Subject.WorksBetweenDates(DateTime.UtcNow, DateTime.UtcNow.AddDays(2), includeUnmonitored, true, includeAllEditions)
+                   .Select(w => w.Id).Should().BeEquivalentTo(works.Take(count).Select(w => w.Id));
         }
 
         [Test]

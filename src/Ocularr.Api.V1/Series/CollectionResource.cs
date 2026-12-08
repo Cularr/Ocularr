@@ -11,6 +11,7 @@ public class CollectionResource
     public string? Format { get; set; }
     public string? EditionName { get; set; }
     public bool Synthetic { get; set; }
+    public bool Monitored { get; set; }
     public List<int> WorkIds { get; set; } = [];
 }
 
@@ -27,6 +28,7 @@ public static class CollectionResourceMapper
             Format = model.Format,
             EditionName = model.EditionName,
             Synthetic = model.Synthetic,
+            Monitored = model.Monitored,
             WorkIds = members.Where(m => m.CollectionId == model.Id).OrderBy(m => m.Position).Select(m => m.WorkId).ToList()
         };
     }

@@ -7,6 +7,9 @@ import Markdown from 'Components/Markdown/Markdown';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
+import getSeriesMonitored, {
+  getSeriesMonitoredLabel,
+} from 'Series/getSeriesMonitored';
 import SeriesIndexProgressBar from 'Series/Index/ProgressBar/SeriesIndexProgressBar';
 import SeriesIndexPosterSelect from 'Series/Index/Select/SeriesIndexPosterSelect';
 import SeriesIndexActions from 'Series/Index/SeriesIndexActions';
@@ -122,9 +125,10 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     return null;
   }
 
+  const monitored = getSeriesMonitored(series);
+
   const {
     title,
-    monitored,
     status,
     path,
     titleSlug,
@@ -233,7 +237,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
 
           <SeriesIndexOverviewInfo
             ref={chipStripRef}
-            monitored={monitored}
+            monitoredLabel={getSeriesMonitoredLabel(series)}
             publisher={getPublisher(series, series.language)}
             nextReleasing={nextReleasing}
             previousReleasing={previousReleasing}

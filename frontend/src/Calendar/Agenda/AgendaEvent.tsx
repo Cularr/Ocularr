@@ -38,6 +38,7 @@ interface AgendaEventProps {
   releaseDate?: string;
   releaseDateUtc: string;
   monitored: boolean;
+  inMonitoredEdition: boolean;
   hasFile: boolean;
   grabbed?: boolean;
 }
@@ -57,6 +58,7 @@ function AgendaEvent(props: AgendaEventProps) {
     releaseDate,
     releaseDateUtc,
     monitored,
+    inMonitoredEdition,
     hasFile,
     grabbed,
   } = props;
@@ -77,7 +79,7 @@ function AgendaEvent(props: AgendaEventProps) {
 
   const startTime = moment(releaseDateUtc);
   const downloading = !!(queueItem || grabbed);
-  const isMonitored = series.monitored && monitored;
+  const isMonitored = inMonitoredEdition && monitored;
   const statusStyle = getStatusStyle(
     hasFile,
     downloading,

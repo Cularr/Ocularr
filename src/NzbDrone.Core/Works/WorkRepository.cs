@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Works
         List<Work> FindByForeignWorkIds(IEnumerable<Guid> foreignWorkIds);
         PagingSpec<Work> WorksWithoutFiles(PagingSpec<Work> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         PagingSpec<Work> WorksWhereCutoffUnmet(PagingSpec<Work> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null);
-        List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
+        List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials, bool includeAllEditions = false);
         void SetMonitored(int seriesId, IEnumerable<int> ids, bool monitored);
         void InsertLinks(IEnumerable<Work> works);
         void DeleteBySeriesId(int seriesId);
@@ -214,12 +214,12 @@ namespace NzbDrone.Core.Works
                 VolumeNumber = w.VolumeNumber,
                 AbsoluteNumber = w.AbsoluteNumber,
                 InEdition = w.InEdition,
+                InMonitoredEdition = w.InMonitoredEdition,
                 LastSearchTime = w.LastSearchTime,
                 Added = w.Added == default ? DateTime.UtcNow : w.Added
             }).ToList();
 
-            var sql = @"INSERT INTO ""WorkLinks"" (""SeriesId"", ""WorkId"", ""Monitored"", ""VolumeNumber"", ""AbsoluteNumber"", ""InEdition"", ""LastSearchTime"", ""Added"")
-                        VALUES (@SeriesId, @WorkId, @Monitored, @VolumeNumber, @AbsoluteNumber, @InEdition, @LastSearchTime, @Added)";
+            var sql = @"INSERT INTO ""WorkLinks"" (""SeriesId"", ""WorkId"", ""Monitored"", ""VolumeNumber"", ""AbsoluteNumber"", ""InEdition"", ""InMonitoredEdition"", ""LastSearchTime"", ""Added"") VALUES (@SeriesId, @WorkId, @Monitored, @VolumeNumber, @AbsoluteNumber, @InEdition, @InMonitoredEdition, @LastSearchTime, @Added)";
 
             conn.Execute(sql, links, transaction);
         }
@@ -255,11 +255,11 @@ namespace NzbDrone.Core.Works
             return pagingSpec;
         }
 
-        public List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
+        public List<Work> WorksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials, bool includeAllEditions = false)
         {
             var builder = SeriesBuilder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate)
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
-                .Where<Work>(w => w.InEdition == true);
+                .Where<Work>(w => includeAllEditions || w.InEdition == true || (w.InMonitoredEdition == true && w.Monitored == true));
 
             if (!includeSpecials)
             {
@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Works
             if (!includeUnmonitored)
             {
                 builder = builder.Where<Work>(w => w.Monitored == true)
-                    .Where<Series>(s => s.Monitored == true);
+                    .Where<Work>(w => includeAllEditions || w.InMonitoredEdition == true);
             }
 
             return Query(builder).Where(w => w.HasExactReleaseDate).DistinctBy(w => new { w.Id, w.SeriesId }).ToList();
@@ -324,7 +324,7 @@ namespace NzbDrone.Core.Works
             var builder = SeriesBuilder()
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
                 .Where<Work>(w => w.FileState == WorkFileState.Missing || (w.FileState == WorkFileState.Partial && w.Kind != WorkKind.Volume))
-                .Where<Work>(w => w.InEdition == true && w.Kind != WorkKind.PartialChapter)
+                .Where<Work>(w => (w.InEdition == true || (w.InMonitoredEdition == true && w.Monitored == true)) && w.Kind != WorkKind.PartialChapter)
                 .Where($"(\"Works\".\"ReleaseDateUtc\" IS NULL OR \"Works\".\"ReleaseDateUtc\" <= '{currentTime:yyyy-MM-dd HH:mm:ss}')");
 
             if (!includeSpecials)
@@ -346,7 +346,7 @@ namespace NzbDrone.Core.Works
                 .Join<Work, Series>((w, s) => w.SeriesId == s.Id)
                 .Join<Work, WorkFileWork>((w, l) => w.Id == l.WorkId)
                 .Join<WorkFileWork, WorkFile>((l, f) => l.WorkFileId == f.Id)
-                .Where<Work>(w => w.InEdition == true)
+                .Where<Work>(w => w.InEdition == true || (w.InMonitoredEdition == true && w.Monitored == true))
                 .Where("(\"WorkFiles\".\"SeriesId\" = \"WorkLinks\".\"SeriesId\" OR NOT EXISTS (SELECT 1 FROM \"WorkFileWorks\" AS \"OwnLink\" JOIN \"WorkFiles\" AS \"OwnFile\" ON \"OwnFile\".\"Id\" = \"OwnLink\".\"WorkFileId\" WHERE \"OwnLink\".\"WorkId\" = \"Works\".\"Id\" AND \"OwnFile\".\"SeriesId\" = \"WorkLinks\".\"SeriesId\"))")
                 .Where(
                     string.Format("({0})",

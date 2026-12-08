@@ -32,6 +32,11 @@ public class LibraryStatistics
     public int ChapterDownloadedCount { get; set; }
     public int ChapterMissingCount { get; set; }
     public int ChapterUnreleasedCount { get; set; }
+    public int IssueTotalCount { get; set; }
+    public int IssueMonitoredCount { get; set; }
+    public int IssueDownloadedCount { get; set; }
+    public int IssueMissingCount { get; set; }
+    public int IssueUnreleasedCount { get; set; }
     public int MagazineTotalCount { get; set; }
     public int MagazineMonitoredCount { get; set; }
     public int MagazineDownloadedCount { get; set; }
@@ -45,6 +50,9 @@ public class LibraryStatistics
     public int ChapterFileCount { get; set; }
     public long ChapterSizeOnDisk { get; set; }
     public int ChaptersWithFilesCount { get; set; }
+    public int IssueFileCount { get; set; }
+    public long IssueSizeOnDisk { get; set; }
+    public int IssuesWithFilesCount { get; set; }
     public int MagazineFileCount { get; set; }
     public long MagazineSizeOnDisk { get; set; }
     public int MagazinesWithFilesCount { get; set; }

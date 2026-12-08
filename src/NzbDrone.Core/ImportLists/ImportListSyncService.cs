@@ -13,6 +13,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.ThingiProvider.Events;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.ImportLists
 {
@@ -27,6 +28,7 @@ namespace NzbDrone.Core.ImportLists
         private readonly IAddSeriesService _addSeriesService;
         private readonly IConfigService _configService;
         private readonly ITaskManager _taskManager;
+        private readonly IEditionMonitoredService _editionMonitoredService;
         private readonly Logger _logger;
 
         public ImportListSyncService(IImportListFactory importListFactory,
@@ -38,6 +40,7 @@ namespace NzbDrone.Core.ImportLists
                               IAddSeriesService addSeriesService,
                               IConfigService configService,
                               ITaskManager taskManager,
+                              IEditionMonitoredService editionMonitoredService,
                               Logger logger)
         {
             _importListFactory = importListFactory;
@@ -49,6 +52,7 @@ namespace NzbDrone.Core.ImportLists
             _addSeriesService = addSeriesService;
             _configService = configService;
             _taskManager = taskManager;
+            _editionMonitoredService = editionMonitoredService;
             _logger = logger;
         }
 
@@ -177,14 +181,11 @@ namespace NzbDrone.Core.ImportLists
                 // Append Series if not already in DB or already on add list
                 if (!pendingSeriesByForeignSeriesId.TryGetValue(item.ForeignSeriesId, out var pendingSeries))
                 {
-                    var monitored = importList.ShouldMonitor != MonitorTypes.None;
-
                     pendingSeries = new Series
                     {
                         ForeignSeriesId = item.ForeignSeriesId,
                         Title = item.Title,
                         Year = item.Year,
-                        Monitored = monitored,
                         MonitorNewItems = importList.MonitorNewItems,
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
@@ -342,9 +343,7 @@ namespace NzbDrone.Core.ImportLists
 
             public ListItemIds(IEnumerable<ImportListItemInfo> listItems)
             {
-                var items = listItems.ToList();
-
-                _foreignSeriesIds = items.Where(l => l.ForeignSeriesId != Guid.Empty).Select(l => l.ForeignSeriesId).ToHashSet();
+                _foreignSeriesIds = listItems.Where(l => l.ForeignSeriesId != Guid.Empty).Select(l => l.ForeignSeriesId).ToHashSet();
             }
 
             public bool Contains(Series series)
@@ -398,9 +397,9 @@ namespace NzbDrone.Core.ImportLists
                         case ListSyncLevelType.LogOnly:
                             _logger.Info("{0} was in your library, but not found in your lists --> You might want to unmonitor or remove it", series);
                             break;
-                        case ListSyncLevelType.KeepAndUnmonitor when series.Monitored:
+                        case ListSyncLevelType.KeepAndUnmonitor when series.IsSelectedEditionMonitored():
                             _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but unmonitoring it", series);
-                            series.Monitored = false;
+                            _editionMonitoredService.SetSelectedEditionMonitored(series, false);
                             seriesToUpdate.Add(series);
                             break;
                         case ListSyncLevelType.KeepAndTag when !series.Tags.Contains(_configService.ListSyncTag):

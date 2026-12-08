@@ -70,7 +70,6 @@ function WorkDetailsModalContent({
   const {
     title: seriesTitle,
     titleSlug,
-    monitored: seriesMonitored,
     ordering,
     chapterTerm,
   } = useSingleSeries(seriesId) as Series;
@@ -86,6 +85,7 @@ function WorkDetailsModalContent({
     absoluteNumber,
     releaseDate,
     monitored,
+    inMonitoredEdition: seriesMonitored,
   } = work;
 
   const { toggleWorksMonitored, isToggling: isTogglingWork } =

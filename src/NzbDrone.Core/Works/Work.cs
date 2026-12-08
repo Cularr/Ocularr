@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Works
         public int? VolumeNumber { get; set; }
         public int? AbsoluteNumber { get; set; }
         public bool InEdition { get; set; } = true;
+        public bool InMonitoredEdition { get; set; } = true;
         public string Title { get; set; }
         public string MainTitle { get; set; }
         public List<WorkTitle> Titles { get; set; }

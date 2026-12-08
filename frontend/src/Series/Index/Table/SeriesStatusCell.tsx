@@ -4,11 +4,22 @@ import MonitorToggleButton from 'Components/MonitorToggleButton';
 import StatusIndicator from 'Components/StatusIndicator';
 import VirtualTableRowCell from 'Components/Table/Cells/TableRowCell';
 import { icons } from 'Helpers/Props';
+import { hasSelectedEdition } from 'Series/getSeriesMonitored';
 import { SeriesStatus } from 'Series/Series';
 import { getSeriesStatusDetails } from 'Series/SeriesStatus';
-import { useToggleSeriesMonitored } from 'Series/useSeries';
+import { useSingleSeries, useToggleSeriesMonitored } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import styles from './SeriesStatusCell.module.css';
+
+function getMonitoredTitle(isAvailable: boolean, monitored: boolean) {
+  if (!isAvailable) {
+    return translate('Unavailable');
+  }
+
+  return monitored
+    ? translate('SeriesIsMonitored')
+    : translate('SeriesIsUnmonitored');
+}
 
 interface SeriesStatusCellProps {
   className: string;
@@ -29,6 +40,9 @@ function SeriesStatusCell({
   ...otherProps
 }: SeriesStatusCellProps) {
   const statusDetails = getSeriesStatusDetails(status);
+  const series = useSingleSeries(seriesId);
+  const isAvailable = !!series && hasSelectedEdition(series);
+  const monitoredTitle = getMonitoredTitle(isAvailable, monitored);
   const { toggleSeriesMonitored, isTogglingSeriesMonitored } =
     useToggleSeriesMonitored(seriesId);
 
@@ -42,22 +56,16 @@ function SeriesStatusCell({
         <MonitorToggleButton
           className={styles.statusIcon}
           monitored={monitored}
+          title={isAvailable ? undefined : monitoredTitle}
+          isDisabled={!isAvailable}
           isSaving={isTogglingSeriesMonitored}
           onPress={onMonitoredPress}
         />
       ) : (
         <StatusIndicator
           className={styles.statusIcon}
-          label={
-            monitored
-              ? translate('SeriesIsMonitored')
-              : translate('SeriesIsUnmonitored')
-          }
-          title={
-            monitored
-              ? translate('SeriesIsMonitored')
-              : translate('SeriesIsUnmonitored')
-          }
+          label={monitoredTitle}
+          title={monitoredTitle}
         >
           <Icon name={icons.MONITORED} filled={monitored} />
         </StatusIndicator>

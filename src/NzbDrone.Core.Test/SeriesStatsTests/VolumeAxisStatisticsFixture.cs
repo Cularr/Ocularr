@@ -25,13 +25,15 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             _series.Id = Db.Insert(_series).Id;
         }
 
-        private Work GivenWork(WorkKind kind)
+        private Work GivenWork(WorkKind kind, bool inEdition = true, bool inMonitoredEdition = true, WorkFileState fileState = WorkFileState.Missing, bool monitored = true)
         {
             var work = Builder<Work>.CreateNew()
                                     .With(e => e.Kind = kind)
-                                    .With(e => e.FileState = WorkFileState.Missing)
-                                    .With(e => e.Monitored = true)
-                                    .With(e => e.InEdition = true)
+                                    .With(e => e.FileState = fileState)
+                                    .With(e => e.Monitored = monitored)
+                                    .With(e => e.InEdition = inEdition)
+                                    .With(e => e.InMonitoredEdition = inMonitoredEdition)
+                                    .With(e => e.ReleaseDateUtc = DateTime.UtcNow.AddDays(-1))
                                     .With(e => e.ForeignWorkId = Guid.NewGuid())
                                     .With(e => e.SeriesId = _series.Id)
                                     .BuildNew();
@@ -80,6 +82,68 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             stats.Should().HaveCount(1);
             stats.First().TotalChapterCount.Should().Be(2);
+        }
+
+        [Test]
+        public void should_count_monitored_hidden_edition_in_series_totals_but_not_in_edition_totals()
+        {
+            GivenWork(WorkKind.Chapter, fileState: WorkFileState.Direct);
+            GivenWork(WorkKind.Chapter, inEdition: false, fileState: WorkFileState.Direct);
+            GivenWork(WorkKind.Chapter, inEdition: false, inMonitoredEdition: false, fileState: WorkFileState.Direct);
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Sum(s => s.ChapterCount).Should().Be(2);
+            stats.Sum(s => s.WorkFileCount).Should().Be(2);
+            stats.Sum(s => s.EditionChapterCount).Should().Be(1);
+            stats.Sum(s => s.EditionWorkFileCount).Should().Be(1);
+        }
+
+        [Test]
+        public void should_count_hidden_volume_by_its_chapters_like_the_selected_edition()
+        {
+            var volume = GivenWork(WorkKind.Volume, inEdition: false);
+            volume.ReleaseDateUtc = DateTime.UtcNow.AddDays(30);
+            Db.Update(volume);
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, inEdition: false));
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, inEdition: false));
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Sum(s => s.TotalChapterCount).Should().Be(2);
+            stats.Sum(s => s.ChapterCount).Should().Be(2);
+        }
+
+        [Test]
+        public void should_count_hidden_volume_without_counted_chapters()
+        {
+            GivenBinding(GivenWork(WorkKind.Volume, inEdition: false), GivenWork(WorkKind.Chapter, inEdition: false, inMonitoredEdition: false));
+
+            Subject.SeriesStatistics().Sum(s => s.TotalChapterCount).Should().Be(1);
+        }
+
+        [TestCase(true, 2)]
+        [TestCase(false, 1)]
+        public void should_count_hidden_volume_next_to_its_shared_chapter(bool chapterMonitored, int count)
+        {
+            var chapter = GivenWork(WorkKind.Chapter, monitored: chapterMonitored);
+            GivenBinding(GivenWork(WorkKind.Volume, inEdition: false), chapter);
+
+            Subject.SeriesStatistics().Sum(s => s.ChapterCount).Should().Be(count);
+        }
+
+        [Test]
+        public void should_count_monitored_hidden_editions()
+        {
+            var selected = Db.Insert(new WorkCollection { SeriesId = _series.Id, Kind = WorkKind.Volume, Monitored = true });
+            Db.Insert(new WorkCollection { SeriesId = _series.Id, Kind = WorkKind.Volume, Monitored = true });
+            Db.Insert(new WorkCollection { SeriesId = _series.Id, Kind = WorkKind.Chapter, Monitored = true });
+            Db.Insert(new WorkCollection { SeriesId = _series.Id, Kind = WorkKind.Volume });
+            _series.SelectedCollectionId = selected.Id;
+            Db.Update(_series);
+
+            Subject.HiddenEditionsMonitored().Should().Contain(_series.Id, 2);
+            Subject.HiddenEditionsMonitored(_series.Id + 1).Should().BeEmpty();
         }
     }
 }

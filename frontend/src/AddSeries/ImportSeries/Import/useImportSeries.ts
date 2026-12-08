@@ -38,10 +38,23 @@ export const useImportSeries = () => {
           }
 
           const returnedIds = new Set(data.map((series) => series.id));
+          const cached = new Map(
+            oldSeries.map((series) => [series.id, series])
+          );
 
           return [
             ...oldSeries.filter((series) => !returnedIds.has(series.id)),
-            ...data,
+            ...data.map((series) => {
+              const existing = cached.get(series.id);
+
+              return existing
+                ? {
+                    ...series,
+                    collections: existing.collections,
+                    selectedCollectionId: existing.selectedCollectionId,
+                  }
+                : series;
+            }),
           ];
         });
 
@@ -82,7 +95,6 @@ export const useImportSeries = () => {
         } else {
           const newSeries: Series = {
             ...selectedSeries,
-            monitored: true,
             monitorNewItems: 'all',
             qualityProfileId: item.qualityProfileId,
             path: getSeriesPath(item, selectedSeries.folder),

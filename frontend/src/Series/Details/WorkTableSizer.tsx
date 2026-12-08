@@ -110,7 +110,6 @@ function WorkTableSizer({
   const {
     title: seriesTitle,
     chapterTerm,
-    monitored: seriesMonitored,
     ordering,
     seriesType,
   } = useSingleSeries(seriesId)!;
@@ -180,7 +179,7 @@ function WorkTableSizer({
           return 'grabbed';
         }
 
-        const status = getWorkStatus(work, false, seriesMonitored);
+        const status = getWorkStatus(work, false, work.inMonitoredEdition);
         const file = files.find((f) => f.qualityCutoffNotMet) ?? files[0];
 
         if (status === 'partial') {
@@ -301,7 +300,6 @@ function WorkTableSizer({
     expandedWorkIds,
     ordering,
     seriesId,
-    seriesMonitored,
     seriesTitle,
     seriesType,
     shortDateFormat,

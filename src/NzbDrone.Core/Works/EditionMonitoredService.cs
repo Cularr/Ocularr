@@ -1,0 +1,83 @@
+using System.Collections.Generic;
+using System.Linq;
+using NLog;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic;
+using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.Messaging.Events;
+
+namespace NzbDrone.Core.Works
+{
+    public interface IEditionMonitoredService
+    {
+        void SetEditionsMonitored(int seriesId, List<int> collectionIds, bool monitored);
+        void SetSelectedEditionMonitored(Series series, bool monitored);
+    }
+
+    public class EditionMonitoredService : IEditionMonitoredService
+    {
+        private readonly ISeriesService _seriesService;
+        private readonly IWorkCollectionRepository _collectionRepository;
+        private readonly IWorkLayoutService _layoutService;
+        private readonly IEventAggregator _eventAggregator;
+        private readonly Logger _logger;
+
+        public EditionMonitoredService(ISeriesService seriesService,
+                                       IWorkCollectionRepository collectionRepository,
+                                       IWorkLayoutService layoutService,
+                                       IEventAggregator eventAggregator,
+                                       Logger logger)
+        {
+            _seriesService = seriesService;
+            _collectionRepository = collectionRepository;
+            _layoutService = layoutService;
+            _eventAggregator = eventAggregator;
+            _logger = logger;
+        }
+
+        public void SetEditionsMonitored(int seriesId, List<int> collectionIds, bool monitored)
+        {
+            var series = _seriesService.GetSeries(seriesId);
+
+            SetMonitored(series, collectionIds, monitored);
+        }
+
+        public void SetSelectedEditionMonitored(Series series, bool monitored)
+        {
+            if (series.SelectedCollectionId.HasValue)
+            {
+                SetMonitored(series, new List<int> { series.SelectedCollectionId.Value }, monitored);
+            }
+        }
+
+        private void SetMonitored(Series series, List<int> collectionIds, bool monitored)
+        {
+            var seriesCollections = _collectionRepository.GetBySeriesId(series.Id);
+            var collections = seriesCollections.Where(c => collectionIds.Contains(c.Id) && c.Monitored != monitored).ToList();
+
+            if (collections.Empty())
+            {
+                return;
+            }
+
+            foreach (var collection in collections)
+            {
+                collection.Monitored = monitored;
+            }
+
+            _collectionRepository.SetFields(collections, c => c.Monitored);
+
+            _logger.Debug("[{0}] Setting {1} editions monitored: {2}", series.Title, collections.Count, monitored);
+
+            _layoutService.Recalculate(series);
+            series.SelectedCollection = seriesCollections.FirstOrDefault(c => c.Id == series.SelectedCollectionId);
+
+            if (_seriesService.UpdateAutoTaggingTags(series))
+            {
+                _seriesService.UpdateTags(new List<Series> { series });
+            }
+
+            _eventAggregator.PublishEvent(new SeriesWorksMonitoredChangedEvent(new List<int> { series.Id }));
+        }
+    }
+}

@@ -28,6 +28,7 @@ interface Work extends ModelBase {
   volumeNumber?: number;
   absoluteNumber?: number;
   inEdition: boolean;
+  inMonitoredEdition: boolean;
   title?: string;
   releaseDate?: string;
   releaseDateUtc?: string;

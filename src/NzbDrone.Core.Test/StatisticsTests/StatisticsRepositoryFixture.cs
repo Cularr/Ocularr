@@ -18,7 +18,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.StatisticsTests;
 
 [TestFixture]
-public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
+public partial class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 {
     private int _nextForeignSeriesId = 1;
     private int _nextChapterNumber = 1;
@@ -37,7 +37,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var series = Builder<Series>.CreateNew()
                                     .With(s => s.ForeignSeriesId = new Guid($"00000000-0000-0000-0000-{foreignSeriesId:000000000000}"))
                                     .With(s => s.TitleSlug = $"title-slug-{foreignSeriesId}")
-                                    .With(s => s.Monitored = monitored)
+                                    .With(s => s.SelectedCollectionId = Db.Insert(new WorkCollection { Kind = WorkKind.Volume, Monitored = monitored }).Id)
                                     .With(s => s.Status = status)
                                     .With(s => s.SeriesType = seriesType)
                                     .With(s => s.QualityProfileId = qualityProfileId)
@@ -50,7 +50,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         return series;
     }
 
-    private Work GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int workFileId = 0, int volumeNumber = 1, bool inEdition = true, WorkKind kind = WorkKind.Chapter, WorkFileState? fileState = null)
+    private Work GivenChapter(int seriesId, bool monitored = true, DateTime? releaseDateUtc = null, int workFileId = 0, int volumeNumber = 1, bool inEdition = true, WorkKind kind = WorkKind.Chapter, WorkFileState? fileState = null, bool? inMonitoredEdition = null)
     {
         var chapter = Builder<Work>.CreateNew()
                                    .With(e => e.SeriesId = seriesId)
@@ -59,7 +59,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
                                    .With(e => e.VolumeNumber = volumeNumber)
                                    .With(e => e.Number = _nextChapterNumber++)
                                    .With(e => e.Monitored = monitored)
-                                   .With(e => e.InEdition = inEdition)
+                                   .With(e => e.InEdition = inEdition).With(e => e.InMonitoredEdition = inMonitoredEdition ?? (inEdition && (Db.All<WorkCollection>().Find(c => c.Id == Db.All<Series>().Find(s => s.Id == seriesId)?.SelectedCollectionId)?.Monitored ?? true)))
                                    .With(e => e.ReleaseDateUtc = releaseDateUtc)
                                    .With(e => e.FileState = fileState ?? (workFileId > 0 ? WorkFileState.Direct : WorkFileState.Missing))
                                    .BuildNew();
@@ -558,17 +558,17 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.ChapterUnreleasedCount.Should().Be(0);
     }
 
-    [Test]
-    public void should_not_count_missing_chapter_when_series_is_unmonitored()
+    [TestCase(false, 0)]
+    [TestCase(true, 1)]
+    public void should_count_missing_chapter_of_unmonitored_selected_edition_by_edition_gate(bool inMonitoredEdition, int missing)
     {
         var series = GivenSeries(monitored: false);
 
-        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenChapter(series.Id, monitored: true, releaseDateUtc: DateTime.UtcNow.AddDays(-5), inMonitoredEdition: inMonitoredEdition);
 
         var stats = Subject.GetLibraryStatistics();
-
         stats.ChapterTotalCount.Should().Be(1);
-        stats.ChapterMissingCount.Should().Be(0);
+        stats.ChapterMissingCount.Should().Be(missing);
     }
 
     [Test]
@@ -747,20 +747,20 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         stats.TagStatistics[0].SizeOnDisk.Should().Be(100);
     }
 
-    [Test]
-    public void should_filter_by_monitored()
+    [TestCase(true, 1, 100)]
+    [TestCase(false, 2, 200)]
+    public void should_filter_by_monitored(bool monitored, int seriesCount, long size)
     {
-        var monitored = GivenSeries(monitored: true);
-        var unmonitored = GivenSeries(monitored: false);
+        var unavailable = GivenSeries();
+        unavailable.SelectedCollectionId = null;
+        Db.Update(unavailable);
+        GivenWorkFile(GivenSeries(monitored: true).Id, 100);
+        GivenWorkFile(GivenSeries(monitored: false).Id, 200);
 
-        GivenWorkFile(monitored.Id, 100);
-        GivenWorkFile(unmonitored.Id, 200);
+        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { Monitored = monitored });
 
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { Monitored = true });
-
-        stats.SeriesCount.Should().Be(1);
-        stats.WorkFileCount.Should().Be(1);
-        stats.SizeOnDisk.Should().Be(100);
+        stats.SeriesCount.Should().Be(seriesCount);
+        stats.SizeOnDisk.Should().Be(size);
     }
 
     [Test]

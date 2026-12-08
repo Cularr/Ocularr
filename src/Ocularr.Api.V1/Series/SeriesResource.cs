@@ -37,7 +37,6 @@ public class SeriesResource : RestResource
     public string? PendingPath { get; set; }
     public int QualityProfileId { get; set; }
     public bool VolumeFolder { get; set; }
-    public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int PagesPerChapter { get; set; }
     public Guid ForeignSeriesId { get; set; }
@@ -96,7 +95,6 @@ public static class SeriesResourceMapper
             PendingPath = model.PendingPath,
             QualityProfileId = model.QualityProfileId,
             VolumeFolder = model.VolumeFolder,
-            Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
             PagesPerChapter = model.PagesPerChapter,
             ForeignSeriesId = model.ForeignSeriesId,
@@ -139,7 +137,6 @@ public static class SeriesResourceMapper
             Path = resource.Path,
             QualityProfileId = resource.QualityProfileId,
             VolumeFolder = resource.VolumeFolder,
-            Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
             PagesPerChapter = resource.PagesPerChapter,
             ForeignSeriesId = resource.ForeignSeriesId,
