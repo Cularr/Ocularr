@@ -449,7 +449,10 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
 
       if (keyCode === keyCodes.TAB) {
         nextIsOpen = false;
-        handleSelect(values[selectedIndex].key);
+
+        if (!isMultiSelect) {
+          handleSelect(values[selectedIndex].key);
+        }
       }
 
       if (keyCode === keyCodes.ESCAPE) {
@@ -474,6 +477,7 @@ function EnhancedSelectInput<T extends EnhancedSelectInputValue<V>, V>(
     [
       value,
       isOpen,
+      isMultiSelect,
       selectedIndex,
       values,
       setIsOpen,
