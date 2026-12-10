@@ -1,14 +1,8 @@
-.hiddenWorks {
+.hiddenEditions {
   display: flex;
   flex-direction: column;
   min-width: 260px;
   gap: 2px;
-}
-
-.title {
-  padding: 6px 10px;
-  color: var(--inkMuted);
-  font-size: 12px;
 }
 
 .collection {
@@ -32,6 +26,8 @@
 }
 
 .name {
+  composes: link from 'Components/Link/Link.module.css';
+
   color: var(--ink);
   white-space: nowrap;
   font-weight: 500;

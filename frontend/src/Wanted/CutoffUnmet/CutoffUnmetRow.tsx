@@ -12,6 +12,7 @@ import { SelectStateInputProps } from 'typings/props';
 import ChapterSearchCell from 'Work/ChapterSearchCell';
 import ChapterTitleLink from 'Work/ChapterTitleLink';
 import getWorkTitleFallback from 'Work/getWorkTitleFallback';
+import HiddenEditionIcon from 'Work/HiddenEditionIcon';
 import VolumeChapterNumber from 'Work/VolumeChapterNumber';
 import Work, { WorkCountType, WorkKind } from 'Work/Work';
 import WorkStatus from 'Work/WorkStatus';
@@ -24,6 +25,8 @@ interface CutoffUnmetRowProps {
   seriesId: number;
   kind: WorkKind;
   countType: WorkCountType;
+  inEdition: boolean;
+  inMonitoredEdition: boolean;
   workFileIds: number[];
   volumeNumber?: number;
   number?: number;
@@ -41,6 +44,8 @@ function CutoffUnmetRow({
   seriesId,
   kind,
   countType,
+  inEdition,
+  inMonitoredEdition,
   workFileIds,
   volumeNumber,
   number,
@@ -180,11 +185,21 @@ function CutoffUnmetRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <WorkStatus
-                workId={id}
-                workFileIds={workFileIds}
-                workEntity="wanted.cutoffUnmet"
-              />
+              <div className={styles.statusIcons}>
+                <span className={styles.hiddenSlot}>
+                  <HiddenEditionIcon
+                    works={[
+                      { id, inEdition, inMonitoredEdition, monitored: true },
+                    ]}
+                    series={series}
+                  />
+                </span>
+                <WorkStatus
+                  workId={id}
+                  workFileIds={workFileIds}
+                  workEntity="wanted.cutoffUnmet"
+                />
+              </div>
             </TableRowCell>
           );
         }

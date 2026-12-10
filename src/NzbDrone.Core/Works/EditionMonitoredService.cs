@@ -12,6 +12,7 @@ namespace NzbDrone.Core.Works
     {
         void SetEditionsMonitored(int seriesId, List<int> collectionIds, bool monitored);
         void SetSelectedEditionMonitored(Series series, bool monitored);
+        void UnmonitorHiddenEditions(Series series);
     }
 
     public class EditionMonitoredService : IEditionMonitoredService
@@ -50,9 +51,21 @@ namespace NzbDrone.Core.Works
             }
         }
 
-        private void SetMonitored(Series series, List<int> collectionIds, bool monitored)
+        public void UnmonitorHiddenEditions(Series series)
         {
             var seriesCollections = _collectionRepository.GetBySeriesId(series.Id);
+            var hiddenIds = seriesCollections.Where(c => c.Id != series.SelectedCollectionId).Select(c => c.Id).ToList();
+
+            SetMonitored(series, seriesCollections, hiddenIds, false);
+        }
+
+        private void SetMonitored(Series series, List<int> collectionIds, bool monitored)
+        {
+            SetMonitored(series, _collectionRepository.GetBySeriesId(series.Id), collectionIds, monitored);
+        }
+
+        private void SetMonitored(Series series, List<WorkCollection> seriesCollections, List<int> collectionIds, bool monitored)
+        {
             var collections = seriesCollections.Where(c => collectionIds.Contains(c.Id) && c.Monitored != monitored).ToList();
 
             if (collections.Empty())

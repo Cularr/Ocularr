@@ -33,7 +33,7 @@ function MonitorToggleButton(props: MonitorToggleButtonProps) {
     }
 
     if (isDisabled) {
-      return translate('ToggleMonitoredSeriesUnmonitored');
+      return translate('ToggleMonitoredEditionUnmonitored');
     }
 
     if (monitored) {

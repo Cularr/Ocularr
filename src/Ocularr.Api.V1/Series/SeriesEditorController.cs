@@ -20,8 +20,9 @@ public class SeriesEditorController : Controller
     private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly ISeriesExternalLinkService _seriesExternalLinkService;
     private readonly IEditionMonitoredService _editionMonitoredService;
+    private readonly IEditionSelectionService _editionSelectionService;
 
-    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, ISeriesTranslationService seriesTranslationService, ISeriesExternalLinkService seriesExternalLinkService, IEditionMonitoredService editionMonitoredService)
+    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, ISeriesTranslationService seriesTranslationService, ISeriesExternalLinkService seriesExternalLinkService, IEditionMonitoredService editionMonitoredService, IEditionSelectionService editionSelectionService)
     {
         _seriesService = seriesService;
         _commandQueueManager = commandQueueManager;
@@ -29,6 +30,7 @@ public class SeriesEditorController : Controller
         _seriesTranslationService = seriesTranslationService;
         _seriesExternalLinkService = seriesExternalLinkService;
         _editionMonitoredService = editionMonitoredService;
+        _editionSelectionService = editionSelectionService;
     }
 
     [HttpPut]
@@ -56,11 +58,6 @@ public class SeriesEditorController : Controller
                 series.QualityProfileId = resource.QualityProfileId.Value;
             }
 
-            if (resource.Ordering.HasValue)
-            {
-                series.Ordering = resource.Ordering.Value;
-            }
-
             if (resource.VolumeFolder.HasValue)
             {
                 series.VolumeFolder = resource.VolumeFolder.Value;
@@ -79,6 +76,11 @@ public class SeriesEditorController : Controller
                 }
 
                 series.Language = resource.Language;
+            }
+
+            if (resource.Ordering.HasValue)
+            {
+                series.SelectedCollectionId = _editionSelectionService.SelectForOrdering(series, resource.Ordering.Value)?.Id ?? series.SelectedCollectionId;
             }
 
             if (resource.Tags != null)

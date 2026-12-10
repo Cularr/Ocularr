@@ -287,8 +287,6 @@ namespace NzbDrone.Core.Comic
                 {
                     _logger.Trace("Not changing path for: {0}", s.Title);
                 }
-
-                UpdateAutoTaggingTags(s);
             }
 
             var clash = _seriesPathClashService.FindClash(series, newPaths, pendingMoveSeriesIds);
@@ -298,6 +296,8 @@ namespace NzbDrone.Core.Comic
                 throw new ValidationException(new List<ValidationFailure> { clash });
             }
 
+            _editionSwitchService.Apply(series);
+            series.ForEach(s => UpdateAutoTaggingTags(s));
             _seriesRepository.UpdateMany(series);
             _logger.Debug("{0} series updated", series.Count);
             _eventAggregator.PublishEvent(new SeriesBulkEditedEvent(series));

@@ -28,7 +28,8 @@ namespace NzbDrone.Core.Comic
         MonitorSpecials,
         UnmonitorSpecials,
         None,
-        Skip
+        Skip,
+        UnmonitorHiddenEditions
     }
 
     public enum NewItemMonitorTypes

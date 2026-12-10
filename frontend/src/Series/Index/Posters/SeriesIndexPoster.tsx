@@ -28,6 +28,7 @@ import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import getPublisher from 'Utilities/Series/getPublisher';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
+import HiddenEditionsIcon from '../HiddenEditionsIcon';
 import useSeriesIndexItem from '../useSeriesIndexItem';
 import SeriesIndexPosterInfo from './SeriesIndexPosterInfo';
 import styles from './SeriesIndexPoster.module.css';
@@ -225,7 +226,12 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
 
       {showMonitored || (showQualityProfile && !!qualityProfile?.name) ? (
         <div className={styles.meta}>
-          {showMonitored ? monitoredLabel : null}
+          {showMonitored ? (
+            <>
+              <HiddenEditionsIcon count={statistics.hiddenEditionsMonitored} />
+              {monitoredLabel}
+            </>
+          ) : null}
 
           {showMonitored && showQualityProfile && !!qualityProfile?.name ? (
             <span className={styles.metaSep}> · </span>

@@ -361,13 +361,13 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_select_english_collection_without_preferred_language()
+        public void should_select_largest_collection_without_preferred_language()
         {
             GivenPreferredLanguage(Language.German, -10);
 
             Subject.RefreshWorks(_series, GivenEditions());
 
-            SelectedLanguage().Should().Be("en");
+            SelectedLanguage().Should().Be("ja");
         }
 
         [Test]

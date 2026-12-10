@@ -7,17 +7,20 @@ namespace NzbDrone.Core.Works
     public interface IEditionSwitchService
     {
         void Apply(Series series, Series storedSeries);
+        void Apply(List<Series> series);
     }
 
     public class EditionSwitchService : IEditionSwitchService
     {
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkLayoutService _layoutService;
+        private readonly ISeriesRepository _seriesRepository;
 
-        public EditionSwitchService(IWorkCollectionRepository collectionRepository, IWorkLayoutService layoutService)
+        public EditionSwitchService(IWorkCollectionRepository collectionRepository, IWorkLayoutService layoutService, ISeriesRepository seriesRepository)
         {
             _collectionRepository = collectionRepository;
             _layoutService = layoutService;
+            _seriesRepository = seriesRepository;
         }
 
         public void Apply(Series series, Series storedSeries)
@@ -36,14 +39,21 @@ namespace NzbDrone.Core.Works
             }
 
             series.Ordering = DefaultCollectionSelector.OrderingFor(selected.Kind);
-            MoveToggle(collections.FirstOrDefault(c => c.Id == storedSeries.SelectedCollectionId), selected);
+            MoveToggle(collections, collections.FirstOrDefault(c => c.Id == storedSeries.SelectedCollectionId), selected);
             series.SelectedCollection = selected;
             _layoutService.Recalculate(series);
         }
 
-        private void MoveToggle(WorkCollection previous, WorkCollection selected)
+        public void Apply(List<Series> series)
         {
-            if (previous is not { Monitored: true })
+            var storedSeries = _seriesRepository.Get(series.Select(s => s.Id)).ToDictionary(s => s.Id);
+
+            series.ForEach(s => Apply(s, storedSeries[s.Id]));
+        }
+
+        private void MoveToggle(List<WorkCollection> collections, WorkCollection previous, WorkCollection selected)
+        {
+            if (previous is not { Monitored: true } || collections.Any(c => c.Monitored && c.Id != previous.Id))
             {
                 return;
             }

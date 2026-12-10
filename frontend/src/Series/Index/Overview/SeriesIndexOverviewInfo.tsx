@@ -8,6 +8,7 @@ import formatDateTime from 'Utilities/Date/formatDateTime';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
+import HiddenEditionsIcon from '../HiddenEditionsIcon';
 import styles from './SeriesIndexOverviewInfo.module.css';
 
 interface SeriesIndexOverviewInfoProps {
@@ -21,6 +22,7 @@ interface SeriesIndexOverviewInfoProps {
   showSizeOnDisk: boolean;
   showTags: boolean;
   monitoredLabel: string;
+  hiddenEditionsMonitored?: number;
   nextReleasing?: string;
   publisher?: string;
   qualityProfile?: QualityProfileModel;
@@ -48,6 +50,7 @@ const SeriesIndexOverviewInfo = forwardRef<
     showSizeOnDisk,
     showTags,
     monitoredLabel,
+    hiddenEditionsMonitored,
     nextReleasing,
     publisher,
     qualityProfile,
@@ -93,9 +96,12 @@ const SeriesIndexOverviewInfo = forwardRef<
     );
   }
 
-  if (showMonitored || sortKey === 'monitored') {
+  const showMonitoredChip = showMonitored || sortKey === 'monitored';
+
+  if (showMonitoredChip) {
     chips.push(
       <span key="monitored" className={styles.chip}>
+        <HiddenEditionsIcon count={hiddenEditionsMonitored} />
         {monitoredLabel}
       </span>
     );

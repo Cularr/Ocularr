@@ -15,6 +15,7 @@ interface QueueStatusCellProps {
   trackedDownloadState?: QueueTrackedDownloadState;
   statusMessages?: StatusMessage[];
   errorMessage?: string;
+  children?: React.ReactNode;
 }
 
 function QueueStatusCell(props: QueueStatusCellProps) {
@@ -25,19 +26,23 @@ function QueueStatusCell(props: QueueStatusCellProps) {
     trackedDownloadState = 'downloading',
     statusMessages,
     errorMessage,
+    children,
   } = props;
 
   return (
     <TableRowCell className={styles.status}>
-      <QueueStatus
-        sourceTitle={sourceTitle}
-        status={status}
-        trackedDownloadStatus={trackedDownloadStatus}
-        trackedDownloadState={trackedDownloadState}
-        statusMessages={statusMessages}
-        errorMessage={errorMessage}
-        position="right"
-      />
+      <div className={styles.icons}>
+        <span className={styles.hiddenSlot}>{children}</span>
+        <QueueStatus
+          sourceTitle={sourceTitle}
+          status={status}
+          trackedDownloadStatus={trackedDownloadStatus}
+          trackedDownloadState={trackedDownloadState}
+          statusMessages={statusMessages}
+          errorMessage={errorMessage}
+          position="right"
+        />
+      </div>
     </TableRowCell>
   );
 }

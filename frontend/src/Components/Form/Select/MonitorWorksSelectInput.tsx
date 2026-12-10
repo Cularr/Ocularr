@@ -13,16 +13,31 @@ export interface MonitorWorksSelectInputProps
   > {
   includeNoChange?: boolean;
   includeMixed?: boolean;
+  includeUnmonitorHiddenEditions?: boolean;
 }
 
 function MonitorWorksSelectInput(props: MonitorWorksSelectInputProps) {
   const {
     includeNoChange = false,
     includeMixed = false,
+    includeUnmonitorHiddenEditions = false,
     ...otherProps
   } = props;
 
   const values: EnhancedSelectInputValue<string>[] = [...monitorOptions];
+
+  if (includeUnmonitorHiddenEditions) {
+    values.splice(
+      values.findIndex(({ key }) => key === 'none'),
+      0,
+      {
+        key: 'unmonitorHiddenEditions',
+        get value() {
+          return translate('UnmonitorHiddenEditions');
+        },
+      }
+    );
+  }
 
   if (includeNoChange) {
     values.unshift({

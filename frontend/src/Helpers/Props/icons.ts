@@ -69,6 +69,7 @@ import {
   Keyboard,
   Languages,
   Laptop,
+  Layers,
   LayoutGrid,
   LayoutList,
   ListChecks,
@@ -150,6 +151,7 @@ export const DOWNLOADED = Download;
 export const DOWNLOADING = CloudDownload;
 export const DRIVE = HardDrive;
 export const EDIT = Wrench;
+export const EDITIONS = Layers;
 export const WORK_FILE = FileVideo;
 export const EXPAND = ChevronDown;
 export const EXPAND_INDETERMINATE = ChevronRight;

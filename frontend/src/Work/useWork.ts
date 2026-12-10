@@ -100,7 +100,6 @@ interface ToggleWorksMonitored {
   seriesId: number;
   workIds: number[];
   monitored: boolean;
-  includeBoundWorks?: boolean;
 }
 
 export const useToggleWorksMonitored = (queryKey: QueryKey) => {

@@ -11,6 +11,7 @@ namespace NzbDrone.Core.Works
     {
         void SelectFromFiles(Series series);
         WorkCollection SelectDefault(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, bool? monitored);
+        WorkCollection SelectForOrdering(Series series, Order ordering);
     }
 
     public class EditionSelectionService : IEditionSelectionService
@@ -19,18 +20,21 @@ namespace NzbDrone.Core.Works
         private readonly IQualityProfileService _qualityProfileService;
         private readonly ISeriesService _seriesService;
         private readonly IWorkCollectionRepository _collectionRepository;
+        private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly Logger _logger;
 
         public EditionSelectionService(IWorkService workService,
                                        IQualityProfileService qualityProfileService,
                                        ISeriesService seriesService,
                                        IWorkCollectionRepository collectionRepository,
+                                       IWorkCollectionMemberRepository memberRepository,
                                        Logger logger)
         {
             _workService = workService;
             _qualityProfileService = qualityProfileService;
             _seriesService = seriesService;
             _collectionRepository = collectionRepository;
+            _memberRepository = memberRepository;
             _logger = logger;
         }
 
@@ -69,6 +73,20 @@ namespace NzbDrone.Core.Works
             }
 
             return selected;
+        }
+
+        public WorkCollection SelectForOrdering(Series series, Order ordering)
+        {
+            var matching = _collectionRepository.GetBySeriesId(series.Id)
+                .Where(c => DefaultCollectionSelector.OrderingFor(c.Kind) == ordering)
+                .ToList();
+
+            if (matching.Empty() || matching.Any(c => c.Id == series.SelectedCollectionId))
+            {
+                return null;
+            }
+
+            return Select(series, matching, _memberRepository.GetBySeriesId(series.Id), null);
         }
 
         private WorkCollection Select(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, Dictionary<int, int> fileCounts)

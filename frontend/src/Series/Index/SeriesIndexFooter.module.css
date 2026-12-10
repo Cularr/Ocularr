@@ -57,6 +57,16 @@
   background-image: var(--progressBarPurplePattern);
 }
 
+.hiddenEditions {
+  composes: legendItemColor;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in oklch, var(--ink) 12%, transparent);
+  color: var(--inkMuted);
+}
+
 .statistics {
   display: flex;
   justify-content: space-between;

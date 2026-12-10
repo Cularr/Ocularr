@@ -209,5 +209,23 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Mocker.GetMock<IWorkLayoutService>().Verify(v => v.Recalculate(It.IsAny<Series>()), Times.Never());
         }
+
+        [Test]
+        public void should_unmonitor_every_hidden_edition_and_keep_selected_edition_and_work_flags()
+        {
+            var other = new WorkCollection { Id = 30, Monitored = true };
+            _hidden.Monitored = true;
+            _hiddenVolume.Monitored = true;
+            _seriesWorks.Collections.Add(other);
+
+            Subject.UnmonitorHiddenEditions(_series);
+
+            _selected.Monitored.Should().BeTrue();
+            _hidden.Monitored.Should().BeFalse();
+            other.Monitored.Should().BeFalse();
+            _hiddenVolume.Monitored.Should().BeTrue();
+            Mocker.GetMock<IWorkService>().Invocations.Should().BeEmpty();
+            Mocker.GetMock<IWorkLayoutService>().Verify(v => v.Recalculate(_series), Times.Once());
+        }
     }
 }

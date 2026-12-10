@@ -33,6 +33,7 @@ import { useSaveSeries, useSingleSeries } from 'Series/useSeries';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
 import translate from 'Utilities/String/translate';
+import EditSeriesAlsoMonitor from './EditSeriesAlsoMonitor';
 import getEditionOptions, { getEditionOrder } from './getEditionOptions';
 import RootFolderModal from './RootFolder/RootFolderModal';
 import { RootFolderUpdated } from './RootFolder/RootFolderModalContent';
@@ -69,18 +70,16 @@ function EditSeriesModalContent({
 
   const { pendingChanges, setPendingChange, hasPendingChanges } =
     usePendingChangesStore<Series>({}, series);
+  const pendingCollectionId =
+    pendingChanges.selectedCollectionId ?? selectedCollectionId;
   const {
     monitored,
     isMonitoredChanged,
-    isSavingMonitored,
-    saveMonitoredError,
-    handleMonitoredChange,
     saveMonitored,
-  } = useEditSeriesMonitored(
-    series,
-    pendingChanges.selectedCollectionId ?? selectedCollectionId,
-    onModalClose
-  );
+    handleMonitoredChange,
+    handleEditionsMonitoredChange,
+    ...editions
+  } = useEditSeriesMonitored(series, pendingCollectionId, onModalClose);
   const { onClose, pendingChangesModalProps } = useUnsavedChanges({
     hasUnsavedChanges: hasPendingChanges || isMonitoredChanged,
     onDiscard: onModalClose,
@@ -274,6 +273,14 @@ function EditSeriesModalContent({
             />
           </FormRow>
 
+          <EditSeriesAlsoMonitor
+            collections={collections}
+            selectedCollectionId={pendingCollectionId}
+            chapterTerm={series.chapterTerm}
+            editionsMonitored={editions.editionsMonitored}
+            onChange={handleEditionsMonitoredChange}
+          />
+
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('Ordering')}</FormLabel>
 
@@ -356,8 +363,8 @@ function EditSeriesModalContent({
         <Button onPress={onModalClose}>{translate('Cancel')}</Button>
 
         <SpinnerErrorButton
-          error={saveError ?? saveMonitoredError}
-          isSpinning={isSaving || isSavingMonitored}
+          error={saveError ?? editions.saveMonitoredError}
+          isSpinning={isSaving || editions.isSavingMonitored}
           onPress={handleSavePress}
         >
           {translate('Save')}

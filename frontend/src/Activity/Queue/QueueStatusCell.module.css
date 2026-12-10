@@ -1,9 +1,21 @@
 .status {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
 
-  width: 30px;
+  width: 50px;
 }
 
 .noMessages {
   margin-bottom: 10px;
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hiddenSlot {
+  display: inline-flex;
+  justify-content: center;
+  width: 16px;
 }

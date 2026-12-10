@@ -56,7 +56,14 @@ public class VolumePassController : Controller
                 _editionMonitoredService.SetSelectedEditionMonitored(series, false);
             }
 
-            _workMonitoredService.SetWorkMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            if (resource.MonitoringOptions?.Monitor == MonitorTypes.UnmonitorHiddenEditions)
+            {
+                _editionMonitoredService.UnmonitorHiddenEditions(series);
+            }
+            else
+            {
+                _workMonitoredService.SetWorkMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            }
         }
 
         return TypedResults.NoContent();

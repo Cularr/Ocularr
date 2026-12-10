@@ -238,6 +238,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
           <SeriesIndexOverviewInfo
             ref={chipStripRef}
             monitoredLabel={getSeriesMonitoredLabel(series)}
+            hiddenEditionsMonitored={statistics.hiddenEditionsMonitored}
             publisher={getPublisher(series, series.language)}
             nextReleasing={nextReleasing}
             previousReleasing={previousReleasing}

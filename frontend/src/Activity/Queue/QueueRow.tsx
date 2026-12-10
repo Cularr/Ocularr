@@ -32,6 +32,7 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
+import HiddenEditionIcon from 'Work/HiddenEditionIcon';
 import { useWorksWithIds } from 'Work/useWork';
 import WorkLanguages from 'Work/WorkLanguages';
 import WorkQuality from 'Work/WorkQuality';
@@ -209,7 +210,11 @@ function QueueRow(props: QueueRowProps) {
               trackedDownloadState={trackedDownloadState}
               statusMessages={statusMessages}
               errorMessage={errorMessage}
-            />
+            >
+              {series ? (
+                <HiddenEditionIcon works={works} series={series} />
+              ) : null}
+            </QueueStatusCell>
           );
         }
 

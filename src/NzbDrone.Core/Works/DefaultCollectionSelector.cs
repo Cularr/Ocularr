@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Works
             Language CollectionLanguage(WorkCollection collection) =>
                 collection.Language.IsNullOrWhiteSpace() ? null : IsoLanguages.Find(collection.Language)?.Language;
 
-            return preferred.Append(Language.English)
+            return preferred
                        .Select(language => bySize.FirstOrDefault(c => CollectionLanguage(c) == language))
                        .FirstOrDefault(c => c != null)
                    ?? bySize.FirstOrDefault();

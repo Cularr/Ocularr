@@ -15,6 +15,7 @@ import formatTime from 'Utilities/Date/formatTime';
 import getReleaseDatePrecision from 'Utilities/Date/getReleaseDatePrecision';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from 'Work/formatWorkNumber';
+import HiddenEditionIcon from 'Work/HiddenEditionIcon';
 import { WorkCountType, WorkKind } from 'Work/Work';
 import WorkDetailsModal from 'Work/WorkDetailsModal';
 import workEntities from 'Work/workEntities';
@@ -38,6 +39,7 @@ interface CalendarEventProps {
   releaseDate?: string;
   releaseDateUtc: string;
   monitored: boolean;
+  inEdition: boolean;
   inMonitoredEdition: boolean;
   hasFile: boolean;
   grabbed?: boolean;
@@ -59,6 +61,7 @@ function CalendarEvent(props: CalendarEventProps) {
     releaseDate,
     releaseDateUtc,
     monitored,
+    inEdition,
     inMonitoredEdition,
     hasFile,
     grabbed,
@@ -192,6 +195,12 @@ function CalendarEvent(props: CalendarEventProps) {
                 }
               />
             ) : null}
+
+            <HiddenEditionIcon
+              titleWrapperClassName={styles.statusIcon}
+              works={[{ id, inEdition, inMonitoredEdition, monitored }]}
+              series={series}
+            />
 
             {showSpecialIcon && countType === 'extra' ? (
               <Icon

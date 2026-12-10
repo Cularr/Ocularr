@@ -22,6 +22,7 @@ import formatTime from 'Utilities/Date/formatTime';
 import getReleaseDatePrecision from 'Utilities/Date/getReleaseDatePrecision';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from 'Work/formatWorkNumber';
+import HiddenEditionIcon from 'Work/HiddenEditionIcon';
 import CalendarEvent from './CalendarEvent';
 import getCalendarStatusLabel from './getCalendarStatusLabel';
 import styles from './CalendarEventGroup.module.css';
@@ -192,6 +193,12 @@ function CalendarEventGroup({
               title={translate('AWorkIsDownloading')}
             />
           ) : null}
+
+          <HiddenEditionIcon
+            titleWrapperClassName={styles.statusIcon}
+            works={events}
+            series={series}
+          />
 
           {isFirstWork(firstChapter) ? (
             <Icon

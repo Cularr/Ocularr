@@ -54,5 +54,18 @@ namespace NzbDrone.Api.Test.VolumePass
 
             Mocker.GetMock<IWorkService>().Verify(v => v.SetWorkMonitored(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int?>()), Times.Never());
         }
+
+        [Test]
+        public void should_unmonitor_hidden_editions_without_changing_work_flags()
+        {
+            Subject.UpdateAll(new VolumePassResource
+            {
+                Series = new List<VolumePassSeriesResource> { new() { Id = 1 } },
+                MonitoringOptions = new MonitoringOptionsResource { Monitor = MonitorTypes.UnmonitorHiddenEditions }
+            });
+
+            Mocker.GetMock<IEditionMonitoredService>().Verify(v => v.UnmonitorHiddenEditions(It.Is<NzbDrone.Core.Comic.Series>(s => s.Id == 1)), Times.Once());
+            Mocker.GetMock<IWorkMonitoredService>().Verify(v => v.SetWorkMonitoredStatus(It.IsAny<NzbDrone.Core.Comic.Series>(), It.IsAny<MonitoringOptions>()), Times.Never());
+        }
     }
 }

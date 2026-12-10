@@ -91,12 +91,12 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_prefer_english_without_profile_language_match()
+        public void should_pick_largest_edition_without_profile_language_match()
         {
-            GivenCollection(WorkKind.Volume, "ja", 115);
-            var english = GivenCollection(WorkKind.Volume, "en", 113);
+            var japanese = GivenCollection(WorkKind.Volume, "ja", 115);
+            GivenCollection(WorkKind.Volume, "en", 113);
 
-            Select(Order.Hierarchical).Should().Be(english);
+            Select(Order.Hierarchical, new List<Language> { Language.German }).Should().Be(japanese);
         }
 
         [Test]

@@ -17,7 +17,8 @@ export type SeriesMonitor =
   | 'lastVolume'
   | 'monitorSpecials'
   | 'unmonitorSpecials'
-  | 'none';
+  | 'none'
+  | 'unmonitorHiddenEditions';
 
 export type SeriesStatus =
   | 'ongoing'

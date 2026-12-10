@@ -14,6 +14,7 @@ function Legend() {
   if (showSpecialIcon) {
     iconsToShow.push(
       <LegendItem
+        key="extra"
         name={translate('Extra')}
         icon={icons.SPECIAL}
         kind={kinds.PINK}
@@ -26,6 +27,7 @@ function Legend() {
   if (showCutoffUnmetIcon) {
     iconsToShow.push(
       <LegendItem
+        key="cutoffNotMet"
         name={translate('CutoffNotMet')}
         icon={icons.CUTOFF_NOT_MET}
         kind={kinds.WARNING}
@@ -82,10 +84,15 @@ function Legend() {
           tooltip={translate('CalendarLegendFirstWorkTooltip')}
         />
 
-        {iconsToShow[0]}
+        <LegendItem
+          name={translate('Hidden')}
+          icon={icons.EDITIONS}
+          fullColorEvents={fullColorEvents}
+          tooltip={translate('SeriesIndexFooterHiddenEditions')}
+        />
       </div>
 
-      {iconsToShow.length > 1 ? <div>{iconsToShow[1]}</div> : null}
+      {iconsToShow.length ? <div>{iconsToShow}</div> : null}
     </div>
   );
 }

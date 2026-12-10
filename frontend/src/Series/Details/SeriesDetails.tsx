@@ -60,10 +60,10 @@ import toggleSelected from 'Utilities/Table/toggleSelected';
 import useWorks from 'Work/useWorks';
 import useWorkFiles from 'WorkFile/useWorkFiles';
 import getDetailsBoxes from './getDetailsBoxes';
-import getHiddenMonitoredWorks from './getHiddenMonitoredWorks';
 import SeriesAlternateTitles from './SeriesAlternateTitles';
 import SeriesDetailsCreditLabels from './SeriesDetailsCreditLabels';
-import SeriesDetailsHiddenWorks from './SeriesDetailsHiddenWorks';
+import SeriesDetailsEditionLabel from './SeriesDetailsEditionLabel';
+import SeriesDetailsHiddenEditions from './SeriesDetailsHiddenEditions';
 import SeriesDetailsLinks from './SeriesDetailsLinks';
 import SeriesDetailsMonitoredToggle from './SeriesDetailsMonitoredToggle';
 import SeriesDetailsPath from './SeriesDetailsPath';
@@ -121,13 +121,8 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     isFetched: isWorksFetched,
     error: worksError,
     data,
-    queryKey: worksQueryKey,
     refetch: refetchWorks,
   } = useWorks({ seriesId });
-
-  const hiddenMonitoredWorks = useMemo(() => {
-    return getHiddenMonitoredWorks(series?.collections ?? [], data);
-  }, [series?.collections, data]);
 
   const { hasWorks, hasMonitoredWorks } = useMemo(() => {
     return {
@@ -699,34 +694,18 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                   <div className={styles.chipsRow}>
                     <SeriesDetailsMonitoredToggle series={series} />
 
-                    {hiddenMonitoredWorks.count ? (
-                      <Tooltip
-                        anchor={
-                          <Label
-                            className={styles.detailsLabel}
-                            kind={kinds.WARNING}
-                            size={sizes.LARGE}
-                            icon={icons.WARNING}
-                            interactive={true}
-                          >
-                            {translate('HiddenMonitoredWorks', {
-                              count: hiddenMonitoredWorks.count,
-                            })}
-                          </Label>
-                        }
-                        contentRole="dialog"
-                        tooltip={
-                          <SeriesDetailsHiddenWorks
-                            seriesId={seriesId}
-                            entries={hiddenMonitoredWorks.entries}
-                            chapterTerm={chapterTerm}
-                            worksQueryKey={worksQueryKey}
-                          />
-                        }
-                        kind={kinds.DEFAULT}
-                        position={tooltipPositions.BOTTOM}
-                      />
-                    ) : null}
+                    <SeriesDetailsEditionLabel
+                      className={styles.detailsLabel}
+                      series={series}
+                      chapterTerm={chapterTerm}
+                    />
+
+                    <SeriesDetailsHiddenEditions
+                      className={styles.detailsLabel}
+                      series={series}
+                      works={data}
+                      chapterTerm={chapterTerm}
+                    />
 
                     <Tooltip
                       anchor={

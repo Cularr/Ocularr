@@ -1,7 +1,14 @@
 import React from 'react';
 import DescriptionList from 'Components/DescriptionList/DescriptionList';
 import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem';
+import Icon from 'Components/Icon';
+import { icons } from 'Helpers/Props';
 import { getSelectedEdition } from 'Series/getSeriesMonitored';
+import {
+  useSeriesOption,
+  useSeriesOverviewOptions,
+  useSeriesPosterOptions,
+} from 'Series/seriesOptionsStore';
 import { getSeriesStatusGroup } from 'Series/SeriesStatus';
 import { useSeriesIndex } from 'Series/useSeries';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -10,6 +17,10 @@ import styles from './SeriesIndexFooter.module.css';
 
 export default function SeriesIndexFooter() {
   const { data: series } = useSeriesIndex();
+  const view = useSeriesOption('view');
+  const sortKey = useSeriesOption('sortKey');
+  const posterOptions = useSeriesPosterOptions();
+  const overviewOptions = useSeriesOverviewOptions();
   const count = series.length;
   let volumes = 0;
   let chapters = 0;
@@ -67,6 +78,12 @@ export default function SeriesIndexFooter() {
     totalFileSize += sizeOnDisk;
   });
 
+  const showHiddenEditions =
+    view === 'table' ||
+    (view === 'posters' && posterOptions.showMonitored) ||
+    (view === 'overview' &&
+      (overviewOptions.showMonitored || sortKey === 'monitored'));
+
   return (
     <div className={styles.footer}>
       <div>
@@ -99,6 +116,15 @@ export default function SeriesIndexFooter() {
           <div className={styles.downloading} />
           <div>{translate('SeriesIndexFooterDownloading')}</div>
         </div>
+
+        {showHiddenEditions ? (
+          <div className={styles.legendItem}>
+            <div className={styles.hiddenEditions}>
+              <Icon name={icons.EDITIONS} size={12} />
+            </div>
+            <div>{translate('SeriesIndexFooterHiddenEditions')}</div>
+          </div>
+        ) : null}
       </div>
 
       <div className={styles.statistics}>

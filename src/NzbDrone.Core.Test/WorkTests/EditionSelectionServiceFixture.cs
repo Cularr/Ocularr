@@ -51,6 +51,14 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.GetMock<IQualityProfileService>()
                   .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
                   .Returns(new List<Language>());
+
+            Mocker.GetMock<IWorkCollectionRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(_seriesWorks.Collections);
+
+            Mocker.GetMock<IWorkCollectionMemberRepository>()
+                  .Setup(s => s.GetBySeriesId(_series.Id))
+                  .Returns(_seriesWorks.Members);
         }
 
         private void GivenFiles(params int[] workIds)
@@ -134,6 +142,31 @@ namespace NzbDrone.Core.Test.WorkTests
 
             _series.SelectedCollectionId.Should().Be(1);
             Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_select_best_edition_of_ordering_kind()
+        {
+            _seriesWorks.Collections.Add(new WorkCollection { Id = 3, Kind = WorkKind.Volume, Language = "fr" });
+
+            Subject.SelectForOrdering(_series, Order.Hierarchical).Id.Should().Be(2);
+        }
+
+        [Test]
+        public void should_not_select_when_selected_edition_has_ordering_kind()
+        {
+            _seriesWorks.Collections.Add(new WorkCollection { Id = 3, Kind = WorkKind.Chapter, Language = "de" });
+            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 3, WorkId = 3 });
+            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 3, WorkId = 4 });
+            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 3, WorkId = 1 });
+
+            Subject.SelectForOrdering(_series, Order.Sequential).Should().BeNull();
+        }
+
+        [Test]
+        public void should_not_select_without_edition_of_ordering_kind()
+        {
+            Subject.SelectForOrdering(_series, Order.Chronological).Should().BeNull();
         }
 
         [TestCase(MonitorTypes.All, true)]

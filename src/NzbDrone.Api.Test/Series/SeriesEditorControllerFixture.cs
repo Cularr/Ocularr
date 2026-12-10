@@ -46,6 +46,13 @@ namespace NzbDrone.Api.Test.Series
                   .Returns(new List<SeriesTranslation>());
         }
 
+        private void GivenEditionForOrdering(NzbDrone.Core.Comic.Series series, int collectionId)
+        {
+            Mocker.GetMock<IEditionSelectionService>()
+                  .Setup(s => s.SelectForOrdering(series, It.IsAny<Order>()))
+                  .Returns(new WorkCollection { Id = collectionId, Kind = WorkKind.Chapter });
+        }
+
         private List<SeriesResource> Save(SeriesEditorResource resource)
         {
             var result = Subject.SaveAll(resource).Result as Ok<List<SeriesResource>>;
@@ -65,13 +72,49 @@ namespace NzbDrone.Api.Test.Series
         }
 
         [Test]
-        public void should_not_queue_anything_when_ordering_changes()
+        public void should_switch_to_edition_of_ordering_without_queueing_anything()
+        {
+            GivenEditionForOrdering(_series[0], 7);
+
+            Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Ordering = Order.Sequential });
+
+            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.Is<List<NzbDrone.Core.Comic.Series>>(l => l[0].SelectedCollectionId == 7 && l[1].SelectedCollectionId == null), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.IsAny<NzbDrone.Core.Comic.Series>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(v => v.Push(It.IsAny<Command>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_save_series_again_after_queueing_move()
+        {
+            GivenEditionForOrdering(_series[0], 7);
+
+            Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Ordering = Order.Sequential, MoveFiles = true });
+
+            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.IsAny<List<NzbDrone.Core.Comic.Series>>(), true), Times.Once());
+            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.IsAny<NzbDrone.Core.Comic.Series>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_select_edition_with_new_quality_profile()
+        {
+            var profileIds = new List<int>();
+            Mocker.GetMock<IEditionSelectionService>()
+                  .Setup(s => s.SelectForOrdering(It.IsAny<NzbDrone.Core.Comic.Series>(), Order.Sequential))
+                  .Callback<NzbDrone.Core.Comic.Series, Order>((s, _) => profileIds.Add(s.QualityProfileId));
+
+            Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Ordering = Order.Sequential, QualityProfileId = 3 });
+
+            profileIds.Should().Equal(3, 3);
+        }
+
+        [Test]
+        public void should_keep_ordering_when_no_edition_of_ordering_is_selected()
         {
             Save(new SeriesEditorResource { SeriesIds = new List<int> { 1, 2 }, Ordering = Order.Sequential });
 
-            _series.Should().OnlyContain(s => s.Ordering == Order.Sequential);
-            Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.IsAny<Command>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+            _series.Should().OnlyContain(s => s.Ordering == Order.Hierarchical);
+            Mocker.GetMock<ISeriesService>().Verify(v => v.UpdateSeries(It.IsAny<NzbDrone.Core.Comic.Series>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]

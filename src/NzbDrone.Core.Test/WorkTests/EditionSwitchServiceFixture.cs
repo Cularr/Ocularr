@@ -73,14 +73,28 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_not_touch_other_monitored_editions_when_switching()
+        public void should_only_switch_view_when_another_edition_is_monitored()
         {
             var other = new WorkCollection { Id = 30, SeriesId = 1, Monitored = true };
             _collections.Add(other);
 
             GivenSwitch(true, false);
 
+            Collection(10).Monitored.Should().BeTrue();
+            Collection(20).Monitored.Should().BeFalse();
             other.Monitored.Should().BeTrue();
+            _series.Ordering.Should().Be(Order.Sequential);
+            Mocker.GetMock<IWorkCollectionRepository>()
+                  .Verify(v => v.SetFields(It.IsAny<IList<WorkCollection>>(), It.IsAny<System.Linq.Expressions.Expression<System.Func<WorkCollection, object>>[]>()), Times.Never());
+        }
+
+        [Test]
+        public void should_keep_old_edition_monitored_when_new_edition_was_already_monitored()
+        {
+            GivenSwitch(true, true);
+
+            Collection(10).Monitored.Should().BeTrue();
+            Collection(20).Monitored.Should().BeTrue();
         }
 
         [Test]

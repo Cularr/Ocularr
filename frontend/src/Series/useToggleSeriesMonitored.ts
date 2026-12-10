@@ -19,7 +19,7 @@ const useToggleSeriesMonitored = (seriesId: number) => {
   const queryClient = useQueryClient();
   const series = useSingleSeries(seriesId);
 
-  const { mutate, isPending, error } = useApiMutation<
+  const { mutate, mutateAsync, isPending, error } = useApiMutation<
     void,
     ToggleEditionsMonitoredPayload
   >({
@@ -41,17 +41,28 @@ const useToggleSeriesMonitored = (seriesId: number) => {
       },
     },
   });
-  const toggleSeriesMonitored = useCallback(
-    ({ monitored, collectionIds }: ToggleSeriesMonitoredPayload) => {
-      const ids = collectionIds ?? [series?.selectedCollectionId ?? 0];
+  const getPayload = useCallback(
+    ({ monitored, collectionIds }: ToggleSeriesMonitoredPayload) => ({
+      seriesId,
+      collectionIds: collectionIds ?? [series?.selectedCollectionId ?? 0],
+      monitored,
+    }),
+    [series, seriesId]
+  );
 
-      return mutate({ seriesId, collectionIds: ids, monitored });
-    },
-    [series, seriesId, mutate]
+  const toggleSeriesMonitored = useCallback(
+    (payload: ToggleSeriesMonitoredPayload) => mutate(getPayload(payload)),
+    [getPayload, mutate]
+  );
+
+  const toggleSeriesMonitoredAsync = useCallback(
+    (payload: ToggleSeriesMonitoredPayload) => mutateAsync(getPayload(payload)),
+    [getPayload, mutateAsync]
   );
 
   return {
     toggleSeriesMonitored,
+    toggleSeriesMonitoredAsync,
     isTogglingSeriesMonitored: isPending,
     toggleSeriesMonitoredError: error,
   };

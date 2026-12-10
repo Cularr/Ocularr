@@ -25,6 +25,7 @@ import useWork, {
 } from 'Work/useWork';
 import Work from 'Work/Work';
 import WorkDetailsTab from 'Work/WorkDetailsTab';
+import WorkEditionLabel from 'Work/WorkEditionLabel';
 import workEntities from 'Work/workEntities';
 import WorkStatusLabel from 'Work/WorkStatusLabel';
 import formatWorkNumber from './formatWorkNumber';
@@ -67,12 +68,8 @@ function WorkDetailsModalContent({
 
   const queryClient = useQueryClient();
 
-  const {
-    title: seriesTitle,
-    titleSlug,
-    ordering,
-    chapterTerm,
-  } = useSingleSeries(seriesId) as Series;
+  const series = useSingleSeries(seriesId) as Series;
+  const { title: seriesTitle, titleSlug, ordering, chapterTerm } = series;
 
   const work = useWork(workId, workEntity) as Work;
 
@@ -153,7 +150,7 @@ function WorkDetailsModalContent({
 
   const canToggleMonitored = seriesMonitored || monitored;
 
-  let monitorTitle = translate('ToggleMonitoredSeriesUnmonitored');
+  let monitorTitle = translate('ToggleMonitoredEditionUnmonitored');
 
   if (canToggleMonitored) {
     monitorTitle = monitored
@@ -236,6 +233,8 @@ function WorkDetailsModalContent({
               {monitored ? translate('Monitored') : translate('Unmonitored')}
             </Label>
           </Link>
+
+          <WorkEditionLabel work={work} series={series} />
 
           <WorkQueueDetailsProvider workIds={queueWorkIds}>
             <WorkStatusLabel work={work} seriesMonitored={seriesMonitored} />

@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.Localization
                                                             .GetCustomAttribute<FieldDefinitionAttribute>()
                                                             .HelpText;
 
-            Subject.GetLocalizedString(helpText).Should().Be("<filename>.xml next to each chapter archive; folders are skipped");
+            Subject.GetLocalizedString(helpText).Should().Be("<filename>.xml next to each chapter archive. Folders are skipped");
         }
 
         [TestCase(typeof(ComickStatus))]

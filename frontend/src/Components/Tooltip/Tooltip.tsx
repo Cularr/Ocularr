@@ -23,7 +23,7 @@ import {
   useRole,
 } from '@floating-ui/react';
 import classNames from 'classnames';
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { kinds } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
 import { isMobile } from 'Utilities/browser';
@@ -43,6 +43,7 @@ export interface TooltipProps {
   kind?: Extract<Kind, 'default' | 'inverse'>;
   position?: Placement;
   canFlip?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
 }
 
 function TooltipNode(props: TooltipProps) {
@@ -58,9 +59,18 @@ function TooltipNode(props: TooltipProps) {
     kind = kinds.DEFAULT,
     position,
     canFlip = true,
+    onOpenChange,
   } = props;
 
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      setIsOpen(open);
+      onOpenChange?.(open);
+    },
+    [onOpenChange]
+  );
   const isTooltipOpen = isOpen && !isDisabled;
 
   const arrowRef = useRef(null);
@@ -93,7 +103,7 @@ function TooltipNode(props: TooltipProps) {
     open: isTooltipOpen,
     placement: position,
     whileElementsMounted: autoUpdate,
-    onOpenChange: setIsOpen,
+    onOpenChange: handleOpenChange,
   });
 
   const click = useClick(context, {

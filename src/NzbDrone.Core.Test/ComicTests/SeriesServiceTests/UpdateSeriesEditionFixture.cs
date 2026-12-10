@@ -1,11 +1,15 @@
 using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using FluentValidation;
+using FluentValidation.Results;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
@@ -42,6 +46,14 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
             Mocker.GetMock<ISeriesRepository>()
                 .Setup(s => s.Update(It.IsAny<Series>()))
                 .Returns<Series>(r => r);
+
+            Mocker.GetMock<ISeriesRepository>()
+                .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
+                .Returns(new List<Series> { _storedSeries });
+
+            Mocker.GetMock<IManageCommandQueue>()
+                .Setup(s => s.All())
+                .Returns(new List<CommandModel>());
         }
 
         private WorkCollection GivenCollection(int id, WorkKind kind)
@@ -114,6 +126,58 @@ namespace NzbDrone.Core.Test.ComicTests.SeriesServiceTests
             GivenCollection(1, WorkKind.Volume);
 
             Subject.UpdateSeries(_series).Ordering.Should().Be(Order.Sequential);
+        }
+
+        [Test]
+        public void should_switch_edition_against_stored_series_in_bulk_save()
+        {
+            _series.SelectedCollectionId = 2;
+            var selected = GivenCollection(2, WorkKind.Chapter);
+
+            Subject.UpdateSeries(new List<Series> { _series }, false);
+
+            selected.Monitored.Should().BeTrue();
+            Mocker.GetMock<ISeriesRepository>().Verify(v => v.UpdateMany(It.Is<List<Series>>(l => l[0].Ordering == Order.Sequential)), Times.Once());
+        }
+
+        [Test]
+        public void should_not_switch_edition_when_bulk_save_is_refused()
+        {
+            _series.SelectedCollectionId = 2;
+            var selected = GivenCollection(2, WorkKind.Chapter);
+
+            Mocker.GetMock<ISeriesPathClashService>()
+                .Setup(s => s.FindClash(It.IsAny<List<Series>>(), It.IsAny<Dictionary<int, string>>(), It.IsAny<HashSet<int>>()))
+                .Returns(new ValidationFailure("Path", "Path is used by another series"));
+
+            Assert.Throws<ValidationException>(() => Subject.UpdateSeries(new List<Series> { _series }, false));
+
+            selected.Monitored.Should().BeFalse();
+            Mocker.GetMock<IWorkLayoutService>().Verify(v => v.Recalculate(It.IsAny<Series>()), Times.Never());
+        }
+
+        [Test]
+        public void should_evaluate_auto_tags_after_switching_edition_in_bulk_save()
+        {
+            bool? taggedMonitored = null;
+            Order? taggedOrdering = null;
+
+            Mocker.GetMock<IAutoTaggingService>()
+                .Setup(s => s.GetTagChanges(It.IsAny<Series>()))
+                .Callback<Series>(s =>
+                {
+                    taggedMonitored = s.SelectedCollection?.Value?.Monitored;
+                    taggedOrdering = s.Ordering;
+                })
+                .Returns(new AutoTaggingChanges());
+
+            _series.SelectedCollectionId = 2;
+            GivenCollection(2, WorkKind.Chapter);
+
+            Subject.UpdateSeries(new List<Series> { _series }, false);
+
+            taggedMonitored.Should().BeTrue();
+            taggedOrdering.Should().Be(Order.Sequential);
         }
     }
 }

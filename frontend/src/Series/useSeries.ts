@@ -99,6 +99,17 @@ export const FILTERS: Filter[] = [
       },
     ],
   },
+  {
+    key: 'hiddenEditions',
+    label: () => translate('HiddenEditions'),
+    filters: [
+      {
+        key: 'hiddenEditions',
+        value: [true],
+        type: 'equal',
+      },
+    ],
+  },
 ];
 
 const SORT_PREDICATES = {
@@ -219,6 +230,12 @@ const FILTER_PREDICATES = {
     const workFileCount = statistics?.workFileCount ?? 0;
     return chapterCount - workFileCount > 0;
   },
+
+  hiddenEditions: (item: Series, filterValue: boolean, type: FilterType) =>
+    getFilterTypePredicate(type)(
+      (item.statistics?.hiddenEditionsMonitored ?? 0) > 0,
+      filterValue
+    ),
 
   nextReleasing: (
     item: Series,
@@ -405,6 +422,12 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   {
     name: 'monitored',
     label: () => translate('Monitored'),
+    type: filterBuilderTypes.EXACT,
+    valueType: filterBuilderValueTypes.BOOL,
+  },
+  {
+    name: 'hiddenEditions',
+    label: () => translate('HiddenEditions'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
@@ -792,9 +815,7 @@ export const useSaveSeries = () => {
           previousSeries.selectedCollectionId !==
             updatedSeries.selectedCollectionId
         ) {
-          queryClient.invalidateQueries({
-            queryKey: ['/work', { seriesId: updatedSeries.id }],
-          });
+          queryClient.invalidateQueries({ queryKey: ['/work'] });
         }
 
         queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
@@ -1012,8 +1033,16 @@ export const useSaveSeriesEditor = () => {
     path: '/series/editor',
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeries, { monitored }) => {
+      onSuccess: (updatedSeries, { monitored, ordering }) => {
         queryClient.invalidateQueries({ queryKey: ['/calendar'] });
+
+        if (ordering) {
+          queryClient.invalidateQueries({ queryKey: ['/series'] });
+          queryClient.invalidateQueries({ queryKey: ['/work'] });
+
+          return;
+        }
+
         queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;

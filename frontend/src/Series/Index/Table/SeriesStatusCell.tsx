@@ -78,6 +78,16 @@ function SeriesStatusCell({
       >
         <Icon name={statusDetails.icon} />
       </StatusIndicator>
+
+      {series?.statistics?.hiddenEditionsMonitored ? (
+        <StatusIndicator
+          className={styles.statusIcon}
+          label={translate('HiddenEditions')}
+          title={translate('HiddenEditions')}
+        >
+          <Icon name={icons.EDITIONS} />
+        </StatusIndicator>
+      ) : null}
     </Component>
   );
 }

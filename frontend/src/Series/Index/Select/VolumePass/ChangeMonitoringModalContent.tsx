@@ -67,6 +67,7 @@ function ChangeMonitoringModalContent({
               name="monitor"
               value={monitor}
               includeNoChange={true}
+              includeUnmonitorHiddenEditions={true}
               onChange={onInputChange}
             />
           </FormRow>
