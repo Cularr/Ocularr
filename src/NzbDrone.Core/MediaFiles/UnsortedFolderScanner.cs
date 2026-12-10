@@ -33,8 +33,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskScanService _diskScanService;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
-        private readonly IEvidenceReader _evidenceReader;
-        private readonly IEvidenceConsumerService _evidenceConsumerService;
+        private readonly IUnsortedFileResolver _unsortedFileResolver;
         private readonly IUnsortedFilesImportService _unsortedFilesImportService;
         private readonly IRemoteSeriesCandidateService _remoteSeriesCandidateService;
         private readonly IFolderPresampleService _folderPresampleService;
@@ -50,8 +49,7 @@ namespace NzbDrone.Core.MediaFiles
                                      IDiskProvider diskProvider,
                                      IDiskScanService diskScanService,
                                      ISeriesIdentificationService seriesIdentificationService,
-                                     IEvidenceReader evidenceReader,
-                                     IEvidenceConsumerService evidenceConsumerService,
+                                     IUnsortedFileResolver unsortedFileResolver,
                                      IUnsortedFilesImportService unsortedFilesImportService,
                                      IRemoteSeriesCandidateService remoteSeriesCandidateService,
                                      IFolderPresampleService folderPresampleService,
@@ -67,8 +65,7 @@ namespace NzbDrone.Core.MediaFiles
             _diskProvider = diskProvider;
             _diskScanService = diskScanService;
             _seriesIdentificationService = seriesIdentificationService;
-            _evidenceReader = evidenceReader;
-            _evidenceConsumerService = evidenceConsumerService;
+            _unsortedFileResolver = unsortedFileResolver;
             _unsortedFilesImportService = unsortedFilesImportService;
             _remoteSeriesCandidateService = remoteSeriesCandidateService;
             _folderPresampleService = folderPresampleService;
@@ -121,26 +118,11 @@ namespace NzbDrone.Core.MediaFiles
 
         public void ImportFiles(Series series, string rootFolderPath, IEnumerable<string> relativeFiles)
         {
-            var paths = new List<string>();
-
-            foreach (var relativeFile in relativeFiles)
-            {
-                var path = ReservedFolders.ResolveUnsorted(rootFolderPath, relativeFile);
-
-                if (path == null)
-                {
-                    _logger.Warn("Not importing {0}: it is not inside the unsorted folder of {1}", relativeFile, rootFolderPath);
-                    continue;
-                }
-
-                paths.Add(path);
-            }
+            var paths = _unsortedFileResolver.ResolvePaths(rootFolderPath, relativeFiles);
 
             if (paths.Count > 0)
             {
-                var evidence = _evidenceConsumerService.Read(_evidenceReader.Read(paths), EvidencePurpose.ExistingFile);
-
-                _unsortedFilesImportService.ProcessFiles(paths, ImportMode.Move, series, evidence.DistinctBy(e => e.Path).ToDictionary(e => e.Path));
+                _unsortedFilesImportService.ProcessFiles(paths, ImportMode.Move, series, _unsortedFileResolver.ReadEvidence(paths));
             }
         }
 

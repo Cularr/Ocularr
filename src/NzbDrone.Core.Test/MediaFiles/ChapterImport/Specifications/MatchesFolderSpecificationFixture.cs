@@ -6,6 +6,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -80,6 +81,55 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
             _seriesWorks.Works.Add(volume);
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = 15 });
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_resolve_folder_with_edition_evidence_of_the_file()
+        {
+            var folderVolume = new Work { Id = 100, Kind = WorkKind.Volume, Number = 1 };
+            var fileVolume = new Work { Id = 200, Kind = WorkKind.Volume, Number = 1 };
+            _localWork.FileChapterInfo.FallbackLanguage = Language.German;
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(_localWork.FolderChapterInfo, It.IsAny<Series>(), null))
+                  .Returns(new List<Work> { folderVolume });
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(It.Is<ParsedWorkInfo>(p => p != _localWork.FolderChapterInfo && p.ChapterNumbers.SequenceEqual(new decimal[] { 1 }) && p.FallbackLanguage == Language.German), It.IsAny<Series>(), null))
+                  .Returns(new List<Work> { fileVolume });
+
+            GivenChapters(_localWork.FileChapterInfo, new decimal[] { 5 });
+
+            _seriesWorks.Works.Add(folderVolume);
+            _seriesWorks.Works.Add(fileVolume);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = fileVolume.Id, ChildWorkId = 15 });
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_resolve_folder_with_file_name_language_when_folder_has_none()
+        {
+            var folderVolume = new Work { Id = 100, Kind = WorkKind.Volume, Number = 1 };
+            var fileVolume = new Work { Id = 200, Kind = WorkKind.Volume, Number = 1 };
+            _localWork.FileChapterInfo.Languages = new List<Language> { Language.English };
+            _localWork.FolderChapterInfo.Languages = new List<Language> { Language.Unknown };
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(_localWork.FolderChapterInfo, It.IsAny<Series>(), null))
+                  .Returns(new List<Work> { folderVolume });
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(It.Is<ParsedWorkInfo>(p => p != _localWork.FolderChapterInfo && p.ChapterNumbers.SequenceEqual(new decimal[] { 1 }) && p.Languages.Contains(Language.English)), It.IsAny<Series>(), null))
+                  .Returns(new List<Work> { fileVolume });
+
+            GivenChapters(_localWork.FileChapterInfo, new decimal[] { 5 });
+
+            _seriesWorks.Works.Add(folderVolume);
+            _seriesWorks.Works.Add(fileVolume);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = fileVolume.Id, ChildWorkId = 15 });
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }

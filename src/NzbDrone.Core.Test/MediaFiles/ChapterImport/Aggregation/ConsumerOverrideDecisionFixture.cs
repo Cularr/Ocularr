@@ -7,6 +7,7 @@ using NLog;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
@@ -94,7 +95,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
             new AggregateComicInfo().Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>().Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _series, null)).Returns(new List<Work>());
-            new AggregateChapters(Mocker.GetMock<IParsingService>().Object).Aggregate(localWork, null);
+            new AggregateChapters(Mocker.GetMock<IParsingService>().Object, Mocker.GetMock<IEvidenceReader>().Object, Mocker.GetMock<IDownloadTitleParser>().Object).Aggregate(localWork, null);
 
             Mocker.GetMock<IParsingService>().Verify(s => s.GetWorks(localWork.FileChapterInfo, _series, null), Times.Once());
         }

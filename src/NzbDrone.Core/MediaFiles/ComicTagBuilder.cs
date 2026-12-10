@@ -86,14 +86,14 @@ namespace NzbDrone.Core.MediaFiles
             return series?.Status is SeriesStatusType.Completed or SeriesStatusType.Cancelled;
         }
 
-        private static int? GetEditionCount(Work work, Series series, Lazy<SeriesWorks> seriesWorks)
+        private static int? GetEditionCount(Work work, Series series, Lazy<SeriesWorks> seriesWorks, WorkCollection edition)
         {
             if (work == null || !HasEnded(series))
             {
                 return null;
             }
 
-            var count = seriesWorks.Value.Works.Count(w => w.InEdition && w.Kind == work.Kind && w.CountType == WorkCountType.Main);
+            var count = edition != null ? seriesWorks.Value.CountVolumesInEdition(edition) : seriesWorks.Value.Works.Count(w => w.InEdition && w.Kind == work.Kind && w.CountType == WorkCountType.Main);
 
             return count > 0 ? count : null;
         }
@@ -141,9 +141,11 @@ namespace NzbDrone.Core.MediaFiles
             var firstChapter = orderedChapters?.FirstOrDefault();
 
             var creators = BuildCreatorLists(series);
-            ParseReleaseDate(firstChapter, series, out var year, out var month, out var day);
             var seriesWorks = new Lazy<SeriesWorks>(() => _workService.GetSeriesWorks(series.Id));
             var languageIso = GetFileLanguage(workFile);
+            var edition = orderedChapters?.Any(w => w.Kind == WorkKind.Volume) == true ? seriesWorks.Value.GetFileEdition(orderedChapters, series.SelectedCollectionId) : null;
+            var foreign = edition.IsForeignCopy(GetOriginalMarkerLanguage(workFile, series) ?? languageIso);
+            ParseReleaseDate(firstChapter, series, out var year, out var month, out var day);
             var titleLanguage = languageIso == null ? null : workFile.Languages?.FirstOrDefault(l => workFile.LanguageDetected && IsKnownLanguage(l) && GetLanguageIsoCode(l) == languageIso) ?? IsoLanguages.Find(languageIso)?.Language ?? Language.Unknown;
             BuildChapterNumberAndTitle(workFile, orderedChapters, firstChapter, titleLanguage, out var number, out var title);
 
@@ -158,10 +160,10 @@ namespace NzbDrone.Core.MediaFiles
                 Stories = Stories(workFile, title, _comicTagTitleService.Stories(orderedChapters ?? [], seriesWorks, titleLanguage)),
                 CollectionTitle = WithPart(_comicTagTitleService.CollectionTitle(orderedChapters ?? [], titleLanguage), workFile),
                 AlternativeNames = _comicTagTitleService.AlternativeNames(series),
-                Summary = _markdownTextConverter.ToPlainText(firstChapter?.Overview ?? series.Overview),
-                Year = year,
-                Month = month,
-                Day = day,
+                Summary = foreign ? null : _markdownTextConverter.ToPlainText(firstChapter?.Overview ?? series.Overview),
+                Year = foreign ? null : year,
+                Month = foreign ? null : month,
+                Day = foreign ? null : day,
                 Writer = creators.Writer,
                 Penciller = creators.Penciller,
                 Inker = creators.Inker,
@@ -170,7 +172,7 @@ namespace NzbDrone.Core.MediaFiles
                 CoverArtist = creators.CoverArtist,
                 Editor = creators.Editor,
                 Translator = creators.Translator,
-                Publisher = GetPublisher(series, languageIso),
+                Publisher = foreign ? null : GetPublisher(series, languageIso),
                 Genre = series.Genres?.Any() == true ? string.Join(",", series.Genres) : null,
                 LanguageISO = languageIso,
                 PageCount = workFile.MediaInfo?.PageCount ?? 0,
@@ -178,10 +180,10 @@ namespace NzbDrone.Core.MediaFiles
                 Manga = IsRightToLeft(workFile, series) ? "YesAndRightToLeft" : null,
                 AgeRating = SeriesContentRating.ToComicInfoAgeRating(series.ContentRating),
                 StoryArc = workFile.MediaInfo?.StoryArc,
-                Count = GetEditionCount(firstChapter, series, seriesWorks),
+                Count = foreign ? null : GetEditionCount(firstChapter, series, seriesWorks, edition),
                 ScanInformation = workFile.MediaInfo?.ScanInformation,
                 CommunityRating = GetCommunityRating(series),
-                GTIN = orderedChapters?.Count == 1 ? firstChapter.Isbn : null,
+                GTIN = !foreign && orderedChapters?.Count == 1 ? firstChapter.Isbn : null,
                 Links = GetLinks(series)
             };
         }
@@ -361,6 +363,11 @@ namespace NzbDrone.Core.MediaFiles
             var embedded = workFile.MediaInfo?.LanguageISO;
 
             return embedded.IsNullOrWhiteSpace() ? null : embedded;
+        }
+
+        private static string GetOriginalMarkerLanguage(WorkFile workFile, Series series)
+        {
+            return workFile.LanguageDetected && workFile.Languages?.Contains(Language.Original) == true && IsKnownLanguage(series.OriginalLanguage) ? GetLanguageIsoCode(series.OriginalLanguage) : null;
         }
 
         private static bool IsRightToLeft(WorkFile workFile, Series series)

@@ -53,6 +53,14 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_recalculate_file_states_when_toggle_moves()
+        {
+            GivenSwitch(true, false);
+
+            Mocker.GetMock<IWorkFileStateService>().Verify(v => v.Recalculate(_series.Id), Times.Once());
+        }
+
+        [Test]
         public void should_keep_new_edition_monitored_when_it_was_already_monitored()
         {
             GivenSwitch(false, true);
@@ -68,6 +76,7 @@ namespace NzbDrone.Core.Test.WorkTests
 
             Collection(10).Monitored.Should().BeFalse();
             Collection(20).Monitored.Should().BeFalse();
+            Mocker.GetMock<IWorkFileStateService>().Verify(v => v.Recalculate(It.IsAny<int>()), Times.Never());
             Mocker.GetMock<IWorkCollectionRepository>()
                   .Verify(v => v.SetFields(It.IsAny<IList<WorkCollection>>(), It.IsAny<System.Linq.Expressions.Expression<System.Func<WorkCollection, object>>[]>()), Times.Never());
         }

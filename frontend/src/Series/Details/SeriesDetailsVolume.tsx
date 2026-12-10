@@ -11,7 +11,6 @@ import { CommandBody } from 'Commands/Command';
 import CommandNames from 'Commands/CommandNames';
 import { useCommands, useExecuteCommand } from 'Commands/useCommands';
 import Icon from 'Components/Icon';
-import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
@@ -45,7 +44,6 @@ import { TableOptionsChangePayload } from 'typings/Table';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
 import isAfter from 'Utilities/Date/isAfter';
 import isBefore from 'Utilities/Date/isBefore';
-import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import getToggledRange from 'Utilities/Table/getToggledRange';
 import { getChildWorksByParentId, getEditionWorks } from 'Work/getChildWorks';
@@ -60,9 +58,11 @@ import {
   useWorkOptions,
 } from 'Work/workOptionsStore';
 import { getWorkTerm } from 'Work/workTerms';
+import hasCounterpartFiles from './hasCounterpartFiles';
 import useWorkTableLayout from './useWorkTableLayout';
 import VolumeInfo from './VolumeInfo';
 import VolumeProgressLabel from './VolumeProgressLabel';
+import VolumeStatsLabels from './VolumeStatsLabels';
 import WorkRowGroup from './WorkRowGroup';
 import WorkTableHeader from './WorkTableHeader';
 import WorkTableSizer from './WorkTableSizer';
@@ -70,7 +70,7 @@ import styles from './SeriesDetailsVolume.module.css';
 
 const WORK_ROW_HEIGHT = 45.15;
 
-function getVolumeStatistics(works: Work[]) {
+function getVolumeStatistics(works: Work[], isMissing: boolean) {
   let chapterCount = 0;
   let workFileCount = 0;
   let totalChapterCount = 0;
@@ -80,7 +80,8 @@ function getVolumeStatistics(works: Work[]) {
 
   works.forEach((work) => {
     const isCovered =
-      work.fileState === 'direct' || work.fileState === 'indirect';
+      !isMissing &&
+      (work.fileState === 'direct' || work.fileState === 'indirect');
 
     if (
       isCovered ||
@@ -256,9 +257,15 @@ function SeriesDetailsVolume({
   } = useMemo(
     () =>
       items.length
-        ? getVolumeStatistics(items)
+        ? getVolumeStatistics(items, volumeWork?.fileState === 'missing')
         : getStatisticsCounts(statistics),
-    [items, statistics]
+    [items, statistics, volumeWork]
+  );
+  const hasFiles = useMemo(
+    () =>
+      workFileCount > 0 ||
+      hasCounterpartFiles(series, seriesWorks, volumeWorkId),
+    [workFileCount, series, seriesWorks, volumeWorkId]
   );
 
   const previousWorkFileCount = usePrevious(workFileCount);
@@ -576,15 +583,12 @@ function SeriesDetailsVolume({
               position={tooltipPositions.BOTTOM}
             />
 
-            {sizeOnDisk ? (
-              <Label
-                className={styles.volumeStatsLabel}
-                kind="default"
-                size="large"
-              >
-                {formatBytes(sizeOnDisk)}
-              </Label>
-            ) : null}
+            <VolumeStatsLabels
+              className={styles.volumeStatsLabel}
+              series={series}
+              volumeWork={volumeWork}
+              sizeOnDisk={sizeOnDisk}
+            />
           </div>
         </div>
 
@@ -652,7 +656,7 @@ function SeriesDetailsVolume({
               ) : null}
 
               <MenuItem
-                isDisabled={!workFileCount}
+                isDisabled={!hasFiles}
                 aria-label={previewRenameLabel}
                 onPress={handleOrganizePress}
               >
@@ -662,7 +666,7 @@ function SeriesDetailsVolume({
               </MenuItem>
 
               <MenuItem
-                isDisabled={!workFileCount}
+                isDisabled={!hasFiles}
                 aria-label={previewRetagLabel}
                 onPress={handleRetagPress}
               >
@@ -672,7 +676,7 @@ function SeriesDetailsVolume({
               </MenuItem>
 
               <MenuItem
-                isDisabled={!workFileCount}
+                isDisabled={!hasFiles}
                 aria-label={manageWorksLabel}
                 onPress={handleManageWorksPress}
               >
@@ -734,7 +738,7 @@ function SeriesDetailsVolume({
               title={previewRenameLabel}
               aria-label={previewRenameLabel}
               size={20}
-              isDisabled={!workFileCount}
+              isDisabled={!hasFiles}
               onPress={handleOrganizePress}
             />
 
@@ -744,7 +748,7 @@ function SeriesDetailsVolume({
               title={previewRetagLabel}
               aria-label={previewRetagLabel}
               size={20}
-              isDisabled={!workFileCount}
+              isDisabled={!hasFiles}
               onPress={handleRetagPress}
             />
 
@@ -754,7 +758,7 @@ function SeriesDetailsVolume({
               title={manageWorksLabel}
               aria-label={manageWorksLabel}
               size={20}
-              isDisabled={!workFileCount}
+              isDisabled={!hasFiles}
               onPress={handleManageWorksPress}
             />
 

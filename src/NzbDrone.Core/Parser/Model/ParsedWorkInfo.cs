@@ -19,6 +19,8 @@ namespace NzbDrone.Core.Parser.Model
         public decimal[] PackChapterNumbers { get; set; }
         public string IssueLabel { get; set; }
         public int? WorkId { get; set; }
+        public List<string> Isbns { get; set; } = [];
+        public Language FallbackLanguage { get; set; }
         public string ReleaseDate { get; set; }
         public int? CoverYear { get; set; }
         public List<Language> Languages { get; set; }
@@ -152,6 +154,23 @@ namespace NzbDrone.Core.Parser.Model
             (ReleaseGroup.IsNullOrWhiteSpace() || other.ReleaseGroup.IsNullOrWhiteSpace() || ReleaseGroup.Equals(other.ReleaseGroup, StringComparison.OrdinalIgnoreCase)) &&
             (!SplitTotal.HasValue || !other.SplitTotal.HasValue || SplitTotal == other.SplitTotal);
 
+        public ParsedWorkInfo WithEditionEvidenceOf(ParsedWorkInfo other)
+        {
+            var takesLanguages = !HasKnownLanguage(Languages) && HasKnownLanguage(other?.Languages);
+
+            if (other == null || (other.Isbns.Empty() && other.FallbackLanguage == null && !takesLanguages))
+            {
+                return this;
+            }
+
+            var copy = (ParsedWorkInfo)MemberwiseClone();
+            copy.Isbns = other.Isbns.Any() ? other.Isbns : Isbns;
+            copy.FallbackLanguage = other.FallbackLanguage ?? FallbackLanguage;
+            copy.Languages = takesLanguages ? other.Languages : Languages;
+
+            return copy;
+        }
+
         public override string ToString()
         {
             var chapterString = "[Unknown Chapter]";
@@ -190,5 +209,7 @@ namespace NzbDrone.Core.Parser.Model
 
             return string.Format("{0} - {1} {2}", SeriesTitle, chapterString, Quality);
         }
+
+        private static bool HasKnownLanguage(List<Language> languages) => languages?.Any(l => l != Language.Unknown) == true;
     }
 }

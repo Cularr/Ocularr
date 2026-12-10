@@ -6,6 +6,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
+using NzbDrone.Core.History;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser;
@@ -19,6 +20,16 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
     [TestFixture]
     public class TrackedDownloadUpscaleFixture : CoreTest<TrackedDownloadService>
     {
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.Find(It.IsAny<string>(), WorkHistoryEventType.Grabbed))
+                  .Returns(new List<WorkHistory>());
+
+            Mocker.SetConstant<IDownloadTitleParser>(Mocker.Resolve<DownloadTitleParser>());
+        }
+
         private TrackedDownload Track(string title)
         {
             Mocker.GetMock<IParsingService>()

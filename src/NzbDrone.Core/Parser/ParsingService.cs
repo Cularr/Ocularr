@@ -10,7 +10,6 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.IndexerSearch.Definitions;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
 
@@ -221,29 +220,19 @@ namespace NzbDrone.Core.Parser
 
         private static List<Work> GetEditionVolumes(SeriesWorks seriesWorks, ParsedWorkInfo parsedWorkInfo, List<Work> candidates)
         {
-            var collected = candidates.Where(w => seriesWorks.GetCollections(w).Any(c => c.EditionName.IsNotNullOrWhiteSpace() && Parser.CollectedEditionRegex().IsMatch(c.EditionName))).ToList();
+            var isbnEditions = GetIsbnEditions(seriesWorks, parsedWorkInfo);
+            var isbnMatches = candidates.Where(w => (w.Isbn != null && parsedWorkInfo.Isbns.Contains(w.Isbn)) || seriesWorks.GetCollections(w).Any(c => isbnEditions.Contains(c.Id))).ToList();
+            return isbnMatches.Union(candidates.MatchEditionMarkers(seriesWorks.GetCollections, parsedWorkInfo)).ToList();
+        }
 
-            var preferred = parsedWorkInfo.CollectedEdition ? collected : candidates.Except(collected).ToList();
-            var colored = preferred.Where(w => IsColoredEdition(seriesWorks, w)).ToList();
-            var regular = preferred.Except(colored).ToList();
-
-            if (parsedWorkInfo.ColoredEdition && colored.Any())
-            {
-                var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
-                bool InReleaseLanguage(Work work) => seriesWorks.GetCollections(work).Any(c => releaseLanguages.Contains(c.GetLanguage()));
-
-                if (releaseLanguages.Empty() || colored.Any(InReleaseLanguage) || !regular.Any(InReleaseLanguage))
-                {
-                    return colored;
-                }
-            }
-
-            return regular;
+        private static HashSet<int> GetIsbnEditions(SeriesWorks seriesWorks, ParsedWorkInfo parsedWorkInfo)
+        {
+            return seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && w.Isbn != null && parsedWorkInfo.Isbns.Contains(w.Isbn)).SelectMany(seriesWorks.GetCollections).Select(c => c.Id).ToHashSet();
         }
 
         private static bool IsColoredEdition(SeriesWorks seriesWorks, Work work)
         {
-            return seriesWorks.GetCollections(work).Any(c => c.EditionName.IsNotNullOrWhiteSpace() && Parser.ColoredEditionRegex().IsMatch(c.EditionName));
+            return seriesWorks.GetCollections(work).Any(c => c.IsColoredEdition());
         }
 
         private List<Work> GetOneShotWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
@@ -281,7 +270,7 @@ namespace NzbDrone.Core.Parser
                 return [PickSearchedWork(seriesWorks, series, parsedWorkInfo, candidates.Where(w => w.Number == searched[0].Number).ToList(), searched[0])];
             }
 
-            var works = GetPreferredEdition(seriesWorks, series, parsedWorkInfo, candidates)
+            var works = seriesWorks.PreferEdition(series, parsedWorkInfo, candidates)
                 .GroupBy(w => w.Number)
                 .OrderBy(g => g.Key)
                 .Select(g => PickWork(seriesWorks, series, parsedWorkInfo, g))
@@ -314,23 +303,6 @@ namespace NzbDrone.Core.Parser
             return GetLabelWorks(seriesWorks, series, parsedWorkInfo, $"{int.Parse(parsedWorkInfo.ReleaseDate[5..], CultureInfo.InvariantCulture)}/{year}", searchWorks);
         }
 
-        private List<Work> GetPreferredEdition(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates)
-        {
-            var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
-
-            var inReleaseLanguage = candidates
-                .Where(w => releaseLanguages.Any() && seriesWorks.GetCollections(w).Any(col => releaseLanguages.Contains(col.GetLanguage())))
-                .ToList();
-
-            var scoped = inReleaseLanguage.Any() ? inReleaseLanguage : candidates;
-
-            var inSelectedCollection = scoped
-                .Where(w => series.SelectedCollectionId.HasValue && seriesWorks.GetCollections(w).Any(col => col.Id == series.SelectedCollectionId.Value))
-                .ToList();
-
-            return inSelectedCollection.Any() ? inSelectedCollection : scoped;
-        }
-
         private List<Work> GetOmnibus(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> volumes)
         {
             if (volumes.Count < 2 || volumes.Count != parsedWorkInfo.VolumeNumbers.Count)
@@ -338,7 +310,11 @@ namespace NzbDrone.Core.Parser
                 return null;
             }
 
-            if (volumes.Any(v => seriesWorks.GetChildren(v).Empty()))
+            var isbnEditions = GetIsbnEditions(seriesWorks, parsedWorkInfo);
+
+            var inSelectedEdition = !parsedWorkInfo.CollectedEdition && volumes.All(v => seriesWorks.GetCollections(v).Any(c => c.Id == series.SelectedCollectionId || c.Monitored));
+
+            if (inSelectedEdition || volumes.Any(v => seriesWorks.GetChildren(v).Empty() || seriesWorks.GetCollections(v).Any(c => isbnEditions.Contains(c.Id))))
             {
                 return null;
             }
@@ -442,20 +418,9 @@ namespace NzbDrone.Core.Parser
 
         private Work PickWork(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, IEnumerable<Work> candidates, HashSet<int> named = null)
         {
-            var releaseLanguages = parsedWorkInfo.Languages.Where(l => l != Language.Unknown).ToList();
             var list = candidates.ToList();
-            named ??= GetNamedSeriesWorkIds(series, parsedWorkInfo, list);
 
-            return list
-                .Select(w => new { Work = w, Collections = seriesWorks.GetCollections(w) })
-                .OrderBy(c => named.Contains(c.Work.Id) ? 0 : 1)
-                .ThenBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(col.GetLanguage())) ? 0 : 1)
-                .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
-                .ThenBy(c => parsedWorkInfo.VolumeNumbers.FirstOrDefault() > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumbers.First() ? 0 : 1)
-                .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
-                .ThenBy(c => c.Work.Id)
-                .Select(c => c.Work)
-                .FirstOrDefault();
+            return seriesWorks.PickEditionWork(series, parsedWorkInfo, list, named ?? GetNamedSeriesWorkIds(series, parsedWorkInfo, list));
         }
 
         private sealed record NamedSeries(Series Series);

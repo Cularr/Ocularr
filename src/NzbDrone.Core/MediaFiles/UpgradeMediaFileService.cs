@@ -74,12 +74,8 @@ namespace NzbDrone.Core.MediaFiles
         {
             var moveFileResult = new WorkFileMoveResult();
             var splitPart = localWork.SplitChapterInfo?.SplitPartNumber;
-            var coveredFiles = _workService.GetCoverage(localWork.Works).Files;
-
-            if (!localWork.Series.QualityProfile.Value.PartialUpgradeAllowed)
-            {
-                coveredFiles = coveredFiles.Concat(localWork.Works.Where(e => e.FileState is WorkFileState.Direct or WorkFileState.Partial).SelectMany(e => e.WorkFiles.Value)).ToList();
-            }
+            var coverage = _workService.GetCoverage(localWork.Works);
+            var coveredFiles = localWork.Series.QualityProfile.Value.PartialUpgradeAllowed ? coverage.Files : coverage.Files.Concat(coverage.SubjectFiles).ToList();
 
             var existingFiles = coveredFiles
                                             .Where(f => f.SeriesId == localWork.Series.Id)

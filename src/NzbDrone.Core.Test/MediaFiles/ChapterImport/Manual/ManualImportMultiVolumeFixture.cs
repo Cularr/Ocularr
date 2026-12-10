@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
@@ -42,6 +43,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
                             new ImportRejection(ImportRejectionReason.Sample, "Sample"));
 
             ReprocessPickedChapter().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.Sample);
+        }
+
+        [Test]
+        public void should_keep_several_picked_volumes()
+        {
+            GivenRejections();
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorks(It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Work> { new Work { Id = 10, Kind = WorkKind.Volume, Number = 1, VolumeNumber = 1 }, new Work { Id = 11, Kind = WorkKind.Volume, Number = 2, VolumeNumber = 2 } });
+
+            var item = Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01-02 (RlsGrp).cbz".AsOsAgnostic(), null, _series.Id, 1, new List<int> { 10, 11 }, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.MultiVolumePack);
+
+            item.Works.Select(w => w.Id).Should().Equal(10, 11);
         }
     }
 }

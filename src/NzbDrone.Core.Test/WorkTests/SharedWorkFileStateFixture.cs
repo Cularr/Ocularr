@@ -30,6 +30,8 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.SetConstant<IWorkFileWorkRepository>(Mocker.Resolve<WorkFileWorkRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
             Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+            Mocker.SetConstant<IWorkCollectionMemberRepository>(Mocker.Resolve<WorkCollectionMemberRepository>());
+            Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
 
             _volume = GivenWork(SeriesId, WorkKind.Volume, 81m);
             _shared = GivenWork(SeriesId, WorkKind.Chapter, 809m);

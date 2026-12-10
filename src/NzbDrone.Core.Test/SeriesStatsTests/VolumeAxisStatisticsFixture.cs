@@ -145,5 +145,53 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             Subject.HiddenEditionsMonitored().Should().Contain(_series.Id, 2);
             Subject.HiddenEditionsMonitored(_series.Id + 1).Should().BeEmpty();
         }
+
+        [Test]
+        public void should_not_count_chapters_of_missing_selected_volume_in_edition_totals()
+        {
+            var volume = GivenWork(WorkKind.Volume);
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Indirect));
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Indirect));
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Sum(s => s.EditionWorkFileCount).Should().Be(0);
+        }
+
+        [Test]
+        public void should_not_count_direct_chapters_of_missing_selected_volume_in_edition_totals()
+        {
+            var volume = GivenWork(WorkKind.Volume);
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Direct));
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Direct));
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Sum(s => s.EditionWorkFileCount).Should().Be(0);
+        }
+
+        [Test]
+        public void should_count_chapters_of_held_selected_volume_in_edition_totals()
+        {
+            var volume = GivenWork(WorkKind.Volume, fileState: WorkFileState.Indirect);
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Indirect));
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Direct));
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Sum(s => s.EditionWorkFileCount).Should().Be(2);
+        }
+
+        [Test]
+        public void should_not_count_chapters_of_missing_selected_volume_in_series_totals()
+        {
+            var volume = GivenWork(WorkKind.Volume);
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Indirect));
+            GivenBinding(volume, GivenWork(WorkKind.Chapter, fileState: WorkFileState.Indirect));
+
+            var stats = Subject.SeriesStatistics();
+
+            stats.Sum(s => s.WorkFileCount).Should().Be(0);
+        }
     }
 }

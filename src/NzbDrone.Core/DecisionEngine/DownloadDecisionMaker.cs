@@ -9,6 +9,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 
@@ -95,6 +96,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedWorkInfo != null && !parsedWorkInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
+                        parsedWorkInfo.FallbackLanguage ??= report.Languages?.FirstOrDefault(l => l != Language.Unknown);
                         var remoteWork = _parsingService.Map(parsedWorkInfo, report.ForeignSeriesId, searchCriteria, report.ExternalIds);
                         remoteWork.Release = report;
                         remoteWork.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);

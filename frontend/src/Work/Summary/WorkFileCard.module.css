@@ -101,6 +101,10 @@
   width: 28px;
 }
 
+.editionButton {
+  composes: iconButton;
+}
+
 .retagButton {
   composes: iconButton;
 }

@@ -5,6 +5,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
@@ -15,15 +16,18 @@ namespace NzbDrone.Core.Extras.Others
     {
         private readonly IExtraFileService<OtherExtraFile> _otherExtraFileService;
         private readonly IAggregationService _aggregationService;
+        private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public ExistingOtherExtraImporter(IExtraFileService<OtherExtraFile> otherExtraFileService,
                                           IAggregationService aggregationService,
+                                          IMediaFileService mediaFileService,
                                           Logger logger)
             : base(otherExtraFileService)
         {
             _otherExtraFileService = otherExtraFileService;
             _aggregationService = aggregationService;
+            _mediaFileService = mediaFileService;
             _logger = logger;
         }
 
@@ -35,6 +39,7 @@ namespace NzbDrone.Core.Extras.Others
 
             var extraFiles = new List<OtherExtraFile>();
             var filterResult = FilterAndClean(series, filesOnDisk, importedFiles, fileNameBeforeRename is not null);
+            var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
 
             foreach (var possibleExtraFile in filterResult.FilesOnDisk)
             {
@@ -43,6 +48,21 @@ namespace NzbDrone.Core.Extras.Others
                 if (extension.IsNullOrWhiteSpace())
                 {
                     _logger.Debug("No extension for file: {0}", possibleExtraFile);
+                    continue;
+                }
+
+                var sibling = seriesFiles.FindSibling(series, possibleExtraFile);
+
+                if (sibling != null)
+                {
+                    extraFiles.Add(new OtherExtraFile
+                    {
+                        SeriesId = series.Id,
+                        VolumeNumber = sibling.VolumeNumber,
+                        WorkFileId = sibling.Id,
+                        RelativePath = series.Path.GetRelativePath(possibleExtraFile),
+                        Extension = extension
+                    });
                     continue;
                 }
 

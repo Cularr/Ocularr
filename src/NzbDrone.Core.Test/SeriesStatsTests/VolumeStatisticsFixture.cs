@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         public void should_give_labeled_volume_its_own_statistics()
         {
             var volume = GivenWork(WorkKind.Volume, 1);
-            var special = GivenWork(WorkKind.Volume, 2, "Special");
+            var special = GivenWork(WorkKind.Volume, 2, "Special", fileState: WorkFileState.Partial);
             GivenChapters(volume, WorkFileState.Missing);
             var specialChapters = GivenChapters(special, WorkFileState.Direct, WorkFileState.Missing);
             GivenFile(100, specialChapters[0]);
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         public void should_keep_statistics_of_duplicate_volume_numbers_apart()
         {
             var first = GivenWork(WorkKind.Volume, 1);
-            var second = GivenWork(WorkKind.Volume, 1);
+            var second = GivenWork(WorkKind.Volume, 1, fileState: WorkFileState.Indirect);
             GivenChapters(first, WorkFileState.Direct, WorkFileState.Missing, WorkFileState.Missing);
             var secondChapters = GivenChapters(second, WorkFileState.Direct);
             GivenFile(300, secondChapters[0]);
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         [Test]
         public void should_count_partial_chapter_files_in_volume_but_not_as_chapters()
         {
-            var volume = GivenWork(WorkKind.Volume, 1);
+            var volume = GivenWork(WorkKind.Volume, 1, fileState: WorkFileState.Indirect);
             var chapter = GivenChapters(volume, WorkFileState.Indirect).Single();
             var partials = new[] { 1.1m, 1.2m }.Select(n =>
             {
@@ -189,6 +189,69 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             GivenChapters(volume, WorkFileState.Missing);
 
             Subject.VolumeStatistics().Should().ContainSingle(s => s.WorkId == volume.Id && s.SeriesId == _series.Id);
+        }
+
+        [Test]
+        public void should_not_count_chapters_held_by_another_edition_for_missing_volume()
+        {
+            var volume = GivenWork(WorkKind.Volume, 1);
+            GivenChapters(volume, WorkFileState.Indirect, WorkFileState.Indirect);
+
+            var stats = Subject.VolumeStatistics(_series.Id).Single(s => s.WorkId == volume.Id);
+
+            stats.WorkFileCount.Should().Be(0);
+        }
+
+        [Test]
+        public void should_count_chapters_of_held_volume()
+        {
+            var volume = GivenWork(WorkKind.Volume, 1, fileState: WorkFileState.Direct);
+            GivenChapters(volume, WorkFileState.Indirect, WorkFileState.Indirect);
+
+            var stats = Subject.VolumeStatistics(_series.Id).Single(s => s.WorkId == volume.Id);
+
+            stats.WorkFileCount.Should().Be(2);
+        }
+
+        [Test]
+        public void should_not_show_size_of_files_held_through_chapters_for_missing_volume()
+        {
+            var volume = GivenWork(WorkKind.Volume, 1);
+            var chapters = GivenChapters(volume, WorkFileState.Indirect, WorkFileState.Indirect);
+            GivenFile(100, chapters.ToArray());
+
+            var stats = Subject.VolumeStatistics(_series.Id).Single(s => s.WorkId == volume.Id);
+
+            stats.SizeOnDisk.Should().Be(0);
+        }
+
+        [Test]
+        public void should_not_show_size_of_other_volume_file_held_through_chapters_for_volume_with_own_file()
+        {
+            var volume = GivenWork(WorkKind.Volume, 2, fileState: WorkFileState.Direct);
+            var chapters = GivenChapters(volume, WorkFileState.Direct, WorkFileState.Direct);
+            var otherVolume = GivenWork(WorkKind.Volume, 1, inEdition: false, fileState: WorkFileState.Direct);
+            GivenFile(10, volume);
+            GivenFile(100, otherVolume, chapters[0], chapters[1]);
+
+            var stats = Subject.VolumeStatistics(_series.Id).Single(s => s.WorkId == volume.Id);
+
+            stats.SizeOnDisk.Should().Be(10);
+        }
+
+        [Test]
+        public void should_not_show_size_of_monitored_edition_file_held_through_chapters_for_indirect_volume()
+        {
+            var volume = GivenWork(WorkKind.Volume, 2, fileState: WorkFileState.Indirect);
+            var chapters = GivenChapters(volume, WorkFileState.Direct, WorkFileState.Direct);
+            var otherVolume = GivenWork(WorkKind.Volume, 1, inEdition: false, fileState: WorkFileState.Direct);
+            var monitored = Db.Insert(new WorkCollection { SeriesId = _series.Id, Kind = WorkKind.Volume, Monitored = true, ForeignCollectionId = Guid.NewGuid() });
+            Db.Insert(new WorkCollectionMember { CollectionId = monitored.Id, WorkId = otherVolume.Id });
+            GivenFile(100, otherVolume, chapters[0], chapters[1]);
+
+            var stats = Subject.VolumeStatistics(_series.Id).Single(s => s.WorkId == volume.Id);
+
+            stats.SizeOnDisk.Should().Be(0);
         }
     }
 }

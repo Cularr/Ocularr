@@ -58,6 +58,24 @@ export function useWorkFilesById(ids: number[]) {
   );
 }
 
+export function useAvailableWorkFilesById(ids: number[]) {
+  const workFiles = useContext(WorkFileContext);
+  const missingIds = useMemo(
+    () => ids.filter((id) => !workFiles?.some((item) => item.id === id)),
+    [ids, workFiles]
+  );
+
+  const { data } = useWorkFiles({ workFileIds: missingIds });
+
+  return useMemo(
+    () => [
+      ...(workFiles ?? []).filter((item) => ids.includes(item.id)),
+      ...data.filter((item) => missingIds.includes(item.id)),
+    ],
+    [ids, missingIds, workFiles, data]
+  );
+}
+
 export interface SeriesWorkFile {
   count: number;
   worksWithFiles: number;

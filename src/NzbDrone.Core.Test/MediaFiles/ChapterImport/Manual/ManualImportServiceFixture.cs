@@ -35,6 +35,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
 
             _series = new Series { Id = 1, Path = @"C:\Test\Comic\Series Title".AsOsAgnostic() };
 
+            Mocker.GetMock<IWorkFileEditionService>()
+                  .Setup(s => s.Reassign(It.IsAny<List<ManualImportFile>>()))
+                  .Returns(new List<ManualImportFile>());
+
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(_series.Id))
                   .Returns(_series);
@@ -138,6 +142,25 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             Subject.GetMediaFiles(_series.Id, 30).Select(i => i.WorkFileId).Should().Equal(5);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.GetFilesBySeries(It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
+        public void should_list_files_on_counterparts_of_other_volumes_of_listed_pack()
+        {
+            var volume = new Work { Id = 30, Kind = WorkKind.Volume, Number = 1 };
+            var packVolumes = new List<Work> { new Work { Id = 40, Kind = WorkKind.Volume, Number = 1 }, new Work { Id = 41, Kind = WorkKind.Volume, Number = 2 } };
+            var counterpart = new Work { Id = 32, Kind = WorkKind.Volume, Number = 2 };
+            var pack = new WorkFile { Id = 5, SeriesId = _series.Id, RelativePath = "Pack.cbz", Path = "Pack.cbz", Works = packVolumes, Quality = new QualityModel(Quality.ScanMQ), Languages = new List<Language>() };
+            var single = new WorkFile { Id = 6, SeriesId = _series.Id, RelativePath = "Single.cbz", Path = "Single.cbz", Works = new List<Work> { counterpart }, Quality = new QualityModel(Quality.ScanMQ), Languages = new List<Language>() };
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, It.IsAny<int>())).Returns(new List<Work>());
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(new List<Work> { volume, packVolumes[0] });
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 41)).Returns(new List<Work> { packVolumes[1], counterpart });
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile>());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.Is<List<int>>(ids => ids.Contains(30)))).Returns(new List<WorkFile> { pack });
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.Is<List<int>>(ids => ids.Contains(41)))).Returns(new List<WorkFile> { pack, single });
+
+            Subject.GetMediaFiles(_series.Id, 30).Select(i => i.WorkFileId).Should().Equal(5, 6);
         }
 
         [TestCase(false)]

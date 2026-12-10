@@ -15,12 +15,14 @@ namespace NzbDrone.Core.Works
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkLayoutService _layoutService;
         private readonly ISeriesRepository _seriesRepository;
+        private readonly IWorkFileStateService _fileStateService;
 
-        public EditionSwitchService(IWorkCollectionRepository collectionRepository, IWorkLayoutService layoutService, ISeriesRepository seriesRepository)
+        public EditionSwitchService(IWorkCollectionRepository collectionRepository, IWorkLayoutService layoutService, ISeriesRepository seriesRepository, IWorkFileStateService fileStateService)
         {
             _collectionRepository = collectionRepository;
             _layoutService = layoutService;
             _seriesRepository = seriesRepository;
+            _fileStateService = fileStateService;
         }
 
         public void Apply(Series series, Series storedSeries)
@@ -39,7 +41,7 @@ namespace NzbDrone.Core.Works
             }
 
             series.Ordering = DefaultCollectionSelector.OrderingFor(selected.Kind);
-            MoveToggle(collections, collections.FirstOrDefault(c => c.Id == storedSeries.SelectedCollectionId), selected);
+            MoveToggle(series.Id, collections, collections.FirstOrDefault(c => c.Id == storedSeries.SelectedCollectionId), selected);
             series.SelectedCollection = selected;
             _layoutService.Recalculate(series);
         }
@@ -51,7 +53,7 @@ namespace NzbDrone.Core.Works
             series.ForEach(s => Apply(s, storedSeries[s.Id]));
         }
 
-        private void MoveToggle(List<WorkCollection> collections, WorkCollection previous, WorkCollection selected)
+        private void MoveToggle(int seriesId, List<WorkCollection> collections, WorkCollection previous, WorkCollection selected)
         {
             if (previous is not { Monitored: true } || collections.Any(c => c.Monitored && c.Id != previous.Id))
             {
@@ -62,6 +64,7 @@ namespace NzbDrone.Core.Works
             selected.Monitored = true;
 
             _collectionRepository.SetFields(new List<WorkCollection> { previous, selected }, c => c.Monitored);
+            _fileStateService.Recalculate(seriesId);
         }
     }
 }

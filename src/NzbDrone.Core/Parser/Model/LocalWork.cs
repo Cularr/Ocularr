@@ -31,6 +31,7 @@ namespace NzbDrone.Core.Parser.Model
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
         public bool LanguageDetected { get; set; }
+        public Language FallbackLanguage { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public ReleaseType ReleaseType { get; set; }
         public ComicMediaInfoModel MediaInfo { get; set; }

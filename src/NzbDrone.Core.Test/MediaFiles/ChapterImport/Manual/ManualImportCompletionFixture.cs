@@ -41,6 +41,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
 
             _completedEvents = new List<DownloadCompletedEvent>();
 
+            Mocker.GetMock<IWorkFileEditionService>()
+                  .Setup(s => s.Reassign(It.IsAny<List<ManualImportFile>>()))
+                  .Returns(new List<ManualImportFile>());
+
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))
                   .Returns<int>(id => _series.Single(s => s.Id == id));

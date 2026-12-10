@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment-timezone';
-import React, { useCallback, useContext, useEffect } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo } from 'react';
+import { getEditionName } from 'Series/Edit/getEditionOptions';
 import Series from 'Series/Series';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useSingleSeries } from 'Series/useSeries';
@@ -13,13 +14,23 @@ import isBefore from 'Utilities/Date/isBefore';
 import { getPublisherNames } from 'Utilities/Series/getPublisher';
 import translate from 'Utilities/String/translate';
 import formatWorkNumber from 'Work/formatWorkNumber';
+import {
+  getCounterpartVolumes,
+  getMoveTargets,
+  getWorkEditions,
+  MoveTarget,
+} from 'Work/getEditionSource';
 import getWorkKindName from 'Work/getWorkKindName';
 import useWork, { WorkEntity } from 'Work/useWork';
-import { useWorkCovers } from 'Work/useWorks';
+import useWorks, { useWorkCovers } from 'Work/useWorks';
 import Work from 'Work/Work';
 import { useDeleteWorkFile } from 'WorkFile/useWorkFiles';
 import { WorkFile } from 'WorkFile/WorkFile';
-import { useWorkFilesById, WorkFileContext } from 'WorkFile/WorkFileProvider';
+import {
+  useAvailableWorkFilesById,
+  useWorkFilesById,
+  WorkFileContext,
+} from 'WorkFile/WorkFileProvider';
 import WorkFileCard from './WorkFileCard';
 import styles from './WorkSummary.module.css';
 
@@ -27,12 +38,18 @@ interface WorkSummaryFileProps {
   workFile: WorkFile;
   workEntity: WorkEntity;
   linkedSeriesTitles: string[];
+  editionName?: string;
+  moveTargets: MoveTarget[];
+  chapterTerm?: string;
 }
 
 function WorkSummaryFile({
   workFile,
   workEntity,
   linkedSeriesTitles,
+  editionName,
+  moveTargets,
+  chapterTerm,
 }: WorkSummaryFileProps) {
   const { deleteWorkFile } = useDeleteWorkFile(workFile.id, workEntity);
 
@@ -47,6 +64,9 @@ function WorkSummaryFile({
     <WorkFileCard
       workFile={workFile}
       linkedSeriesTitles={linkedSeriesTitles}
+      editionName={editionName}
+      moveTargets={moveTargets}
+      chapterTerm={chapterTerm}
       onDeleteWorkFile={handleDeleteWorkFile}
     />
   );
@@ -83,6 +103,13 @@ function WorkSummary({
     linkedSeries = [],
   } = work;
 
+  const isVolume = kind === 'volume';
+  const { data: seriesWorks } = useWorks(
+    { seriesId: isVolume ? seriesId : undefined },
+    { isShared: false }
+  );
+  const [edition] = isVolume ? getWorkEditions(series, workId) : [];
+
   const covers = useWorkCovers(workId);
   const precision = getReleaseDatePrecision(releaseDate);
 
@@ -90,8 +117,46 @@ function WorkSummary({
     useUiSettingsValues();
 
   const hasWorkFileContext = !!useContext(WorkFileContext);
-  const workFiles = useWorkFilesById(workFileIds);
-  const isMissingWorkFiles = workFiles.length < workFileIds.length;
+  const counterparts = useMemo(
+    () => (isVolume ? getCounterpartVolumes(series, seriesWorks, workId) : []),
+    [isVolume, series, seriesWorks, workId]
+  );
+  const allWorkFileIds = useMemo(
+    () => [
+      ...new Set([
+        ...workFileIds,
+        ...counterparts.flatMap(({ volume }) => volume.workFileIds),
+      ]),
+    ],
+    [workFileIds, counterparts]
+  );
+  const otherWorkFileIds = useMemo(
+    () => allWorkFileIds.filter((id) => !workFileIds.includes(id)),
+    [allWorkFileIds, workFileIds]
+  );
+  const ownWorkFiles = useWorkFilesById(workFileIds);
+  const otherWorkFiles = useAvailableWorkFilesById(otherWorkFileIds);
+  const workFiles = useMemo(
+    () => [...ownWorkFiles, ...otherWorkFiles],
+    [ownWorkFiles, otherWorkFiles]
+  );
+  const isMissingWorkFiles = ownWorkFiles.length < workFileIds.length;
+
+  const fileEditions = useMemo(
+    () =>
+      new Map(
+        allWorkFileIds.map((id) => [
+          id,
+          workFileIds.includes(id)
+            ? edition
+            : counterparts.find(({ volume }) => volume.workFileIds.includes(id))
+                ?.edition,
+        ])
+      ),
+    [allWorkFileIds, workFileIds, edition, counterparts]
+  );
+  const showEditionHeadings =
+    new Set(workFiles.map(({ id }) => fileEditions.get(id)?.id)).size > 1;
 
   useEffect(() => {
     if (hasWorkFileContext && isMissingWorkFiles) {
@@ -213,14 +278,37 @@ function WorkSummary({
         </div>
       </div>
 
-      {workFiles.map((workFile) => (
-        <WorkSummaryFile
-          key={workFile.id}
-          workFile={workFile}
-          workEntity={workEntity}
-          linkedSeriesTitles={linkedSeries.map(({ title }) => title)}
-        />
-      ))}
+      {[...workFiles]
+        .sort(
+          (a, b) => allWorkFileIds.indexOf(a.id) - allWorkFileIds.indexOf(b.id)
+        )
+        .map((workFile) => {
+          const fileEdition = fileEditions.get(workFile.id);
+          const editionName = fileEdition
+            ? getEditionName(fileEdition, series.chapterTerm)
+            : undefined;
+
+          return (
+            <React.Fragment key={workFile.id}>
+              {showEditionHeadings && editionName ? (
+                <div className={styles.editionHeading}>{editionName}</div>
+              ) : null}
+
+              <WorkSummaryFile
+                workFile={workFile}
+                workEntity={workEntity}
+                linkedSeriesTitles={linkedSeries.map(({ title }) => title)}
+                editionName={showEditionHeadings ? undefined : editionName}
+                moveTargets={
+                  isVolume
+                    ? getMoveTargets(series, seriesWorks, workFile.id)
+                    : []
+                }
+                chapterTerm={series.chapterTerm}
+              />
+            </React.Fragment>
+          );
+        })}
     </div>
   );
 }

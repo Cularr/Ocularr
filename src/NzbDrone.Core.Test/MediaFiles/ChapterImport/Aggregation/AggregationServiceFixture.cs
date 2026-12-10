@@ -5,8 +5,10 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -40,9 +42,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation
                     info.VolumeNumbers.SequenceEqual(new[] { 3 }) && info.ChapterNumbers.SequenceEqual(new decimal[] { 42 })
                         ? new List<Work> { _chapter }
                         : new List<Work>());
+            Mocker.GetMock<IDownloadTitleParser>()
+                  .Setup(s => s.PreferGrabbedWorks(It.IsAny<DownloadClientItem>(), It.IsAny<Series>(), It.IsAny<SeriesWorks>(), It.IsAny<List<Work>>()))
+                  .Returns<DownloadClientItem, Series, SeriesWorks, List<Work>>((_, _, _, works) => works);
             Mocker.SetConstant<IEnumerable<IAggregateLocalWork>>(new IAggregateLocalWork[]
             {
-                new AggregateChapters(Mocker.GetMock<IParsingService>().Object),
+                new AggregateChapters(Mocker.GetMock<IParsingService>().Object, Mocker.GetMock<IEvidenceReader>().Object, Mocker.GetMock<IDownloadTitleParser>().Object),
                 new AggregateComicInfo()
             });
         }

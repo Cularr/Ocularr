@@ -53,6 +53,14 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.GetMock<IWorkBindingRepository>()
                   .Setup(s => s.GetBySeriesId(1))
                   .Returns(_bindings);
+
+            Mocker.GetMock<IWorkCollectionRepository>()
+                  .Setup(s => s.GetBySeriesId(1))
+                  .Returns(new List<WorkCollection>());
+
+            Mocker.GetMock<IWorkCollectionMemberRepository>()
+                  .Setup(s => s.GetBySeriesId(1))
+                  .Returns(new List<WorkCollectionMember>());
         }
 
         private SeriesWorks GivenSeriesWorks()

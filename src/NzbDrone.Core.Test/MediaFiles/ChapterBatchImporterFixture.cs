@@ -5,6 +5,8 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.History;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
@@ -51,6 +53,21 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _imported.Should().HaveCount(2);
             _imported.Should().OnlyContain(d => d.Approved);
+        }
+
+        [Test]
+        public void should_carry_grabbed_language_of_untagged_download_into_import()
+        {
+            var file = @"C:\Comics\Series Title\Series Title v01.cbz".AsOsAgnostic();
+            var item = new DownloadClientItem { DownloadId = "download", Title = "Series Title v01 (Digital) (Group Name)" };
+            Mocker.GetMock<IHistoryService>().Setup(s => s.Find("download", WorkHistoryEventType.Grabbed)).Returns(new List<WorkHistory> { new WorkHistory { Languages = new List<Language> { Language.English } } });
+            Mocker.SetConstant<IDownloadTitleParser>(Mocker.Resolve<DownloadTitleParser>());
+            Mocker.GetMock<IImportApprovedChapters>().Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, item, ImportMode.Auto)).Returns(new List<ImportResult>());
+
+            Subject.Import(new[] { new ChapterImportBatch(null, new List<string> { file }) }, ImportMode.Auto, _series, item, null, null);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), _series, item, It.Is<ParsedWorkInfo>(i => i.FallbackLanguage == Language.English), null, true, true, It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Once());
         }
 
         [Test]

@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         [Test]
         public void should_run_before_chapter_matching()
         {
-            Subject.Order.Should().BeLessThan(new AggregateChapters(null).Order);
+            Subject.Order.Should().BeLessThan(new AggregateChapters(null, null, null).Order);
         }
 
         [Test]

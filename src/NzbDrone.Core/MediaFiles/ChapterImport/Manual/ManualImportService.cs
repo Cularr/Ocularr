@@ -48,6 +48,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         private readonly ILocalWorkCustomFormatCalculationService _localWorkFormatCalculator;
         private readonly IEventAggregator _eventAggregator;
         private readonly IManualImportSeriesResolver _manualImportSeriesResolver;
+        private readonly IWorkFileEditionService _workFileEditionService;
+        private readonly IDownloadTitleParser _downloadTitleParser;
         private readonly Logger _logger;
 
         public ManualImportService(IDiskProvider diskProvider,
@@ -65,6 +67,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                                    ICustomFormatCalculationService formatCalculator,
                                    IEventAggregator eventAggregator,
                                    IManualImportSeriesResolver manualImportSeriesResolver,
+                                   IWorkFileEditionService workFileEditionService,
+                                   IDownloadTitleParser downloadTitleParser,
                                    Logger logger)
         {
             _diskProvider = diskProvider;
@@ -82,6 +86,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             _formatCalculator = formatCalculator;
             _eventAggregator = eventAggregator;
             _manualImportSeriesResolver = manualImportSeriesResolver;
+            _workFileEditionService = workFileEditionService;
+            _downloadTitleParser = downloadTitleParser;
             _logger = logger;
         }
 
@@ -99,7 +105,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
         {
             var series = _seriesService.GetSeries(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
-            var seriesFiles = volumeWorkId.HasValue ? _mediaFileService.GetFilesByWorks(_workService.GetVolumeWorks(seriesId, volumeWorkId.Value).Select(w => w.Id).ToList()).Where(f => f.SeriesId == seriesId).ToList() : _mediaFileService.GetFilesBySeries(seriesId);
+            var seriesFiles = volumeWorkId.HasValue ? GetVolumeFiles(seriesId, volumeWorkId.Value) : _mediaFileService.GetFilesBySeries(seriesId);
             var chapters = _workService.GetWorksBySeries(series.Id);
 
             var items = seriesFiles.Select(workFile => MapItem(workFile, series, directoryInfo.Name, chapters)).ToList();
@@ -198,7 +204,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 localWork.Series = series;
                 localWork.Works = chapters;
                 localWork.FileChapterInfo = _diskProvider.ParsePath(path);
-                localWork.DownloadClientChapterInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
+                localWork.DownloadClientChapterInfo = _downloadTitleParser.ParseTitle(downloadClientItem);
                 localWork.DownloadItem = downloadClientItem;
                 localWork.Path = path;
                 localWork.SceneSource = SceneSource(series, rootFolder);
@@ -244,9 +250,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     Series = series,
                     Works = new List<Work>(),
                     FileChapterInfo = _diskProvider.ParsePath(path),
-                    DownloadClientChapterInfo = downloadClientItem == null
-                        ? null
-                        : Parser.Parser.ParseTitle(downloadClientItem.Title),
+                    DownloadClientChapterInfo = _downloadTitleParser.ParseTitle(downloadClientItem),
                     DownloadItem = downloadClientItem,
                     Path = path,
                     SceneSource = SceneSource(series, rootFolder),
@@ -322,7 +326,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 return processedFiles.Concat(processedPacks).Concat(processedFolders).Where(i => i != null).ToList();
             }
 
-            var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
+            var downloadClientItemInfo = _downloadTitleParser.ParseTitle(downloadClientItem);
             var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
             var seriesFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetMediaFiles(baseFolder).ToList());
             var seriesPacks = seriesFiles.Where(_archivePackExtractor.IsPack).ToList();
@@ -397,7 +401,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                         null);
                 }
 
-                var downloadClientItemInfo = trackedDownload?.DownloadItem == null ? null : Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+                var downloadClientItemInfo = _downloadTitleParser.ParseTitle(trackedDownload?.DownloadItem);
 
                 var importDecisions = _importDecisionMaker.GetImportDecisions(new List<string> { file }, series, trackedDownload?.DownloadItem, downloadClientItemInfo, null, SceneSource(series, baseFolder), true, identified.Evidence);
                 importDecisions = _manualImportSeriesResolver.ApplyMatch(importDecisions, identified.Match);
@@ -473,23 +477,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.Name = Path.GetFileNameWithoutExtension(decision.LocalWork.Path);
             item.DownloadId = downloadId;
 
-            if (decision.LocalWork.Works.Any() && decision.LocalWork.Works.Select(c => c.VolumeNumber).Distinct().Count() == 1)
+            if (decision.LocalWork.Works.Any())
             {
-                var volumes = decision.LocalWork.Works.Select(c => c.VolumeNumber).Distinct().ToList();
-
-                if (volumes.Empty())
-                {
-                    _logger.Warn("Expected one volume, but found none for: {0}", decision.LocalWork.Path);
-                }
-                else if (volumes.Count > 1)
-                {
-                    _logger.Warn("Expected one volume, but found {0} ({1}) for: {2}", volumes.Count, string.Join(", ", volumes), decision.LocalWork.Path);
-                }
-                else
-                {
-                    item.VolumeNumber = decision.LocalWork.VolumeNumber;
-                    item.Works = decision.LocalWork.Works;
-                }
+                item.VolumeNumber = decision.LocalWork.VolumeNumber;
+                item.Works = decision.LocalWork.Works;
             }
 
             item.ReleaseGroup = decision.LocalWork.ReleaseGroup;
@@ -549,10 +540,36 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             return item;
         }
 
+        private List<WorkFile> GetVolumeFiles(int seriesId, int volumeWorkId)
+        {
+            var files = new List<WorkFile>();
+            var volumeIds = new Queue<int>(new[] { volumeWorkId });
+            var seen = new HashSet<int>();
+
+            while (volumeIds.TryDequeue(out var volumeId))
+            {
+                if (!seen.Add(volumeId))
+                {
+                    continue;
+                }
+
+                var found = _mediaFileService.GetFilesByWorks(_workService.GetVolumeWorks(seriesId, volumeId).Select(w => w.Id).ToList()).Where(f => f.SeriesId == seriesId && files.All(e => e.Id != f.Id)).ToList();
+                files.AddRange(found);
+
+                foreach (var volume in found.Select(f => f.Works.Value.Where(w => w.Kind == WorkKind.Volume).ToList()).Where(v => v.Count > 1).SelectMany(v => v))
+                {
+                    volumeIds.Enqueue(volume.Id);
+                }
+            }
+
+            return files;
+        }
+
         public void Execute(ManualImportCommand message)
         {
             _logger.ProgressTrace("Manually importing {0} files using mode {1}", message.Files.Count, message.ImportMode);
 
+            var refused = _workFileEditionService.Reassign(message.Files);
             var imported = new List<ImportResult>();
             var importedTrackedDownload = new List<ManuallyImportedFile>();
             var importedUntrackedDownload = new List<ImportResult>();
@@ -587,6 +604,12 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 _logger.ProgressTrace("Processing file {0} of {1}", i + 1, message.Files.Count);
 
                 var file = message.Files[i];
+
+                if (refused.Contains(file))
+                {
+                    continue;
+                }
+
                 var series = _seriesService.GetSeries(file.SeriesId);
                 var chapters = _workService.GetWorks(file.SeriesId, file.WorkIds);
                 var fileChapterInfo = _diskProvider.ParsePath(file.Path) ?? new ParsedWorkInfo();
@@ -665,7 +688,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 _logger.ProgressTrace("Manually imported {0} files", importedCount);
             }
 
-            _archivePackExtractor.CleanupReviews(message.Files.Select(f => f.Path));
+            _archivePackExtractor.CleanupReviews(message.Files.Except(refused).Select(f => f.Path));
 
             var untrackedImports = importedUntrackedDownload.Where(i => i.Result == ImportResultType.Imported).ToList();
 
@@ -718,6 +741,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                     trackedDownload.State = TrackedDownloadState.Imported;
                     _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, importedSeries, importedWorks, workFiles, importedResults.First().ImportDecision.LocalWork.Release));
                 }
+            }
+
+            if (refused.Any())
+            {
+                _logger.ProgressInfo("Skipped {0} files that don't fit their volume", refused.Count);
             }
         }
 

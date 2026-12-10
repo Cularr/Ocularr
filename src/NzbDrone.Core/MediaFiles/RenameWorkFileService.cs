@@ -36,6 +36,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
         private readonly IComicContainerInspector _comicContainerInspector;
+        private readonly IWorkFileSwapRenamer _workFileSwapRenamer;
         private readonly Logger _logger;
 
         public RenameWorkFileService(ISeriesService seriesService,
@@ -46,6 +47,7 @@ namespace NzbDrone.Core.MediaFiles
                                         IBuildFileNames filenameBuilder,
                                         IDiskProvider diskProvider,
                                         IComicContainerInspector comicContainerInspector,
+                                        IWorkFileSwapRenamer workFileSwapRenamer,
                                         Logger logger)
         {
             _seriesService = seriesService;
@@ -56,6 +58,7 @@ namespace NzbDrone.Core.MediaFiles
             _filenameBuilder = filenameBuilder;
             _diskProvider = diskProvider;
             _comicContainerInspector = comicContainerInspector;
+            _workFileSwapRenamer = workFileSwapRenamer;
             _logger = logger;
         }
 
@@ -77,7 +80,7 @@ namespace NzbDrone.Core.MediaFiles
             var chapters = _workService.GetVolumeWorks(seriesId, volumeWorkId);
             var files = _mediaFileService.GetFilesByWorks(chapters.Select(c => c.Id).ToList()).Where(f => f.SeriesId == seriesId).ToList();
 
-            return GetPreviews(series, chapters, files)
+            return GetPreviews(series, _workService.GetWorksBySeries(seriesId), files)
                 .OrderByDescending(e => e.ChapterNumbers.First()).ToList();
         }
 
@@ -145,9 +148,9 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<RenamedWorkFile> RenameFiles(List<WorkFile> workFiles, Series series)
         {
-            var renamed = new List<RenamedWorkFile>();
+            var renamed = _workFileSwapRenamer.RenameSwapped(workFiles, series);
 
-            foreach (var workFile in workFiles)
+            foreach (var workFile in workFiles.Where(f => renamed.All(r => r.WorkFile != f)))
             {
                 var previousRelativePath = workFile.RelativePath;
                 var previousPath = Path.Combine(series.Path, workFile.RelativePath);

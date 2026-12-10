@@ -5,7 +5,11 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Download;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -33,6 +37,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
                   .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _series, null))
                   .Returns(Builder<Work>.CreateListOfSize(1).BuildList());
 
+            Mocker.GetMock<IDownloadTitleParser>()
+                  .Setup(s => s.PreferGrabbedWorks(It.IsAny<DownloadClientItem>(), It.IsAny<Series>(), It.IsAny<SeriesWorks>(), It.IsAny<List<Work>>()))
+                  .Returns<DownloadClientItem, Series, SeriesWorks, List<Work>>((_, _, _, works) => works);
+
             Mocker.SetConstant(augmenters.Select(c => c.Object));
         }
 
@@ -53,6 +61,179 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Mocker.GetMock<IParsingService>()
                   .Verify(v => v.GetWorks(fileChapterInfo, _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_hand_isbns_of_the_file_to_work_mapping()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(),
+                Series = _series,
+                Evidence = new LocalWorkEvidence { Isbns = new List<string> { "9781234567897" } }
+            };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.Isbns.Contains("9781234567897")), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_read_isbns_of_full_volume_file_without_evidence()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic();
+            var localWork = new LocalWork { FileChapterInfo = fileChapterInfo, Path = path, Series = _series, MediaInfo = new ComicMediaInfoModel() };
+
+            Mocker.GetMock<IEvidenceReader>()
+                  .Setup(s => s.Read(path))
+                  .Returns(new LocalWorkEvidence { Isbns = new List<string> { "9781234567897" } });
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.Isbns.Contains("9781234567897")), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_hand_tag_language_of_the_file_to_work_mapping()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(),
+                Series = _series,
+                MediaInfo = new ComicMediaInfoModel { LanguageISO = "en" }
+            };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.FallbackLanguage == Language.English), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_hand_regional_tag_language_to_work_mapping()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(),
+                Series = _series,
+                MediaInfo = new ComicMediaInfoModel { LanguageISO = "de-AT" }
+            };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.FallbackLanguage == Language.German), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_not_use_evidence_language_when_comic_file_was_not_analysed()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(),
+                Series = _series,
+                Evidence = new LocalWorkEvidence { Language = "en" }
+            };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.FallbackLanguage == null), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_not_read_isbns_when_comic_file_was_not_analysed()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork { FileChapterInfo = fileChapterInfo, Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(), Series = _series };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IEvidenceReader>()
+                  .Verify(v => v.Read(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_hand_download_title_language_to_work_mapping_when_tag_has_none()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                DownloadClientChapterInfo = new ParsedWorkInfo { FullVolume = true, Languages = new List<Language> { Language.German } },
+                FolderChapterInfo = new ParsedWorkInfo { FullVolume = true, Languages = new List<Language> { Language.French } },
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(),
+                Series = _series
+            };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.FallbackLanguage == Language.German), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_hand_grabbed_language_to_work_mapping_when_titles_have_none()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                DownloadClientChapterInfo = new ParsedWorkInfo { FullVolume = true, Languages = new List<Language>(), FallbackLanguage = Language.German },
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(),
+                Series = _series
+            };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.FallbackLanguage == Language.German), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_hand_folder_language_to_work_mapping_when_tag_has_none()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                FolderChapterInfo = new ParsedWorkInfo { FullVolume = true, Languages = new List<Language> { Language.Unknown, Language.French } },
+                Path = @"C:\Test\Unsorted Comic\Series.Title.V01.cbz".AsOsAgnostic(),
+                Series = _series
+            };
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.FallbackLanguage == Language.French), _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_read_isbns_of_full_volume_comic_folder_without_evidence()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series.Title.V01");
+            var path = @"C:\Test\Unsorted Comic\Series.Title.V01".AsOsAgnostic();
+            var localWork = new LocalWork { FileChapterInfo = fileChapterInfo, Path = path, Series = _series, MediaInfo = new ComicMediaInfoModel() };
+
+            Mocker.GetMock<IEvidenceReader>()
+                  .Setup(s => s.Read(path))
+                  .Returns(new LocalWorkEvidence { Isbns = new List<string> { "9781234567897" } });
+
+            Subject.Aggregate(localWork, null);
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.GetWorks(It.Is<ParsedWorkInfo>(i => i.Isbns.Contains("9781234567897")), _series, null), Times.Once());
         }
 
         [Test]

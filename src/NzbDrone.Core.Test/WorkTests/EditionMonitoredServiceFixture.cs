@@ -64,6 +64,14 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_recalculate_file_states_when_edition_monitoring_changes()
+        {
+            Subject.SetEditionsMonitored(_series.Id, new List<int> { _hidden.Id }, true);
+
+            Mocker.GetMock<IWorkFileStateService>().Verify(v => v.Recalculate(_series.Id), Times.Once());
+        }
+
+        [Test]
         public void should_keep_work_monitoring_when_hidden_edition_is_turned_off()
         {
             _hidden.Monitored = true;

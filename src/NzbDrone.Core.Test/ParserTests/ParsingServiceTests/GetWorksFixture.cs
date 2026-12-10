@@ -424,6 +424,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             var japanese = GivenWork(_jaVolumes, 3m);
             GivenWork(_enVolumes, 3m);
+            _jaVolumes.Monitored = true;
+            _enVolumes.Monitored = true;
             _series.SelectedCollectionId = _enVolumes.Id;
 
             Subject.GetWorks(Volume(3, Language.Japanese), _series).Should().Equal(japanese);
@@ -513,6 +515,37 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Bind(omnibus, chapter1, chapter2);
 
             Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(omnibus);
+        }
+
+        [Test]
+        public void should_keep_volumes_of_monitored_edition_instead_of_omnibus()
+        {
+            var omnibusCollection = GivenCollection(WorkKind.Volume, "en");
+            var chapter1 = GivenWork(_enChapters, 1);
+            var chapter2 = GivenWork(_enChapters, 2);
+            var volume1 = GivenWork(_enVolumes, 1);
+            var volume2 = GivenWork(_enVolumes, 2);
+            var omnibus = GivenWork(omnibusCollection, 10);
+            Bind(volume1, chapter1);
+            Bind(volume2, chapter2);
+            Bind(omnibus, chapter1, chapter2);
+            _enVolumes.Monitored = true;
+
+            Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(volume1, volume2);
+        }
+
+        [Test]
+        public void should_match_regular_volume_in_indexer_language_for_colored_release_without_language()
+        {
+            _jaVolumes.EditionName = "Full Color Edition";
+            GivenWork(_jaVolumes, 1);
+            var english = GivenWork(_enVolumes, 1);
+
+            var info = Volume(1, Language.Unknown);
+            info.ColoredEdition = true;
+            info.FallbackLanguage = Language.English;
+
+            Subject.GetWorks(info, _series).Should().Equal(english);
         }
 
         [Test]

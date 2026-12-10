@@ -3,6 +3,8 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 
 namespace NzbDrone.Core.Works
@@ -10,6 +12,7 @@ namespace NzbDrone.Core.Works
     public interface IEditionSelectionService
     {
         void SelectFromFiles(Series series);
+        bool SelectFromDisk(Series series, List<LocalWork> localWorks);
         WorkCollection SelectDefault(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, bool? monitored);
         WorkCollection SelectForOrdering(Series series, Order ordering);
     }
@@ -62,6 +65,35 @@ namespace NzbDrone.Core.Works
             _seriesService.UpdateSeries(series);
         }
 
+        public bool SelectFromDisk(Series series, List<LocalWork> localWorks)
+        {
+            var seriesWorks = _workService.GetSeriesWorks(series.Id);
+            var files = localWorks.Where(l => l.Works.Any(w => w.Kind == WorkKind.Volume)).ToList();
+            var fileCounts = files.Select(l => seriesWorks.GetOwnEdition(series, l)).Where(c => c != null).GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.Count());
+
+            if (fileCounts.Empty())
+            {
+                return false;
+            }
+
+            var tied = seriesWorks.Collections.Where(c => fileCounts.GetValueOrDefault(c.Id) == fileCounts.Values.Max()).ToList();
+            var fileVolumes = files.SelectMany(l => l.Works.Where(w => w.Kind == WorkKind.Volume)).DistinctBy(w => w.Id).ToList();
+            var held = tied.ToDictionary(c => c.Id, c => CountHeldVolumes(seriesWorks, c, fileVolumes));
+            var selected = Select(series, tied.Where(c => held[c.Id] == held.Values.Max()).ToList(), seriesWorks.Members, null);
+
+            if (selected == null || selected.Id == series.SelectedCollectionId)
+            {
+                return false;
+            }
+
+            _logger.Debug("[{0}] Selecting edition {1} most files on disk belong to", series.Title, selected.Id);
+
+            series.SelectedCollectionId = selected.Id;
+            _seriesService.UpdateSeries(series);
+
+            return true;
+        }
+
         public WorkCollection SelectDefault(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, bool? monitored)
         {
             var selected = Select(series, collections, members, null);
@@ -94,6 +126,11 @@ namespace NzbDrone.Core.Works
             var preferred = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
 
             return DefaultCollectionSelector.Select(series.Ordering, collections, members, preferred, fileCounts);
+        }
+
+        private static int CountHeldVolumes(SeriesWorks seriesWorks, WorkCollection collection, List<Work> volumes)
+        {
+            return volumes.Select(v => seriesWorks.GetCounterpart(v, collection.Id)).Where(c => c != null).DistinctBy(c => c.Id).Count();
         }
 
         private static int CountCoveredFiles(SeriesWorks seriesWorks, WorkCollection collection, HashSet<int> withFiles)

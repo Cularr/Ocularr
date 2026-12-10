@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Works
                 return new List<Work>();
             }
 
-            var ids = seriesWorks.GetCoveredIds(new[] { volume });
+            var ids = seriesWorks.GetCoveredIds(seriesWorks.GetCounterparts(volume).Prepend(volume));
 
             return seriesWorks.Works.Where(w => ids.Contains(w.Id)).ToList();
         }
@@ -228,7 +228,7 @@ namespace NzbDrone.Core.Works
         {
             var seriesWorks = NeedsGraph(subject.Works) ? GetSharedSeriesWorks(subject) : null;
 
-            return WorkCoverage.Build(subject.Works, seriesWorks, file => _workRepository.GetByWorkFileId(file.Id));
+            return WorkCoverage.Build(subject.Works, seriesWorks, file => _workRepository.GetByWorkFileId(file.Id), true);
         }
 
         private static bool NeedsGraph(List<Work> works)

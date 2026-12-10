@@ -30,6 +30,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly ISeriesIdentificationService _seriesIdentificationService;
         private readonly ISplitChapterGroupingService _splitChapterGroupingService;
         private readonly IImportSeriesMatchService _importSeriesMatchService;
+        private readonly IDownloadTitleParser _downloadTitleParser;
         private readonly Logger _logger;
 
         public ChapterBatchImporter(IDiskProvider diskProvider,
@@ -41,6 +42,7 @@ namespace NzbDrone.Core.MediaFiles
                                     ISeriesIdentificationService seriesIdentificationService,
                                     ISplitChapterGroupingService splitChapterGroupingService,
                                     IImportSeriesMatchService importSeriesMatchService,
+                                    IDownloadTitleParser downloadTitleParser,
                                     Logger logger)
         {
             _diskProvider = diskProvider;
@@ -52,12 +54,13 @@ namespace NzbDrone.Core.MediaFiles
             _seriesIdentificationService = seriesIdentificationService;
             _splitChapterGroupingService = splitChapterGroupingService;
             _importSeriesMatchService = importSeriesMatchService;
+            _downloadTitleParser = downloadTitleParser;
             _logger = logger;
         }
 
         public List<ImportResult> Import(IEnumerable<ChapterImportBatch> batches, ImportMode importMode, Series series, DownloadClientItem downloadClientItem, LocalSeriesGroup match, IReadOnlyDictionary<string, LocalWorkEvidence> evidence)
         {
-            var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
+            var downloadClientItemInfo = _downloadTitleParser.ParseTitle(downloadClientItem);
             var extractions = new List<ArchivePackExtraction>();
 
             try

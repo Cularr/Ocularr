@@ -20,18 +20,21 @@ namespace NzbDrone.Core.Works
         private readonly ISeriesService _seriesService;
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkLayoutService _layoutService;
+        private readonly IWorkFileStateService _fileStateService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public EditionMonitoredService(ISeriesService seriesService,
                                        IWorkCollectionRepository collectionRepository,
                                        IWorkLayoutService layoutService,
+                                       IWorkFileStateService fileStateService,
                                        IEventAggregator eventAggregator,
                                        Logger logger)
         {
             _seriesService = seriesService;
             _collectionRepository = collectionRepository;
             _layoutService = layoutService;
+            _fileStateService = fileStateService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -83,6 +86,7 @@ namespace NzbDrone.Core.Works
             _logger.Debug("[{0}] Setting {1} editions monitored: {2}", series.Title, collections.Count, monitored);
 
             _layoutService.Recalculate(series);
+            _fileStateService.Recalculate(series.Id);
             series.SelectedCollection = seriesCollections.FirstOrDefault(c => c.Id == series.SelectedCollectionId);
 
             if (_seriesService.UpdateAutoTaggingTags(series))

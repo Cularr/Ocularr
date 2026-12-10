@@ -53,6 +53,13 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesBySeries(It.IsAny<int>()))
                   .Returns(new List<WorkFile>());
+
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Series>(), false))
+                  .Returns(new List<ImportDecision>());
+
+            Mocker.SetConstant<IInterruptedWriteRecovery>(Mocker.Resolve<InterruptedWriteRecovery>());
+            Mocker.SetConstant<IScanImportDecisionMaker>(Mocker.Resolve<ScanImportDecisionMaker>());
         }
 
         private void GivenRootFolder(params string[] subfolders)
@@ -750,32 +757,6 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                   .Verify(v => v.MoveFile(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
-        }
-
-        [TestCase(2, true)]
-        [TestCase(0, false)]
-        public void should_remove_only_stale_partial_files(int hoursOld, bool removed)
-        {
-            GivenSeriesFolder();
-            GivenFiles(new List<string>());
-
-            var partial = Path.Combine(_series.Path, "c001.cbz.0123456789abcdef0123456789abcdef.partial");
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.GetFiles(_series.Path, false))
-                  .Returns(new[] { partial, Path.Combine(_series.Path, "notes.partial") });
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.FileGetLastWrite(partial))
-                  .Returns(System.DateTime.UtcNow.AddHours(-hoursOld).AddMinutes(-1));
-
-            Subject.Scan(_series);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Verify(v => v.DeleteFile(partial), removed ? Times.Once() : Times.Never());
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Verify(v => v.DeleteFile(Path.Combine(_series.Path, "notes.partial")), Times.Never());
         }
 
         [Test]

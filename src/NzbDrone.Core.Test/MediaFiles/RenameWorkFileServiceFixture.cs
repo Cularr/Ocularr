@@ -38,6 +38,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.GetSeries(_series.Id))
                   .Returns(_series);
+
+            Mocker.GetMock<IWorkFileSwapRenamer>()
+                  .Setup(s => s.RenameSwapped(It.IsAny<List<WorkFile>>(), It.IsAny<Series>()))
+                  .Returns(new List<RenamedWorkFile>());
         }
 
         private void GivenNoWorkFiles()
@@ -74,12 +78,36 @@ namespace NzbDrone.Core.Test.MediaFiles
             _workFiles[0].RelativePath = "old.cbz";
 
             Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(volumeWorks);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksBySeries(_series.Id)).Returns(volumeWorks);
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.Is<List<int>>(ids => ids.SequenceEqual(new[] { 30, 31 })))).Returns(new List<WorkFile> { _workFiles[0] });
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), _series, _workFiles[0], It.IsAny<string>(), null, null))
                   .Returns(Path.Combine(_series.Path, "new.cbz"));
 
             Subject.GetRenamePreviews(_series.Id, 30).Select(p => p.WorkFileId).Should().Equal(_workFiles[0].Id);
+        }
+
+        [Test]
+        public void should_preview_pack_of_volume_with_all_its_volumes()
+        {
+            var volume = new Work { Id = 30, SeriesId = _series.Id, Kind = WorkKind.Volume, Number = 1 };
+            var nextVolume = new Work { Id = 40, SeriesId = _series.Id, Kind = WorkKind.Volume, Number = 2 };
+
+            _series.Path = @"C:\Test\Series".AsOsAgnostic();
+            _workFiles[0].Works = new List<Work> { volume, nextVolume };
+            _workFiles[0].RelativePath = "old.cbz";
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(new List<Work> { volume });
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksBySeries(_series.Id)).Returns(new List<Work> { volume, nextVolume });
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile> { _workFiles[0] });
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), _series, _workFiles[0], It.IsAny<string>(), null, null))
+                  .Returns(Path.Combine(_series.Path, "new.cbz"));
+
+            Subject.GetRenamePreviews(_series.Id, 30);
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Verify(v => v.BuildFilePath(It.Is<List<Work>>(w => w.Count == 2), _series, _workFiles[0], It.IsAny<string>(), null, null), Times.Once());
         }
 
         [TestCase(false)]
@@ -94,6 +122,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _workFiles[0].RelativePath = "old.cbz";
 
             Mocker.GetMock<IWorkService>().Setup(s => s.GetVolumeWorks(_series.Id, 30)).Returns(works);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksBySeries(_series.Id)).Returns(works);
             Mocker.GetMock<IWorkService>().Setup(s => s.GetYearWorks(_series.Id, 2016)).Returns(works);
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile> { _workFiles[0], other });
             Mocker.GetMock<IBuildFileNames>()
@@ -141,6 +170,23 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.IsAny<SeriesRenamedEvent>()), Times.Once());
+        }
+
+        [Test]
+        public void should_not_move_swapped_files_again()
+        {
+            GivenWorkFiles();
+            GivenMovedFiles();
+
+            Mocker.GetMock<IWorkFileSwapRenamer>()
+                  .Setup(s => s.RenameSwapped(_workFiles, _series))
+                  .Returns(new List<RenamedWorkFile> { new RenamedWorkFile { WorkFile = _workFiles[0] } });
+
+            Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
+
+            Mocker.GetMock<IMoveWorkFiles>().Verify(v => v.MoveWorkFile(_workFiles[0], _series), Times.Never());
+            Mocker.GetMock<IMoveWorkFiles>().Verify(v => v.MoveWorkFile(_workFiles[1], _series), Times.Once());
+            Mocker.GetMock<IEventAggregator>().Verify(v => v.PublishEvent(It.IsAny<SeriesRenamedEvent>()), Times.Once());
         }
 
         [Test]

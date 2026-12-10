@@ -9,6 +9,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -174,6 +175,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Subject.GetRssDecision(_reports).ToList();
 
             Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<Guid>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Once());
+        }
+
+        [Test]
+        public void should_map_untagged_release_with_language_of_indexer_as_fallback()
+        {
+            GivenSpecifications(_pass1);
+            _reports[0].Languages = new List<Language> { Language.English };
+
+            Subject.GetRssDecision(_reports).ToList();
+
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.Is<ParsedWorkInfo>(p => p.FallbackLanguage == Language.English), It.IsAny<Guid>(), It.IsAny<SearchCriteriaBase>(), It.IsAny<Dictionary<string, string>>()), Times.Once());
         }
 
         [Test]

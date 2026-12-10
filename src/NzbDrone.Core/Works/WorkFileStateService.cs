@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using NLog;
-using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Works.Events;
@@ -25,6 +24,8 @@ namespace NzbDrone.Core.Works
         private readonly IWorkFileWorkRepository _workFileWorkRepository;
         private readonly IMediaFileRepository _mediaFileRepository;
         private readonly IWorkLinkRepository _workLinkRepository;
+        private readonly IWorkCollectionMemberRepository _memberRepository;
+        private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IEventAggregator _eventAggregator;
         private readonly AsyncLocal<HashSet<int>> _deferred = new();
         private readonly Logger _logger;
@@ -34,6 +35,8 @@ namespace NzbDrone.Core.Works
                                     IWorkFileWorkRepository workFileWorkRepository,
                                     IMediaFileRepository mediaFileRepository,
                                     IWorkLinkRepository workLinkRepository,
+                                    IWorkCollectionMemberRepository memberRepository,
+                                    IWorkCollectionRepository collectionRepository,
                                     IEventAggregator eventAggregator,
                                     Logger logger)
         {
@@ -42,6 +45,8 @@ namespace NzbDrone.Core.Works
             _workFileWorkRepository = workFileWorkRepository;
             _mediaFileRepository = mediaFileRepository;
             _workLinkRepository = workLinkRepository;
+            _memberRepository = memberRepository;
+            _collectionRepository = collectionRepository;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -112,110 +117,13 @@ namespace NzbDrone.Core.Works
             var works = _workRepository.GetBySeriesIds(seriesIds).DistinctBy(w => w.Id).ToList();
             var bindings = _bindingRepository.GetBySeriesIds(seriesIds);
             var files = _mediaFileRepository.GetFilesBySeriesIds(seriesIds).ToDictionary(f => f.Id);
-            var linked = _workFileWorkRepository.GetBySeriesIds(seriesIds)
-                                                .Where(l => files.ContainsKey(l.WorkFileId))
-                                                .GroupBy(l => l.WorkId)
-                                                .ToDictionary(g => g.Key, g => g.Select(l => files[l.WorkFileId]).ToList());
-            var direct = linked.Where(l => l.Value.GroupBy(f => f.SeriesId).Any(g => SplitChapterValidator.IsCompleteSet(g.ToList()))).Select(l => l.Key).ToHashSet();
-            var children = bindings.ToLookup(b => b.ParentWorkId, b => b.ChildWorkId);
-
-            var byDescendants = new Dictionary<int, bool>();
-            var visitingDescendants = new HashSet<int>();
-            var underCoveredParent = new HashSet<int>();
-            var pending = new Stack<int>(direct.SelectMany(id => children[id]));
-
-            while (pending.Count > 0)
-            {
-                var id = pending.Pop();
-
-                if (underCoveredParent.Add(id))
-                {
-                    foreach (var child in children[id])
-                    {
-                        pending.Push(child);
-                    }
-                }
-            }
-
-            bool CoveredByParent(int workId) => underCoveredParent.Contains(workId);
-
-            bool CoveredByChildren(int workId)
-            {
-                if (byDescendants.TryGetValue(workId, out var covered))
-                {
-                    return covered;
-                }
-
-                if (!visitingDescendants.Add(workId))
-                {
-                    return false;
-                }
-
-                var childIds = children[workId].ToList();
-                covered = childIds.Count > 0 && childIds.All(Covered);
-                visitingDescendants.Remove(workId);
-                byDescendants[workId] = covered;
-
-                return covered;
-            }
-
-            bool Covered(int workId) => direct.Contains(workId) || CoveredByParent(workId) || CoveredByChildren(workId);
-
-            var byHeld = new Dictionary<int, bool>();
-            var visitingHeld = new HashSet<int>();
-
-            bool Held(int workId)
-            {
-                if (byHeld.TryGetValue(workId, out var held))
-                {
-                    return held;
-                }
-
-                if (Covered(workId))
-                {
-                    return true;
-                }
-
-                if (!visitingHeld.Add(workId))
-                {
-                    return false;
-                }
-
-                held = children[workId].Any(Held);
-                visitingHeld.Remove(workId);
-                byHeld[workId] = held;
-
-                return held;
-            }
-
-            WorkFileState GetState(Work work)
-            {
-                if (direct.Contains(work.Id))
-                {
-                    return WorkFileState.Direct;
-                }
-
-                if (CoveredByParent(work.Id))
-                {
-                    return WorkFileState.Indirect;
-                }
-
-                if (CoveredByChildren(work.Id))
-                {
-                    return WorkFileState.Indirect;
-                }
-
-                if (linked.ContainsKey(work.Id))
-                {
-                    return WorkFileState.Partial;
-                }
-
-                return children[work.Id].Any(Held) ? WorkFileState.Partial : WorkFileState.Missing;
-            }
+            var links = _workFileWorkRepository.GetBySeriesIds(seriesIds);
+            var monitoredEditions = _collectionRepository.GetBySeriesIds(seriesIds).Where(c => c.Monitored).Select(c => c.Id).ToHashSet();
+            var graph = new FileStateGraph(works, bindings, links, files, _memberRepository.GetBySeriesIds(seriesIds), monitoredEditions);
 
             var changed = works.Where(w =>
             {
-                var state = GetState(w);
+                var state = graph.GetState(w);
 
                 if (state == w.FileState)
                 {

@@ -35,6 +35,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly ISplitChapterGroupingService _splitChapterGroupingService;
         private readonly IComicTagService _comicTagService;
         private readonly IWorkFileStateService _fileStateService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public ImportApprovedChapters(IUpgradeMediaFiles workFileUpgrader,
@@ -48,6 +49,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                       ISplitChapterGroupingService splitChapterGroupingService,
                                       IComicTagService comicTagService,
                                       IWorkFileStateService fileStateService,
+                                      IWorkService workService,
                                       Logger logger)
         {
             _workFileUpgrader = workFileUpgrader;
@@ -61,6 +63,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _splitChapterGroupingService = splitChapterGroupingService;
             _comicTagService = comicTagService;
             _fileStateService = fileStateService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -154,7 +157,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                      .SelectMany(r => r.ImportDecision.LocalWork.Works)
                                      .Select(e => e.Id)
                                      .Intersect(localWork.Works.Select(e => e.Id))
-                                     .Any())
+                                     .Any() || CoversOtherVolumeOfBatch(localWork, importResults))
                     {
                         importResults.Add(new ImportResult(importDecision, "Chapter has already been imported"));
                         continue;
@@ -301,6 +304,22 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                             .Select(d => new ImportResult(d, d.Rejections.Select(r => r.Message).ToArray())));
 
             return importResults;
+        }
+
+        private bool CoversOtherVolumeOfBatch(LocalWork localWork, List<ImportResult> importResults)
+        {
+            var batchFileIds = importResults.Where(r => r.WorkFile != null && r.ImportDecision.LocalWork.Works.Any(w => w.Kind == WorkKind.Volume && localWork.Works.All(l => l.Id != w.Id)))
+                                            .Select(r => r.WorkFile.Id)
+                                            .ToHashSet();
+
+            if (batchFileIds.Empty() || localWork.Works.None(w => w.Kind == WorkKind.Volume))
+            {
+                return false;
+            }
+
+            var units = _workService.GetCoverage(localWork.Works).Units;
+
+            return units.Any() && units.All(u => u.Files.Any(f => batchFileIds.Contains(f.Id)));
         }
     }
 }

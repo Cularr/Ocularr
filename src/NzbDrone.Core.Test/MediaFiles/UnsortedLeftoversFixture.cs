@@ -46,6 +46,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IFolderPresampleService>()
                   .Setup(s => s.SplitGroup(It.IsAny<string>(), It.IsAny<LocalSeriesGroup>(), It.IsAny<Language>()))
                   .Returns<string, LocalSeriesGroup, Language>((_, g, _) => new List<LocalSeriesGroup> { g });
+
+            Mocker.SetConstant<IUnsortedFileResolver>(Mocker.Resolve<UnsortedFileResolver>());
         }
 
         private LocalSeriesGroup GivenGroup(string key, IdentificationDecision decision, params LocalWorkEvidence[] files)

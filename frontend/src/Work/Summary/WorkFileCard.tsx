@@ -23,13 +23,18 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
+import { MoveTarget } from 'Work/getEditionSource';
 import { WorkFile } from 'WorkFile/WorkFile';
 import MediaInfo from './MediaInfo';
+import WorkFileEditionMenu from './WorkFileEditionMenu';
 import styles from './WorkFileCard.module.css';
 
 interface WorkFileCardProps {
   workFile: WorkFile;
   linkedSeriesTitles: string[];
+  editionName?: string;
+  moveTargets: MoveTarget[];
+  chapterTerm?: string;
   onDeleteWorkFile(deleteLinked: boolean): void;
 }
 
@@ -72,6 +77,9 @@ function FileChip({ label, className, title, children }: FileChipProps) {
 function WorkFileCard({
   workFile,
   linkedSeriesTitles,
+  editionName,
+  moveTargets,
+  chapterTerm,
   onDeleteWorkFile,
 }: WorkFileCardProps) {
   const {
@@ -179,6 +187,13 @@ function WorkFileCard({
             />
           ) : null}
 
+          <WorkFileEditionMenu
+            className={styles.editionButton}
+            workFileId={id}
+            targets={moveTargets}
+            chapterTerm={chapterTerm}
+          />
+
           <Button
             className={styles.retagButton}
             kind={kinds.DEFAULT}
@@ -237,6 +252,10 @@ function WorkFileCard({
           <FileChip label={translate('SplitPart')}>
             {splitTotal ? `${splitPart}/${splitTotal}` : splitPart}
           </FileChip>
+        ) : null}
+
+        {editionName ? (
+          <FileChip label={translate('Edition')}>{editionName}</FileChip>
         ) : null}
 
         {languageNames ? (

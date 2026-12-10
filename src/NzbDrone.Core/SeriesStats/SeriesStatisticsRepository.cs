@@ -22,7 +22,9 @@ namespace NzbDrone.Core.SeriesStats
         private const string _selectChaptersTemplate = "SELECT /**select**/ FROM \"Works\" JOIN \"WorkLinks\" ON \"WorkLinks\".\"WorkId\" = \"Works\".\"Id\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
         private const string _selectWorkFilesTemplate = "SELECT /**select**/ FROM \"WorkFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
-        private const string HasFileSql = @"""FileState"" IN (1, 2)";
+        private const string HasFileSql = @"""Works"".""FileState"" IN (1, 2)";
+        private const string SelectedVolumeHeldSql = @"COALESCE(""SelectedVolumes"".""IsHeld"", 1) = 1";
+        private const string OtherVolumeFileSql = @"SELECT 1 FROM ""WorkFileWorks"" AS ""OtherFileWorks"" INNER JOIN ""Works"" AS ""OtherVolumes"" ON ""OtherVolumes"".""Id"" = ""OtherFileWorks"".""WorkId"" AND ""OtherVolumes"".""Kind"" = 2 WHERE ""OtherFileWorks"".""WorkFileId"" = ""WorkFileWorks"".""WorkFileId"" AND ""OtherVolumes"".""Id"" <> ""VolumeMembers"".""VolumeId""";
 
         private readonly IMainDatabase _database;
 
@@ -42,7 +44,7 @@ namespace NzbDrone.Core.SeriesStats
         {
             var time = DateTime.UtcNow;
 
-            return MapResults(Query(ChaptersBuilder(time).Where<Work>(x => x.SeriesId == seriesId), _selectChaptersTemplate),
+            return MapResults(Query(ChaptersBuilder(time, seriesId).Where<Work>(x => x.SeriesId == seriesId), _selectChaptersTemplate),
                 Query(WorkFilesBuilder().Where<WorkFile>(x => x.SeriesId == seriesId), _selectWorkFilesTemplate));
         }
 
@@ -116,13 +118,16 @@ namespace NzbDrone.Core.SeriesStats
             }
         }
 
-        private SqlBuilder ChaptersBuilder(DateTime currentDate)
+        private SqlBuilder ChaptersBuilder(DateTime currentDate, int? seriesId = null)
         {
             var edition = WorkAxisSql.Condition(_database.DatabaseType);
+            var editionHasFile = $"({HasFileSql} AND {SelectedVolumeHeldSql})";
+            var seriesHasFile = $"({HasFileSql} AND (NOT {edition} OR {SelectedVolumeHeldSql}))";
 
-            return ChapterColumns(currentDate, @"COALESCE(""WorkLinks"".""VolumeNumber"", 0) AS VolumeNumber")
-            .Select($@"SUM(CASE WHEN {edition} AND ({ChapterCountSql()}) THEN 1 ELSE 0 END) AS EditionChapterCount,
-                       SUM(CASE WHEN {edition} AND {HasFileSql} THEN 1 ELSE 0 END) AS EditionWorkFileCount")
+            return ChapterColumns(currentDate, @"COALESCE(""WorkLinks"".""VolumeNumber"", 0) AS VolumeNumber", seriesHasFile)
+            .Select($@"SUM(CASE WHEN {edition} AND ({ChapterCountSql(editionHasFile)}) THEN 1 ELSE 0 END) AS EditionChapterCount,
+                       SUM(CASE WHEN {edition} AND {editionHasFile} THEN 1 ELSE 0 END) AS EditionWorkFileCount")
+            .LeftJoin($@"({SelectedVolumesSql(seriesId)}) AS ""SelectedVolumes"" ON ""SelectedVolumes"".""ChildWorkId"" = ""Works"".""Id"" AND ""SelectedVolumes"".""SeriesId"" = ""WorkLinks"".""SeriesId""", new { selectedSeriesId = seriesId })
             .Where(WorkAxisSql.SeriesCondition(_database.DatabaseType))
             .GroupBy<Work>(x => x.SeriesId)
             .GroupBy(@"COALESCE(""WorkLinks"".""VolumeNumber"", 0)");
@@ -130,13 +135,15 @@ namespace NzbDrone.Core.SeriesStats
 
         private SqlBuilder VolumeChaptersBuilder(DateTime currentDate)
         {
-            return ChapterColumns(currentDate, @"""VolumeMembers"".""VolumeId"" AS WorkId")
+            var volumeHeld = @"EXISTS (SELECT 1 FROM ""Works"" AS ""VolumeWorks"" WHERE ""VolumeWorks"".""Id"" = ""VolumeMembers"".""VolumeId"" AND ""VolumeWorks"".""FileState"" <> 0)";
+
+            return ChapterColumns(currentDate, @"""VolumeMembers"".""VolumeId"" AS WorkId", $"({HasFileSql} AND {volumeHeld})")
             .Join($@"({VolumeMembersSql(false)}) AS ""VolumeMembers"" ON ""VolumeMembers"".""MemberId"" = ""Works"".""Id"" AND ""VolumeMembers"".""SeriesId"" = ""WorkLinks"".""SeriesId""")
             .GroupBy<Work>(x => x.SeriesId)
             .GroupBy(@"""VolumeMembers"".""VolumeId""");
         }
 
-        private SqlBuilder ChapterColumns(DateTime currentDate, string groupColumn)
+        private SqlBuilder ChapterColumns(DateTime currentDate, string groupColumn, string hasFile)
         {
             var parameters = new DynamicParameters();
             parameters.Add("currentDate", currentDate, null);
@@ -148,9 +155,9 @@ namespace NzbDrone.Core.SeriesStats
             .Select($@"""WorkLinks"".""SeriesId"" AS SeriesId,
                              {groupColumn},
                              COUNT(*) AS TotalChapterCount,
-                             SUM(CASE WHEN ""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate OR {HasFileSql} THEN 1 ELSE 0 END) AS AvailableChapterCount,
-                             SUM(CASE WHEN {ChapterCountSql()} THEN 1 ELSE 0 END) AS ChapterCount,
-                             SUM(CASE WHEN {HasFileSql} THEN 1 ELSE 0 END) AS WorkFileCount,
+                             SUM(CASE WHEN ""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate OR {hasFile} THEN 1 ELSE 0 END) AS AvailableChapterCount,
+                             SUM(CASE WHEN {ChapterCountSql(hasFile)} THEN 1 ELSE 0 END) AS ChapterCount,
+                             SUM(CASE WHEN {hasFile} THEN 1 ELSE 0 END) AS WorkFileCount,
                              SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END) AS MonitoredChapterCount,
                              MIN(CASE WHEN ""ReleaseDateUtc"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS NextReleasingString,
                              MAX(CASE WHEN ""ReleaseDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDateUtc"" END) AS PreviousReleasingString,
@@ -158,11 +165,25 @@ namespace NzbDrone.Core.SeriesStats
                 parameters);
         }
 
-        private string ChapterCountSql()
+        private string SelectedVolumesSql(int? seriesId)
+        {
+            var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
+            var seriesFilter = seriesId.HasValue ? @"AND ""HeldLinks"".""SeriesId"" = @selectedSeriesId" : string.Empty;
+
+            return $@"SELECT ""HeldBindings"".""ChildWorkId"", ""HeldBindings"".""SeriesId"", MAX(CASE WHEN ""HeldVolumes"".""FileState"" <> 0 THEN 1 ELSE 0 END) AS ""IsHeld"" FROM ""WorkLinks"" AS ""HeldLinks""
+                      CROSS JOIN ""Works"" AS ""HeldVolumes""
+                      CROSS JOIN ""WorkBindings"" AS ""HeldBindings""
+                      WHERE ""HeldLinks"".""InEdition"" = {trueIndicator} AND ""HeldVolumes"".""Id"" = ""HeldLinks"".""WorkId"" AND ""HeldVolumes"".""Kind"" = 2
+                      AND ""HeldBindings"".""ParentWorkId"" = ""HeldVolumes"".""Id"" AND ""HeldBindings"".""SeriesId"" = ""HeldLinks"".""SeriesId""
+                      {seriesFilter}
+                      GROUP BY ""HeldBindings"".""ChildWorkId"", ""HeldBindings"".""SeriesId""";
+        }
+
+        private string ChapterCountSql(string hasFile)
         {
             var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
-            return $@"(""Monitored"" = {trueIndicator} AND (""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate)) OR {HasFileSql}";
+            return $@"(""Monitored"" = {trueIndicator} AND (""ReleaseDateUtc"" IS NULL OR ""ReleaseDateUtc"" <= @currentDate)) OR {hasFile}";
         }
 
         private string VolumeMembersSql(bool includeVolume)
@@ -201,9 +222,17 @@ namespace NzbDrone.Core.SeriesStats
         private SqlBuilder VolumeWorkFilesBuilder()
         {
             return WorkFileColumns(@"""VolumeFiles"".""VolumeId"" AS WorkId")
-                .Join($@"(SELECT DISTINCT ""VolumeMembers"".""VolumeId"", ""VolumeMembers"".""SeriesId"", ""WorkFileWorks"".""WorkFileId"" FROM ({VolumeMembersSql(true)}) AS ""VolumeMembers"" INNER JOIN ""WorkFileWorks"" ON ""WorkFileWorks"".""WorkId"" = ""VolumeMembers"".""MemberId"") AS ""VolumeFiles"" ON ""VolumeFiles"".""WorkFileId"" = ""WorkFiles"".""Id"" AND ""VolumeFiles"".""SeriesId"" = ""WorkFiles"".""SeriesId""")
+                .Join($@"(SELECT DISTINCT ""VolumeMembers"".""VolumeId"", ""VolumeMembers"".""SeriesId"", ""WorkFileWorks"".""WorkFileId"" FROM ({VolumeMembersSql(true)}) AS ""VolumeMembers"" INNER JOIN ""WorkFileWorks"" ON ""WorkFileWorks"".""WorkId"" = ""VolumeMembers"".""MemberId"" INNER JOIN ""Works"" AS ""FileVolumes"" ON ""FileVolumes"".""Id"" = ""VolumeMembers"".""VolumeId"" WHERE ""VolumeMembers"".""MemberId"" = ""VolumeMembers"".""VolumeId"" OR (""FileVolumes"".""FileState"" <> 0 AND NOT EXISTS ({OtherVolumeFileSql} AND (""FileVolumes"".""FileState"" = 1 OR EXISTS ({MonitoredOtherEditionSql()}))))) AS ""VolumeFiles"" ON ""VolumeFiles"".""WorkFileId"" = ""WorkFiles"".""Id"" AND ""VolumeFiles"".""SeriesId"" = ""WorkFiles"".""SeriesId""")
                 .GroupBy<WorkFile>(x => x.SeriesId)
                 .GroupBy(@"""VolumeFiles"".""VolumeId""");
+        }
+
+        private string MonitoredOtherEditionSql()
+        {
+            var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
+
+            return $@"SELECT 1 FROM ""WorkCollectionMembers"" AS ""OtherMembers"" INNER JOIN ""WorkCollections"" AS ""OtherEditions"" ON ""OtherEditions"".""Id"" = ""OtherMembers"".""CollectionId"" AND ""OtherEditions"".""Monitored"" = {trueIndicator}
+                      WHERE ""OtherMembers"".""WorkId"" = ""OtherVolumes"".""Id"" AND NOT EXISTS (SELECT 1 FROM ""WorkCollectionMembers"" AS ""SharedMembers"" WHERE ""SharedMembers"".""CollectionId"" = ""OtherEditions"".""Id"" AND ""SharedMembers"".""WorkId"" = ""VolumeMembers"".""VolumeId"")";
         }
 
         private SqlBuilder WorkFileColumns(string groupColumn)

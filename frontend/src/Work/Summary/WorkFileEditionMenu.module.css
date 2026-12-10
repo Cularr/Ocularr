@@ -1,0 +1,17 @@
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name,
+.swap {
+  @add-mixin truncate;
+}
+
+.swap {
+  color: var(--helpTextColor);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+}

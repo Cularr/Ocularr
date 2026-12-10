@@ -26,6 +26,7 @@ import useWork, {
 import Work from 'Work/Work';
 import WorkDetailsTab from 'Work/WorkDetailsTab';
 import WorkEditionLabel from 'Work/WorkEditionLabel';
+import WorkEditionSourceLabel from 'Work/WorkEditionSourceLabel';
 import workEntities from 'Work/workEntities';
 import WorkStatusLabel from 'Work/WorkStatusLabel';
 import formatWorkNumber from './formatWorkNumber';
@@ -235,6 +236,7 @@ function WorkDetailsModalContent({
           </Link>
 
           <WorkEditionLabel work={work} series={series} />
+          <WorkEditionSourceLabel work={work} series={series} />
 
           <WorkQueueDetailsProvider workIds={queueWorkIds}>
             <WorkStatusLabel work={work} seriesMonitored={seriesMonitored} />

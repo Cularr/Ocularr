@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.MediaFiles;
 
@@ -22,6 +23,7 @@ namespace NzbDrone.Core.Works
         public List<CoveredWork> Units { get; set; } = new();
         public List<WorkFile> Files { get; set; } = new();
         public List<WorkFile> BlockingFiles { get; set; } = new();
+        public List<WorkFile> SubjectFiles { get; set; } = new();
 
         public List<WorkFile> AllFiles => Files.Concat(BlockingFiles).ToList();
 
@@ -82,9 +84,65 @@ namespace NzbDrone.Core.Works
             };
         }
 
-        public static WorkCoverage Build(List<Work> works, SeriesWorks seriesWorks, Func<WorkFile, List<Work>> worksInFile)
+        public static WorkCoverage Build(List<Work> works, SeriesWorks seriesWorks, Func<WorkFile, List<Work>> worksInFile, bool countUnmonitoredEditions = false)
         {
             var coverage = new WorkCoverage();
+            var volumes = works.Where(w => w.Kind == WorkKind.Volume).ToList();
+            var members = seriesWorks?.Members ?? new List<WorkCollectionMember>();
+            var sources = volumes.SelectMany(v => ExpandVolume(v, seriesWorks).Select(u => new { Unit = Key(u), Volume = v })).ToLookup(s => s.Unit, s => s.Volume);
+            var ownIdsByVolume = new Dictionary<int, HashSet<int>>();
+            var worksByFile = new Dictionary<object, List<Work>>();
+
+            List<Work> WorksIn(WorkFile file)
+            {
+                if (!worksByFile.TryGetValue(Key(file), out var fileWorks))
+                {
+                    fileWorks = worksInFile(file) ?? new List<Work>();
+                    worksByFile[Key(file)] = fileWorks;
+                }
+
+                return fileWorks;
+            }
+
+            HashSet<int> OwnIds(Work volume)
+            {
+                if (!ownIdsByVolume.TryGetValue(volume.Id, out var ids))
+                {
+                    var editions = members.Where(m => m.WorkId == volume.Id).Select(m => m.CollectionId).ToHashSet();
+                    ids = seriesWorks.GetAncestors(volume).Append(volume).Select(w => w.Id).Concat(members.Where(m => editions.Contains(m.CollectionId)).Select(m => m.WorkId)).ToHashSet();
+                    ownIdsByVolume[volume.Id] = ids;
+                }
+
+                return ids;
+            }
+
+            bool InUnmonitoredEdition(Work volume)
+            {
+                var editions = seriesWorks.GetCollections(volume);
+
+                return editions.Any() && !editions.Any(c => c.Monitored);
+            }
+
+            IEnumerable<Work> ContextsOf(Work owner) => volumes.Contains(owner) ? new[] { owner } : sources[Key(owner)].Any() ? sources[Key(owner)] : volumes;
+
+            bool Keeps(WorkFile file, Work owner, bool withUnmonitored = false)
+            {
+                if (seriesWorks == null || volumes.Empty())
+                {
+                    return true;
+                }
+
+                var linkedVolumes = WorksIn(file).Where(w => w.Kind == WorkKind.Volume).ToList();
+
+                return ContextsOf(owner).Any(v => linkedVolumes.All(w => OwnIds(v).Contains(w.Id) || (withUnmonitored && InUnmonitoredEdition(w))));
+            }
+
+            Func<WorkFile, bool> UnitKeeps(Work unit)
+            {
+                var withUnmonitored = countUnmonitoredEditions && !FilesFor(unit, seriesWorks).Any(f => Keeps(f, unit));
+
+                return f => Keeps(f, unit, withUnmonitored);
+            }
 
             var units = works
                 .SelectMany(w => ExpandVolume(w, seriesWorks))
@@ -92,19 +150,30 @@ namespace NzbDrone.Core.Works
                 .ToList();
 
             coverage.Units = units
-                .Select(u => new CoveredWork
+                .Select(u =>
                 {
-                    Work = u,
-                    Files = FilesFor(u, seriesWorks),
-                    PartFiles = PartFilesFor(u, seriesWorks),
-                    Parts = PartialChaptersOf(u, seriesWorks),
-                    HasOverlappingPartFiles = PartsOf(u, seriesWorks).Any(w => w.WorkFiles.Value.Count > 1)
+                    var keeps = UnitKeeps(u);
+
+                    return new CoveredWork
+                    {
+                        Work = u,
+                        Files = FilesFor(u, seriesWorks).Where(keeps).ToList(),
+                        PartFiles = PartFilesFor(u, seriesWorks).Where(keeps).ToList(),
+                        Parts = PartialChaptersOf(u, seriesWorks),
+                        HasOverlappingPartFiles = PartsOf(u, seriesWorks).Any(w => w.WorkFiles.Value.Count(keeps) > 1)
+                    };
                 })
+                .ToList();
+
+            coverage.SubjectFiles = works
+                .Where(w => w.FileState is WorkFileState.Direct or WorkFileState.Partial)
+                .SelectMany(w => w.WorkFiles.Value.Where(f => Keeps(f, w)))
+                .DistinctBy(Key)
                 .ToList();
 
             var files = coverage.Units
                 .SelectMany(u => u.Files)
-                .Concat(works.Where(w => w.FileState is WorkFileState.Direct or WorkFileState.Partial).SelectMany(w => w.WorkFiles.Value))
+                .Concat(coverage.SubjectFiles)
                 .DistinctBy(Key)
                 .ToList();
 
@@ -112,8 +181,7 @@ namespace NzbDrone.Core.Works
 
             foreach (var file in files)
             {
-                var fileWorks = (worksInFile(file) ?? new List<Work>())
-                    .SelectMany(w => ExpandVolume(w, seriesWorks));
+                var fileWorks = WorksIn(file).SelectMany(w => ExpandVolume(w, seriesWorks));
 
                 if (fileWorks.All(w => seriesWorks == null ? coveredIds.Contains(w.Id) : seriesWorks.Covers(coveredIds, w)))
                 {

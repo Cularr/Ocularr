@@ -60,3 +60,10 @@
   font-family: var(--defaultFontFamily);
   line-height: 1.6;
 }
+
+.editionHeading {
+  margin: 16px 0 6px;
+  color: var(--inkMuted);
+  font-weight: 600;
+  font-size: 13px;
+}

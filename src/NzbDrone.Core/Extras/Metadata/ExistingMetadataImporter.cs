@@ -6,6 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Extras.Metadata.Files;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
@@ -16,17 +17,20 @@ namespace NzbDrone.Core.Extras.Metadata
     {
         private readonly IExtraFileService<MetadataFile> _metadataFileService;
         private readonly IAggregationService _aggregationService;
+        private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
         private readonly List<IMetadata> _consumers;
 
         public ExistingMetadataImporter(IExtraFileService<MetadataFile> metadataFileService,
                                         IEnumerable<IMetadata> consumers,
                                         IAggregationService aggregationService,
+                                        IMediaFileService mediaFileService,
                                         Logger logger)
         : base(metadataFileService)
         {
             _metadataFileService = metadataFileService;
             _aggregationService = aggregationService;
+            _mediaFileService = mediaFileService;
             _logger = logger;
             _consumers = consumers.ToList();
         }
@@ -39,6 +43,7 @@ namespace NzbDrone.Core.Extras.Metadata
 
             var metadataFiles = new List<MetadataFile>();
             var filterResult = FilterAndClean(series, filesOnDisk, importedFiles, fileNameBeforeRename is not null);
+            var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
 
             foreach (var possibleMetadataFile in filterResult.FilesOnDisk)
             {
@@ -51,7 +56,14 @@ namespace NzbDrone.Core.Extras.Metadata
                         continue;
                     }
 
-                    if (metadata.Type == MetadataType.ChapterImage ||
+                    var sibling = metadata.Type is MetadataType.ChapterImage or MetadataType.ChapterMetadata ? seriesFiles.FindSibling(series, possibleMetadataFile) : null;
+
+                    if (sibling != null)
+                    {
+                        metadata.VolumeNumber = sibling.VolumeNumber;
+                        metadata.WorkFileId = sibling.Id;
+                    }
+                    else if (metadata.Type == MetadataType.ChapterImage ||
                         metadata.Type == MetadataType.ChapterMetadata)
                     {
                         var localWork = new LocalWork

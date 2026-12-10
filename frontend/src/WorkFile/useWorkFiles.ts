@@ -1,6 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { showMessage } from 'App/messagesStore';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
+import getErrorMessage from 'Utilities/Object/getErrorMessage';
+import translate from 'Utilities/String/translate';
 import { getQueryKey, WorkEntity } from 'Work/useWork';
 import { WorkFile } from './WorkFile';
 
@@ -103,5 +106,42 @@ export const useUpdateWorkFiles = () => {
     updateWorkFiles: mutate,
     isUpdating: isPending,
     updateError: error,
+  };
+};
+
+interface WorkFileEdition {
+  workFileIds: number[];
+  collectionId: number;
+}
+
+export const useMoveWorkFilesToEdition = () => {
+  const queryClient = useQueryClient();
+
+  const { mutate, isPending, error } = useApiMutation<unknown, WorkFileEdition>(
+    {
+      path: '/workFile/edition',
+      method: 'PUT',
+      mutationOptions: {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ['/workFile'] });
+          queryClient.invalidateQueries({ queryKey: ['/work'] });
+          queryClient.invalidateQueries({ queryKey: ['/calendar'] });
+        },
+        onError: (error, { workFileIds }) =>
+          showMessage({
+            id: -workFileIds[0],
+            name: 'changeEdition',
+            message: getErrorMessage(error, translate('ChangeEdition')),
+            type: 'error',
+            hideAfter: 10,
+          }),
+      },
+    }
+  );
+
+  return {
+    moveToEdition: mutate,
+    isMoving: isPending,
+    moveError: error,
   };
 };

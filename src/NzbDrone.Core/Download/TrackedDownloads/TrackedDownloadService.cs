@@ -37,6 +37,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                                           IHandle<SeriesDeletedEvent>
     {
         private readonly IParsingService _parsingService;
+        private readonly IDownloadTitleParser _downloadTitleParser;
         private readonly IHistoryService _historyService;
         private readonly ISeriesService _seriesService;
         private readonly ISeriesExternalLinkService _seriesExternalLinkService;
@@ -49,6 +50,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         private readonly ICached<TrackedDownload> _cache;
 
         public TrackedDownloadService(IParsingService parsingService,
+                                      IDownloadTitleParser downloadTitleParser,
                                       IHistoryService historyService,
                                       ISeriesService seriesService,
                                       ISeriesExternalLinkService seriesExternalLinkService,
@@ -60,6 +62,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                                       Logger logger)
         {
             _parsingService = parsingService;
+            _downloadTitleParser = downloadTitleParser;
             _historyService = historyService;
             _seriesService = seriesService;
             _seriesExternalLinkService = seriesExternalLinkService;
@@ -132,14 +135,14 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     trackedDownload.State = state;
                 }
 
-                var parsedWorkInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+                var parsedWorkInfo = _downloadTitleParser.ParseTitle(trackedDownload.DownloadItem);
                 UpscaleParser.RemapReleaseQuality(parsedWorkInfo);
 
                 if (parsedWorkInfo != null)
                 {
-                    trackedDownload.RemoteWork = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
+                    trackedDownload.RemoteWork = _downloadTitleParser.PreferGrabbedWorks(downloadItem, downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
                         ? _parsingService.Map(parsedWorkInfo, _seriesService.GetSeries(downloadHistory.SeriesId))
-                        : _parsingService.Map(parsedWorkInfo, Guid.Empty);
+                        : _parsingService.Map(parsedWorkInfo, Guid.Empty));
                 }
 
                 var historyItems = _historyService.FindByDownloadId(downloadItem.DownloadId)
@@ -285,10 +288,10 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         private void UpdateCachedItem(TrackedDownload trackedDownload)
         {
-            var parsedWorkInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+            var parsedWorkInfo = _downloadTitleParser.ParseTitle(trackedDownload.DownloadItem);
             UpscaleParser.RemapReleaseQuality(parsedWorkInfo);
 
-            trackedDownload.RemoteWork = parsedWorkInfo == null ? null : _parsingService.Map(parsedWorkInfo, Guid.Empty);
+            trackedDownload.RemoteWork = parsedWorkInfo == null ? null : _downloadTitleParser.PreferGrabbedWorks(trackedDownload.DownloadItem, _parsingService.Map(parsedWorkInfo, Guid.Empty));
 
             _aggregationService.Augment(trackedDownload.RemoteWork);
 

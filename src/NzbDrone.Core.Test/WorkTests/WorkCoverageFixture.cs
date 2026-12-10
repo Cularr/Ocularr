@@ -3,16 +3,14 @@ using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.WorkTests
 {
     [TestFixture]
-    public class WorkCoverageFixture : CoreTest
+    public class WorkCoverageFixture : WorkCoverageTestBase
     {
         private SeriesWorks _seriesWorks;
-        private Dictionary<int, List<Work>> _fileWorks;
         private Work _volumeA;
         private Work _volumeB;
         private Work _chapter1;
@@ -39,13 +37,6 @@ namespace NzbDrone.Core.Test.WorkTests
                     new WorkBinding { ParentWorkId = _volumeB.Id, ChildWorkId = _chapter3.Id }
                 }
             };
-
-            _fileWorks = new Dictionary<int, List<Work>>();
-        }
-
-        private static Work GivenWork(int id, WorkKind kind)
-        {
-            return new Work { Id = id, Kind = kind, WorkFiles = new List<WorkFile>() };
         }
 
         private Work GivenPartialChapter(int id, Work chapter)
@@ -55,26 +46,6 @@ namespace NzbDrone.Core.Test.WorkTests
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = partial.Id });
 
             return partial;
-        }
-
-        private WorkFile GivenFile(int id, params Work[] works)
-        {
-            var file = new WorkFile { Id = id };
-
-            foreach (var work in works)
-            {
-                work.FileState = WorkFileState.Direct;
-                work.WorkFiles = new List<WorkFile> { file };
-            }
-
-            _fileWorks[id] = works.ToList();
-
-            return file;
-        }
-
-        private WorkCoverage Build(SeriesWorks seriesWorks, params Work[] works)
-        {
-            return WorkCoverage.Build(works.ToList(), seriesWorks, f => _fileWorks.GetValueOrDefault(f.Id));
         }
 
         [Test]
@@ -158,7 +129,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var splitFile = new WorkFile { Id = 102, IsSplitPart = true, SplitPart = 1 };
             _chapter3.FileState = WorkFileState.Partial;
             _chapter3.WorkFiles = new List<WorkFile> { splitFile };
-            _fileWorks[splitFile.Id] = new List<Work> { _chapter3 };
+            FileWorks[splitFile.Id] = new List<Work> { _chapter3 };
             _volumeB.FileState = WorkFileState.Partial;
 
             var coverage = Build(_seriesWorks, _volumeB);
@@ -190,7 +161,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var splitFile = new WorkFile { Id = 102, IsSplitPart = true, SplitPart = 1 };
             _chapter3.FileState = WorkFileState.Partial;
             _chapter3.WorkFiles = new List<WorkFile> { splitFile };
-            _fileWorks[splitFile.Id] = new List<Work> { _chapter3 };
+            FileWorks[splitFile.Id] = new List<Work> { _chapter3 };
 
             var coverage = Build(_seriesWorks, partial1, partial2);
 
@@ -238,15 +209,15 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_block_other_edition_volume_covering_more()
+        public void should_ignore_other_edition_volume_covering_more()
         {
-            var file = GivenFile(100, _volumeB);
+            GivenFile(100, _volumeB);
             _chapter1.FileState = WorkFileState.Indirect;
             _chapter3.FileState = WorkFileState.Indirect;
 
             var coverage = Build(_seriesWorks, _volumeA);
 
-            coverage.BlockingFiles.Should().Equal(file);
+            coverage.AllFiles.Should().BeEmpty();
         }
 
         [Test]
