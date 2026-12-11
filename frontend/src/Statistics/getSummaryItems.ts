@@ -1,15 +1,9 @@
 import formatBytes from 'Utilities/Number/formatBytes';
-import roundNumber from 'Utilities/Number/roundNumber';
+import formatPercent from 'Utilities/Number/formatPercent';
 import translate from 'Utilities/String/translate';
 import { getVisibleWorkKinds } from './getWorkItems';
 import { SummaryItem } from './StatisticsSummary';
 import { Statistics } from './useStatistics';
-
-function getCompletedPercent(downloaded: number, missing: number) {
-  return downloaded + missing
-    ? roundNumber((downloaded / (downloaded + missing)) * 100)
-    : 0;
-}
 
 function getSummaryItems(data: Statistics): SummaryItem[] {
   const kinds = getVisibleWorkKinds(data);
@@ -21,9 +15,7 @@ function getSummaryItems(data: Statistics): SummaryItem[] {
     (acc, { kind }) => acc + data[`${kind}DownloadedCount`],
     0
   );
-  const downloadedPercent = totalCount
-    ? roundNumber((downloadedCount / totalCount) * 100)
-    : 0;
+  const downloadedPercent = formatPercent(downloadedCount, totalCount, 1);
 
   const averageSizePerVolume = data.volumesWithFilesCount
     ? data.volumeSizeOnDisk / data.volumesWithFilesCount
@@ -54,7 +46,7 @@ function getSummaryItems(data: Statistics): SummaryItem[] {
     {
       label: translate('WorkFiles'),
       value: data.workFileCount.toLocaleString(),
-      secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
+      secondary: `${downloadedPercent} ${translate('Downloaded')}`,
     },
     ...kinds.flatMap(({ kind, missingLabel }) =>
       missingLabel
@@ -62,10 +54,11 @@ function getSummaryItems(data: Statistics): SummaryItem[] {
             {
               label: translate(missingLabel),
               value: data[`${kind}MissingCount`].toLocaleString(),
-              secondary: `${getCompletedPercent(
+              secondary: `${formatPercent(
                 data[`${kind}DownloadedCount`],
-                data[`${kind}MissingCount`]
-              )}% ${translate('Completed')}`,
+                data[`${kind}DownloadedCount`] + data[`${kind}MissingCount`],
+                1
+              )} ${translate('Completed')}`,
             },
           ]
         : []
