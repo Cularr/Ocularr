@@ -125,6 +125,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Path").AsString().NotNullable()
                 .WithColumn("PendingPath").AsString().Nullable()
                 .WithColumn("VolumeFolder").AsBoolean().NotNullable()
+                .WithColumn("EditionFolder").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
                 .WithColumn("PagesPerChapter").AsInt32().NotNullable()
                 .WithColumn("Ordering").AsInt32().NotNullable().WithDefaultValue(0)
@@ -190,8 +191,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ForeignCollectionId").AsString().Nullable()
                 .WithColumn("Kind").AsInt32().NotNullable()
                 .WithColumn("Language").AsString().Nullable()
-                .WithColumn("Medium").AsString().Nullable()
-                .WithColumn("Format").AsString().Nullable()
+                .WithColumn("Medium").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ForeignEditionId").AsString().Nullable()
                 .WithColumn("EditionName").AsString().Nullable();
 
@@ -314,6 +314,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("HierarchicalChapterFormat").AsString().Nullable()
                 .WithColumn("ChronologicalChapterFormat").AsString().Nullable()
                 .WithColumn("VolumeFolderFormat").AsString().Nullable()
+                .WithColumn("EditionFolderFormat").AsString().Nullable()
                 .WithColumn("SeriesFolderFormat").AsString().Nullable()
                 .WithColumn("SequentialChapterFormat").AsString().Nullable()
                 .WithColumn("ReplaceIllegalCharacters").AsBoolean().NotNullable().WithDefaultValue(true)

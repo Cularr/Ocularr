@@ -14,6 +14,7 @@ import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { inputTypes, kinds, sizes } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
+import getNamingFormatTexts from './getNamingFormatTexts';
 import NamingModal, { NamingModalOptions } from './NamingModal';
 import {
   NamingSettingsModel,
@@ -103,6 +104,15 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
+  const handleEditionFolderNamingModalOpenClick = useCallback(() => {
+    setNamingModalOpen();
+
+    setNamingModalOptions({
+      name: 'editionFolderFormat',
+      edition: true,
+    });
+  }, [setNamingModalOpen, setNamingModalOptions]);
+
   const handleVolumeFolderNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
@@ -153,96 +163,9 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     },
   ];
 
-  const hierarchicalChapterFormatHelpTexts = [];
-  const hierarchicalChapterFormatErrors = [];
-  const chronologicalChapterFormatHelpTexts = [];
-  const chronologicalChapterFormatErrors = [];
-  const sequentialChapterFormatHelpTexts = [];
-  const sequentialChapterFormatErrors = [];
-  const seriesFolderFormatHelpTexts = [];
-  const seriesFolderFormatErrors = [];
-  const volumeFolderFormatHelpTexts = [];
-  const volumeFolderFormatErrors = [];
-  const specialsFolderFormatHelpTexts = [];
-  const specialsFolderFormatErrors = [];
-
-  if (examplesPopulated) {
-    if (examples.hierarchicalChapterExample) {
-      hierarchicalChapterFormatHelpTexts.push(
-        `${translate('SingleChapter')}: ${examples.hierarchicalChapterExample}`
-      );
-    } else {
-      hierarchicalChapterFormatErrors.push({
-        message: translate('SingleChapterInvalidFormat'),
-      });
-    }
-
-    if (examples.multiChapterExample) {
-      hierarchicalChapterFormatHelpTexts.push(
-        `${translate('MultiChapter')}: ${examples.multiChapterExample}`
-      );
-    } else {
-      hierarchicalChapterFormatErrors.push({
-        message: translate('MultiChapterInvalidFormat'),
-      });
-    }
-
-    if (examples.chronologicalChapterExample) {
-      chronologicalChapterFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.chronologicalChapterExample}`
-      );
-    } else {
-      chronologicalChapterFormatErrors.push({
-        message: translate('InvalidFormat'),
-      });
-    }
-
-    if (examples.sequentialChapterExample) {
-      sequentialChapterFormatHelpTexts.push(
-        `${translate('SingleChapter')}: ${examples.sequentialChapterExample}`
-      );
-    } else {
-      sequentialChapterFormatErrors.push({
-        message: translate('SingleChapterInvalidFormat'),
-      });
-    }
-
-    if (examples.sequentialMultiChapterExample) {
-      sequentialChapterFormatHelpTexts.push(
-        `${translate('MultiChapter')}: ${
-          examples.sequentialMultiChapterExample
-        }`
-      );
-    } else {
-      sequentialChapterFormatErrors.push({
-        message: translate('MultiChapterInvalidFormat'),
-      });
-    }
-
-    if (examples.seriesFolderExample) {
-      seriesFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.seriesFolderExample}`
-      );
-    } else {
-      seriesFolderFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-
-    if (examples.volumeFolderExample) {
-      volumeFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.volumeFolderExample}`
-      );
-    } else {
-      volumeFolderFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-
-    if (examples.specialsFolderExample) {
-      specialsFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.specialsFolderExample}`
-      );
-    } else {
-      specialsFolderFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-  }
+  const formatTexts = getNamingFormatTexts(
+    examplesPopulated ? examples : undefined
+  );
 
   useEffect(() => {
     onChildStateChange({
@@ -329,9 +252,11 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               <FormRow size={sizes.LARGE}>
                 <FormLabel>{translate('HierarchicalChapterFormat')}</FormLabel>
 
-                {hierarchicalChapterFormatHelpTexts.map((text, index) => (
-                  <FormInputHelpText key={index} text={text} />
-                ))}
+                {formatTexts.hierarchicalChapterFormat.helpTexts.map(
+                  (text, index) => (
+                    <FormInputHelpText key={index} text={text} />
+                  )
+                )}
 
                 <FormInput
                   inputClassName={styles.namingInput}
@@ -347,7 +272,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
                   onChange={handleInputChange}
                   {...settings.hierarchicalChapterFormat}
                   errors={[
-                    ...hierarchicalChapterFormatErrors,
+                    ...formatTexts.hierarchicalChapterFormat.errors,
                     ...settings.hierarchicalChapterFormat.errors,
                   ]}
                 />
@@ -356,9 +281,11 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               <FormRow size={sizes.LARGE}>
                 <FormLabel>{translate('ChronologicalChapterFormat')}</FormLabel>
 
-                {chronologicalChapterFormatHelpTexts.map((text, index) => (
-                  <FormInputHelpText key={index} text={text} />
-                ))}
+                {formatTexts.chronologicalChapterFormat.helpTexts.map(
+                  (text, index) => (
+                    <FormInputHelpText key={index} text={text} />
+                  )
+                )}
 
                 <FormInput
                   inputClassName={styles.namingInput}
@@ -374,7 +301,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
                   onChange={handleInputChange}
                   {...settings.chronologicalChapterFormat}
                   errors={[
-                    ...chronologicalChapterFormatErrors,
+                    ...formatTexts.chronologicalChapterFormat.errors,
                     ...settings.chronologicalChapterFormat.errors,
                   ]}
                 />
@@ -383,9 +310,11 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               <FormRow size={sizes.LARGE}>
                 <FormLabel>{translate('SequentialChapterFormat')}</FormLabel>
 
-                {sequentialChapterFormatHelpTexts.map((text, index) => (
-                  <FormInputHelpText key={index} text={text} />
-                ))}
+                {formatTexts.sequentialChapterFormat.helpTexts.map(
+                  (text, index) => (
+                    <FormInputHelpText key={index} text={text} />
+                  )
+                )}
 
                 <FormInput
                   inputClassName={styles.namingInput}
@@ -401,7 +330,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
                   onChange={handleInputChange}
                   {...settings.sequentialChapterFormat}
                   errors={[
-                    ...sequentialChapterFormatErrors,
+                    ...formatTexts.sequentialChapterFormat.errors,
                     ...settings.sequentialChapterFormat.errors,
                   ]}
                 />
@@ -414,7 +343,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
             <FormInputHelpText text={translate('SeriesFolderFormatHelpText')} />
 
-            {seriesFolderFormatHelpTexts.map((text, index) => (
+            {formatTexts.seriesFolderFormat.helpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
             ))}
 
@@ -432,8 +361,35 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               onChange={handleInputChange}
               {...settings.seriesFolderFormat}
               errors={[
-                ...seriesFolderFormatErrors,
+                ...formatTexts.seriesFolderFormat.errors,
                 ...settings.seriesFolderFormat.errors,
+              ]}
+            />
+          </FormRow>
+
+          <FormRow size={sizes.MEDIUM}>
+            <FormLabel>{translate('EditionFolderFormat')}</FormLabel>
+
+            {formatTexts.editionFolderFormat.helpTexts.map((text, index) => (
+              <FormInputHelpText key={index} text={text} />
+            ))}
+
+            <FormInput
+              inputClassName={styles.namingInput}
+              type={inputTypes.TEXT}
+              name="editionFolderFormat"
+              buttons={
+                <FormInputButton
+                  onPress={handleEditionFolderNamingModalOpenClick}
+                >
+                  ?
+                </FormInputButton>
+              }
+              onChange={handleInputChange}
+              {...settings.editionFolderFormat}
+              errors={[
+                ...formatTexts.editionFolderFormat.errors,
+                ...settings.editionFolderFormat.errors,
               ]}
             />
           </FormRow>
@@ -441,7 +397,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('VolumeFolderFormat')}</FormLabel>
 
-            {volumeFolderFormatHelpTexts.map((text, index) => (
+            {formatTexts.volumeFolderFormat.helpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
             ))}
 
@@ -459,7 +415,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               onChange={handleInputChange}
               {...settings.volumeFolderFormat}
               errors={[
-                ...volumeFolderFormatErrors,
+                ...formatTexts.volumeFolderFormat.errors,
                 ...settings.volumeFolderFormat.errors,
               ]}
             />
@@ -468,7 +424,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('SpecialsFolderFormat')}</FormLabel>
 
-            {specialsFolderFormatHelpTexts.map((text, index) => (
+            {formatTexts.specialsFolderFormat.helpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
             ))}
 
@@ -486,7 +442,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               onChange={handleInputChange}
               {...settings.specialsFolderFormat}
               errors={[
-                ...specialsFolderFormatErrors,
+                ...formatTexts.specialsFolderFormat.errors,
                 ...settings.specialsFolderFormat.errors,
               ]}
             />

@@ -13,18 +13,14 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import { inputTypes } from 'Helpers/Props';
 import Language from 'Language/Language';
 import MoveSeriesModal from 'Series/MoveSeries/MoveSeriesModal';
+import SeriesEditorPayload from 'Series/SeriesEditorPayload';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import styles from './EditSeriesModalContent.module.css';
 
-interface SavePayload {
+interface SavePayload extends SeriesEditorPayload {
   language?: Language;
-  monitored?: boolean;
   monitorNewItems?: string;
-  qualityProfileId?: number;
-  ordering?: string;
-  volumeFolder?: boolean;
-  rootFolderPath?: string;
   moveFiles?: boolean;
 }
 
@@ -90,6 +86,7 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
   );
   const [ordering, setOrdering] = useState(NO_CHANGE);
   const [volumeFolder, setVolumeFolder] = useState(NO_CHANGE);
+  const [editionFolder, setEditionFolder] = useState(NO_CHANGE);
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [isConfirmMoveModalOpen, setIsConfirmMoveModalOpen] = useState(false);
   const { selectedCount } = useSelect();
@@ -129,6 +126,11 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
         payload.volumeFolder = volumeFolder === 'yes';
       }
 
+      if (editionFolder !== NO_CHANGE) {
+        hasChanges = true;
+        payload.editionFolder = editionFolder === 'yes';
+      }
+
       if (rootFolderPath !== NO_CHANGE) {
         hasChanges = true;
         payload.rootFolderPath = rootFolderPath;
@@ -148,6 +150,7 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
       qualityProfileId,
       ordering,
       volumeFolder,
+      editionFolder,
       rootFolderPath,
       onSavePress,
       onModalClose,
@@ -174,6 +177,9 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
           break;
         case 'volumeFolder':
           setVolumeFolder(value as string);
+          break;
+        case 'editionFolder':
+          setEditionFolder(value as string);
           break;
         case 'rootFolderPath':
           setRootFolderPath(value as string);
@@ -283,6 +289,18 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
             type={inputTypes.SELECT}
             name="volumeFolder"
             value={volumeFolder}
+            values={volumeFolderOptions}
+            onChange={onInputChange}
+          />
+        </FormRow>
+
+        <FormRow>
+          <FormLabel>{translate('EditionFolder')}</FormLabel>
+
+          <FormInput
+            type={inputTypes.SELECT}
+            name="editionFolder"
+            value={editionFolder}
             values={volumeFolderOptions}
             onChange={onInputChange}
           />

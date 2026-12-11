@@ -15,6 +15,7 @@ namespace NzbDrone.Core.Organizer
             ChronologicalChapterFormat = "{Series Title} - {Release-Date} - {Linked Series Title }Vol{volume:00} Ch{chapter:00} {Quality Full}",
             SequentialChapterFormat = "{Series Title} - Vol{volume:00}Ch{chapter:00} {Quality Full}",
             SeriesFolderFormat = "{Series Title}",
+            EditionFolderFormat = "{Edition Full}",
             VolumeFolderFormat = "Volume {volume}",
             SpecialsFolderFormat = "Specials"
         };
@@ -28,6 +29,7 @@ namespace NzbDrone.Core.Organizer
         public string ChronologicalChapterFormat { get; set; }
         public string SequentialChapterFormat { get; set; }
         public string SeriesFolderFormat { get; set; }
+        public string EditionFolderFormat { get; set; }
         public string VolumeFolderFormat { get; set; }
         public string SpecialsFolderFormat { get; set; }
     }

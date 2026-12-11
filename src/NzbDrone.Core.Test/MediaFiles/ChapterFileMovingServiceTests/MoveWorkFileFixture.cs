@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
                   .Returns(@"C:\Test\Series\Series\Volume 01\File Name.pdf".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildVolumePath(It.IsAny<Series>(), It.IsAny<int>()))
+                  .Setup(s => s.BuildVolumePath(It.IsAny<Series>(), It.IsAny<int>(), It.IsAny<List<Work>>()))
                   .Returns(@"C:\Test\Series\Series\Volume 01".AsOsAgnostic());
 
             var rootFolder = @"C:\Test\Series\".AsOsAgnostic();
@@ -103,6 +103,33 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
                   .Verify(s => s.PublishEvent<ChapterFolderCreatedEvent>(It.Is<ChapterFolderCreatedEvent>(p =>
                       p.SeriesFolder.IsNotNullOrWhiteSpace())),
                       Times.Once());
+        }
+
+        [Test]
+        public void should_create_the_volume_folder_of_the_built_path()
+        {
+            _localWork.Works = new List<Work> { new Work { Id = 1, VolumeNumber = 1 }, new Work { Id = 2, VolumeNumber = 0 } };
+
+            Subject.MoveWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IBuildFileNames>().Verify(v => v.BuildVolumePath(_series, 1, _localWork.Works), Times.Once());
+            Mocker.GetMock<IBuildFileNames>().Verify(v => v.BuildVolumePath(_series, 0, It.IsAny<List<Work>>()), Times.Never());
+        }
+
+        [Test]
+        public void should_set_last_write_time_of_the_edition_folder()
+        {
+            _series.VolumeFolder = true;
+            _series.EditionFolder = true;
+
+            Mocker.GetMock<IBuildFileNames>()
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Returns(@"C:\Test\Series\Series\Edition\Volume 01\File Name.pdf".AsOsAgnostic());
+
+            Subject.MoveWorkFile(_workFile, _localWork);
+
+            Mocker.GetMock<IMediaFileAttributeService>()
+                  .Verify(v => v.SetFolderLastWriteTime(@"C:\Test\Series\Series\Edition".AsOsAgnostic(), It.IsAny<DateTime>()), Times.Once());
         }
 
         [Test]

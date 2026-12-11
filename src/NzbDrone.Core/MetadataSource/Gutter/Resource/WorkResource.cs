@@ -7,8 +7,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         Guid Id,
         decimal? Number,
         string NumberLabel,
-        string Kind,
-        string CountType,
+        int? Kind,
+        bool Extra,
         string Title,
         string Overview,
         string ReleaseDate,
@@ -28,10 +28,9 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
 
     public record WorkCollectionResource(
         Guid? CollectionId,
-        string Kind,
+        int? Kind,
         string Language,
-        string Medium,
-        string Format,
+        int Medium,
         Guid? EditionId,
         string EditionName,
         List<Guid> WorkIds);

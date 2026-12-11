@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Works
     {
         public static Work GetCounterpart(this SeriesWorks seriesWorks, Work volume, int collectionId)
         {
-            var memberIds = seriesWorks.Members.Where(m => m.CollectionId == collectionId).Select(m => m.WorkId).ToHashSet();
+            var memberIds = seriesWorks.GetMemberIds(collectionId);
             var targets = seriesWorks.Works.Where(w => w.Kind == WorkKind.Volume && memberIds.Contains(w.Id)).DistinctBy(w => w.Id).ToList();
             var chapters = ChildIds(seriesWorks, volume);
 

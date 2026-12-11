@@ -21,8 +21,8 @@ namespace NzbDrone.Core.Test.OrganizerTests
             List<CustomFormat> customFormats = null;
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
-                .Callback<List<Work>, Series, WorkFile, string, NamingConfig, List<CustomFormat>>((_, _, _, _, _, formats) => customFormats = formats)
+                .Setup(s => s.BuildFileName(It.IsAny<List<Work>>(), It.IsAny<Series>(), It.IsAny<WorkFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>(), It.IsAny<WorkCollection>()))
+                .Callback<List<Work>, Series, WorkFile, string, NamingConfig, List<CustomFormat>, WorkCollection>((_, _, _, _, _, formats, _) => customFormats = formats)
                 .Returns("sample");
 
             Subject.GetHierarchicalSample(NamingConfig.Default);

@@ -10,6 +10,7 @@ export interface AddSeriesOptions {
   qualityProfileId: number;
   ordering: Order;
   volumeFolder: boolean;
+  editionFolder: boolean;
   searchForMissingChapters: boolean;
   searchForCutoffUnmetChapters: boolean;
   tags: number[];
@@ -24,6 +25,7 @@ const { useOptions, useOption, setOption } =
       qualityProfileId: 0,
       ordering: 'hierarchical',
       volumeFolder: false,
+      editionFolder: false,
       searchForMissingChapters: false,
       searchForCutoffUnmetChapters: false,
       tags: [],

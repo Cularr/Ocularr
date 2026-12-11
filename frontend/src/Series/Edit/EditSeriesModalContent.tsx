@@ -28,6 +28,7 @@ import {
 } from 'Helpers/Props';
 import MoveSeriesModal from 'Series/MoveSeries/MoveSeriesModal';
 import Series from 'Series/Series';
+import SeriesFolderInputs from 'Series/SeriesFolderInputs';
 import SeriesMovePending from 'Series/SeriesMovePending';
 import { useSaveSeries, useSingleSeries } from 'Series/useSeries';
 import { InputChanged } from 'typings/inputs';
@@ -57,6 +58,7 @@ function EditSeriesModalContent({
     title,
     monitorNewItems,
     volumeFolder,
+    editionFolder,
     qualityProfileId,
     ordering,
     collections,
@@ -102,6 +104,7 @@ function EditSeriesModalContent({
       {
         monitorNewItems,
         volumeFolder,
+        editionFolder,
         qualityProfileId,
         ordering,
         selectedCollectionId,
@@ -115,6 +118,7 @@ function EditSeriesModalContent({
   }, [
     monitorNewItems,
     volumeFolder,
+    editionFolder,
     qualityProfileId,
     ordering,
     selectedCollectionId,
@@ -236,17 +240,12 @@ function EditSeriesModalContent({
             />
           </FormRow>
 
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('UseVolumeFolder')}</FormLabel>
-
-            <FormInputHelpText text={translate('UseVolumeFolderHelpText')} />
-            <FormInput
-              type={inputTypes.CHECK}
-              name="volumeFolder"
-              {...settings.volumeFolder}
-              onChange={handleInputChange}
-            />
-          </FormRow>
+          <SeriesFolderInputs
+            volumeFolder={settings.volumeFolder}
+            editionFolder={settings.editionFolder}
+            isEdit={true}
+            onInputChange={handleInputChange}
+          />
 
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('QualityProfile')}</FormLabel>

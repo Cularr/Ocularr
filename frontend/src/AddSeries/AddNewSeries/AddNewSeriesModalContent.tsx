@@ -29,6 +29,7 @@ import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
 import useRootFolders from 'RootFolder/useRootFolders';
 import { Order } from 'Series/Series';
+import SeriesFolderInputs from 'Series/SeriesFolderInputs';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import { useIsWindows } from 'System/Status/useSystemStatus';
@@ -105,6 +106,7 @@ function AddNewSeriesModalContent({
     searchForCutoffUnmetChapters,
     searchForMissingChapters,
     volumeFolder,
+    editionFolder,
     ordering: orderingSetting,
     tags,
   } = settings;
@@ -178,6 +180,7 @@ function AddNewSeriesModalContent({
       ordering,
       language,
       volumeFolder: volumeFolder.value,
+      editionFolder: editionFolder.value,
       tags: tags.value,
     });
   }, [
@@ -189,6 +192,7 @@ function AddNewSeriesModalContent({
     monitor,
     qualityProfileId,
     volumeFolder,
+    editionFolder,
     searchForMissingChapters,
     searchForCutoffUnmetChapters,
     tags,
@@ -289,16 +293,11 @@ function AddNewSeriesModalContent({
                 />
               </FormRow>
 
-              <FormRow>
-                <FormLabel>{translate('VolumeFolder')}</FormLabel>
-
-                <FormInput
-                  type={inputTypes.CHECK}
-                  name="volumeFolder"
-                  onChange={handleInputChange}
-                  {...volumeFolder}
-                />
-              </FormRow>
+              <SeriesFolderInputs
+                volumeFolder={volumeFolder}
+                editionFolder={editionFolder}
+                onInputChange={handleInputChange}
+              />
 
               <FormRow>
                 <FormLabel>{translate('QualityProfile')}</FormLabel>

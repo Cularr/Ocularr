@@ -14,6 +14,9 @@ namespace NzbDrone.Core.Organizer
         private static readonly Regex VolumeFolderRegex = new Regex(@"(\{volume(\:\d+)?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex EditionFolderRegex = new Regex(@"\{[- ._\[(]*edition[- ._](?:name|language|full)[- ._)\]]*\}",
+                                                                            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         internal static readonly Regex OriginalTokenRegex = new Regex(@"(\{original[- ._](?:title|filename)\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -47,6 +50,14 @@ namespace NzbDrone.Core.Organizer
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
 
             return ruleBuilder.SetValidator(new RegularExpressionValidator(FileNameBuilder.SeriesTitleRegex)).WithMessage("Must contain series title");
+        }
+
+        public static IRuleBuilderOptions<T, string> ValidEditionFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        {
+            ruleBuilder.SetValidator(new NotEmptyValidator(null));
+            ruleBuilder.SetValidator(new IllegalCharactersValidator());
+
+            return ruleBuilder.SetValidator(new RegularExpressionValidator(EditionFolderRegex)).WithMessage("Must contain an edition token");
         }
 
         public static IRuleBuilderOptions<T, string> ValidVolumeFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)

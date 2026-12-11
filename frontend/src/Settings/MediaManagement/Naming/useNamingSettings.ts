@@ -18,6 +18,7 @@ export interface NamingSettingsModel {
   chronologicalChapterFormat: string;
   sequentialChapterFormat: string;
   seriesFolderFormat: string;
+  editionFolderFormat: string;
   volumeFolderFormat: string;
   specialsFolderFormat: string;
 }
@@ -29,6 +30,7 @@ export interface NamingExamples {
   sequentialChapterExample: string | null;
   sequentialMultiChapterExample: string | null;
   seriesFolderExample: string | null;
+  editionFolderExample: string | null;
   volumeFolderExample: string | null;
   specialsFolderExample: string | null;
 }

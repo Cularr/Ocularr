@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles.WorkFileMovingServiceTests
                   .Returns(@"C:\Test\Comics\Weekly Series Title Magazine\WCM - Series Title 823.cbz".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildVolumePath(It.IsAny<Series>(), It.IsAny<int>()))
+                  .Setup(s => s.BuildVolumePath(It.IsAny<Series>(), It.IsAny<int>(), It.IsAny<List<Work>>()))
                   .Returns(_magazine.Path);
 
             Mocker.GetMock<IRootFolderService>()

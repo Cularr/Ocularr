@@ -23,6 +23,7 @@ import getSeriesMonitored, {
   withSelectedEditionMonitored,
 } from './getSeriesMonitored';
 import Series, { Statistics, Volume } from './Series';
+import SeriesEditorPayload from './SeriesEditorPayload';
 import { useSeriesOptions } from './seriesOptionsStore';
 import { CONTINUING_STATUSES, ENDED_STATUSES } from './SeriesStatus';
 import { SERIES_TYPE_LABELS } from './seriesTypeLabels';
@@ -777,13 +778,8 @@ interface BulkDeleteSeriesPayload {
   addImportListExclusion?: boolean;
 }
 
-interface SaveSeriesEditorPayload {
+interface SaveSeriesEditorPayload extends SeriesEditorPayload {
   seriesIds: number[];
-  monitored?: boolean;
-  qualityProfileId?: number;
-  ordering?: string;
-  volumeFolder?: boolean;
-  rootFolderPath?: string;
   tags?: number[];
   applyTags?: string;
 }

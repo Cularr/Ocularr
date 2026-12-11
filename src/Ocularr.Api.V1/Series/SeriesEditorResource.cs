@@ -12,6 +12,7 @@ public class SeriesEditorResource
     public Order? Ordering { get; set; }
     public Language? Language { get; set; }
     public bool? VolumeFolder { get; set; }
+    public bool? EditionFolder { get; set; }
     public string? RootFolderPath { get; set; }
     public List<int> Tags { get; set; } = [];
     public ApplyTags ApplyTags { get; set; }

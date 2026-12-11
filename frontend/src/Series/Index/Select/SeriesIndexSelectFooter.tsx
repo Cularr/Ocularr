@@ -7,6 +7,7 @@ import PageContentFooter from 'Components/Page/PageContentFooter';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { kinds } from 'Helpers/Props';
 import Series from 'Series/Series';
+import SeriesEditorPayload from 'Series/SeriesEditorPayload';
 import {
   useBulkDeleteSeries,
   useSaveSeriesEditor,
@@ -23,12 +24,7 @@ import TagsModal from './Tags/TagsModal';
 import ChangeMonitoringModal from './VolumePass/ChangeMonitoringModal';
 import styles from './SeriesIndexSelectFooter.module.css';
 
-interface SavePayload {
-  monitored?: boolean;
-  qualityProfileId?: number;
-  ordering?: string;
-  volumeFolder?: boolean;
-  rootFolderPath?: string;
+interface SavePayload extends SeriesEditorPayload {
   moveFiles?: boolean;
 }
 

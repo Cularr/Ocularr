@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Organizer
         SampleResult GetSequentialSample(NamingConfig nameSpec);
         SampleResult GetSequentialMultiChapterSample(NamingConfig nameSpec);
         string GetSeriesFolderSample(NamingConfig nameSpec);
+        string GetEditionFolderSample(NamingConfig nameSpec);
         string GetVolumeFolderSample(NamingConfig nameSpec);
         string GetSpecialsFolderSample(NamingConfig nameSpec);
     }
@@ -39,6 +40,7 @@ namespace NzbDrone.Core.Organizer
         private static WorkFile _sequentialWorkFile;
         private static WorkFile _sequentialMultiWorkFile;
         private static List<CustomFormat> _customFormats;
+        private static WorkCollection _edition;
 
         public FileNameSampleService(IBuildFileNames buildFileNames)
         {
@@ -85,6 +87,13 @@ namespace NzbDrone.Core.Organizer
                 [
                     new Creator { Name = "Tanaka, Yuki", OriginalName = "田中ゆき", Roles = [CreatorRole.StoryAndArt] }
                 ]
+            };
+
+            _edition = new WorkCollection
+            {
+                EditionName = "Deluxe Edition",
+                Medium = WorkCollectionMedium.Hardcover,
+                Language = "de"
             };
 
             _chapter1 = new Work
@@ -281,21 +290,26 @@ namespace NzbDrone.Core.Organizer
             return _buildFileNames.GetSeriesFolder(_hierarchicalSeries, nameSpec);
         }
 
+        public string GetEditionFolderSample(NamingConfig nameSpec)
+        {
+            return _buildFileNames.GetEditionFolder(_hierarchicalSeries, _edition, nameSpec);
+        }
+
         public string GetVolumeFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, _chapter1.VolumeNumber ?? 0, "Part 1", nameSpec);
+            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, _chapter1.VolumeNumber ?? 0, "Part 1", nameSpec, _edition);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, 0, nameSpec);
+            return _buildFileNames.GetVolumeFolder(_hierarchicalSeries, 0, nameSpec, _edition);
         }
 
         private string BuildSample(List<Work> chapters, Series series, WorkFile workFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
         {
             try
             {
-                return _buildFileNames.BuildFileName(chapters, series, workFile, "", nameSpec, customFormats);
+                return _buildFileNames.BuildFileName(chapters, series, workFile, "", nameSpec, customFormats, _edition);
             }
             catch (NamingFormatException)
             {

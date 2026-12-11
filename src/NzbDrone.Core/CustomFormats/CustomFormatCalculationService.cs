@@ -7,9 +7,11 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.History;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.CustomFormats
 {
@@ -28,12 +30,14 @@ namespace NzbDrone.Core.CustomFormats
     {
         private readonly ICustomFormatService _formatService;
         private readonly ISeriesReleaseGroupService _seriesReleaseGroupService;
+        private readonly IWorkEditionService _workEditionService;
         private readonly Logger _logger;
 
-        public CustomFormatCalculationService(ICustomFormatService formatService, ISeriesReleaseGroupService seriesReleaseGroupService, Logger logger)
+        public CustomFormatCalculationService(ICustomFormatService formatService, ISeriesReleaseGroupService seriesReleaseGroupService, IWorkEditionService workEditionService, Logger logger)
         {
             _formatService = formatService;
             _seriesReleaseGroupService = seriesReleaseGroupService;
+            _workEditionService = workEditionService;
             _logger = logger;
         }
 
@@ -51,7 +55,8 @@ namespace NzbDrone.Core.CustomFormats
                 Size = size,
                 Languages = remoteWork.Languages,
                 IndexerFlags = remoteWork.Release?.IndexerFlags ?? 0,
-                ReleaseType = remoteWork.ParsedWorkInfo.ReleaseType
+                ReleaseType = remoteWork.ParsedWorkInfo.ReleaseType,
+                EditionLanguage = GetEditionLanguage(series, () => remoteWork.Works?.Select(w => w.Id))
             };
 
             return ParseCustomFormat(input);
@@ -93,7 +98,8 @@ namespace NzbDrone.Core.CustomFormats
                 Size = blocklist.Size ?? 0,
                 Languages = blocklist.Languages,
                 IndexerFlags = blocklist.IndexerFlags,
-                ReleaseType = blocklist.ReleaseType
+                ReleaseType = blocklist.ReleaseType,
+                EditionLanguage = GetEditionLanguage(series, () => blocklist.WorkIds)
             };
 
             return ParseCustomFormat(input);
@@ -129,7 +135,8 @@ namespace NzbDrone.Core.CustomFormats
                 Size = size,
                 Languages = history.Languages,
                 IndexerFlags = indexerFlags,
-                ReleaseType = releaseType
+                ReleaseType = releaseType,
+                EditionLanguage = GetEditionLanguage(series, () => [history.WorkId])
             };
 
             return ParseCustomFormat(input);
@@ -167,7 +174,8 @@ namespace NzbDrone.Core.CustomFormats
                 TranslationType = localWork.MediaInfo?.TranslationType ?? TranslationType.Unknown,
                 IsUpscaled = localWork.MediaInfo?.IsUpscaled ?? false,
                 IsWebtoon = GetMeasuredWebtoon(localWork.MediaInfo),
-                IsCoverToCover = localWork.MediaInfo?.IsCoverToCover ?? false
+                IsCoverToCover = localWork.MediaInfo?.IsCoverToCover ?? false,
+                EditionLanguage = GetEditionLanguage(localWork.Series, () => localWork.Works?.Select(w => w.Id))
             };
 
             return ParseCustomFormat(input);
@@ -254,10 +262,16 @@ namespace NzbDrone.Core.CustomFormats
                 TranslationType = workFile.MediaInfo?.TranslationType ?? TranslationType.Unknown,
                 IsUpscaled = workFile.MediaInfo?.IsUpscaled ?? false,
                 IsWebtoon = GetMeasuredWebtoon(workFile.MediaInfo),
-                IsCoverToCover = workFile.MediaInfo?.IsCoverToCover ?? false
+                IsCoverToCover = workFile.MediaInfo?.IsCoverToCover ?? false,
+                EditionLanguage = GetEditionLanguage(series, () => workFile.Works?.Value?.Select(w => w.Id))
             };
 
             return ParseCustomFormat(input, allCustomFormats);
+        }
+
+        private Lazy<Language> GetEditionLanguage(Series series, Func<IEnumerable<int>> workIds)
+        {
+            return new Lazy<Language>(() => series == null ? null : _workEditionService.GetEdition(series, workIds() ?? [])?.GetLanguage());
         }
 
         private static bool? GetMeasuredWebtoon(ComicMediaInfoModel mediaInfo)

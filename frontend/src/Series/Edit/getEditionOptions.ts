@@ -1,6 +1,7 @@
 import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
-import { Collection, Order } from 'Series/Series';
+import { Collection, CollectionMedium, Order } from 'Series/Series';
 import * as orders from 'Utilities/Series/orders';
+import translate from 'Utilities/String/translate';
 import { getWorkTerm } from 'Work/workTerms';
 
 function getCollectionOrder({ kind }: Collection): Order {
@@ -32,13 +33,25 @@ export function getEditionOrder(
   return collection ? getCollectionOrder(collection) : ordering;
 }
 
+const MEDIUM_KEYS: Partial<Record<CollectionMedium, string>> = {
+  paperback: 'Paperback',
+  hardcover: 'Hardcover',
+  digital: 'Digital',
+  print: 'Print',
+};
+
+function getMediumLabel(medium: CollectionMedium) {
+  const key = MEDIUM_KEYS[medium];
+
+  return key ? translate(key) : undefined;
+}
+
 function getEditionLabel(collection: Collection) {
   return [
     ...new Set(
       [
         collection.editionName,
-        collection.format,
-        collection.medium,
+        getMediumLabel(collection.medium),
         collection.language,
       ].filter(Boolean)
     ),

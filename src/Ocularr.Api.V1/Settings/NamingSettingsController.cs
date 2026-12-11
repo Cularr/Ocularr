@@ -31,6 +31,7 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         SharedValidator.RuleFor(c => c.ChronologicalChapterFormat).ValidChronologicalChapterFormat();
         SharedValidator.RuleFor(c => c.SequentialChapterFormat).ValidSequentialChapterFormat();
         SharedValidator.RuleFor(c => c.SeriesFolderFormat).ValidSeriesFolderFormat();
+        SharedValidator.RuleFor(c => c.EditionFolderFormat).ValidEditionFolderFormat();
         SharedValidator.RuleFor(c => c.VolumeFolderFormat).ValidVolumeFolderFormat();
         SharedValidator.RuleFor(c => c.SpecialsFolderFormat).ValidSpecialsFolderFormat();
         SharedValidator.RuleFor(c => c.CustomColonReplacementFormat).ValidCustomColonReplacement().When(c => c.ColonReplacementFormat == (int)ColonReplacementFormat.Custom);
@@ -101,6 +102,10 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         sampleResource.SeriesFolderExample = nameSpec.SeriesFolderFormat.IsNullOrWhiteSpace()
             ? null
             : _filenameSampleService.GetSeriesFolderSample(nameSpec);
+
+        sampleResource.EditionFolderExample = nameSpec.EditionFolderFormat.IsNullOrWhiteSpace()
+            ? null
+            : _filenameSampleService.GetEditionFolderSample(nameSpec);
 
         sampleResource.VolumeFolderExample = nameSpec.VolumeFolderFormat.IsNullOrWhiteSpace()
             ? null

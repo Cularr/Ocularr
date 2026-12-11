@@ -78,6 +78,21 @@ namespace NzbDrone.Core.Test.NotificationTests.Stump
         }
 
         [Test]
+        public void should_scan_library_for_series_with_edition_folders()
+        {
+            _series.EditionFolder = true;
+
+            Mocker.GetMock<IStumpProxy>()
+                  .Setup(s => s.FindSeriesId(_settings, "/data/Manga/Series Title"))
+                  .Returns("series1");
+
+            Subject.Scan(_settings, _series);
+
+            Mocker.GetMock<IStumpProxy>().Verify(v => v.ScanLibrary(_settings, "lib2"), Times.Once());
+            Mocker.GetMock<IStumpProxy>().Verify(v => v.ScanSeries(_settings, It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
         public void should_map_series_path()
         {
             _settings.MapFrom = "/data/Manga";

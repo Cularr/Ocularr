@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
         private Work VolumeOf(WorkCollection collection, int number)
         {
-            var ids = _seriesWorks.Members.Where(m => m.CollectionId == collection.Id).Select(m => m.WorkId).ToHashSet();
+            var ids = _seriesWorks.GetMemberIds(collection.Id);
 
             return _seriesWorks.Works.Single(w => ids.Contains(w.Id) && w.Number == number);
         }

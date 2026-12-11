@@ -28,6 +28,15 @@ namespace NzbDrone.Core.Works
             return Collections.Where(c => collectionIds.Contains(c.Id)).ToList();
         }
 
+        public List<WorkCollection> GetEditions(IEnumerable<Work> works, int? selectedCollectionId)
+        {
+            return works.SelectMany(GetCollections)
+                        .DistinctBy(c => c.Id)
+                        .OrderBy(c => c.Id == selectedCollectionId ? 0 : 1)
+                        .ThenBy(c => c.Id)
+                        .ToList();
+        }
+
         public HashSet<int> GetCoveredIds(IEnumerable<Work> works)
         {
             var known = Works.Select(w => w.Id).ToHashSet();
@@ -63,9 +72,14 @@ namespace NzbDrone.Core.Works
             return ids;
         }
 
+        public HashSet<int> GetMemberIds(int? collectionId)
+        {
+            return Members.Where(m => m.CollectionId == collectionId).Select(m => m.WorkId).ToHashSet();
+        }
+
         public HashSet<int> GetEditionIds(int? selectedCollectionId)
         {
-            var memberIds = Members.Where(m => m.CollectionId == selectedCollectionId).Select(m => m.WorkId).ToHashSet();
+            var memberIds = GetMemberIds(selectedCollectionId);
             var members = Works.Where(w => memberIds.Contains(w.Id)).ToList();
 
             return members.Any() ? GetCoveredIds(members) : Works.Select(w => w.Id).ToHashSet();
@@ -259,7 +273,7 @@ namespace NzbDrone.Core.Works
 
             if (selectedCollectionId.HasValue)
             {
-                var selectedMembers = Members.Where(m => m.CollectionId == selectedCollectionId.Value).Select(m => m.WorkId).ToHashSet();
+                var selectedMembers = GetMemberIds(selectedCollectionId);
                 var selected = volumes.Where(v => selectedMembers.Contains(v.Id)).ToList();
 
                 if (selected.Any())

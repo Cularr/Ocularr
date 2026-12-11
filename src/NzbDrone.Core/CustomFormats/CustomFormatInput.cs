@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
@@ -21,6 +22,7 @@ namespace NzbDrone.Core.CustomFormats
         public bool? IsWebtoon { get; set; }
         public bool IsCoverToCover { get; set; }
         public string SeriesReleaseGroup { get; set; }
+        public Lazy<Language> EditionLanguage { get; set; }
 
         public CustomFormatInput()
         {

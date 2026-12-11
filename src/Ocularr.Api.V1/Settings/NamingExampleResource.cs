@@ -10,6 +10,7 @@ public class NamingExampleResource
     public string? SequentialChapterExample { get; set; }
     public string? SequentialMultiChapterExample { get; set; }
     public string? SeriesFolderExample { get; set; }
+    public string? EditionFolderExample { get; set; }
     public string? VolumeFolderExample { get; set; }
     public string? SpecialsFolderExample { get; set; }
 }
@@ -31,6 +32,7 @@ public static class NamingConfigResourceMapper
             ChronologicalChapterFormat = model.ChronologicalChapterFormat,
             SequentialChapterFormat = model.SequentialChapterFormat,
             SeriesFolderFormat = model.SeriesFolderFormat,
+            EditionFolderFormat = model.EditionFolderFormat,
             VolumeFolderFormat = model.VolumeFolderFormat,
             SpecialsFolderFormat = model.SpecialsFolderFormat
         };
@@ -51,6 +53,7 @@ public static class NamingConfigResourceMapper
             ChronologicalChapterFormat = resource.ChronologicalChapterFormat,
             SequentialChapterFormat = resource.SequentialChapterFormat,
             SeriesFolderFormat = resource.SeriesFolderFormat,
+            EditionFolderFormat = resource.EditionFolderFormat,
             VolumeFolderFormat = resource.VolumeFolderFormat,
             SpecialsFolderFormat = resource.SpecialsFolderFormat
         };

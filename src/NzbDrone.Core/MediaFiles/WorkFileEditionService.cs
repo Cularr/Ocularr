@@ -180,7 +180,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private void SwapOccupants(SeriesWorks seriesWorks, Dictionary<int, Work> volumes, EditionMove move, Dictionary<int, int> sources, HashSet<int> movingIds, HashSet<int> occupantIds, int collectionId)
         {
-            var targetIds = seriesWorks.Members.Where(m => m.CollectionId == collectionId).Select(m => m.WorkId).ToHashSet();
+            var targetIds = seriesWorks.GetMemberIds(collectionId);
             var sourceCollectionId = seriesWorks.GetCollections(volumes[sources.Values.First()]).First().Id;
             var involved = movingIds.Concat(occupantIds).ToHashSet();
             var occupants = new Queue<int>(occupantIds);
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.MediaFiles
         private void PullIntoEdition(SeriesWorks seriesWorks, Dictionary<int, Work> volumes, EditionMove move, Dictionary<int, int> sources, int workFileId, int sourceCollectionId, int collectionId, HashSet<int> involved, Queue<int> occupants)
         {
             var workFile = _mediaFileService.Get(new List<int> { workFileId }).Single();
-            var sourceIds = seriesWorks.Members.Where(m => m.CollectionId == sourceCollectionId).Select(m => m.WorkId).ToHashSet();
+            var sourceIds = seriesWorks.GetMemberIds(sourceCollectionId);
             var links = _workFileWorkRepository.GetByWorkFileId(workFileId);
 
             foreach (var link in links.Where(l => volumes.ContainsKey(l.WorkId) && sourceIds.Contains(l.WorkId)))

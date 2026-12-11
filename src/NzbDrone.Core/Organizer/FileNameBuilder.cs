@@ -22,13 +22,14 @@ namespace NzbDrone.Core.Organizer
 {
     public interface IBuildFileNames
     {
-        string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null, WorkCollection edition = null);
         string BuildFilePath(List<Work> chapters, Series series, WorkFile workFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildVolumePath(Series series, int volumeNumber);
+        string BuildVolumePath(Series series, int volumeNumber, List<Work> works = null);
         string GetSeriesFolder(Series series, NamingConfig namingConfig = null);
         string GetSeriesFolder(Series series, string title, NamingConfig namingConfig = null);
-        string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null);
-        string GetVolumeFolder(Series series, int volumeNumber, string volumeTitle, NamingConfig namingConfig = null);
+        string GetEditionFolder(Series series, WorkCollection edition, NamingConfig namingConfig = null);
+        string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null, WorkCollection edition = null);
+        string GetVolumeFolder(Series series, int volumeNumber, string volumeTitle, NamingConfig namingConfig = null, WorkCollection edition = null);
         bool RequiresChapterTitle(Series series, List<Work> chapters);
         bool RequiresAbsoluteChapterNumber();
     }
@@ -45,6 +46,7 @@ namespace NzbDrone.Core.Organizer
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IWorkService _workService;
+        private readonly IWorkEditionService _workEditionService;
         private readonly ISeriesRepository _seriesRepository;
         private readonly ICached<ChapterFormat[]> _chapterFormatCache;
         private readonly ICached<AbsoluteChapterFormat[]> _absoluteChapterFormatCache;
@@ -147,6 +149,7 @@ namespace NzbDrone.Core.Organizer
                                ICustomFormatCalculationService formatCalculator,
                                ISeriesExternalLinkService seriesExternalLinkService,
                                IWorkService workService,
+                               IWorkEditionService workEditionService,
                                ISeriesRepository seriesRepository,
                                Logger logger)
         {
@@ -156,6 +159,7 @@ namespace NzbDrone.Core.Organizer
             _formatCalculator = formatCalculator;
             _seriesExternalLinkService = seriesExternalLinkService;
             _workService = workService;
+            _workEditionService = workEditionService;
             _seriesRepository = seriesRepository;
             _chapterFormatCache = cacheManager.GetCache<ChapterFormat[]>(GetType(), "chapterFormat");
             _absoluteChapterFormatCache = cacheManager.GetCache<AbsoluteChapterFormat[]>(GetType(), "absoluteChapterFormat");
@@ -165,7 +169,7 @@ namespace NzbDrone.Core.Organizer
             _logger = logger;
         }
 
-        private string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        private string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension, int maxPath, NamingConfig namingConfig, List<CustomFormat> customFormats, Lazy<WorkCollection> edition)
         {
             if (namingConfig == null)
             {
@@ -241,12 +245,13 @@ namespace NzbDrone.Core.Organizer
                 AddSeriesTokens(tokenHandlers, series, series.Title);
                 AddLinkedSeriesTokens(tokenHandlers, series, fileWorks);
                 AddIdTokens(tokenHandlers, series);
-                AddCreatorTokens(tokenHandlers, series);
+                tokenHandlers.AddCreatorTokens(series);
                 AddChapterTokens(tokenHandlers, chapters);
                 AddChapterTitlePlaceholderTokens(tokenHandlers);
                 AddWorkFileTokens(tokenHandlers, workFile, !patternHasChapterIdentifier || workFile.Id == 0);
                 AddQualityTokens(tokenHandlers, series, workFile);
-                AddMediaInfoTokens(tokenHandlers, workFile);
+                tokenHandlers.AddComicInfoTokens(workFile);
+                tokenHandlers.AddEditionTokens(edition, series.ChapterTerm);
                 AddCustomFormats(tokenHandlers, series, workFile, customFormats);
 
                 var component = ReplaceTokens(splitPattern, tokenHandlers, namingConfig, true).Trim();
@@ -287,13 +292,13 @@ namespace NzbDrone.Core.Organizer
                     }
                 }
 
+                if (component.IsNullOrWhiteSpace() && i < splitPatterns.Length - 1)
+                {
+                    continue;
+                }
+
                 if (component.IsNullOrWhiteSpace() && IsWithoutNumber(chapters, splitOffset))
                 {
-                    if (i < splitPatterns.Length - 1)
-                    {
-                        continue;
-                    }
-
                     component = CleanFileName(series.Title, namingConfig);
                 }
 
@@ -342,29 +347,39 @@ namespace NzbDrone.Core.Organizer
             }).ToList();
         }
 
-        public string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildFileName(List<Work> chapters, Series series, WorkFile workFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null, WorkCollection edition = null)
         {
-            return BuildFileName(chapters, series, workFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats);
+            return BuildFileName(chapters, series, workFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats, edition == null ? GetEdition(series, chapters) : new Lazy<WorkCollection>(edition));
         }
 
         public string BuildFilePath(List<Work> chapters, Series series, WorkFile workFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var volumePath = BuildVolumePath(series, chapters.First().VolumeNumber ?? 0);
+            var edition = GetEdition(series, chapters);
+            var volumePath = BuildVolumePath(series, chapters.First().VolumeNumber ?? 0, chapters.First(), edition);
             var remainingPathLength = LongPathSupport.MaxFilePathLength - volumePath.GetByteCount() - 1;
-            var fileName = BuildFileName(chapters, series, workFile, extension, remainingPathLength, namingConfig, customFormats);
+            var fileName = BuildFileName(chapters, series, workFile, extension, remainingPathLength, namingConfig, customFormats, edition);
 
             return Path.Combine(volumePath, fileName);
         }
 
-        public string BuildVolumePath(Series series, int volumeNumber)
+        public string BuildVolumePath(Series series, int volumeNumber, List<Work> works = null) =>
+            BuildVolumePath(series, volumeNumber, works?.FirstOrDefault(), GetEdition(series, works));
+
+        private string BuildVolumePath(Series series, int volumeNumber, Work work, Lazy<WorkCollection> edition)
         {
             var path = series.Path;
+            var useChapterFolder = series.UsesChapterFolder(work);
 
-            if (series.VolumeFolder)
+            if (useChapterFolder || (series.EditionFolder && edition.Value != null))
             {
-                var volumeFolder = GetVolumeFolder(series, volumeNumber);
+                path = Path.Combine(path, CleanFileName(useChapterFolder ? _workService.GetChapterFolder(series, edition.Value, e => GetEditionFolder(series, e)) : GetEditionFolder(series, edition.Value)));
+            }
+
+            if (series.VolumeFolder && !useChapterFolder)
+            {
+                var volumeFolder = GetVolumeFolder(series, volumeNumber, e => GetVolumeTitle(series, volumeNumber, e), null, edition);
 
                 volumeFolder = CleanFileName(volumeFolder);
 
@@ -410,7 +425,7 @@ namespace NzbDrone.Core.Organizer
 
             AddSeriesTokens(tokenHandlers, series, title);
             AddIdTokens(tokenHandlers, series);
-            AddCreatorTokens(tokenHandlers, series);
+            tokenHandlers.AddCreatorTokens(series);
 
             var folderName = ReplaceTokens(namingConfig.SeriesFolderFormat, tokenHandlers, namingConfig);
 
@@ -420,39 +435,60 @@ namespace NzbDrone.Core.Organizer
             return folderName.Replace("{ellipsis}", "...");
         }
 
-        public string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null)
+        public string GetEditionFolder(Series series, WorkCollection edition, NamingConfig namingConfig = null)
         {
-            return GetVolumeFolder(series, volumeNumber, new Lazy<string>(() => GetVolumeTitle(series, volumeNumber)), namingConfig);
+            namingConfig ??= _namingConfigService.GetConfig();
+
+            var folder = CleanSubFolderName(ReplaceTokens(namingConfig.EditionFolderFormat, GetSubFolderTokens(series, new Lazy<WorkCollection>(edition)), namingConfig));
+
+            return folder.IsNotNullOrWhiteSpace() ? folder : CleanSubFolderName(edition.GetFullName(series.ChapterTerm));
         }
 
-        public string GetVolumeFolder(Series series, int volumeNumber, string volumeTitle, NamingConfig namingConfig = null)
+        public string GetVolumeFolder(Series series, int volumeNumber, NamingConfig namingConfig = null, WorkCollection edition = null)
         {
-            return GetVolumeFolder(series, volumeNumber, new Lazy<string>(volumeTitle), namingConfig);
+            return GetVolumeFolder(series, volumeNumber, e => GetVolumeTitle(series, volumeNumber, e), namingConfig, new Lazy<WorkCollection>(edition));
         }
 
-        private string GetVolumeFolder(Series series, int volumeNumber, Lazy<string> volumeTitle, NamingConfig namingConfig)
+        public string GetVolumeFolder(Series series, int volumeNumber, string volumeTitle, NamingConfig namingConfig = null, WorkCollection edition = null)
+        {
+            return GetVolumeFolder(series, volumeNumber, _ => volumeTitle, namingConfig, new Lazy<WorkCollection>(edition));
+        }
+
+        private string GetVolumeFolder(Series series, int volumeNumber, Func<WorkCollection, string> volumeTitle, NamingConfig namingConfig, Lazy<WorkCollection> edition)
         {
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();
             }
 
+            var tokenHandlers = GetSubFolderTokens(series, edition);
+            var format = volumeNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.VolumeFolderFormat;
+            var usesEdition = series.EditionFolder || TitleRegex.Matches(format).Any(m => m.Groups["token"].Value.StartsWith("Edition", StringComparison.OrdinalIgnoreCase));
+
+            AddVolumeNumberToken(tokenHandlers, volumeNumber);
+            AddVolumeTitleToken(tokenHandlers, new Lazy<string>(() => volumeTitle(usesEdition ? edition.Value : null)));
+
+            return CleanSubFolderName(ReplaceTokens(format, tokenHandlers, namingConfig));
+        }
+
+        private Dictionary<string, Func<TokenMatch, string>> GetSubFolderTokens(Series series, Lazy<WorkCollection> edition)
+        {
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
             AddSeriesTokens(tokenHandlers, series, series.Title);
             AddIdTokens(tokenHandlers, series);
-            AddCreatorTokens(tokenHandlers, series);
-            AddVolumeNumberToken(tokenHandlers, volumeNumber);
-            AddVolumeTitleToken(tokenHandlers, volumeTitle);
+            tokenHandlers.AddCreatorTokens(series);
+            tokenHandlers.AddEditionTokens(edition, series.ChapterTerm);
 
-            var format = volumeNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.VolumeFolderFormat;
-            var folderName = ReplaceTokens(format, tokenHandlers, namingConfig);
+            return tokenHandlers;
+        }
 
+        private string CleanSubFolderName(string folderName)
+        {
             folderName = CleanFolderName(folderName).Trim(' ', '.', '-', '_');
             folderName = ReplaceReservedDeviceNames(folderName);
-            folderName = folderName.Replace("{ellipsis}", "...");
 
-            return folderName;
+            return folderName.Replace("{ellipsis}", "...");
         }
 
         public static string CleanTitle(string title)
@@ -656,34 +692,6 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Series GutterId}"] = m => series.ForeignSeriesId.ToString();
         }
 
-        private void AddCreatorTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)
-        {
-            var creators = series.Creators ?? [];
-
-            tokenHandlers["{Creator Story}"] = m => GetCreatorsByRole(creators, CreatorRole.Story);
-            tokenHandlers["{Creator Art}"] = m => GetCreatorsByRole(creators, CreatorRole.Art);
-            tokenHandlers["{Creator StoryAndArt}"] = m => GetCreatorsByRole(creators, CreatorRole.StoryAndArt);
-            tokenHandlers["{Creator Translator}"] = m => GetCreatorsByRole(creators, CreatorRole.Translator);
-            tokenHandlers["{Creator Editor}"] = m => GetCreatorsByRole(creators, CreatorRole.Editor);
-            tokenHandlers["{Creator Lettering}"] = m => GetCreatorsByRole(creators, CreatorRole.Lettering);
-            tokenHandlers["{Creator Colorist}"] = m => GetCreatorsByRole(creators, CreatorRole.Colorist);
-            tokenHandlers["{Creator CoverArtist}"] = m => GetCreatorsByRole(creators, CreatorRole.CoverArtist);
-            tokenHandlers["{Creator OriginalCreator}"] = m => GetCreatorsByRole(creators, CreatorRole.OriginalCreator);
-            tokenHandlers["{Creator Assistant}"] = m => GetCreatorsByRole(creators, CreatorRole.Assistant);
-            tokenHandlers["{Creator All}"] = m => string.Join(", ", creators.Select(c => c.Name));
-
-            tokenHandlers["{Creator Original Story}"] = m => GetOriginalCreatorsByRole(creators, CreatorRole.Story);
-            tokenHandlers["{Creator Original Art}"] = m => GetOriginalCreatorsByRole(creators, CreatorRole.Art);
-            tokenHandlers["{Creator Original StoryAndArt}"] = m => GetOriginalCreatorsByRole(creators, CreatorRole.StoryAndArt);
-            tokenHandlers["{Creator Original All}"] = m => string.Join(", ", creators.Select(c => c.OriginalName ?? c.Name));
-        }
-
-        private static string GetCreatorsByRole(List<Creator> creators, CreatorRole role) =>
-            string.Join(", ", creators.Where(c => c.Roles.Contains(role)).Select(c => c.Name));
-
-        private static string GetOriginalCreatorsByRole(List<Creator> creators, CreatorRole role) =>
-            string.Join(", ", creators.Where(c => c.Roles.Contains(role)).Select(c => c.OriginalName ?? c.Name));
-
         private static bool IsWithoutNumber(List<Work> chapters, decimal splitOffset)
         {
             return splitOffset == 0 && chapters.All(c => c.VolumeNumber == null && !c.HasNumber);
@@ -846,15 +854,20 @@ namespace NzbDrone.Core.Organizer
             return pattern;
         }
 
-        private string GetVolumeTitle(Series series, int volumeNumber)
+        private string GetVolumeTitle(Series series, int volumeNumber, WorkCollection edition)
         {
             if (series.Id == 0)
             {
                 return null;
             }
 
-            return _workService.GetWorksBySeries(series.Id)
-                .Where(w => w.Kind == WorkKind.Volume && w.InEdition && w.MatchesNumber(volumeNumber))
+            var volumes = _workService.GetWorksBySeries(series.Id).Where(w => w.Kind == WorkKind.Volume && w.MatchesNumber(volumeNumber)).ToList();
+            var memberIds = edition == null || edition.Id == series.SelectedCollectionId
+                ? new HashSet<int>()
+                : _workService.GetSeriesWorks(series.Id).GetMemberIds(edition.Id);
+            var editionVolumes = volumes.Where(w => memberIds.Contains(w.Id)).ToList();
+
+            return (editionVolumes.Any() ? editionVolumes : volumes.Where(w => w.InEdition))
                 .Select(w => w.Title)
                 .FirstOrDefault(t => t.IsNotNullOrWhiteSpace());
         }
@@ -921,58 +934,9 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Quality Real}"] = m => qualityReal;
         }
 
-        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, WorkFile workFile)
+        private Lazy<WorkCollection> GetEdition(Series series, List<Work> works)
         {
-            if (workFile.MediaInfo == null)
-            {
-                _logger.Trace("Media info is unavailable for {0}", workFile);
-
-                tokenHandlers["{ComicInfo Container}"] = m => "Unknown";
-                tokenHandlers["{ComicInfo ImageFormat}"] = m => "Unknown";
-                tokenHandlers["{ComicInfo ColorProfile}"] = m => "Unknown";
-                tokenHandlers["{ComicInfo Translation}"] = m => string.Empty;
-                tokenHandlers["{ComicInfo Upscaled}"] = m => string.Empty;
-                tokenHandlers["{ComicInfo Webtoon}"] = m => string.Empty;
-                tokenHandlers["{ComicInfo C2C}"] = m => string.Empty;
-                tokenHandlers["{ComicInfo Resolution}"] = m => "Unknown";
-                tokenHandlers["{ComicInfo PageCount}"] = m => "Unknown";
-                tokenHandlers["{ComicInfo ReadingDirection}"] = m => "Unknown";
-                tokenHandlers["{ComicInfo Language}"] = m => "Unknown";
-                tokenHandlers["{ComicInfo Publisher}"] = m => string.Empty;
-                tokenHandlers["{ComicInfo Writers}"] = m => string.Empty;
-                tokenHandlers["{ComicInfo StoryArc}"] = m => string.Empty;
-                tokenHandlers["{ComicInfo ContentRating}"] = m => string.Empty;
-
-                return;
-            }
-
-            var containerFormat = ComicInfoFormatter.FormatContainerFormat(workFile.MediaInfo);
-            var imageFormat = ComicInfoFormatter.FormatImageFormat(workFile.MediaInfo);
-            var colorProfile = ComicInfoFormatter.FormatColorProfile(workFile.MediaInfo);
-            var translation = ComicInfoFormatter.FormatTranslationToken(workFile.MediaInfo);
-            var upscaled = ComicInfoFormatter.FormatUpscaledToken(workFile.MediaInfo);
-            var webtoon = ComicInfoFormatter.FormatWebtoonToken(workFile.MediaInfo);
-            var coverToCover = ComicInfoFormatter.FormatCoverToCoverToken(workFile.MediaInfo);
-            var resolution = ComicInfoFormatter.FormatResolution(workFile.MediaInfo);
-            var readingDirection = ComicInfoFormatter.FormatReadingDirection(workFile.MediaInfo);
-            var pageCount = workFile.MediaInfo.PageCount.ToString();
-            var language = workFile.MediaInfo.LanguageISO ?? string.Empty;
-
-            tokenHandlers["{ComicInfo Container}"] = m => containerFormat;
-            tokenHandlers["{ComicInfo ImageFormat}"] = m => imageFormat;
-            tokenHandlers["{ComicInfo ColorProfile}"] = m => colorProfile;
-            tokenHandlers["{ComicInfo Translation}"] = m => translation;
-            tokenHandlers["{ComicInfo Upscaled}"] = m => upscaled;
-            tokenHandlers["{ComicInfo Webtoon}"] = m => webtoon;
-            tokenHandlers["{ComicInfo C2C}"] = m => coverToCover;
-            tokenHandlers["{ComicInfo Resolution}"] = m => resolution;
-            tokenHandlers["{ComicInfo PageCount}"] = m => pageCount;
-            tokenHandlers["{ComicInfo ReadingDirection}"] = m => readingDirection;
-            tokenHandlers["{ComicInfo Language}"] = m => language;
-            tokenHandlers["{ComicInfo Publisher}"] = m => workFile.MediaInfo.Publisher ?? string.Empty;
-            tokenHandlers["{ComicInfo Writers}"] = m => workFile.MediaInfo.Writers ?? string.Empty;
-            tokenHandlers["{ComicInfo StoryArc}"] = m => workFile.MediaInfo.StoryArc ?? string.Empty;
-            tokenHandlers["{ComicInfo ContentRating}"] = m => workFile.MediaInfo.ContentRating ?? string.Empty;
+            return new Lazy<WorkCollection>(() => works == null || works.Empty() ? null : _workEditionService.GetEdition(series, works.Select(w => w.Id)));
         }
 
         private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, WorkFile workFile, List<CustomFormat> customFormats = null)

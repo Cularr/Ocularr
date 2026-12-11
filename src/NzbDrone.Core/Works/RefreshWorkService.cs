@@ -232,10 +232,9 @@ namespace NzbDrone.Core.Works
                     collection.Kind = remote.Collection.Kind;
                     collection.Language = remote.Collection.Language;
                     collection.Medium = remote.Collection.Medium;
-                    collection.Format = remote.Collection.Format;
                     collection.ForeignEditionId = remote.Collection.ForeignEditionId;
                     collection.EditionName = remote.Collection.EditionName;
-                    _collectionRepository.SetFields(collection, c => c.Kind, c => c.Language, c => c.Medium, c => c.Format, c => c.ForeignEditionId, c => c.EditionName);
+                    _collectionRepository.SetFields(collection, c => c.Kind, c => c.Language, c => c.Medium, c => c.ForeignEditionId, c => c.EditionName);
                 }
                 else
                 {

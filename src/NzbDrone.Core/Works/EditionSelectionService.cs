@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Works
 
         private static int CountCoveredFiles(SeriesWorks seriesWorks, WorkCollection collection, HashSet<int> withFiles)
         {
-            var memberIds = seriesWorks.Members.Where(m => m.CollectionId == collection.Id).Select(m => m.WorkId).ToHashSet();
+            var memberIds = seriesWorks.GetMemberIds(collection.Id);
             var members = seriesWorks.Works.Where(w => memberIds.Contains(w.Id));
 
             return seriesWorks.GetCoveredIds(members).Count(withFiles.Contains);

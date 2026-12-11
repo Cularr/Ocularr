@@ -107,12 +107,18 @@ export interface Volume {
   title?: string;
 }
 
+export type CollectionMedium =
+  | 'unknown'
+  | 'paperback'
+  | 'hardcover'
+  | 'digital'
+  | 'print';
+
 export interface Collection {
   id: number;
   kind: WorkKind;
   language?: string;
-  medium?: string;
-  format?: string;
+  medium: CollectionMedium;
   editionName?: string;
   synthetic: boolean;
   monitored: boolean;
@@ -172,6 +178,7 @@ interface Series extends ModelBase {
   ratings: Ratings;
   rootFolderPath: string;
   volumeFolder: boolean;
+  editionFolder: boolean;
   volumes: Volume[];
   collections: Collection[];
   selectedCollectionId?: number;

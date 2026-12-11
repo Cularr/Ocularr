@@ -78,7 +78,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(chapters, series, workFile, _comicContainerInspector.GetExtension(workFile.Path ?? Path.Combine(series.Path, workFile.RelativePath)));
 
-            EnsureChapterFolder(workFile, series, chapters.Select(v => v.VolumeNumber ?? 0).First(), filePath);
+            EnsureChapterFolder(workFile, series, chapters, filePath);
 
             _logger.Debug("Renaming chapter file: {0} to {1}", workFile, filePath);
 
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(works, series, workFile, _comicContainerInspector.GetExtension(workFile.Path));
 
-            EnsureChapterFolder(workFile, series, works.Select(v => v.VolumeNumber ?? 0).First(), filePath);
+            EnsureChapterFolder(workFile, series, works, filePath);
 
             _logger.Debug("Linking chapter file: {0} to {1}", workFile.Path, filePath);
 
@@ -177,11 +177,12 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _mediaFileAttributeService.SetFolderLastWriteTime(series.Path, workFile.DateAdded);
 
-                if (series.VolumeFolder)
-                {
-                    var volumeFolder = Path.GetDirectoryName(destinationFilePath);
+                var folder = Path.GetDirectoryName(destinationFilePath);
 
-                    _mediaFileAttributeService.SetFolderLastWriteTime(volumeFolder, workFile.DateAdded);
+                while (series.Path.IsParentPath(folder))
+                {
+                    _mediaFileAttributeService.SetFolderLastWriteTime(folder, workFile.DateAdded);
+                    folder = Path.GetDirectoryName(folder);
                 }
             }
             catch (Exception ex)
@@ -276,13 +277,13 @@ namespace NzbDrone.Core.MediaFiles
 
         private void EnsureChapterFolder(WorkFile workFile, LocalWork localWork, string filePath)
         {
-            EnsureChapterFolder(workFile, localWork.Series, localWork.VolumeNumber, filePath);
+            EnsureChapterFolder(workFile, localWork.Series, localWork.Works, filePath);
         }
 
-        private void EnsureChapterFolder(WorkFile workFile, Series series, int volumeNumber, string filePath)
+        private void EnsureChapterFolder(WorkFile workFile, Series series, List<Work> works, string filePath)
         {
             var chapterFolder = Path.GetDirectoryName(filePath);
-            var volumeFolder = _buildFileNames.BuildVolumePath(series, volumeNumber);
+            var volumeFolder = _buildFileNames.BuildVolumePath(series, works.First().VolumeNumber ?? 0, works);
             var seriesFolder = series.Path;
             var rootFolder = _rootFolderService.GetBestRootFolderPath(seriesFolder);
 

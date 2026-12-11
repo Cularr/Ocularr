@@ -38,6 +38,7 @@ namespace NzbDrone.Core.Comic
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
         public bool VolumeFolder { get; set; }
+        public bool EditionFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
 
         // Average number of pages per chapter
@@ -125,6 +126,7 @@ namespace NzbDrone.Core.Comic
             QualityProfileId = otherSeries.QualityProfileId;
 
             VolumeFolder = otherSeries.VolumeFolder;
+            EditionFolder = otherSeries.EditionFolder;
             MonitorNewItems = otherSeries.MonitorNewItems;
 
             Ordering = otherSeries.Ordering;

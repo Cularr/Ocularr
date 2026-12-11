@@ -29,11 +29,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
             var seriesWorks = localWork.SeriesWorks ?? _workService.GetSeriesWorks(localWork.Series.Id);
             var selectedCollectionId = localWork.Series.SelectedCollectionId;
 
-            var language = localWork.Works
-                .SelectMany(seriesWorks.GetCollections)
+            var language = seriesWorks.GetEditions(localWork.Works, selectedCollectionId)
                 .Where(c => c.Language.IsNotNullOrWhiteSpace())
-                .OrderByDescending(c => c.Id == selectedCollectionId)
-                .ThenBy(c => c.Id)
                 .Select(c => IsoLanguages.Find(c.Language)?.Language)
                 .FirstOrDefault(l => l != null);
 

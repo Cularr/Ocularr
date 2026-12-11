@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Notifications.Stump
         public void Scan(StumpSettings settings, Series series)
         {
             var path = MapPath(settings, series);
-            var seriesId = series.VolumeFolder ? null : _proxy.FindSeriesId(settings, path);
+            var seriesId = series.VolumeFolder || series.EditionFolder ? null : _proxy.FindSeriesId(settings, path);
 
             if (seriesId != null)
             {

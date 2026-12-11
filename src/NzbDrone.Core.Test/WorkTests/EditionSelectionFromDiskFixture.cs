@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.WorkTests
 
         private LocalWork FileOf(WorkCollection picked, int number, Language language)
         {
-            var ids = _seriesWorks.Members.Where(m => m.CollectionId == picked.Id).Select(m => m.WorkId).ToHashSet();
+            var ids = _seriesWorks.GetMemberIds(picked.Id);
             var volume = _seriesWorks.Works.Single(w => ids.Contains(w.Id) && w.Number == number);
 
             return new LocalWork { Series = _series, Works = new List<Work> { volume }, Languages = new List<Language> { language }, LanguageDetected = true };

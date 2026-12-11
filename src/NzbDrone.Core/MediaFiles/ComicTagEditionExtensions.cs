@@ -10,11 +10,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         public static WorkCollection GetFileEdition(this SeriesWorks seriesWorks, IEnumerable<Work> works, int? selectedCollectionId)
         {
-            return works.Where(w => w.Kind == WorkKind.Volume)
-                        .SelectMany(seriesWorks.GetCollections)
-                        .OrderBy(c => c.Id == selectedCollectionId ? 0 : 1)
-                        .ThenBy(c => c.Id)
-                        .FirstOrDefault();
+            return seriesWorks.GetEditions(works.Where(w => w.Kind == WorkKind.Volume), selectedCollectionId).FirstOrDefault();
         }
 
         public static bool IsForeignCopy(this WorkCollection edition, string languageIso)
@@ -27,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public static int CountVolumesInEdition(this SeriesWorks seriesWorks, WorkCollection edition)
         {
-            var memberIds = seriesWorks.Members.Where(m => m.CollectionId == edition.Id).Select(m => m.WorkId).ToHashSet();
+            var memberIds = seriesWorks.GetMemberIds(edition.Id);
 
             return seriesWorks.Works.Where(w => memberIds.Contains(w.Id) && w.Kind == WorkKind.Volume && w.CountType == WorkCountType.Main).DistinctBy(w => w.Id).Count();
         }

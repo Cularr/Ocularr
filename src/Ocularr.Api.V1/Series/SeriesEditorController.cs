@@ -63,6 +63,11 @@ public class SeriesEditorController : Controller
                 series.VolumeFolder = resource.VolumeFolder.Value;
             }
 
+            if (resource.EditionFolder.HasValue)
+            {
+                series.EditionFolder = resource.EditionFolder.Value;
+            }
+
             if (resource.RootFolderPath.IsNotNullOrWhiteSpace())
             {
                 series.RootFolderPath = resource.RootFolderPath;

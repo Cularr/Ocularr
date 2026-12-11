@@ -650,8 +650,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             var work = new Work
             {
                 ForeignWorkId = resource.Id,
-                Kind = MapWorkKind(resource.Kind),
-                CountType = resource.CountType.EqualsIgnoreCase("extra") ? WorkCountType.Extra : WorkCountType.Main,
+                Kind = resource.Kind.ToWorkKind(),
+                CountType = resource.Extra ? WorkCountType.Extra : WorkCountType.Main,
                 Number = resource.Number,
                 NumberLabel = string.Equals(resource.NumberLabel, "[nn]", StringComparison.OrdinalIgnoreCase) ? null : resource.NumberLabel,
                 MainTitle = resource.Title,
@@ -689,25 +689,15 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             var collection = new WorkCollection
             {
                 ForeignCollectionId = resource.CollectionId,
-                Kind = MapWorkKind(resource.Kind),
+                Kind = resource.Kind.ToWorkKind(),
                 Language = resource.Language,
-                Medium = resource.Medium,
-                Format = resource.Format,
+                Medium = resource.Medium.ToMedium(),
                 ForeignEditionId = resource.EditionId,
                 EditionName = resource.EditionName
             };
 
             return new ForeignWorkCollection(collection, resource.WorkIds ?? new List<Guid>());
         }
-
-        private static WorkKind MapWorkKind(string kind) => kind?.ToLowerInvariant() switch
-        {
-            "chapter" => WorkKind.Chapter,
-            "volume" => WorkKind.Volume,
-            "magazine" => WorkKind.Magazine,
-            "partial" => WorkKind.PartialChapter,
-            _ => WorkKind.Unknown
-        };
 
         private static Order DefaultOrdering(SeriesType seriesType) => seriesType switch
         {
