@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
@@ -22,6 +23,7 @@ namespace NzbDrone.Core.Comic
             OriginalLanguage = Language.English;
             Translations = new List<SeriesTranslation>();
             ExternalLinks = new List<ExternalLink>();
+            AlternativeTitles = new List<AlternativeTitle>();
         }
 
         public Guid ForeignSeriesId { get; set; }
@@ -83,6 +85,7 @@ namespace NzbDrone.Core.Comic
         public string MainTitle { get; set; }
         public string MainOverview { get; set; }
         public List<ExternalLink> ExternalLinks { get; set; }
+        public List<AlternativeTitle> AlternativeTitles { get; set; }
         public string OriginalCountry { get; set; }
         public int? SelectedCollectionId { get; set; }
         public HashSet<int> Tags { get; set; }

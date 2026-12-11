@@ -19,11 +19,11 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkBindingRepository>(Mocker.Resolve<WorkBindingRepository>());
             Mocker.SetConstant<IWorkCollectionRepository>(Mocker.Resolve<WorkCollectionRepository>());
             Mocker.SetConstant<IWorkCollectionMemberRepository>(Mocker.Resolve<WorkCollectionMemberRepository>());
-            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
         }
 
         private void GivenGraph(int seriesId)

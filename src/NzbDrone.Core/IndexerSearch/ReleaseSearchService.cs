@@ -408,13 +408,13 @@ namespace NzbDrone.Core.IndexerSearch
                 new SceneTitle(alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage)?.Title, series.OriginalLanguage),
                 new SceneTitle(
                     (alternativeTitles.FirstOrDefault(t => t.TitleType == AlternativeTitleType.Native && t.Language == series.OriginalLanguage) ??
-                     alternativeTitles.FirstOrDefault(t => t.TitleType != AlternativeTitleType.Romanized && t.Language == series.OriginalLanguage))?.Title,
+                     alternativeTitles.FirstOrDefault(t => t.TitleType is not AlternativeTitleType.Romanized and not AlternativeTitleType.Abbreviation && t.Language == series.OriginalLanguage))?.Title,
                     series.OriginalLanguage)
             };
 
-            foreach (var language in wantedLanguages.Prepend(Language.English).Distinct())
+            foreach (var language in wantedLanguages.Prepend(Language.English).Append(series.Language).Distinct())
             {
-                queryTitles.Add(new SceneTitle(alternativeTitles.FirstOrDefault(t => t.Language == language && t.TitleType != AlternativeTitleType.Romanized)?.Title, language));
+                queryTitles.Add(new SceneTitle(alternativeTitles.FirstOrDefault(t => t.Language == language && t.TitleType is not AlternativeTitleType.Romanized and not AlternativeTitleType.Abbreviation)?.Title, language));
             }
 
             spec.SceneTitleLanguages = queryTitles.Where(t => t.Title.IsNotNullOrWhiteSpace()).Distinct().ToList();

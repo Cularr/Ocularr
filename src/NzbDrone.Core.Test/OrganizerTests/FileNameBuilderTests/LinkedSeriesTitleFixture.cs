@@ -94,6 +94,16 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_use_the_series_the_work_belongs_to()
+        {
+            _linkedSeries.ForeignSeriesId = Guid.NewGuid();
+            _chapter.ForeignSeriesId = _linkedSeries.ForeignSeriesId;
+            _links.Add(new WorkLink { WorkId = 823, SeriesId = 3 });
+
+            Name(_magazine).Should().Be("Weekly Series Title Magazine - Series Title Ch823");
+        }
+
+        [Test]
         public void should_use_the_token_in_the_default_chronological_format()
         {
             _namingConfig.ChronologicalChapterFormat = NamingConfig.Default.ChronologicalChapterFormat;

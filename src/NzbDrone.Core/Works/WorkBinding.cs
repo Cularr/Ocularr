@@ -7,5 +7,6 @@ namespace NzbDrone.Core.Works
         public int SeriesId { get; set; }
         public int ParentWorkId { get; set; }
         public int ChildWorkId { get; set; }
+        public int? Position { get; set; }
     }
 }

@@ -24,6 +24,8 @@ public class SharedWorkStatisticsFixture : DbTest<StatisticsRepository, Series>
     [SetUp]
     public void Setup()
     {
+        Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+
         _series = GivenSeries(1, true);
         _magazine = GivenSeries(2, false);
     }

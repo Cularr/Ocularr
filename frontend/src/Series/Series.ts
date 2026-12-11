@@ -132,7 +132,13 @@ export interface Ratings {
 
 export interface AlternateTitle {
   title: string;
-  titleType: 'primary' | 'native' | 'romanized' | 'translation';
+  titleType:
+    | 'primary'
+    | 'native'
+    | 'romanized'
+    | 'translation'
+    | 'alternative'
+    | 'abbreviation';
   language?: Language;
   comment?: string;
 }
@@ -146,7 +152,7 @@ export interface SeriesAddOptions {
 
 export interface Translation {
   language: Language;
-  title: string;
+  title?: string;
   overview: string;
 }
 

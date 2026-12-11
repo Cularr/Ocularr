@@ -22,6 +22,8 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+
             _series = Builder<Series>.CreateNew().BuildNew();
             _series.Id = Db.Insert(_series).Id;
         }

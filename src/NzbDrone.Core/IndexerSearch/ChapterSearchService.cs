@@ -153,7 +153,7 @@ namespace NzbDrone.Core.IndexerSearch
                 return work;
             }
 
-            var number = seriesWorks.GetVolumeNumber(work, selectedCollectionId);
+            var number = work.Kind == WorkKind.Magazine ? null : seriesWorks.GetVolumeNumber(work, selectedCollectionId);
 
             return number.HasValue
                 ? seriesWorks.GetVolumes(work).FirstOrDefault(p => p.EffectiveNumber == number)

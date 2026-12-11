@@ -19,19 +19,19 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
     {
         private const string SeriesJson = @"{
             ""seriesId"": ""00000000-0000-0000-0000-000000001677"",
-            ""title"": ""Chainsaw Man"",
             ""overview"": ""Denji is a young man trapped in poverty."",
             ""originalLanguage"": ""ja"",
-            ""alternativeTitles"": [
-                { ""title"": ""Chainsaw Man"", ""titleType"": 0, ""language"": ""en"", ""comment"": ""English"", ""isLocalisation"": true },
-                { ""title"": ""Chensōman"", ""titleType"": 2, ""language"": ""ja-Latn"", ""comment"": ""Japanese (Romanized)"", ""isLocalisation"": true },
-                { ""title"": ""チェンソーマン"", ""titleType"": 1, ""language"": ""ja"", ""comment"": ""Japanese"", ""isLocalisation"": true },
-                { ""title"": ""Kettensägenmann"", ""titleType"": 3, ""language"": ""de"", ""comment"": ""Deutsch"", ""isLocalisation"": false },
-                { ""title"": ""Chainsaw Man (DE)"", ""titleType"": 3, ""language"": ""de"", ""comment"": ""Deutsch"", ""isLocalisation"": true, ""overview"": ""Denji ist ein junger Mann."" },
-                { ""title"": ""Homem Motosserra"", ""titleType"": 3, ""language"": ""pt-br"", ""comment"": ""Português (Brasil)"" },
-                { ""title"": ""鏈鋸人"", ""titleType"": 3, ""language"": ""zh-Hant"", ""comment"": ""中文 (繁體)"", ""isLocalisation"": true },
-                { ""title"": ""Unknown"", ""titleType"": 3, ""language"": ""xx"", ""comment"": ""Unknown (unknown)"" },
-                { ""title"": """", ""titleType"": 3, ""language"": ""fr"", ""comment"": ""Français"" }
+            ""titles"": [
+                { ""title"": ""Chainsaw Man"", ""kind"": 0, ""language"": ""en"", ""note"": ""English"", ""primary"": true },
+                { ""title"": ""Chensōman"", ""kind"": 2, ""language"": ""ja-Latn"", ""note"": ""Japanese (Romanized)"", ""primary"": true },
+                { ""title"": ""チェンソーマン"", ""kind"": 1, ""language"": ""ja"", ""note"": ""Japanese"", ""primary"": true },
+                { ""title"": ""Kettensägenmann"", ""kind"": 3, ""language"": ""de"", ""note"": ""Deutsch"", ""primary"": false },
+                { ""title"": ""Chainsaw Man (DE)"", ""kind"": 3, ""language"": ""de"", ""note"": ""Deutsch"", ""primary"": true, ""overview"": ""Denji ist ein junger Mann."" },
+                { ""title"": ""Homem Motosserra"", ""kind"": 3, ""language"": ""pt-br"", ""note"": ""Português (Brasil)"", ""primary"": true },
+                { ""title"": ""鏈鋸人"", ""kind"": 3, ""language"": ""zh-Hant"", ""note"": ""中文 (繁體)"", ""primary"": true },
+                { ""title"": ""Unknown"", ""kind"": 3, ""language"": ""xx"", ""note"": ""Unknown (unknown)"" },
+                { ""title"": """", ""kind"": 3, ""language"": ""fr"", ""note"": ""Français"" },
+                { ""title"": ""Abbreviation"", ""kind"": 5, ""language"": ""it"", ""primary"": true }
             ]
         }";
 
@@ -40,9 +40,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<IGutterRequestBuilder>()
-                  .Setup(s => s.GutterApi)
-                  .Returns(new HttpRequestBuilder("http://gutter.test/v1/{route}").CreateFactory());
+            Mocker.GivenGutterTestApi();
         }
 
         private void GivenSeriesResponse(string json)
@@ -134,6 +132,17 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
+        public void should_not_use_abbreviation_as_translation()
+        {
+            GivenSeriesResponse(SeriesJson);
+
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.Italian).Series;
+
+            series.Translations.Should().NotContain(t => t.Language == Language.Italian);
+            series.Title.Should().Be(series.MainTitle);
+        }
+
+        [Test]
         public void should_localise_title_and_overview_for_series_language()
         {
             GivenSeriesResponse(SeriesJson);
@@ -187,47 +196,38 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
-        public void should_prefer_native_title_for_original_language()
+        public void should_prefer_primary_title_for_reader_language_and_native_title_as_original_title()
         {
             GivenSeriesResponse(@"{
                 ""seriesId"": ""00000000-0000-0000-0000-000000001677"",
-                ""title"": ""Chainsaw Man"",
                 ""originalLanguage"": ""ja"",
-                ""alternativeTitles"": [
-                    { ""title"": ""チェンソーマン (新装版)"", ""titleType"": 3, ""language"": ""ja"", ""isLocalisation"": true },
-                    { ""title"": ""チェンソーマン"", ""titleType"": 1, ""language"": ""ja"" }
+                ""titles"": [
+                    { ""title"": ""Series Title JA (New Edition)"", ""kind"": 3, ""language"": ""ja"", ""primary"": true },
+                    { ""title"": ""Series Title JA"", ""kind"": 1, ""language"": ""ja"" }
                 ]
             }");
 
             var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.Japanese).Series;
 
-            series.Title.Should().Be("チェンソーマン");
-            series.OriginalTitle.Should().Be("チェンソーマン");
+            series.Title.Should().Be("Series Title JA (New Edition)");
+            series.OriginalTitle.Should().Be("Series Title JA");
         }
 
         [Test]
-        public void should_handle_gutter_without_alternative_titles()
+        public void should_handle_series_with_only_english_title()
         {
-            GivenSeriesResponse(@"{ ""seriesId"": ""00000000-0000-0000-0000-000000001677"", ""title"": ""Chainsaw Man"", ""originalLanguage"": ""ja"" }");
+            GivenSeriesResponse(@"{ ""seriesId"": ""00000000-0000-0000-0000-000000001677"", ""titles"": [ { ""title"": ""Chainsaw Man"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""originalLanguage"": ""ja"" }");
 
             var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.German).Series;
 
             series.Title.Should().Be("Chainsaw Man");
-            series.Translations.Should().BeEmpty();
+            series.Translations.Should().ContainSingle().Which.Language.Should().Be(Language.English);
             series.OriginalTitle.Should().BeNull();
             series.CleanOriginalTitle.Should().BeNull();
         }
 
         [Test]
-        public void should_not_report_translations_when_gutter_sends_no_alternative_titles()
-        {
-            GivenSeriesResponse(@"{ ""seriesId"": ""00000000-0000-0000-0000-000000001677"", ""title"": ""Chainsaw Man"", ""originalLanguage"": ""ja"" }");
-
-            Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000001677"), Language.German).Translations.Should().BeNull();
-        }
-
-        [Test]
-        public void should_report_translations_when_gutter_sends_alternative_titles()
+        public void should_report_translations_when_gutter_sends_titles()
         {
             GivenSeriesResponse(SeriesJson);
 
@@ -239,12 +239,11 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             GivenSeriesResponse(@"{
                 ""seriesId"": ""00000000-0000-0000-0000-000000001677"",
-                ""title"": ""Chainsaw Man"",
                 ""originalLanguage"": ""ja"",
-                ""alternativeTitles"": [
-                    { ""title"": ""No Language"", ""titleType"": 3 },
-                    { ""title"": ""Chainsaw Man (DE)"", ""titleType"": 3, ""language"": ""de"" },
-                    { ""title"": ""Kettensägenmann"", ""titleType"": 3, ""language"": ""de"" }
+                ""titles"": [
+                    { ""title"": ""No Language"", ""kind"": 3 },
+                    { ""title"": ""Chainsaw Man (DE)"", ""kind"": 3, ""language"": ""de"", ""primary"": true },
+                    { ""title"": ""Kettensägenmann"", ""kind"": 3, ""language"": ""de"" }
                 ]
             }");
 
@@ -254,13 +253,49 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
+        public void should_not_use_non_primary_title_as_translation()
+        {
+            GivenSeriesResponse(@"{
+                ""seriesId"": ""00000000-0000-0000-0000-000000000001"",
+                ""originalLanguage"": ""ja"",
+                ""titles"": [
+                    { ""title"": ""Series Title"", ""kind"": 0, ""language"": ""en"", ""primary"": true },
+                    { ""title"": ""Series Alias"", ""kind"": 4, ""language"": ""nl"" }
+                ]
+            }");
+
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.Dutch).Series;
+
+            series.Translations.Should().NotContain(t => t.Title == "Series Alias");
+            series.Title.Should().Be("Series Title");
+        }
+
+        [Test]
+        public void should_keep_overview_of_language_without_primary_title()
+        {
+            GivenSeriesResponse(@"{
+                ""seriesId"": ""00000000-0000-0000-0000-000000000001"",
+                ""overview"": ""Overview"",
+                ""originalLanguage"": ""ja"",
+                ""titles"": [
+                    { ""title"": ""Series Title"", ""kind"": 0, ""language"": ""en"", ""primary"": true },
+                    { ""title"": ""Series Alias"", ""kind"": 4, ""language"": ""nl"", ""overview"": ""Overview NL"" }
+                ]
+            }");
+
+            var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.Dutch).Series;
+
+            series.Title.Should().Be("Series Title");
+            series.Overview.Should().Be("Overview NL");
+        }
+
+        [Test]
         public void should_not_set_original_title_for_unknown_original_language()
         {
             GivenSeriesResponse(@"{
                 ""seriesId"": ""00000000-0000-0000-0000-000000001677"",
-                ""title"": ""Chainsaw Man"",
-                ""alternativeTitles"": [
-                    { ""title"": ""Chainsaw Man"", ""titleType"": 0, ""language"": ""en"", ""isLocalisation"": true }
+                ""titles"": [
+                    { ""title"": ""Chainsaw Man"", ""kind"": 0, ""language"": ""en"", ""primary"": true }
                 ]
             }");
 
@@ -268,7 +303,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         }
 
         [Test]
-        public void should_localise_search_records_from_their_alternative_titles()
+        public void should_localise_search_records_from_their_titles()
         {
             GivenSearchResponse(SeriesJson);
 

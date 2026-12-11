@@ -147,5 +147,37 @@ namespace NzbDrone.Core.Test.WorkTests
 
             seriesWorks.GetVolumeNumber(issue, null).Should().Be(0);
         }
+
+        [Test]
+        public void should_order_children_by_binding_position_with_gaps()
+        {
+            var seriesWorks = new SeriesWorks();
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, Number = 1 };
+            var first = new Work { Id = 2, Kind = WorkKind.Chapter, Number = 3 };
+            var second = new Work { Id = 3, Kind = WorkKind.Chapter, Number = 1 };
+            var third = new Work { Id = 4, Kind = WorkKind.Chapter, Number = 2 };
+
+            seriesWorks.Works.AddRange(new[] { volume, first, second, third });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = third.Id, Position = 1 });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = first.Id, Position = 4 });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = second.Id, Position = 7 });
+
+            seriesWorks.GetChildren(volume).Should().Equal(third, first, second);
+        }
+
+        [Test]
+        public void should_order_children_without_position_by_number()
+        {
+            var seriesWorks = new SeriesWorks();
+            var volume = new Work { Id = 1, Kind = WorkKind.Volume, Number = 1 };
+            var later = new Work { Id = 2, Kind = WorkKind.Chapter, Number = 9 };
+            var earlier = new Work { Id = 3, Kind = WorkKind.Chapter, Number = 8 };
+
+            seriesWorks.Works.AddRange(new[] { volume, later, earlier });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = later.Id });
+            seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = volume.Id, ChildWorkId = earlier.Id });
+
+            seriesWorks.GetChildren(volume).Should().Equal(earlier, later);
+        }
     }
 }

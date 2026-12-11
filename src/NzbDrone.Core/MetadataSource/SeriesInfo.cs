@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Works;
@@ -29,6 +30,16 @@ namespace NzbDrone.Core.MetadataSource
         public List<WorkReplacement> WorkReplacements { get; set; }
         public bool WorksStale { get; set; }
 
+        public List<ForeignWorkCollection> GetEditionCollections()
+        {
+            var works = Works.DistinctBy(w => w.ForeignWorkId).ToDictionary(w => w.ForeignWorkId);
+            var yearVolumeIds = Bindings.Where(b => works.GetValueOrDefault(b.ParentWorkId).IsYearVolumeOf(works.GetValueOrDefault(b.ChildWorkId)))
+                                        .Select(b => b.ParentWorkId)
+                                        .ToHashSet();
+
+            return Collections.Where(c => c.WorkIds.Empty() || !c.WorkIds.All(yearVolumeIds.Contains)).ToList();
+        }
+
         public SeriesWorks ToTemporarySeriesWorks()
         {
             var works = Works.DistinctBy(w => w.ForeignWorkId).ToList();
@@ -41,7 +52,7 @@ namespace NzbDrone.Core.MetadataSource
             var byForeignId = works.ToDictionary(w => w.ForeignWorkId);
             var seriesWorks = new SeriesWorks { Works = works, Bindings = ForeignWorkBinding.Map(Bindings, byForeignId, 0) };
 
-            foreach (var remote in Collections)
+            foreach (var remote in GetEditionCollections())
             {
                 remote.Collection.Id = seriesWorks.Collections.Count + 1;
                 seriesWorks.Collections.Add(remote.Collection);
@@ -54,7 +65,7 @@ namespace NzbDrone.Core.MetadataSource
         }
     }
 
-    public record ForeignWorkBinding(Guid ParentWorkId, Guid ChildWorkId)
+    public record ForeignWorkBinding(Guid ParentWorkId, Guid ChildWorkId, int? Position = null)
     {
         public static List<WorkBinding> Map(IEnumerable<ForeignWorkBinding> bindings, IReadOnlyDictionary<Guid, Work> works, int seriesId)
         {
@@ -63,7 +74,8 @@ namespace NzbDrone.Core.MetadataSource
                            {
                                SeriesId = seriesId,
                                ParentWorkId = works[b.ParentWorkId].Id,
-                               ChildWorkId = works[b.ChildWorkId].Id
+                               ChildWorkId = works[b.ChildWorkId].Id,
+                               Position = b.Position
                            })
                            .DistinctBy(b => new { b.ParentWorkId, b.ChildWorkId })
                            .ToList();

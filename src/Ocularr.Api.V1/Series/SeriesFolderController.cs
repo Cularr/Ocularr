@@ -39,10 +39,7 @@ public class SeriesFolderController : Controller
             var translation = _seriesTranslationService.GetTranslations(id)
                 .FirstOrDefault(t => t.Language == seriesLanguage);
 
-            if (translation?.Title.IsNotNullOrWhiteSpace() == true)
-            {
-                title = translation.Title;
-            }
+            title = translation?.Title.IsNotNullOrWhiteSpace() == true ? translation.Title : series.MainTitle;
         }
 
         var folder = _fileNameBuilder.GetSeriesFolder(series, title);

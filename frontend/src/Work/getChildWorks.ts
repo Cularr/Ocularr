@@ -22,6 +22,20 @@ export function getChildWorksByParentId(works: readonly Work[]) {
   return childWorksByParentId;
 }
 
+export function getYearVolumeIds(works: readonly Work[]) {
+  const volumeIds = new Set(
+    works.filter(({ kind }) => kind === 'volume').map(({ id }) => id)
+  );
+
+  return new Set(
+    works
+      .filter(({ kind }) => kind === 'magazine')
+      .flatMap(({ parentWorkIds }) =>
+        parentWorkIds.filter((id) => volumeIds.has(id))
+      )
+  );
+}
+
 export default getChildWorks;
 
 export function getEditionWorks(works: readonly Work[]) {

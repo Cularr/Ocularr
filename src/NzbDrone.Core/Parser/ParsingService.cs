@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetLabelWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, string label, List<Work> searchWorks)
         {
-            var candidates = seriesWorks.Works.Where(w => (w.Kind == WorkKind.Volume) == parsedWorkInfo.FullVolume && w.MatchesLabel(label)).ToList();
+            var candidates = seriesWorks.GetLabelWorks(seriesWorks.Works.Where(w => (w.Kind == WorkKind.Volume) == parsedWorkInfo.FullVolume), label);
 
             if (parsedWorkInfo.FullVolume)
             {
@@ -295,7 +295,7 @@ namespace NzbDrone.Core.Parser
         {
             var year = int.Parse(parsedWorkInfo.ReleaseDate[..4], CultureInfo.InvariantCulture);
 
-            if (seriesWorks.Works.Any(w => Work.ParseIssueOfYear(w.NumberLabel) is { } issues && issues.Year == year && issues.Last > 12))
+            if (seriesWorks.GetIssuesOfYear().Any(issues => issues.Year == year && issues.Last > 12))
             {
                 return new List<Work>();
             }
@@ -354,7 +354,7 @@ namespace NzbDrone.Core.Parser
                 ? chapters.Where(w => numbers.Contains(w.EffectiveNumber.Value) || (w.CountType == WorkCountType.Main && w.Kind != WorkKind.PartialChapter && w.EffectiveNumber >= numbers.First() && w.EffectiveNumber <= numbers.Last()))
                 : chapters.Where(w => numbers.Contains(w.EffectiveNumber.Value));
 
-            var works = candidates
+            var works = seriesWorks.FilterIssueYears(candidates, parsedWorkInfo.IssueYear, parsedWorkInfo.ReleaseDate, g => GetNamedSeriesWorkIds(series, parsedWorkInfo, g))
                 .GroupBy(w => w.EffectiveNumber.Value)
                 .OrderBy(g => g.Key)
                 .Select(g => PickNumberedWork(seriesWorks, series, parsedWorkInfo, g.ToList(), FindInSearchCriteria(searchWorks, volumeNumber, g.Key)))
@@ -537,11 +537,11 @@ namespace NzbDrone.Core.Parser
 
         private IEnumerable<Work> GetParsedWorks(Series series, ParsedWorkInfo parsedWorkInfo)
         {
-            var works = _workService.GetSeriesWorks(series.Id).Works.Where(w => w.Kind != WorkKind.Volume);
+            var seriesWorks = _workService.GetSeriesWorks(series.Id);
 
             return parsedWorkInfo.IssueLabel.IsNotNullOrWhiteSpace()
-                ? works.Where(w => w.MatchesLabel(parsedWorkInfo.IssueLabel))
-                : works.Where(w => parsedWorkInfo.AbsoluteChapterNumbers.Any(w.MatchesNumber));
+                ? seriesWorks.GetLabelWorks(seriesWorks.Works.Where(w => w.Kind != WorkKind.Volume), parsedWorkInfo.IssueLabel)
+                : seriesWorks.Works.Where(w => w.Kind != WorkKind.Volume && parsedWorkInfo.AbsoluteChapterNumbers.Any(w.MatchesNumber));
         }
 
         private Series FindSeriesByTitles(ParsedWorkInfo parsedWorkInfo, List<Series> ambiguousSeries)

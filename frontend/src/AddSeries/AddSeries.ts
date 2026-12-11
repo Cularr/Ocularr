@@ -13,6 +13,7 @@ interface AddSeries extends Series {
   folderOptions: string[];
   folders: Folder[];
   mainTitle?: string;
+  mainOverview?: string;
   isExcluded: boolean;
   matchDecision?: SeriesMatchDecision;
   matchDistance?: number;

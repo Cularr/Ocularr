@@ -101,9 +101,7 @@ function getYearBoxes(
   works
     .filter((work) => work.kind === 'magazine')
     .forEach((work) => {
-      const year = work.releaseDateUtc
-        ? new Date(work.releaseDateUtc).getUTCFullYear()
-        : 0;
+      const year = work.volumeNumber ?? 0;
 
       years.set(year, [...(years.get(year) ?? []), work]);
     });

@@ -9,6 +9,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource.Gutter;
 using NzbDrone.Core.MetadataSource.Gutter.Resource;
 using NzbDrone.Core.Works;
@@ -22,7 +23,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_parse_year_only_last_released()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""firstReleased"": ""2020"", ""lastReleased"": ""2024"" }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""firstReleased"": ""2020"", ""lastReleased"": ""2024"" }");
 
             var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
 
@@ -33,7 +34,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_parse_month_only_released()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""firstReleased"": ""1977-12"", ""lastReleased"": ""1984-03"" }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""firstReleased"": ""1977-12"", ""lastReleased"": ""1984-03"" }");
 
             var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
 
@@ -45,7 +46,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_keep_relationship_type_of_source_links()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""externalLinks"": [ { ""name"": ""AniList"", ""externalId"": ""1"", ""url"": ""https://anilist.co/manga/1"", ""relationshipType"": 1 }, { ""name"": ""Wikipedia"", ""externalId"": ""Series"", ""url"": ""https://en.wikipedia.org/wiki/Series"", ""relationshipType"": 0 } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""externalLinks"": [ { ""name"": ""AniList"", ""externalId"": ""1"", ""url"": ""https://anilist.co/manga/1"", ""relationshipType"": 1 }, { ""name"": ""Wikipedia"", ""externalId"": ""Series"", ""url"": ""https://en.wikipedia.org/wiki/Series"", ""relationshipType"": 0 } ] }");
 
             var links = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).ExternalLinks;
 
@@ -57,7 +58,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_keep_source_links_without_url()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""externalLinks"": [ { ""name"": ""OpenTome"", ""externalId"": ""abc-1"", ""relationshipType"": 1 }, { ""name"": ""Empty"", ""relationshipType"": 1 } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""externalLinks"": [ { ""name"": ""OpenTome"", ""externalId"": ""abc-1"", ""relationshipType"": 1 }, { ""name"": ""Empty"", ""relationshipType"": 1 } ] }");
 
             var links = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).ExternalLinks;
 
@@ -76,7 +77,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("abc", null)]
         public void should_release_partial_dates_at_end_of_period(string releaseDate, string expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""extra"": false, ""releaseDate"": ""{releaseDate}"" }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""extra"": false, ""releaseDate"": ""{releaseDate}"" }} ] }}");
 
             var work = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Works.Single();
 
@@ -89,7 +90,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("2024-05-01T15:00Z", "2024-05-01T15:00:00")]
         public void should_release_dates_with_time_at_that_time(string releaseDate, string expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""extra"": false, ""releaseDate"": ""{releaseDate}"" }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""extra"": false, ""releaseDate"": ""{releaseDate}"" }} ] }}");
 
             var work = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Works.Single();
 
@@ -106,7 +107,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("3", WorkKind.Unknown)]
         public void should_map_kind_of_work(string kind, WorkKind expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": {kind}, ""extra"": false }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": {kind}, ""extra"": false }} ] }}");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
@@ -116,7 +117,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_not_take_work_kind_from_collection()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": 4, ""extra"": false } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": 1, ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": 4, ""extra"": false } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": 1, ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
@@ -134,7 +135,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("magazine", SeriesType.Magazine, Order.Chronological)]
         public void should_default_ordering_by_series_type(string type, SeriesType seriesType, Order ordering)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""type"": ""{type}"" }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""type"": ""{type}"" }}");
 
             var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
 
@@ -145,7 +146,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_not_guess_partial_chapters_from_bindings()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": 1, ""extra"": false, ""number"": 21 }, { ""id"": ""00000000-0000-0000-0000-000000000003"", ""kind"": 4, ""extra"": false, ""number"": 180 }, { ""id"": ""00000000-0000-0000-0000-000000000004"", ""kind"": 4, ""extra"": false, ""number"": 180.1 }, { ""id"": ""00000000-0000-0000-0000-000000000005"", ""kind"": 5, ""extra"": false, ""number"": 180.2 } ], ""bindings"": [ { ""parentWorkId"": ""00000000-0000-0000-0000-000000000002"", ""childWorkId"": ""00000000-0000-0000-0000-000000000003"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000004"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000005"" } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": 1, ""extra"": false, ""number"": 21 }, { ""id"": ""00000000-0000-0000-0000-000000000003"", ""kind"": 4, ""extra"": false, ""number"": 180 }, { ""id"": ""00000000-0000-0000-0000-000000000004"", ""kind"": 4, ""extra"": false, ""number"": 180.1 }, { ""id"": ""00000000-0000-0000-0000-000000000005"", ""kind"": 5, ""extra"": false, ""number"": 180.2 } ], ""bindings"": [ { ""parentWorkId"": ""00000000-0000-0000-0000-000000000002"", ""childWorkId"": ""00000000-0000-0000-0000-000000000003"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000004"" }, { ""parentWorkId"": ""00000000-0000-0000-0000-000000000003"", ""childWorkId"": ""00000000-0000-0000-0000-000000000005"" } ] }");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
@@ -156,7 +157,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_map_magazine_collection_with_magazine_works()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": 2, ""extra"": false } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": 2, ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""kind"": 2, ""extra"": false } ], ""collections"": [ { ""collectionId"": ""00000000-0000-0000-0000-000000000003"", ""kind"": 2, ""workIds"": [ ""00000000-0000-0000-0000-000000000002"" ] } ] }");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
@@ -170,7 +171,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             var oldId = Guid.NewGuid();
             var newId = Guid.NewGuid();
 
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""worksStatus"": ""stale"", ""workReplacements"": [ {{ ""oldId"": ""{oldId}"", ""newId"": ""{newId}"" }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""worksStatus"": ""stale"", ""workReplacements"": [ {{ ""oldId"": ""{oldId}"", ""newId"": ""{newId}"" }} ] }}");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
@@ -186,12 +187,22 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("mangabakaid:4088")]
         public void should_look_up_baka_id_by_mangabaka_prefix(string term)
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000004088"", ""title"": ""One Punch-Man"" }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000004088"", ""titles"": [ { ""title"": ""One Punch-Man"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ] }");
 
             Subject.SearchForNewSeries(term, Language.English).Should().ContainSingle(s => s.Title == "One Punch-Man");
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(v => v.Get(It.Is<HttpRequest>(r => r.Url.FullUri.Contains("series/MangaBaka/4088")), It.IsAny<JsonTypeInfo<SeriesResource>>()), Times.Once());
+        }
+
+        [Test]
+        public void should_match_search_results_by_non_primary_titles()
+        {
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000004088"", ""titles"": [ { ""title"": ""Series Title"", ""language"": ""en"", ""kind"": 0, ""primary"": true }, { ""title"": ""Series Alias"", ""language"": ""pl"", ""kind"": 3 } ] }");
+
+            var series = Subject.SearchForNewSeries("baka:4088", Language.English).Single();
+
+            new CandidateSeries(series).Titles.Should().Contain("Series Alias");
         }
 
         [Test]
@@ -258,7 +269,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase(@"""1A""", "1A")]
         public void should_treat_no_number_label_as_missing(string label, string expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""numberLabel"": {label}, ""extra"": false }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""numberLabel"": {label}, ""extra"": false }} ] }}");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
@@ -271,7 +282,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("null", null)]
         public void should_map_work_isbn_as_isbn13(string isbn, string expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""isbn"": {isbn}, ""extra"": false }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""isbn"": {isbn}, ""extra"": false }} ] }}");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English);
 
@@ -281,7 +292,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_map_source_links_of_works()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""extra"": false, ""externalLinks"": [ { ""name"": ""Comic Vine"", ""externalId"": ""140529"", ""url"": ""https://comicvine.gamespot.com/issue/4000-140529/"", ""relationshipType"": 1 }, { ""name"": ""OpenTome"", ""externalId"": ""abc-1"", ""relationshipType"": 1 }, { ""name"": ""Wikipedia"", ""externalId"": ""Issue"", ""url"": ""https://en.wikipedia.org/wiki/Issue"", ""relationshipType"": 0 } ] } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""extra"": false, ""links"": [ { ""name"": ""Comic Vine"", ""externalId"": ""140529"", ""url"": ""https://comicvine.gamespot.com/issue/4000-140529/"", ""relationshipType"": 1 }, { ""name"": ""OpenTome"", ""externalId"": ""abc-1"", ""relationshipType"": 1 }, { ""name"": ""Wikipedia"", ""externalId"": ""Issue"", ""url"": ""https://en.wikipedia.org/wiki/Issue"", ""relationshipType"": 0 } ] } ] }");
 
             var links = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Works.Single().ExternalLinks;
 
@@ -296,7 +307,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("null", "Plain")]
         public void should_pick_work_title_by_selected_then_english_then_native_language(string titles, string expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""originalLanguage"": ""ja"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": {titles}, ""extra"": false }} ] }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""originalLanguage"": ""ja"", ""works"": [ {{ ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": {titles}, ""extra"": false }} ] }}");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.German);
 
@@ -306,7 +317,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_pick_work_title_by_region_language()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""originalLanguage"": ""ja"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": [ { ""language"": ""en"", ""title"": ""English"" }, { ""language"": ""pt-BR"", ""title"": ""Brazilian"" } ], ""extra"": false } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""originalLanguage"": ""ja"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": [ { ""language"": ""en"", ""title"": ""English"" }, { ""language"": ""pt-BR"", ""title"": ""Brazilian"" } ], ""extra"": false } ] }");
 
             var info = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.PortugueseBrazil);
 
@@ -316,7 +327,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_keep_main_title_and_first_title_per_language()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""originalLanguage"": ""ja"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": [ { ""language"": ""en"", ""title"": "" English "" }, { ""language"": ""en-US"", ""title"": ""American"" }, { ""language"": ""xx"", ""title"": ""Unknown"" }, { ""language"": ""de"", ""title"": "" "" }, { ""language"": ""zh-Hant"", ""title"": ""Traditional"" }, { ""language"": ""ja"", ""title"": ""Japanese"" } ], ""extra"": false } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""originalLanguage"": ""ja"", ""works"": [ { ""id"": ""00000000-0000-0000-0000-000000000002"", ""title"": ""Plain"", ""titles"": [ { ""language"": ""en"", ""title"": "" English "" }, { ""language"": ""en-US"", ""title"": ""American"" }, { ""language"": ""xx"", ""title"": ""Unknown"" }, { ""language"": ""de"", ""title"": "" "" }, { ""language"": ""zh-Hant"", ""title"": ""Traditional"" }, { ""language"": ""ja"", ""title"": ""Japanese"" } ], ""extra"": false } ] }");
 
             var work = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.German).Works.Single();
 
@@ -328,7 +339,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [Test]
         public void should_keep_main_series_title_and_overview()
         {
-            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""overview"": ""Plain overview"", ""originalLanguage"": ""ja"", ""alternativeTitles"": [ { ""title"": ""Serie"", ""language"": ""de"", ""titleType"": 3, ""overview"": ""Deutsch"" } ] }");
+            GivenResponse(HttpStatusCode.OK, @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""overview"": ""Plain overview"", ""originalLanguage"": ""ja"", ""titles"": [ { ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }, { ""title"": ""Serie"", ""language"": ""de"", ""kind"": 3, ""primary"": true, ""overview"": ""Deutsch"" } ] }");
 
             var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.German).Series;
 
@@ -353,7 +364,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase(@"""unknown-type""", SeriesType.Unknown)]
         public void should_map_series_type(string type, SeriesType expected)
         {
-            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Series"", ""type"": {type} }}");
+            GivenResponse(HttpStatusCode.OK, $@"{{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ {{ ""title"": ""Series"", ""language"": ""en"", ""kind"": 0, ""primary"": true }} ], ""type"": {type} }}");
 
             var series = Subject.GetSeriesInfo(new Guid("00000000-0000-0000-0000-000000000001"), Language.English).Series;
 

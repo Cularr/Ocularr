@@ -14,7 +14,7 @@ using NzbDrone.Core.Works;
 namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 {
     [TestFixture]
-    public class GetMagazineWorksFixture : CoreTest<ParsingService>
+    public partial class GetMagazineWorksFixture : CoreTest<ParsingService>
     {
         private Series _series;
         private SeriesWorks _seriesWorks;

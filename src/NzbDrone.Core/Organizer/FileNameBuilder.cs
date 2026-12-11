@@ -661,9 +661,9 @@ namespace NzbDrone.Core.Organizer
             var linked = _seriesRepository.FindByIds(seriesIds)
                                   .Where(s => s.SeriesType != SeriesType.Magazine)
                                   .OrderByOwner()
-                                  .FirstOrDefault();
+                                  .ToList();
 
-            return linked?.Title ?? string.Empty;
+            return (linked.FirstOrDefault(s => works.All(w => w.ForeignSeriesId == s.ForeignSeriesId)) ?? linked.FirstOrDefault())?.Title ?? string.Empty;
         }
 
         private void AddSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, string title)

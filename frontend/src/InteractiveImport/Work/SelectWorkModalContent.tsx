@@ -18,6 +18,7 @@ import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
 import getChapterLabel from 'Work/getChapterLabel';
+import { getYearVolumeIds } from 'Work/getChildWorks';
 import useWorks from 'Work/useWorks';
 import Work from 'Work/Work';
 import {
@@ -92,9 +93,12 @@ function useSelectableWorks(
   });
 
   const data = useMemo(() => {
+    const yearVolumeIds = getYearVolumeIds(result.data);
+    const works = result.data.filter(({ id }) => !yearVolumeIds.has(id));
+
     return isMultiVolume
-      ? result.data.filter((e) => volumeNumbers.includes(e.volumeNumber ?? -1))
-      : result.data;
+      ? works.filter((e) => volumeNumbers.includes(e.volumeNumber ?? -1))
+      : works;
   }, [result.data, isMultiVolume, volumeNumbers]);
 
   return { ...result, data };

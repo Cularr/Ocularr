@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Dapper;
+using Moq;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Test.Framework
@@ -10,9 +12,10 @@ namespace NzbDrone.Core.Test.Framework
     {
         public static void InsertLinks(IDatabase database, IEnumerable<Work> works)
         {
-            using var conn = database.OpenConnection();
+            var mainDatabase = new MainDatabase(database);
+            var eventAggregator = new Mock<IEventAggregator>().Object;
 
-            conn.Execute("INSERT INTO \"WorkLinks\" (\"SeriesId\", \"WorkId\", \"Monitored\", \"VolumeNumber\", \"AbsoluteNumber\", \"InEdition\", \"InMonitoredEdition\", \"LastSearchTime\", \"Added\") VALUES (@SeriesId, @Id, @Monitored, @VolumeNumber, @AbsoluteNumber, @InEdition, @InMonitoredEdition, @LastSearchTime, @Added)", works);
+            new WorkRepository(mainDatabase, eventAggregator, new WorkLinkRepository(mainDatabase, eventAggregator)).InsertLinks(works);
         }
 
         public static void ApplyLinks(IDatabase database, List<Work> works)

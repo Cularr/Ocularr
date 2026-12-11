@@ -21,8 +21,8 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
-            Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+            Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<ISeriesRepository>(Mocker.Resolve<SeriesRepository>());
 
             _series = GivenSeries("series-title", SeriesType.Manga, Language.German);

@@ -3,16 +3,6 @@ using System.Collections.Generic;
 
 namespace NzbDrone.Core.MetadataSource.Gutter.Resource
 {
-    public record AlternativeTitleResource(
-        string Title,
-        int TitleType,
-        string Comment,
-        int? VolumeNumber,
-        int? SceneVolumeNumber,
-        string Language = null,
-        bool IsLocalisation = false,
-        string Overview = null);
-
     public record CreatorResource(
         string Name,
         List<string> Roles);
@@ -30,7 +20,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
 
     public record SeriesResource(
         Guid SeriesId,
-        string Title,
         string Overview,
         string Slug,
         string OriginalLanguage,
@@ -42,7 +31,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         int? PagesPerChapter,
         RatingResource Rating,
         List<string> Tags,
-        List<AlternativeTitleResource> AlternativeTitles,
+        List<TitleResource> Titles,
         List<CreatorResource> Creators,
         List<PublisherResource> Publishers,
         List<ImageResource> Images,

@@ -37,6 +37,8 @@ namespace NzbDrone.Core.Comic.AlternativeTitles
         Primary = 0,
         Native = 1,
         Romanized = 2,
-        Translation = 3
+        Translation = 3,
+        Alternative = 4,
+        Abbreviation = 5
     }
 }

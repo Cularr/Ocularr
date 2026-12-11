@@ -104,5 +104,21 @@ namespace NzbDrone.Core.Test.WorkTests
 
             chapter.Monitored.Should().BeTrue();
         }
+
+        [Test]
+        public void should_monitor_first_issue_of_first_year_for_pilot()
+        {
+            var nextYear = GivenWork(10, WorkKind.Magazine, 1, -14);
+            var firstYear = GivenWork(11, WorkKind.Magazine, 20, -380);
+            nextYear.VolumeNumber = 2026;
+            firstYear.VolumeNumber = 2025;
+            var chapter = GivenWork(12, WorkKind.Chapter, 18, -14);
+            _seriesWorks.Works = new List<Work> { nextYear, firstYear, chapter };
+            _seriesWorks.Bindings = new List<WorkBinding> { new() { ParentWorkId = nextYear.Id, ChildWorkId = chapter.Id } };
+
+            Subject.SetWorkMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
+
+            Monitored().Should().BeEquivalentTo(new[] { firstYear });
+        }
     }
 }

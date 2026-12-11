@@ -19,14 +19,14 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
     {
         private const string Manga = @"{
             ""seriesId"": ""00000000-0000-0000-0000-000000000001"",
-            ""title"": ""Frieren: Beyond Journey's End"",
             ""overview"": ""The adventure is over."",
             ""type"": ""Manga"",
             ""originalLanguage"": ""ja"",
-            ""alternativeTitles"": [
-                { ""title"": ""Frieren - Nach dem Ende der Reise"", ""titleType"": 3, ""language"": ""de"", ""isLocalisation"": true },
-                { ""title"": ""Frieren"", ""titleType"": 3, ""language"": ""de"", ""overview"": ""Das Abenteuer ist vorbei."" },
-                { ""title"": ""葬送のフリーレン"", ""titleType"": 1, ""language"": ""ja"", ""overview"": "" "" }
+            ""titles"": [
+                { ""title"": ""Frieren: Beyond Journey's End"", ""kind"": 0, ""language"": ""en"", ""primary"": true },
+                { ""title"": ""Frieren - Nach dem Ende der Reise"", ""kind"": 3, ""language"": ""de"", ""primary"": true },
+                { ""title"": ""Frieren"", ""kind"": 3, ""language"": ""de"", ""overview"": ""Das Abenteuer ist vorbei."" },
+                { ""title"": ""葬送のフリーレン"", ""kind"": 1, ""language"": ""ja"", ""primary"": true, ""overview"": "" "" }
             ],
             ""creators"": [
                 { ""name"": ""Kanehito Yamada"", ""roles"": [""story""] },
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
         private const string Novel = @"{
             ""seriesId"": ""00000000-0000-0000-0000-000000000002"",
-            ""title"": ""Frieren: Prelude"",
+            ""titles"": [ { ""title"": ""Frieren: Prelude"", ""kind"": 0, ""language"": ""en"", ""primary"": true } ],
             ""type"": ""Novel""
         }";
 
@@ -60,9 +60,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             _lastRequest = null;
 
-            Mocker.GetMock<IGutterRequestBuilder>()
-                  .Setup(s => s.GutterApi)
-                  .Returns(new HttpRequestBuilder("http://gutter.test/v1/{route}").CreateFactory());
+            Mocker.GivenGutterTestApi();
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SearchResponse>>()))
@@ -276,10 +274,10 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         private void GivenRatedSearchRecords()
         {
             const string records = @"
-                { ""seriesId"": ""00000000-0000-0000-0000-000000000011"", ""title"": ""Safe One"", ""type"": ""Manga"", ""contentRating"": ""Safe"" },
-                { ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""title"": ""Explicit One"", ""type"": ""Other"", ""contentRating"": ""Pornographic"" },
-                { ""seriesId"": ""00000000-0000-0000-0000-000000000013"", ""title"": ""Unknown One"", ""type"": ""Comic"", ""contentRating"": ""Unknown"", ""chapterTerm"": ""Issue"" },
-                { ""seriesId"": ""00000000-0000-0000-0000-000000000014"", ""title"": ""Unrated One"", ""type"": ""Comic"" }";
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000011"", ""titles"": [ { ""title"": ""Safe One"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Manga"", ""contentRating"": ""Safe"" },
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""titles"": [ { ""title"": ""Explicit One"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Other"", ""contentRating"": ""Pornographic"" },
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000013"", ""titles"": [ { ""title"": ""Unknown One"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Comic"", ""contentRating"": ""Unknown"", ""chapterTerm"": ""Issue"" },
+                { ""seriesId"": ""00000000-0000-0000-0000-000000000014"", ""titles"": [ { ""title"": ""Unrated One"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Comic"" }";
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SearchResponse>>()))
@@ -340,7 +338,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
-                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""title"": ""Explicit One"", ""type"": ""Other"", ""contentRating"": ""Pornographic"" }", HttpStatusCode.OK), GutterJsonContext.Default.SeriesResource));
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""titles"": [ { ""title"": ""Explicit One"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Other"", ""contentRating"": ""Pornographic"" }", HttpStatusCode.OK), GutterJsonContext.Default.SeriesResource));
 
             Subject.SearchForNewSeries("gcd:1", Language.English, new[] { "safe" }).Should().ContainSingle();
         }
@@ -387,7 +385,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
 
                 Mocker.GetMock<IHttpClient>()
                       .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SearchResponse>>()))
-                      .Returns<HttpRequest, JsonTypeInfo<SearchResponse>>((r, _) => new HttpResponseAot<SearchResponse>(new HttpResponse(r, new HttpHeader(), @"{ ""status"": ""success"", ""results"": { ""records"": [{ ""seriesId"": ""00000000-0000-0000-0000-000000000021"", ""title"": ""Suggestive One"", ""type"": ""Manga"", ""contentRating"": ""Suggestive"" }] } }", HttpStatusCode.OK), GutterJsonContext.Default.SearchResponse));
+                      .Returns<HttpRequest, JsonTypeInfo<SearchResponse>>((r, _) => new HttpResponseAot<SearchResponse>(new HttpResponse(r, new HttpHeader(), @"{ ""status"": ""success"", ""results"": { ""records"": [{ ""seriesId"": ""00000000-0000-0000-0000-000000000021"", ""titles"": [ { ""title"": ""Suggestive One"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Manga"", ""contentRating"": ""Suggestive"" }] } }", HttpStatusCode.OK), GutterJsonContext.Default.SearchResponse));
 
                 Subject.SearchForNewSeries("one", Language.English, new[] { "suggestive" }).Should().ContainSingle();
             }
@@ -410,7 +408,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
-                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""title"": ""Explicit One"", ""type"": ""Other"", ""contentRating"": ""Pornographic"" }", HttpStatusCode.OK), GutterJsonContext.Default.SeriesResource));
+                  .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, _) => new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000012"", ""titles"": [ { ""title"": ""Explicit One"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Other"", ""contentRating"": ""Pornographic"" }", HttpStatusCode.OK), GutterJsonContext.Default.SeriesResource));
 
             Subject.SearchForNewSeries(term, Language.English, new[] { "safe" }).Should().ContainSingle();
             _lastRequest.Should().BeNull();

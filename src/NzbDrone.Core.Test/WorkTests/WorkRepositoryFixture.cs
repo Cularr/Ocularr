@@ -15,6 +15,12 @@ namespace NzbDrone.Core.Test.WorkTests
     [TestFixture]
     public class WorkRepositoryFixture : DbTest<WorkRepository, Work>
     {
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+        }
+
         private Work GivenWork(int seriesId, decimal? number)
         {
             return Builder<Work>.CreateNew()

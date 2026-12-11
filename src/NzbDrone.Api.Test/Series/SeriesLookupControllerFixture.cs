@@ -189,6 +189,14 @@ namespace NzbDrone.Api.Test.Series
         }
 
         [Test]
+        public void should_return_main_overview()
+        {
+            _primarySeries.MainOverview = "Main Overview";
+
+            Subject.Search("Series Title", Language.English.Id, null).Value.First().MainOverview.Should().Be("Main Overview");
+        }
+
+        [Test]
         public void should_build_folder_from_title_without_main_title()
         {
             Mocker.GetMock<IBuildFileNames>().Setup(s => s.GetSeriesFolder(_primarySeries, null)).Returns("Series Title");

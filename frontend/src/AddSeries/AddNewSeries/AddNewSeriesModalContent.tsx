@@ -55,6 +55,7 @@ function AddNewSeriesModalContent({
   const {
     title: lookupTitle,
     mainTitle,
+    mainOverview,
     year,
     overview: lookupOverview,
     images,
@@ -113,7 +114,7 @@ function AddNewSeriesModalContent({
 
   const translation = translations.find((t) => t.language.id === language.id);
   const title = translation?.title ?? mainTitle ?? lookupTitle;
-  const overview = translation?.overview ?? lookupOverview;
+  const overview = translation?.overview ?? mainOverview ?? lookupOverview;
   const languageFolder = folders.find((f) => f.language.id === language.id);
   const folderOptions = languageFolder?.folderOptions ?? originalFolderOptions;
   const { data: rootFolders } = useRootFolders();

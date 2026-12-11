@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
@@ -65,6 +66,23 @@ namespace NzbDrone.Core.Parser.Model
             get
             {
                 return !string.IsNullOrWhiteSpace(ReleaseDate);
+            }
+
+            private set
+            {
+            }
+        }
+
+        public int? IssueYear
+        {
+            get
+            {
+                var volumeYear = VolumeNumbers.FirstOrDefault() >= 1000 ? VolumeNumbers.First() : (int?)null;
+                var title = SeriesTitleInfo?.Title?.TrimEnd() ?? string.Empty;
+                var yearText = SeriesTitleInfo?.Year > 0 ? SeriesTitleInfo.Year.ToString(CultureInfo.InvariantCulture) : null;
+                var titleYear = yearText != null && title.Length > yearText.Length && title.EndsWith(yearText, StringComparison.Ordinal) && " ._-".Contains(title[^(yearText.Length + 1)]) ? SeriesTitleInfo.Year : (int?)null;
+
+                return CoverYear ?? volumeYear ?? titleYear;
             }
 
             private set

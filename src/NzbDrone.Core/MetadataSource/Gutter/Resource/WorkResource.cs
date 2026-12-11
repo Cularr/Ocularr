@@ -16,7 +16,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
         string Isbn,
         List<WorkTitleResource> Titles,
         string ImageUrl,
-        List<ExternalLinkResource> ExternalLinks = null);
+        List<ExternalLinkResource> Links = null,
+        Guid? SeriesId = null);
 
     public record WorkTitleResource(
         string Language,
@@ -24,7 +25,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
 
     public record WorkBindingResource(
         Guid ParentWorkId,
-        Guid ChildWorkId);
+        Guid ChildWorkId,
+        int? Position = null);
 
     public record WorkCollectionResource(
         Guid? CollectionId,

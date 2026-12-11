@@ -116,5 +116,35 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 "Series+Title Alternate+Title+DE",
                 "Series+Title Chapter+Title");
         }
+
+        [Test]
+        public async Task should_search_for_title_in_series_language()
+        {
+            _series.Language = Language.Polish;
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.GetAllTitlesForSeries(It.IsAny<int>()))
+                  .Returns(new List<AlternativeTitle> { new("Alternate Series Title PL", AlternativeTitleType.Translation, Language.Polish) });
+
+            await Subject.WorkSearch(_extra, true, false);
+
+            _criteria.Should().ContainSingle().Which.SceneTitles.Should().Contain("Alternate Series Title PL");
+        }
+
+        [Test]
+        public async Task should_not_search_for_abbreviations()
+        {
+            Mocker.GetMock<IAlternativeTitleService>()
+                  .Setup(s => s.GetAllTitlesForSeries(It.IsAny<int>()))
+                  .Returns(new List<AlternativeTitle>
+                  {
+                      new("Abbreviation JP", AlternativeTitleType.Abbreviation, Language.Japanese),
+                      new("Abbreviation DE", AlternativeTitleType.Abbreviation, Language.German),
+                      new("Alternate Series Title DE", AlternativeTitleType.Translation, Language.German)
+                  });
+
+            await Subject.WorkSearch(_extra, true, false);
+
+            _criteria.Should().ContainSingle().Which.SceneTitles.Should().BeEquivalentTo("Series Title", "Alternate Series Title DE");
+        }
     }
 }

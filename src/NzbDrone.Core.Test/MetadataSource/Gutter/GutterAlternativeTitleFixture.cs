@@ -11,9 +11,9 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
     [TestFixture]
     public class GutterAlternativeTitleFixture : CoreTest
     {
-        private static AlternativeTitleResource Title(string comment, int titleType = 3)
+        private static TitleResource Title(string note, int kind = 3)
         {
-            return new AlternativeTitleResource("Title", titleType, comment, null, null);
+            return new TitleResource("Title", null, kind, false, note, null);
         }
 
         [TestCase("English", "English")]
@@ -29,9 +29,9 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("Español", "Spanish")]
         [TestCase("Unknown", "Unknown")]
         [TestCase("Klingon", "Unknown")]
-        public void should_map_language_from_comment(string comment, string language)
+        public void should_map_language_from_note(string comment, string language)
         {
-            GutterProxy.MapAlternativeTitleLanguage(Title(comment), Language.Japanese).Name.Should().Be(language);
+            GutterTitleMapper.MapAlternativeTitleLanguage(Title(comment), Language.Japanese).Name.Should().Be(language);
         }
 
         [TestCase("pl", "Polish")]
@@ -44,40 +44,47 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [TestCase("zh-Hans", "Chinese")]
         public void should_map_language_from_language_code(string code, string language)
         {
-            var title = new AlternativeTitleResource("Title", 3, "Klingon", null, null, code);
+            var title = new TitleResource("Title", code, 3, false, "Klingon", null);
 
-            GutterProxy.MapAlternativeTitleLanguage(title, Language.Japanese).Name.Should().Be(language);
+            GutterTitleMapper.MapAlternativeTitleLanguage(title, Language.Japanese).Name.Should().Be(language);
         }
 
         [TestCase("Polski", "Polish")]
         [TestCase("Bahasa Melayu", "Malay")]
-        public void should_map_new_languages_from_comment(string comment, string language)
+        public void should_map_new_languages_from_note(string comment, string language)
         {
-            GutterProxy.MapAlternativeTitleLanguage(Title(comment), Language.Japanese).Name.Should().Be(language);
+            GutterTitleMapper.MapAlternativeTitleLanguage(Title(comment), Language.Japanese).Name.Should().Be(language);
         }
 
         [Test]
         public void should_mark_latin_script_language_as_romanized()
         {
-            GutterProxy.MapAlternativeTitleType(new AlternativeTitleResource("Title", 3, "Japanese", null, null, "ja-Latn")).Should().Be(AlternativeTitleType.Romanized);
+            GutterTitleMapper.MapAlternativeTitleType(new TitleResource("Title", "ja-Latn", 3, false, "Japanese", null)).Should().Be(AlternativeTitleType.Romanized);
+        }
+
+        [TestCase(4, AlternativeTitleType.Alternative)]
+        [TestCase(5, AlternativeTitleType.Abbreviation)]
+        public void should_map_alternative_and_abbreviation_kinds(int kind, AlternativeTitleType type)
+        {
+            GutterTitleMapper.MapAlternativeTitleType(Title("English", kind)).Should().Be(type);
         }
 
         [Test]
         public void should_use_original_language_for_primary_romanized_title()
         {
-            GutterProxy.MapAlternativeTitleLanguage(Title("Romanized", 2), Language.Korean).Should().Be(Language.Korean);
+            GutterTitleMapper.MapAlternativeTitleLanguage(Title("Romanized", 2), Language.Korean).Should().Be(Language.Korean);
         }
 
         [Test]
         public void should_not_mark_romanized_from_note_text()
         {
-            GutterProxy.MapAlternativeTitleType(Title("English - Compare with Japanese (Romanized)", 3)).Should().Be(AlternativeTitleType.Translation);
+            GutterTitleMapper.MapAlternativeTitleType(Title("English - Compare with Japanese (Romanized)", 3)).Should().Be(AlternativeTitleType.Translation);
         }
 
         [Test]
-        public void should_mark_romanized_comment_as_romanized()
+        public void should_mark_romanized_note_as_romanized()
         {
-            GutterProxy.MapAlternativeTitleType(Title("Korean (Romanized)", 3)).Should().Be(AlternativeTitleType.Romanized);
+            GutterTitleMapper.MapAlternativeTitleType(Title("Korean (Romanized)", 3)).Should().Be(AlternativeTitleType.Romanized);
         }
     }
 }

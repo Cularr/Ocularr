@@ -29,6 +29,7 @@ namespace NzbDrone.Core.Works
 
         public int SeriesId { get; set; }
         public Guid ForeignWorkId { get; set; }
+        public Guid? ForeignSeriesId { get; set; }
         public WorkKind Kind { get; set; }
         public WorkCountType CountType { get; set; }
         public decimal? Number { get; set; }
@@ -77,7 +78,9 @@ namespace NzbDrone.Core.Works
 
         public bool MatchesNumber(decimal number) => EffectiveNumber == number;
 
-        public bool MatchesLabel(string label) => NumberLabel.IsNotNullOrWhiteSpace() && label.IsNotNullOrWhiteSpace() && (LabelsMatch(NumberLabel, label) || CoversIssue(NumberLabel, label));
+        public bool MatchesLabel(string label) => LabelMatches(NumberLabel, label);
+
+        public static bool LabelMatches(string own, string label) => own.IsNotNullOrWhiteSpace() && label.IsNotNullOrWhiteSpace() && (LabelsMatch(own, label) || CoversIssue(own, label));
 
         public static IssueOfYear? ParseIssueOfYear(string label)
         {

@@ -158,6 +158,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("Works")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("ForeignWorkId").AsString().NotNullable()
+                .WithColumn("ForeignSeriesId").AsString().Nullable()
                 .WithColumn("Kind").AsInt32().NotNullable()
                 .WithColumn("CountType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Number").AsDecimal(18, 6).Nullable()
@@ -183,7 +184,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("WorkBindings")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
                 .WithColumn("ParentWorkId").AsInt32().NotNullable()
-                .WithColumn("ChildWorkId").AsInt32().NotNullable();
+                .WithColumn("ChildWorkId").AsInt32().NotNullable()
+                .WithColumn("Position").AsInt32().Nullable();
 
             // WorkCollections
             Create.TableForModel("WorkCollections")

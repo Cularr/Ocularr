@@ -23,6 +23,8 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+
             _series = GivenSeries("series-title");
             _magazine = GivenSeries("weekly-series-title-magazine");
         }

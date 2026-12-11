@@ -23,9 +23,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         {
             _requested = new List<string>();
 
-            Mocker.GetMock<IGutterRequestBuilder>()
-                  .Setup(s => s.GutterApi)
-                  .Returns(new HttpRequestBuilder("http://gutter.test/v1/{route}").CreateFactory());
+            Mocker.GivenGutterTestApi();
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.Get(It.IsAny<HttpRequest>(), It.IsAny<JsonTypeInfo<SeriesResource>>()))
@@ -154,7 +152,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
                   .Returns<HttpRequest, JsonTypeInfo<SeriesResource>>((r, t) =>
                   {
                       _requested.Add(r.Url.FullUri);
-                      return new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""title"": ""Frieren"", ""type"": ""Manga"" }", HttpStatusCode.OK), t);
+                      return new HttpResponseAot<SeriesResource>(new HttpResponse(r, new HttpHeader(), @"{ ""seriesId"": ""00000000-0000-0000-0000-000000000001"", ""titles"": [ { ""title"": ""Frieren"", ""language"": ""en"", ""kind"": 0, ""primary"": true } ], ""type"": ""Manga"" }", HttpStatusCode.OK), t);
                   });
 
             Subject.SearchForNewSeries("gcd:1", Language.English).Should().ContainSingle();

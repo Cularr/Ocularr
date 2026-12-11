@@ -376,5 +376,24 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(work, It.IsAny<bool>(), false), Times.Once());
             Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
+
+        [Test]
+        public void should_search_issues_of_year_volume_one_by_one()
+        {
+            _series.SeriesType = SeriesType.Magazine;
+            var yearVolume = GivenWork(2026, WorkKind.Volume);
+            yearVolume.InEdition = false;
+            yearVolume.InMonitoredEdition = false;
+            var first = GivenWork(1, WorkKind.Magazine);
+            var second = GivenWork(2, WorkKind.Magazine);
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = yearVolume.Id, ChildWorkId = first.Id });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = yearVolume.Id, ChildWorkId = second.Id });
+
+            SearchMissing();
+
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.VolumeSearch(It.IsAny<Work>(), It.IsAny<List<Work>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(first, true, false), Times.Once());
+            Mocker.GetMock<ISearchForReleases>().Verify(v => v.WorkSearch(second, true, false), Times.Once());
+        }
     }
 }

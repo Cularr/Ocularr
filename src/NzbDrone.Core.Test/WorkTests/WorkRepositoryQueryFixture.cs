@@ -26,6 +26,8 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+
             _monitoredSeries = GivenSeries("monitored", new HashSet<int> { 10, 20 });
             _unmonitoredSeries = GivenSeries("unmonitored", new HashSet<int> { 30 });
 

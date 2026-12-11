@@ -65,9 +65,10 @@ namespace NzbDrone.Core.Works
                 return new List<Work>();
             }
 
+            _logger.Info("Starting work info refresh for: {0}", series);
             var previouslySharing = _fileStateService.GetSharingSeriesIds(series.Id);
-            var works = SyncWorks(series, seriesInfo, out var added, out var inserted, out var updated, out var removed, out var changed);
-            SyncCollections(series, seriesInfo.Collections, works, seriesInfo.WorksStale);
+            var works = SyncWorks(series, seriesInfo, out var added, out var inserted, out var updated, out var removed, out var changed, out var successCount, out var failCount);
+            SyncCollections(series, seriesInfo.GetEditionCollections(), works, seriesInfo.WorksStale);
             var newBindings = SyncBindings(series, seriesInfo.Bindings, works, seriesInfo.WorksStale, out var rebound);
             changed = changed.Concat(works.Values.Where(w => rebound.Contains(w.Id) && !inserted.Contains(w))).DistinctBy(w => w.Id).ToList();
             _fileStateService.Recalculate(series.Id, previouslySharing);
@@ -77,12 +78,12 @@ namespace NzbDrone.Core.Works
             UnmonitorReaddedWorks(series, added, inserted, hasExisting);
             _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(series, added, updated, removed));
 
-            _logger.Info("Finished work refresh for series: {0}.", series);
+            _logger.Info(failCount != 0 ? "Finished work refresh for series: {0}. Successful: {1} - Failed: {2} " : "Finished work refresh for series: {0}.", series, successCount, failCount);
 
             return changed;
         }
 
-        private Dictionary<Guid, Work> SyncWorks(Series series, SeriesInfo seriesInfo, out List<Work> added, out List<Work> inserted, out List<Work> updated, out List<Work> removed, out List<Work> changed)
+        private Dictionary<Guid, Work> SyncWorks(Series series, SeriesInfo seriesInfo, out List<Work> added, out List<Work> inserted, out List<Work> updated, out List<Work> removed, out List<Work> changed, out int successCount, out int failCount)
         {
             var existing = _workRepository.GetBySeriesId(series.Id).ToDictionary(w => w.ForeignWorkId);
             var merged = new HashSet<Guid>();
@@ -124,53 +125,65 @@ namespace NzbDrone.Core.Works
             var shared = _workRepository.FindByForeignWorkIds(remotes.Select(w => w.ForeignWorkId).Where(id => !existing.ContainsKey(id)))
                 .ToDictionary(w => w.ForeignWorkId);
             _titleService.PickOwnerTitles(series, remotes, existing.Values.Concat(shared.Values));
+            successCount = 0;
+            failCount = 0;
 
             foreach (var remote in remotes)
             {
-                if (existing.Remove(remote.ForeignWorkId, out var work))
+                try
                 {
-                    toUpdate.Add(work);
-
-                    if (HasTagChanges(work, remote) || merged.Contains(remote.ForeignWorkId))
+                    if (existing.Remove(remote.ForeignWorkId, out var work))
                     {
-                        toChange.Add(work);
+                        toUpdate.Add(work);
+
+                        if (HasTagChanges(work, remote) || merged.Contains(remote.ForeignWorkId))
+                        {
+                            toChange.Add(work);
+                        }
                     }
-                }
-                else if (shared.TryGetValue(remote.ForeignWorkId, out work))
-                {
-                    work.SeriesId = series.Id;
-                    work.Monitored = monitorNew;
-                    work.Added = DateTime.UtcNow;
-                    toLink.Add(work);
-                }
-                else
-                {
-                    work = new Work
+                    else if (shared.TryGetValue(remote.ForeignWorkId, out work))
                     {
-                        SeriesId = series.Id,
-                        ForeignWorkId = remote.ForeignWorkId,
-                        Monitored = monitorNew,
-                        Added = DateTime.UtcNow
-                    };
+                        work.SeriesId = series.Id;
+                        work.Monitored = monitorNew;
+                        work.Added = DateTime.UtcNow;
+                        toLink.Add(work);
+                    }
+                    else
+                    {
+                        work = new Work
+                        {
+                            SeriesId = series.Id,
+                            ForeignWorkId = remote.ForeignWorkId,
+                            Monitored = monitorNew,
+                            Added = DateTime.UtcNow
+                        };
 
-                    toInsert.Add(work);
+                        toInsert.Add(work);
+                    }
+
+                    work.ForeignSeriesId = remote.ForeignSeriesId;
+                    work.Kind = remote.Kind;
+                    work.CountType = remote.CountType;
+                    work.Number = remote.Number;
+                    work.NumberLabel = remote.NumberLabel;
+                    work.Title = remote.Title;
+                    work.MainTitle = remote.MainTitle;
+                    work.Titles = remote.Titles;
+                    work.Overview = remote.Overview;
+                    work.ReleaseDate = remote.ReleaseDate;
+                    work.ReleaseDateUtc = remote.ReleaseDateUtc;
+                    work.PageCount = remote.PageCount;
+                    work.Isbn = remote.Isbn;
+                    work.Images = remote.Images;
+
+                    result[work.ForeignWorkId] = work;
+                    successCount++;
                 }
-
-                work.Kind = remote.Kind;
-                work.CountType = remote.CountType;
-                work.Number = remote.Number;
-                work.NumberLabel = remote.NumberLabel;
-                work.Title = remote.Title;
-                work.MainTitle = remote.MainTitle;
-                work.Titles = remote.Titles;
-                work.Overview = remote.Overview;
-                work.ReleaseDate = remote.ReleaseDate;
-                work.ReleaseDateUtc = remote.ReleaseDateUtc;
-                work.PageCount = remote.PageCount;
-                work.Isbn = remote.Isbn;
-                work.Images = remote.Images;
-
-                result[work.ForeignWorkId] = work;
+                catch (Exception e)
+                {
+                    _logger.Fatal(e, "An error has occurred while updating work info for series {0}. {1}", series, remote);
+                    failCount++;
+                }
             }
 
             if (seriesInfo.WorksStale)
@@ -273,7 +286,21 @@ namespace NzbDrone.Core.Works
             var bindings = ForeignWorkBinding.Map(remoteBindings, works, series.Id);
 
             var existing = _bindingRepository.GetBySeriesId(series.Id).ToDictionary(b => new { b.ParentWorkId, b.ChildWorkId });
-            var newBindings = bindings.Where(b => !existing.Remove(new { b.ParentWorkId, b.ChildWorkId })).ToList();
+            var newBindings = new List<WorkBinding>();
+            var moved = new List<WorkBinding>();
+
+            foreach (var binding in bindings)
+            {
+                if (!existing.Remove(new { binding.ParentWorkId, binding.ChildWorkId }, out var kept))
+                {
+                    newBindings.Add(binding);
+                }
+                else if (kept.Position != binding.Position)
+                {
+                    kept.Position = binding.Position;
+                    moved.Add(kept);
+                }
+            }
 
             if (keepMissing)
             {
@@ -282,6 +309,7 @@ namespace NzbDrone.Core.Works
 
             _bindingRepository.DeleteMany(existing.Values.ToList());
             _bindingRepository.InsertMany(newBindings);
+            _bindingRepository.SetFields(moved, b => b.Position);
             rebound = newBindings.Concat(existing.Values).Select(b => b.ParentWorkId).ToHashSet();
 
             return newBindings;

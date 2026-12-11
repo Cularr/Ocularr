@@ -14,6 +14,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             Series = series;
             Titles = new[] { series.Title, series.OriginalTitle, series.MainTitle }
                 .Concat(series.Translations?.Select(t => t.Title) ?? Enumerable.Empty<string>())
+                .Concat(series.AlternativeTitles?.Select(t => t.Title) ?? Enumerable.Empty<string>())
                 .Where(t => t.IsNotNullOrWhiteSpace())
                 .Distinct()
                 .ToList();

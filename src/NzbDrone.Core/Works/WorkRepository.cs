@@ -38,9 +38,12 @@ namespace NzbDrone.Core.Works
             .Select(c => c.Key.Member)
             .ToArray();
 
-        public WorkRepository(IMainDatabase database, IEventAggregator eventAggregator)
+        private readonly IWorkLinkRepository _workLinkRepository;
+
+        public WorkRepository(IMainDatabase database, IEventAggregator eventAggregator, IWorkLinkRepository workLinkRepository)
             : base(database, eventAggregator)
         {
+            _workLinkRepository = workLinkRepository;
         }
 
         protected override SqlBuilder Builder() => base.Builder()
@@ -204,9 +207,9 @@ namespace NzbDrone.Core.Works
             }
         }
 
-        private static void InsertLinks(IDbConnection conn, IDbTransaction transaction, IEnumerable<Work> works)
+        private void InsertLinks(IDbConnection conn, IDbTransaction transaction, IEnumerable<Work> works)
         {
-            var links = works.Select(w => new WorkLink
+            _workLinkRepository.InsertMany(conn, transaction, works.Select(w => new WorkLink
             {
                 SeriesId = w.SeriesId,
                 WorkId = w.Id,
@@ -217,11 +220,7 @@ namespace NzbDrone.Core.Works
                 InMonitoredEdition = w.InMonitoredEdition,
                 LastSearchTime = w.LastSearchTime,
                 Added = w.Added == default ? DateTime.UtcNow : w.Added
-            }).ToList();
-
-            var sql = @"INSERT INTO ""WorkLinks"" (""SeriesId"", ""WorkId"", ""Monitored"", ""VolumeNumber"", ""AbsoluteNumber"", ""InEdition"", ""InMonitoredEdition"", ""LastSearchTime"", ""Added"") VALUES (@SeriesId, @WorkId, @Monitored, @VolumeNumber, @AbsoluteNumber, @InEdition, @InMonitoredEdition, @LastSearchTime, @Added)";
-
-            conn.Execute(sql, links, transaction);
+            }));
         }
 
         public List<Work> GetByWorkFileId(int workFileId)
@@ -259,7 +258,7 @@ namespace NzbDrone.Core.Works
         {
             var builder = SeriesBuilder().Where<Work>(w => w.ReleaseDateUtc >= startDate && w.ReleaseDateUtc <= endDate)
                 .Join<Work, Series>((l, r) => l.SeriesId == r.Id)
-                .Where<Work>(w => includeAllEditions || w.InEdition == true || (w.InMonitoredEdition == true && w.Monitored == true));
+                .Where<Work>(w => includeAllEditions || w.InEdition == true || (w.InMonitoredEdition == true && w.Monitored == true)).Where($"NOT (\"Works\".\"Kind\" = {(int)WorkKind.Volume} AND EXISTS (SELECT 1 FROM \"WorkBindings\" INNER JOIN \"Works\" AS \"Issues\" ON \"Issues\".\"Id\" = \"WorkBindings\".\"ChildWorkId\" AND \"Issues\".\"Kind\" = {(int)WorkKind.Magazine} WHERE \"WorkBindings\".\"ParentWorkId\" = \"Works\".\"Id\"))");
 
             if (!includeSpecials)
             {

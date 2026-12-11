@@ -47,6 +47,7 @@ public class SeriesResource : RestResource
     public Order Ordering { get; set; }
     public string? OriginalTitle { get; set; }
     public string? MainTitle { get; set; }
+    public string? MainOverview { get; set; }
     public string? CleanTitle { get; set; }
     public string? CleanOriginalTitle { get; set; }
     public string? TitleSlug { get; set; }
@@ -108,6 +109,7 @@ public static class SeriesResourceMapper
             SelectedCollectionId = model.SelectedCollectionId,
             OriginalTitle = model.OriginalTitle,
             MainTitle = model.MainTitle,
+            MainOverview = model.MainOverview,
             CleanTitle = model.CleanTitle,
             CleanOriginalTitle = model.CleanOriginalTitle,
             TitleSlug = model.TitleSlug,

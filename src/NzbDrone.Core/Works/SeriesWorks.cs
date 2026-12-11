@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Works
@@ -7,6 +10,8 @@ namespace NzbDrone.Core.Works
     public class SeriesWorks
     {
         public const int DefaultPagesPerChapter = 30;
+
+        private static readonly Regex DoubleIssueRegex = new(@"^(?<first>\d{1,2})/(?<last>\d{1,2})$", RegexOptions.Compiled);
 
         public SeriesWorks()
         {
@@ -191,9 +196,9 @@ namespace NzbDrone.Core.Works
 
         public List<Work> GetChildren(Work work)
         {
-            var childIds = Bindings.Where(b => b.ParentWorkId == work.Id).Select(b => b.ChildWorkId).ToHashSet();
+            var positions = Bindings.Where(b => b.ParentWorkId == work.Id).GroupBy(b => b.ChildWorkId).ToDictionary(g => g.Key, g => g.Min(b => b.Position));
 
-            return Works.Where(w => childIds.Contains(w.Id)).ToList();
+            return OrderByPosition(Works.Where(w => positions.ContainsKey(w.Id)), w => positions[w.Id]);
         }
 
         public List<Work> GetVolumes(Work work)
@@ -220,7 +225,7 @@ namespace NzbDrone.Core.Works
 
         public List<int> GetVolumeIds(IEnumerable<Work> works)
         {
-            return works.SelectMany(GetVolumes).Select(v => v.Id).Distinct().ToList();
+            return works.SelectMany(GetVolumes).Select(v => v.Id).Distinct().Except(GetYearVolumeIds()).ToList();
         }
 
         public List<Work> ApplyLayout(int? selectedCollectionId)
@@ -228,18 +233,19 @@ namespace NzbDrone.Core.Works
             var positions = selectedCollectionId.HasValue
                 ? Members.Where(m => m.CollectionId == selectedCollectionId.Value).ToDictionary(m => m.WorkId, m => m.Position)
                 : new Dictionary<int, int>();
+            var yearVolumes = GetYearVolumes();
+            var yearVolumeIds = GetYearVolumeIds();
             var editionIds = GetEditionIds(selectedCollectionId);
             var monitoredIds = GetMonitoredEditionIds();
 
             var ordered = Works
                 .GroupBy(w => w.Kind)
-                .SelectMany(g => g.OrderBy(w => w.Number is null).ThenBy(w => w.Number).ThenBy(w => w.NumberLabel).ThenBy(w => w.Id)
-                                  .Select((w, i) => new WorkPosition(w, i + 1)))
+                .SelectMany(g => OrderByPosition(g, w => null).Select((w, i) => new WorkPosition(w, i + 1)))
                 .ToList();
 
             return ordered.Where(o =>
             {
-                var volumeNumber = (int?)GetVolumeNumber(o.Work, selectedCollectionId);
+                var volumeNumber = (int?)GetVolumeNumber(o.Work, selectedCollectionId, yearVolumes, yearVolumeIds);
                 var absoluteNumber = positions.TryGetValue(o.Work.Id, out var position) ? position : o.Position;
                 var inEdition = editionIds.Contains(o.Work.Id);
                 var inMonitoredEdition = monitoredIds.Contains(o.Work.Id);
@@ -259,6 +265,57 @@ namespace NzbDrone.Core.Works
 
         public decimal? GetVolumeNumber(Work work, int? selectedCollectionId)
         {
+            return GetVolumeNumber(work, selectedCollectionId, GetYearVolumes(), GetYearVolumeIds());
+        }
+
+        public List<Work> GetParents(Work work)
+        {
+            var parentIds = Bindings.Where(b => b.ChildWorkId == work.Id).Select(b => b.ParentWorkId).ToHashSet();
+
+            return Works.Where(w => parentIds.Contains(w.Id)).ToList();
+        }
+
+        public HashSet<int> GetYearVolumeIds() => GetYearVolumeParents().SelectMany(g => g).Select(v => v.Id).ToHashSet();
+
+        public List<Work> GetLabelWorks(IEnumerable<Work> works, string label)
+        {
+            var yearVolumes = GetYearVolumes();
+
+            return works.Where(w => w.MatchesLabel(label) || Work.LabelMatches(GetIssueLabel(w, yearVolumes), label)).ToList();
+        }
+
+        public List<IssueOfYear> GetIssuesOfYear()
+        {
+            var yearVolumes = GetYearVolumes();
+
+            return Works.Select(w => Work.ParseIssueOfYear(GetIssueLabel(w, yearVolumes))).Where(i => i.HasValue).Select(i => i.Value).ToList();
+        }
+
+        public List<Work> FilterIssueYears(IEnumerable<Work> works, int? year, string releaseDate, Func<List<Work>, HashSet<int>> getNamedIds)
+        {
+            var yearVolumes = GetYearVolumes();
+
+            return works.GroupBy(w => w.EffectiveNumber).SelectMany(g =>
+            {
+                var issues = g.Where(w => yearVolumes.ContainsKey(w.Id)).ToList();
+
+                if (issues.Any() && getNamedIds(g.ToList()).Any())
+                {
+                    return g;
+                }
+
+                var fitting = year.HasValue
+                    ? issues.Where(w => yearVolumes[w.Id].EffectiveNumber == year).ToList()
+                    : issues.Select(w => yearVolumes[w.Id].EffectiveNumber).Distinct().Count() < 2
+                        ? issues
+                        : issues.Where(w => releaseDate.IsNotNullOrWhiteSpace() && w.ReleaseDate?.StartsWith(releaseDate, StringComparison.Ordinal) == true).ToList();
+
+                return fitting.Any() ? fitting : issues.Any() ? Enumerable.Empty<Work>() : g;
+            }).ToList();
+        }
+
+        private decimal? GetVolumeNumber(Work work, int? selectedCollectionId, Dictionary<int, Work> yearVolumes, HashSet<int> yearVolumeIds)
+        {
             if (work.Kind == WorkKind.Volume)
             {
                 return work.EffectiveNumber;
@@ -266,10 +323,10 @@ namespace NzbDrone.Core.Works
 
             if (work.Kind == WorkKind.Magazine)
             {
-                return work.ReleaseDateUtc?.Year ?? 0;
+                return yearVolumes.GetValueOrDefault(work.Id)?.EffectiveNumber ?? work.ReleaseDateUtc?.Year ?? 0;
             }
 
-            var volumes = GetVolumes(work);
+            var volumes = GetVolumes(work).Where(v => !yearVolumeIds.Contains(v.Id)).ToList();
 
             if (selectedCollectionId.HasValue)
             {
@@ -285,11 +342,34 @@ namespace NzbDrone.Core.Works
             return volumes.Min(v => v.EffectiveNumber);
         }
 
-        public List<Work> GetParents(Work work)
+        private ILookup<int, Work> GetYearVolumeParents()
         {
-            var parentIds = Bindings.Where(b => b.ChildWorkId == work.Id).Select(b => b.ParentWorkId).ToHashSet();
+            var works = Works.DistinctBy(w => w.Id).ToDictionary(w => w.Id);
 
-            return Works.Where(w => parentIds.Contains(w.Id)).ToList();
+            return Bindings.Where(b => works.GetValueOrDefault(b.ParentWorkId).IsYearVolumeOf(works.GetValueOrDefault(b.ChildWorkId)))
+                           .ToLookup(b => b.ChildWorkId, b => works[b.ParentWorkId]);
+        }
+
+        private Dictionary<int, Work> GetYearVolumes()
+        {
+            return GetYearVolumeParents().ToDictionary(g => g.Key, g => g.MinBy(v => v.EffectiveNumber));
+        }
+
+        private string GetIssueLabel(Work work, Dictionary<int, Work> yearVolumes)
+        {
+            if (!yearVolumes.TryGetValue(work.Id, out var yearVolume) || yearVolume.EffectiveNumber is not { } year || Work.ParseIssueOfYear(work.NumberLabel).HasValue)
+            {
+                return work.NumberLabel;
+            }
+
+            var number = work.NumberLabel.IsNotNullOrWhiteSpace() ? DoubleIssueRegex.Replace(work.NumberLabel.Trim(), "${first}-${last}") : work.Number?.ToString("0.##", CultureInfo.InvariantCulture);
+
+            return number == null ? null : $"{number}/{year.ToString("0", CultureInfo.InvariantCulture)}";
+        }
+
+        private List<Work> OrderByPosition(IEnumerable<Work> works, Func<Work, int?> position)
+        {
+            return works.OrderBy(w => position(w) is null).ThenBy(position).ThenBy(w => w.Number is null).ThenBy(w => w.Number).ThenBy(w => w.NumberLabel).ThenBy(w => w.Id).ToList();
         }
 
         private sealed record WorkPosition(Work Work, int Position);

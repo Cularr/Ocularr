@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using Dapper;
 using NzbDrone.Core.Datastore;
@@ -10,6 +11,7 @@ namespace NzbDrone.Core.Works
     {
         List<WorkLink> GetByWorkIds(List<int> workIds);
         List<int> GetSharingSeriesIds(int seriesId);
+        void InsertMany(IDbConnection connection, IDbTransaction transaction, IEnumerable<WorkLink> links);
     }
 
     public class WorkLinkRepository : BasicRepository<WorkLink>, IWorkLinkRepository
@@ -41,6 +43,14 @@ namespace NzbDrone.Core.Works
             }
 
             return found.ToList();
+        }
+
+        public void InsertMany(IDbConnection connection, IDbTransaction transaction, IEnumerable<WorkLink> links)
+        {
+            foreach (var link in links)
+            {
+                Insert(connection, transaction, link);
+            }
         }
     }
 }

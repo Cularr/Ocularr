@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [SetUp]
         public void Setup()
         {
+            Mocker.GivenGutterMappers();
             UseRealHttp();
         }
 

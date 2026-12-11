@@ -50,6 +50,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
     foreignSeriesId,
     title: lookupTitle,
     mainTitle,
+    mainOverview,
     year,
     originalLanguage,
     seriesType,
@@ -75,7 +76,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
   const volumeCount = statistics.volumeCount;
   const translation = translations.find((t) => t.language.id === language?.id);
   const title = translation?.title ?? mainTitle ?? lookupTitle;
-  const overview = translation?.overview ?? lookupOverview;
+  const overview = translation?.overview ?? mainOverview ?? lookupOverview;
   const link = externalLinks.find((l) => l.url);
   const publisher = getPublisher(series, language);
   const seriesTypeLabel = SERIES_TYPE_LABELS[seriesType];

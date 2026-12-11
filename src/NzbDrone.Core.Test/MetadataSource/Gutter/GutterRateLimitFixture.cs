@@ -18,9 +18,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<IGutterRequestBuilder>()
-                  .Setup(s => s.GutterApi)
-                  .Returns(new HttpRequestBuilder("http://gutter.test/v1/{route}").CreateFactory());
+            Mocker.GivenGutterTestApi();
         }
 
         private static HttpResponseAot<SeriesResource> Response(HttpRequest request, HttpStatusCode statusCode, string retryAfter = "1")

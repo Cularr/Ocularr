@@ -13,6 +13,12 @@ namespace NzbDrone.Core.Test.WorkTests
     [TestFixture]
     public class WorkOwnerFixture : DbTest<WorkRepository, Work>
     {
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
+        }
+
         private Series GivenSeries(SeriesType seriesType, DateTime added)
         {
             var series = Builder<Series>.CreateNew()

@@ -133,6 +133,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Translations)
                   .Ignore(s => s.ExternalLinks)
+                  .Ignore(s => s.AlternativeTitles)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId)
                   .HasOne(s => s.SelectedCollection, s => s.SelectedCollectionId ?? 0);
 
