@@ -342,12 +342,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_keep_split_part_on_number_label()
+        public void should_keep_chapter_part_on_number_label()
         {
             _chapter1.Number = null;
             _chapter1.NumberLabel = "Extra";
-            _workFile.IsSplitPart = true;
-            _workFile.SplitPart = 2;
+            _workFile.IsChapterPart = true;
+            _workFile.ChapterPart = 2;
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                 .Should().Be("Series Title - Vol15 ChExtra.2 Scan MQ");

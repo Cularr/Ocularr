@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Works
         public List<Work> Parts { get; set; } = new();
         public bool HasOverlappingPartFiles { get; set; }
 
-        public bool MissesPart => Parts.Any(p => p.FileState == WorkFileState.Missing || !SplitChapterValidator.IsCompleteSet(p.WorkFiles.Value.Where(f => Files.Any(k => k.Id == f.Id)).ToList()));
+        public bool MissesPart => Parts.Any(p => p.FileState == WorkFileState.Missing || !ChapterPartValidator.IsCompleteSet(p.WorkFiles.Value.Where(f => Files.Any(k => k.Id == f.Id)).ToList()));
     }
 
     public class WorkCoverage
@@ -27,14 +27,14 @@ namespace NzbDrone.Core.Works
 
         public List<WorkFile> AllFiles => Files.Concat(BlockingFiles).ToList();
 
-        public WorkCoverage ExceptOtherSplitParts(int? splitPart)
+        public WorkCoverage ExceptOtherChapterParts(int? chapterPart)
         {
-            if (!splitPart.HasValue)
+            if (!chapterPart.HasValue)
             {
                 return this;
             }
 
-            bool Keep(WorkFile file) => !file.IsSplitPart || file.SplitPart == splitPart;
+            bool Keep(WorkFile file) => !file.IsChapterPart || file.ChapterPart == chapterPart;
 
             return new WorkCoverage
             {
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Works
                         Work = u,
                         Files = FilesFor(u, seriesWorks).Where(keeps).ToList(),
                         PartFiles = PartFilesFor(u, seriesWorks).Where(keeps).ToList(),
-                        Parts = PartialChaptersOf(u, seriesWorks),
+                        Parts = seriesWorks?.GetPartialChapters(u) ?? new List<Work>(),
                         HasOverlappingPartFiles = PartsOf(u, seriesWorks).Any(w => w.WorkFiles.Value.Count(keeps) > 1)
                     };
                 })
@@ -242,18 +242,6 @@ namespace NzbDrone.Core.Works
                 .SelectMany(w => w.WorkFiles.Value)
                 .DistinctBy(Key)
                 .ToList();
-        }
-
-        private static List<Work> PartialChaptersOf(Work unit, SeriesWorks seriesWorks)
-        {
-            if (seriesWorks == null || unit.Kind != WorkKind.Chapter)
-            {
-                return new List<Work>();
-            }
-
-            var descendantIds = seriesWorks.GetCoveredIds(new[] { unit });
-
-            return seriesWorks.Works.Where(w => w.Kind == WorkKind.PartialChapter && descendantIds.Contains(w.Id)).ToList();
         }
 
         private static IEnumerable<Work> PartsOf(Work unit, SeriesWorks seriesWorks)

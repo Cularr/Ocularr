@@ -205,10 +205,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [TestCase("Series Title v12 Ch.3.1", false)]
         [TestCase("Series Title v12 Ch.3.2", false)]
         [TestCase("Series Title v12 Ch.3.3", false)]
-        public void should_compare_latest_grabbed_history_of_the_same_split_part(string grabbedTitle, bool accepted)
+        public void should_compare_latest_grabbed_history_of_the_same_chapter_part(string grabbedTitle, bool accepted)
         {
-            _parseResultSingle.ParsedWorkInfo.IsSplitChapter = true;
-            _parseResultSingle.ParsedWorkInfo.SplitPart = 2;
+            _parseResultSingle.ParsedWorkInfo.IsChapterPart = true;
+            _parseResultSingle.ParsedWorkInfo.ChapterPart = 2;
 
             Mocker.GetMock<IHistoryService>().Setup(s => s.FindByWorkId(FIRST_CHAPTER_ID))
                   .Returns(new List<WorkHistory>
@@ -221,10 +221,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_ignore_retag_newer_than_split_part_grab()
+        public void should_ignore_retag_newer_than_chapter_part_grab()
         {
-            _parseResultSingle.ParsedWorkInfo.IsSplitChapter = true;
-            _parseResultSingle.ParsedWorkInfo.SplitPart = 2;
+            _parseResultSingle.ParsedWorkInfo.IsChapterPart = true;
+            _parseResultSingle.ParsedWorkInfo.ChapterPart = 2;
 
             Mocker.GetMock<IHistoryService>().Setup(s => s.FindByWorkId(FIRST_CHAPTER_ID))
                   .Returns(new List<WorkHistory>
@@ -237,10 +237,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_accept_split_part_when_only_other_parts_were_grabbed()
+        public void should_accept_chapter_part_when_only_other_parts_were_grabbed()
         {
-            _parseResultSingle.ParsedWorkInfo.IsSplitChapter = true;
-            _parseResultSingle.ParsedWorkInfo.SplitPart = 2;
+            _parseResultSingle.ParsedWorkInfo.IsChapterPart = true;
+            _parseResultSingle.ParsedWorkInfo.ChapterPart = 2;
 
             Mocker.GetMock<IHistoryService>().Setup(s => s.FindByWorkId(FIRST_CHAPTER_ID))
                   .Returns(new List<WorkHistory>

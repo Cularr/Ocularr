@@ -87,10 +87,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_keep_split_parts_of_work_without_number_apart()
+        public void should_keep_chapter_parts_of_work_without_number_apart()
         {
-            var part1 = new WorkFile { Quality = _workFile.Quality, IsSplitPart = true, SplitPart = 1 };
-            var part2 = new WorkFile { Quality = _workFile.Quality, IsSplitPart = true, SplitPart = 2 };
+            var part1 = new WorkFile { Quality = _workFile.Quality, IsChapterPart = true, ChapterPart = 1 };
+            var part2 = new WorkFile { Quality = _workFile.Quality, IsChapterPart = true, ChapterPart = 2 };
 
             Subject.BuildFileName(new List<Work> { _work }, _series, part1)
                    .Should().NotBe(Subject.BuildFileName(new List<Work> { _work }, _series, part2));

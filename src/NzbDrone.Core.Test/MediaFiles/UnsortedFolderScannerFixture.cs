@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_import_split_parts_in_separate_folders_together()
+        public void should_import_chapter_parts_in_separate_folders_together()
         {
             var first = GivenFile(@"Series Title 001 Part 1\Series Title 001 Part 1.cbz");
             var second = GivenFile(@"Series Title 001 Part 2\Series Title 001 Part 2.cbz");

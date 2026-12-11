@@ -122,20 +122,20 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_keep_chapter_with_parts_and_its_split_files_in_volume_release()
+        public void should_keep_chapter_with_parts_and_its_chapter_part_files_in_volume_release()
         {
             var partial = GivenPartialChapter(131, _chapter3);
             var partialFile = GivenFile(101, partial);
-            var splitFile = new WorkFile { Id = 102, IsSplitPart = true, SplitPart = 1 };
+            var chapterPartFile = new WorkFile { Id = 102, IsChapterPart = true, ChapterPart = 1 };
             _chapter3.FileState = WorkFileState.Partial;
-            _chapter3.WorkFiles = new List<WorkFile> { splitFile };
-            FileWorks[splitFile.Id] = new List<Work> { _chapter3 };
+            _chapter3.WorkFiles = new List<WorkFile> { chapterPartFile };
+            FileWorks[chapterPartFile.Id] = new List<Work> { _chapter3 };
             _volumeB.FileState = WorkFileState.Partial;
 
             var coverage = Build(_seriesWorks, _volumeB);
 
             coverage.Units.Select(u => u.Work).Should().BeEquivalentTo(new[] { _chapter1, _chapter3 });
-            coverage.Files.Should().BeEquivalentTo(new[] { partialFile, splitFile });
+            coverage.Files.Should().BeEquivalentTo(new[] { partialFile, chapterPartFile });
         }
 
         [Test]
@@ -154,18 +154,18 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_replace_incomplete_split_file_of_chapter_with_release_of_all_its_parts()
+        public void should_replace_incomplete_chapter_part_file_of_chapter_with_release_of_all_its_parts()
         {
             var partial1 = GivenPartialChapter(131, _chapter3);
             var partial2 = GivenPartialChapter(132, _chapter3);
-            var splitFile = new WorkFile { Id = 102, IsSplitPart = true, SplitPart = 1 };
+            var chapterPartFile = new WorkFile { Id = 102, IsChapterPart = true, ChapterPart = 1 };
             _chapter3.FileState = WorkFileState.Partial;
-            _chapter3.WorkFiles = new List<WorkFile> { splitFile };
-            FileWorks[splitFile.Id] = new List<Work> { _chapter3 };
+            _chapter3.WorkFiles = new List<WorkFile> { chapterPartFile };
+            FileWorks[chapterPartFile.Id] = new List<Work> { _chapter3 };
 
             var coverage = Build(_seriesWorks, partial1, partial2);
 
-            coverage.Files.Should().Equal(splitFile);
+            coverage.Files.Should().Equal(chapterPartFile);
             coverage.BlockingFiles.Should().BeEmpty();
         }
 

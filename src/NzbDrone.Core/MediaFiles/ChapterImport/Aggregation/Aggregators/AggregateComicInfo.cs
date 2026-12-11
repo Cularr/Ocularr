@@ -10,7 +10,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
 {
     public class AggregateComicInfo : IAggregateLocalWork
     {
-        private static readonly Regex SplitPartTitleRegex = new Regex(@"\(Part (?<part>\d+) of (?<total>\d+)\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex ChapterPartTitleRegex = new Regex(@"\(Part (?<part>\d+) of (?<total>\d+)\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         public int Order => 0;
 
@@ -68,26 +68,26 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators
                 (chapterInfo.AbsoluteChapterNumbers == null || chapterInfo.AbsoluteChapterNumbers.Length == 0) &&
                 Parser.Parser.TryParseTagNumber(mediaInfo.Number, out var number))
             {
-                chapterInfo.ChapterNumbers = [Parser.Parser.GetWorkNumber(number, out var splitPart)];
+                chapterInfo.ChapterNumbers = [Parser.Parser.GetWorkNumber(number, out var chapterPart)];
 
-                if (splitPart.HasValue)
+                if (chapterPart.HasValue)
                 {
-                    chapterInfo.IsSplitChapter = true;
-                    chapterInfo.IsDecimalSplit = true;
-                    chapterInfo.SplitPart = splitPart;
+                    chapterInfo.IsChapterPart = true;
+                    chapterInfo.IsDecimalChapterPart = true;
+                    chapterInfo.ChapterPart = chapterPart;
                 }
             }
 
-            if (chapterInfo.IsSplitChapter &&
-                !chapterInfo.SplitTotal.HasValue &&
+            if (chapterInfo.IsChapterPart &&
+                !chapterInfo.ChapterPartTotal.HasValue &&
                 !mediaInfo.Title.IsNullOrWhiteSpace() &&
-                SplitPartTitleRegex.Match(mediaInfo.Title.Trim()) is { Success: true } match &&
+                ChapterPartTitleRegex.Match(mediaInfo.Title.Trim()) is { Success: true } match &&
                 int.TryParse(match.Groups["part"].Value, out var titlePart) &&
-                titlePart == chapterInfo.SplitPart &&
+                titlePart == chapterInfo.ChapterPart &&
                 int.TryParse(match.Groups["total"].Value, out var titleTotal) &&
                 titleTotal >= titlePart)
             {
-                chapterInfo.SplitTotal = titleTotal;
+                chapterInfo.ChapterPartTotal = titleTotal;
             }
         }
     }

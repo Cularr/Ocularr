@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_not_read_title_starting_with_digit_as_split_part()
+        public void should_not_read_title_starting_with_digit_as_chapter_part()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} - Vol{volume:00} Ch{chapter:00}.{Chapter Title}";
             _special1.Title = "2 Years Later";
@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             name.Should().Be("Series Title - SP05 2 Years Later");
             parsed.ChapterNumbers.Should().Equal(5m);
-            parsed.IsSplitChapter.Should().BeFalse();
+            parsed.IsChapterPart.Should().BeFalse();
         }
 
         [Test]
@@ -211,10 +211,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_parse_split_special_back()
+        public void should_parse_chapter_part_special_back()
         {
-            _workFile.IsSplitPart = true;
-            _workFile.SplitPart = 2;
+            _workFile.IsChapterPart = true;
+            _workFile.ChapterPart = 2;
 
             var name = Subject.BuildFileName(new List<Work> { _special1 }, _series, _workFile);
             var parsed = Parser.Parser.ParseTitle(name + ".cbz");
@@ -223,8 +223,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             parsed.Should().NotBeNull();
             parsed.VolumeNumbers.Should().Equal(0);
             parsed.ChapterNumbers.Should().Equal(5m);
-            parsed.IsSplitChapter.Should().BeTrue();
-            parsed.SplitPart.Should().Be(2);
+            parsed.IsChapterPart.Should().BeTrue();
+            parsed.ChapterPart.Should().Be(2);
         }
 
         [Test]

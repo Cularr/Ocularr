@@ -239,12 +239,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_write_split_part_into_chapter_number()
+        public void should_write_chapter_part_into_chapter_number()
         {
             _file.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 5 } };
-            _file.IsSplitPart = true;
-            _file.SplitPart = 2;
-            _file.SplitTotal = 3;
+            _file.IsChapterPart = true;
+            _file.ChapterPart = 2;
+            _file.ChapterPartTotal = 3;
 
             var result = BuildComicInfo(_file);
 
@@ -253,11 +253,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_write_empty_split_total()
+        public void should_not_write_empty_chapter_part_total()
         {
             _file.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 5 } };
-            _file.IsSplitPart = true;
-            _file.SplitPart = 2;
+            _file.IsChapterPart = true;
+            _file.ChapterPart = 2;
 
             var result = BuildComicInfo(_file);
 

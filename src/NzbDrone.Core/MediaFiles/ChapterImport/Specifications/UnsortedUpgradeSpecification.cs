@@ -34,7 +34,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
         {
             var qualityProfile = localWork.Series.QualityProfile.Value;
 
-            foreach (var workFile in _workService.GetCoverage(localWork.Works).ForSeries(localWork.Series.Id).ExceptOtherSplitParts(localWork.SplitChapterInfo?.SplitPartNumber).AllFiles)
+            foreach (var workFile in _workService.GetCoverage(localWork.Works).ForSeries(localWork.Series.Id).ExceptOtherChapterParts(localWork.ChapterPartInfo?.ChapterPartNumber).AllFiles)
             {
                 var customFormats = _formatService.ParseCustomFormat(workFile, localWork.Series);
                 var reason = _upgradableSpecification.IsUpgradable(qualityProfile, workFile.Quality, customFormats, localWork.Quality, localWork.CustomFormats);

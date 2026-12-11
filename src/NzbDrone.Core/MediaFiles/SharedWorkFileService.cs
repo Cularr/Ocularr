@@ -151,7 +151,7 @@ namespace NzbDrone.Core.MediaFiles
             var seriesById = _seriesService.GetSeries(files.Select(f => f.SeriesId).Distinct()).ToDictionary(s => s.Id);
             var ownerOrder = seriesById.Values.OrderByOwner().Select(s => s.Id).ToList();
             var offered = files.Where(f => seriesById.ContainsKey(f.SeriesId))
-                               .GroupBy(f => new { WorkIds = string.Join(",", f.WorkIds().OrderBy(id => id)), f.IsSplitPart, f.SplitPart })
+                               .GroupBy(f => new { WorkIds = string.Join(",", f.WorkIds().OrderBy(id => id)), f.IsChapterPart, f.ChapterPart })
                                .Select(g => g.OrderBy(f => ownerOrder.IndexOf(f.SeriesId)).First())
                                .ToList();
 
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.MediaFiles
             var works = seriesWorks.Works.Where(w => workIds.Contains(w.Id)).ToList();
             var relatedIds = works.SelectMany(seriesWorks.GetAncestors)
                                   .Select(w => w.Id)
-                                  .Concat(source.IsSplitPart ? seriesWorks.GetCoveredIds(works) : Enumerable.Empty<int>())
+                                  .Concat(source.IsChapterPart ? seriesWorks.GetCoveredIds(works) : Enumerable.Empty<int>())
                                   .Except(workIds)
                                   .ToList();
 
@@ -182,9 +182,9 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var files = _mediaFileService.GetFilesByWorks(workIds).Where(f => f.SeriesId == target.Id).ToList();
-            var parts = files.Where(f => f.IsSplitPart).ToList();
+            var parts = files.Where(f => f.IsChapterPart).ToList();
 
-            if (files.Any(f => !f.IsSplitPart) || (files.Any() && !source.IsSplitPart))
+            if (files.Any(f => !f.IsChapterPart) || (files.Any() && !source.IsChapterPart))
             {
                 return true;
             }
@@ -195,13 +195,13 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             var combined = parts.Append(source).ToList();
-            var totals = combined.Where(f => f.SplitTotal.HasValue).Select(f => f.SplitTotal.Value).Distinct().ToList();
+            var totals = combined.Where(f => f.ChapterPartTotal.HasValue).Select(f => f.ChapterPartTotal.Value).Distinct().ToList();
 
-            return parts.Any(f => f.SplitPart == source.SplitPart) ||
+            return parts.Any(f => f.ChapterPart == source.ChapterPart) ||
                    totals.Count > 1 ||
-                   (totals.Count == 1 && combined.Any(f => f.SplitPart > totals[0])) ||
-                   SplitChapterValidator.IsCompleteSplit(parts.Select(f => f.SplitPart), combined.Select(f => f.SplitTotal)) ||
-                   !SplitChapterValidator.AreFromSameSource(combined.Select(f => f.ReleaseGroup));
+                   (totals.Count == 1 && combined.Any(f => f.ChapterPart > totals[0])) ||
+                   ChapterPartValidator.IsCompleteChapterPartSet(parts.Select(f => f.ChapterPart), combined.Select(f => f.ChapterPartTotal)) ||
+                   !ChapterPartValidator.AreFromSameSource(combined.Select(f => f.ReleaseGroup));
         }
 
         private string MountRoot(string path)
@@ -262,9 +262,9 @@ namespace NzbDrone.Core.MediaFiles
                 MediaInfo = source.MediaInfo,
                 IndexerFlags = source.IndexerFlags,
                 ReleaseType = source.ReleaseType,
-                IsSplitPart = source.IsSplitPart,
-                SplitPart = source.SplitPart,
-                SplitTotal = source.SplitTotal,
+                IsChapterPart = source.IsChapterPart,
+                ChapterPart = source.ChapterPart,
+                ChapterPartTotal = source.ChapterPartTotal,
                 IsDamaged = source.IsDamaged,
                 Works = works
             };

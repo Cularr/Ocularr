@@ -173,5 +173,19 @@ namespace NzbDrone.Core.Test.Extras.Others
             results.Count.Should().Be(1);
             results[0].RelativePath.AsOsAgnostic().PathEquals(Path.Combine("Volume 1", "Series Title - V01C01.mka").AsOsAgnostic()).Should().Be(true);
         }
+
+        [Test]
+        public void should_not_import_file_of_other_chapter_part()
+        {
+            _localWork.FileChapterInfo.IsChapterPart = true;
+            _localWork.FileChapterInfo.ChapterPart = 1;
+
+            var files = new List<string>
+            {
+                Path.Combine(_chapterFolder, "Series Title v01 - Chapter 1 Part 2.nfo").AsOsAgnostic(),
+            };
+
+            Subject.ImportFiles(_localWork, _workFile, files, true).Should().BeEmpty();
+        }
     }
 }

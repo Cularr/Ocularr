@@ -75,9 +75,9 @@ export interface ParsedInfo {
   isAbsoluteNumbering: boolean;
   isPossibleSpecialChapter: boolean;
   special: boolean;
-  isSplitChapter: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
 }
 
 export interface ReleaseInfo {

@@ -38,7 +38,7 @@ public static class ReleaseResourceMapper
 
         return new ReleaseResource
         {
-            ParsedInfo = parsedWorkInfo.ToResource(),
+            ParsedInfo = parsedWorkInfo.ToResource(remoteWork.Works),
             Release = releaseInfo.ToResource(),
             Decision = new ReleaseDecisionResource(model),
 

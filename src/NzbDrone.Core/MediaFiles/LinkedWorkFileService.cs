@@ -52,8 +52,8 @@ namespace NzbDrone.Core.MediaFiles
         {
             return a.SeriesId != b.SeriesId &&
                    a.WorkIds().ToHashSet().SetEquals(b.WorkIds()) &&
-                   a.IsSplitPart == b.IsSplitPart &&
-                   a.SplitPart == b.SplitPart &&
+                   a.IsChapterPart == b.IsChapterPart &&
+                   a.ChapterPart == b.ChapterPart &&
                    a.Size == b.Size &&
                    Equals(a.Quality, b.Quality) &&
                    a.ReleaseGroup == b.ReleaseGroup &&

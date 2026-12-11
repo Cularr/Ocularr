@@ -146,12 +146,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_link_a_split_part_when_the_series_only_has_another_part()
+        public void should_link_a_chapter_part_when_the_series_only_has_another_part()
         {
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 2;
-            _imported.SplitTotal = 2;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine part 1.cbz", IsSplitPart = true, SplitPart = 1, SplitTotal = 2, Works = new List<Work> { _chapter } });
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 2;
+            _imported.ChapterPartTotal = 2;
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine part 1.cbz", IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -159,12 +159,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_link_a_split_part_when_the_other_part_has_no_total()
+        public void should_link_a_chapter_part_when_the_other_part_has_no_total()
         {
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 2;
-            _imported.SplitTotal = 2;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsSplitPart = true, SplitPart = 1, Works = new List<Work> { _chapter } });
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 2;
+            _imported.ChapterPartTotal = 2;
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -172,12 +172,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_link_a_split_part_beyond_the_total_of_the_series_set()
+        public void should_not_link_a_chapter_part_beyond_the_total_of_the_series_set()
         {
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 3;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsSplitPart = true, SplitPart = 1, SplitTotal = 2, Works = new List<Work> { _chapter } });
-            _files.Add(new WorkFile { Id = 12, SeriesId = 2, IsSplitPart = true, SplitPart = 2, SplitTotal = 2, Works = new List<Work> { _chapter } });
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 3;
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2, Works = new List<Work> { _chapter } });
+            _files.Add(new WorkFile { Id = 12, SeriesId = 2, IsChapterPart = true, ChapterPart = 2, ChapterPartTotal = 2, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -185,13 +185,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_link_the_last_split_part_when_only_it_declares_the_total()
+        public void should_link_the_last_chapter_part_when_only_it_declares_the_total()
         {
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 3;
-            _imported.SplitTotal = 3;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsSplitPart = true, SplitPart = 1, Works = new List<Work> { _chapter } });
-            _files.Add(new WorkFile { Id = 12, SeriesId = 2, IsSplitPart = true, SplitPart = 2, Works = new List<Work> { _chapter } });
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 3;
+            _imported.ChapterPartTotal = 3;
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, Works = new List<Work> { _chapter } });
+            _files.Add(new WorkFile { Id = 12, SeriesId = 2, IsChapterPart = true, ChapterPart = 2, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -199,12 +199,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_link_a_split_part_the_series_already_has()
+        public void should_not_link_a_chapter_part_the_series_already_has()
         {
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 2;
-            _imported.SplitTotal = 2;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine part 2.cbz", IsSplitPart = true, SplitPart = 2, SplitTotal = 2, Works = new List<Work> { _chapter } });
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 2;
+            _imported.ChapterPartTotal = 2;
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, RelativePath = "Series Title Magazine part 2.cbz", IsChapterPart = true, ChapterPart = 2, ChapterPartTotal = 2, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -212,13 +212,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_link_a_split_part_of_another_release_into_a_split_set()
+        public void should_not_link_a_chapter_part_of_another_release_into_a_chapter_part_set()
         {
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 3;
-            _imported.SplitTotal = 3;
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsSplitPart = true, SplitPart = 1, SplitTotal = 2, Works = new List<Work> { _chapter } });
-            _files.Add(new WorkFile { Id = 12, SeriesId = 2, IsSplitPart = true, SplitPart = 2, SplitTotal = 2, Works = new List<Work> { _chapter } });
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 3;
+            _imported.ChapterPartTotal = 3;
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2, Works = new List<Work> { _chapter } });
+            _files.Add(new WorkFile { Id = 12, SeriesId = 2, IsChapterPart = true, ChapterPart = 2, ChapterPartTotal = 2, Works = new List<Work> { _chapter } });
 
             Import();
 
@@ -263,15 +263,15 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_link_a_split_part_into_a_series_holding_partial_chapters()
+        public void should_not_link_a_chapter_part_into_a_series_holding_partial_chapters()
         {
             var partial = new Work { Id = 830, SeriesId = 2, Kind = WorkKind.PartialChapter };
             _magazineWorks.Works.Add(partial);
             _magazineWorks.Bindings = new List<WorkBinding> { new() { SeriesId = 2, ParentWorkId = 823, ChildWorkId = 830 } };
             _files.Add(new WorkFile { Id = 11, SeriesId = 2, Works = new List<Work> { partial } });
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 1;
-            _imported.SplitTotal = 2;
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 1;
+            _imported.ChapterPartTotal = 2;
 
             Import();
 
@@ -279,15 +279,15 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_link_a_split_part_into_a_series_holding_a_split_partial_chapter()
+        public void should_not_link_a_chapter_part_into_a_series_holding_chapter_parts_on_a_partial_chapter()
         {
             var partial = new Work { Id = 830, SeriesId = 2, Kind = WorkKind.PartialChapter };
             _magazineWorks.Works.Add(partial);
             _magazineWorks.Bindings = new List<WorkBinding> { new() { SeriesId = 2, ParentWorkId = 823, ChildWorkId = 830 } };
-            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsSplitPart = true, SplitPart = 1, SplitTotal = 2, Works = new List<Work> { partial } });
-            _imported.IsSplitPart = true;
-            _imported.SplitPart = 2;
-            _imported.SplitTotal = 2;
+            _files.Add(new WorkFile { Id = 11, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2, Works = new List<Work> { partial } });
+            _imported.IsChapterPart = true;
+            _imported.ChapterPart = 2;
+            _imported.ChapterPartTotal = 2;
 
             Import();
 

@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_return_true_if_imported_chapter_is_partial_split()
+        public void should_return_true_if_imported_chapter_stays_partial()
         {
             GivenChapters(1);
             _chapters[0].Kind = WorkKind.Chapter;

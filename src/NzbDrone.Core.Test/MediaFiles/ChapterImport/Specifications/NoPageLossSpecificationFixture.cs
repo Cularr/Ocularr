@@ -163,7 +163,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
         [Test]
         public void should_not_compare_when_chapter_file_overlaps_its_part_files()
         {
-            GivenChapterWithTwoParts(new WorkFile { Id = 10, IsSplitPart = true, SplitPart = 1, MediaInfo = new ComicMediaInfoModel { PageCount = 20 } });
+            GivenChapterWithTwoParts(new WorkFile { Id = 10, IsChapterPart = true, ChapterPart = 1, MediaInfo = new ComicMediaInfoModel { PageCount = 20 } });
             _localWork.MediaInfo.PageCount = 40;
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();

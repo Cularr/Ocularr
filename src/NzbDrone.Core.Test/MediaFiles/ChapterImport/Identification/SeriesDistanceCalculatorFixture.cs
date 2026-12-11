@@ -396,12 +396,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         }
 
         [Test]
-        public void should_not_compare_page_count_of_split_part_with_whole_work()
+        public void should_not_compare_page_count_of_chapter_part_with_whole_work()
         {
             var file = File("A Series Title's Life Ch.001.Part.1.of.2.cbz");
             file.PageCount = 20;
 
-            file.FileInfo.IsSplitChapter.Should().BeTrue();
+            file.FileInfo.IsChapterPart.Should().BeTrue();
             SeriesDistanceCalculator.WorkDistance(file, new List<Work> { new Work { PageCount = 40 } }).Penalties.Should().NotContainKey("page_count");
         }
 
@@ -440,7 +440,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
             var file = File("A Series Title's Life v01 Ch49.2.cbz");
             file.PageCount = 20;
 
-            file.FileInfo.IsSplitChapter.Should().BeTrue();
+            file.FileInfo.IsChapterPart.Should().BeTrue();
             SeriesDistanceCalculator.WorkDistance(file, new List<Work> { new Work { Number = 49.2m, PageCount = 20 } }).Penalties["page_count"].Should().Equal(0.0);
         }
 
@@ -454,7 +454,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
         }
 
         [Test]
-        public void should_accept_decimal_tag_number_of_split_chapter()
+        public void should_accept_decimal_tag_number_of_chapter_part()
         {
             var file = File("A Series Title's Life v01 Ch12.1.cbz");
             file.Number = "12.1";

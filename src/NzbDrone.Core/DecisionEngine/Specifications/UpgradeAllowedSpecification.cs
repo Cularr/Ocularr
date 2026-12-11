@@ -30,7 +30,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Series.QualityProfile.Value;
 
-            foreach (var file in _workService.GetCoverage(subject).ForSeries(subject.Series.Id).ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber).AllFiles)
+            foreach (var file in _workService.GetCoverage(subject).ForSeries(subject.Series.Id).ExceptOtherChapterParts(subject.ChapterPartInfo?.ChapterPartNumber).AllFiles)
             {
                 if (file == null)
                 {

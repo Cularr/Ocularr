@@ -201,6 +201,18 @@ namespace NzbDrone.Core.Works
             return OrderByPosition(Works.Where(w => positions.ContainsKey(w.Id)), w => positions[w.Id]);
         }
 
+        public List<Work> GetPartialChapters(Work chapter)
+        {
+            if (chapter.Kind != WorkKind.Chapter)
+            {
+                return new List<Work>();
+            }
+
+            var descendantIds = GetCoveredIds(new[] { chapter });
+
+            return Works.Where(w => w.Kind == WorkKind.PartialChapter && descendantIds.Contains(w.Id)).ToList();
+        }
+
         public List<Work> GetVolumes(Work work)
         {
             if (work.Kind == WorkKind.Volume)

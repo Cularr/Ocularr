@@ -40,23 +40,23 @@ namespace NzbDrone.Api.Test.Queue
         }
 
         [Test]
-        public void should_map_split_part()
+        public void should_map_chapter_part()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
                 Works = new List<Work>(),
-                RemoteWork = new RemoteWork { ParsedWorkInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1, SplitTotal = 2 } }
+                RemoteWork = new RemoteWork { ParsedWorkInfo = new ParsedWorkInfo { IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2 } }
             };
 
             var resource = queue.ToResource(false, false);
 
-            resource.IsSplitPart.Should().BeTrue();
-            resource.SplitPart.Should().Be(1);
-            resource.SplitTotal.Should().Be(2);
+            resource.IsChapterPart.Should().BeTrue();
+            resource.ChapterPart.Should().Be(1);
+            resource.ChapterPartTotal.Should().Be(2);
         }
 
         [Test]
-        public void should_not_map_split_part_for_whole_chapter()
+        public void should_not_map_chapter_part_for_whole_chapter()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
@@ -66,9 +66,26 @@ namespace NzbDrone.Api.Test.Queue
 
             var resource = queue.ToResource(false, false);
 
-            resource.IsSplitPart.Should().BeFalse();
-            resource.SplitPart.Should().BeNull();
-            resource.SplitTotal.Should().BeNull();
+            resource.IsChapterPart.Should().BeFalse();
+            resource.ChapterPart.Should().BeNull();
+            resource.ChapterPartTotal.Should().BeNull();
+        }
+
+        [Test]
+        public void should_not_map_chapter_part_taken_by_partial_chapter()
+        {
+            var partial = new Work { Id = 1, Kind = WorkKind.PartialChapter, Number = 180.2m };
+            var queue = new NzbDrone.Core.Queue.Queue
+            {
+                Works = new List<Work> { partial },
+                RemoteWork = new RemoteWork { ParsedWorkInfo = new ParsedWorkInfo { ChapterNumbers = [180m], IsChapterPart = true, ChapterPart = 2, ChapterPartTotal = 2 }, Works = new List<Work> { partial } }
+            };
+
+            var resource = queue.ToResource(false, false);
+
+            resource.IsChapterPart.Should().BeFalse();
+            resource.ChapterPart.Should().BeNull();
+            resource.ChapterPartTotal.Should().BeNull();
         }
     }
 }

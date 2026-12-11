@@ -31,9 +31,9 @@ namespace NzbDrone.Core.MediaFiles
         public List<Language> Languages { get; set; }
         public bool LanguageDetected { get; set; }
         public ReleaseType ReleaseType { get; set; }
-        public bool IsSplitPart { get; set; }
-        public int? SplitPart { get; set; }
-        public int? SplitTotal { get; set; }
+        public bool IsChapterPart { get; set; }
+        public int? ChapterPart { get; set; }
+        public int? ChapterPartTotal { get; set; }
         public bool IsDamaged { get; set; }
         public Dictionary<int, string> ConsumerData { get; set; }
 

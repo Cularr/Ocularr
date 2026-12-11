@@ -492,11 +492,11 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.IndexerFlags = (int)decision.LocalWork.IndexerFlags;
             item.ReleaseType = decision.LocalWork.ReleaseType;
 
-            if (decision.LocalWork.SplitChapterInfo?.IsSplitChapter == true)
+            if (decision.LocalWork.ChapterPartInfo?.IsChapterPart == true)
             {
-                item.IsSplitPart = true;
-                item.SplitPart = decision.LocalWork.SplitChapterInfo.SplitPart;
-                item.SplitTotal = decision.LocalWork.SplitChapterInfo.SplitTotal;
+                item.IsChapterPart = true;
+                item.ChapterPart = decision.LocalWork.ChapterPartInfo.ChapterPart;
+                item.ChapterPartTotal = decision.LocalWork.ChapterPartInfo.ChapterPartTotal;
             }
 
             if (decision.LocalWork.Series != null)
@@ -532,9 +532,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             item.Size = _diskProvider.GetMediaSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
             item.WorkFileId = workFile.Id;
-            item.IsSplitPart = workFile.IsSplitPart;
-            item.SplitPart = workFile.SplitPart;
-            item.SplitTotal = workFile.SplitTotal;
+            item.IsChapterPart = workFile.IsChapterPart;
+            item.ChapterPart = workFile.ChapterPart;
+            item.ChapterPartTotal = workFile.ChapterPartTotal;
             item.CustomFormats = _formatCalculator.ParseCustomFormat(workFile, series);
 
             return item;
@@ -573,7 +573,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             var imported = new List<ImportResult>();
             var importedTrackedDownload = new List<ManuallyImportedFile>();
             var importedUntrackedDownload = new List<ImportResult>();
-            var splitParts = new List<SplitImport>();
+            var chapterParts = new List<ChapterPartImport>();
 
             void Import(List<ImportDecision> importDecisions, TrackedDownload trackedDownload, bool existingFile)
             {
@@ -667,16 +667,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
 
                 var importDecision = new ImportDecision(localWork);
 
-                if (localWork.SplitChapterInfo?.IsSplitChapter == true)
+                if (localWork.ChapterPartInfo?.IsChapterPart == true)
                 {
-                    splitParts.Add(new SplitImport(importDecision, trackedDownload, existingFile));
+                    chapterParts.Add(new ChapterPartImport(importDecision, trackedDownload, existingFile));
                     continue;
                 }
 
                 Import(new List<ImportDecision> { importDecision }, trackedDownload, existingFile);
             }
 
-            foreach (var group in splitParts.GroupBy(p => new { p.TrackedDownload, p.ExistingFile }))
+            foreach (var group in chapterParts.GroupBy(p => new { p.TrackedDownload, p.ExistingFile }))
             {
                 Import(group.Select(p => p.Decision).ToList(), group.Key.TrackedDownload, group.Key.ExistingFile);
             }
@@ -731,7 +731,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
                 var allChaptersImported = importedResults
                                                                 .SelectMany(c => c.ImportDecision.LocalWork.Works).Select(w => w.Id).Distinct().Count() >=
                                                                     Math.Max(1, trackedDownload.RemoteWork?.Works?.Count ?? 1) &&
-                                          SplitChapterValidator.FindMissingSplitPart(groupedTrackedDownload.Select(c => c.ImportResult), _mediaFileService.GetFilesByWork) == null;
+                                          ChapterPartValidator.FindMissingChapterPart(groupedTrackedDownload.Select(c => c.ImportResult), _mediaFileService.GetFilesByWork) == null;
 
                 if (allChaptersImported)
                 {
@@ -749,6 +749,6 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Manual
             }
         }
 
-        private sealed record SplitImport(ImportDecision Decision, TrackedDownload TrackedDownload, bool ExistingFile);
+        private sealed record ChapterPartImport(ImportDecision Decision, TrackedDownload TrackedDownload, bool ExistingFile);
     }
 }

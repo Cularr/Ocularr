@@ -199,26 +199,26 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_complete_own_partial_chapter_when_a_part_holds_only_some_splits()
+        public void should_complete_own_partial_chapter_when_a_part_holds_only_some_chapter_parts()
         {
-            var split = new WorkFile { Id = 1, SeriesId = 2, IsSplitPart = true, SplitPart = 1, SplitTotal = 2, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
+            var chapterPartFile = new WorkFile { Id = 1, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
             var part = new WorkFile { Id = 3, SeriesId = 2, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
             var full = new WorkFile { Id = 2, SeriesId = 1, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
             _files.Add(full);
 
             Mocker.GivenCoverage(_ => new WorkCoverage
             {
-                Units = new List<CoveredWork> { new() { Work = _chapter, Files = new List<WorkFile> { full, split, part }, PartFiles = new List<WorkFile> { split, part }, Parts = new List<Work> { Part(11, split), Part(12, part) } } },
-                Files = new List<WorkFile> { full, split, part }
+                Units = new List<CoveredWork> { new() { Work = _chapter, Files = new List<WorkFile> { full, chapterPartFile, part }, PartFiles = new List<WorkFile> { chapterPartFile, part }, Parts = new List<Work> { Part(11, chapterPartFile), Part(12, part) } } },
+                Files = new List<WorkFile> { full, chapterPartFile, part }
             });
 
             Mocker.Resolve<UpgradeDiskSpecification>().IsSatisfiedBy(Release(), new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_not_take_held_split_parts_as_missing_for_a_split_release()
+        public void should_not_take_held_chapter_parts_as_missing_for_a_chapter_part_release()
         {
-            WorkFile Held(int id, int? splitPart) => new() { Id = id, SeriesId = 1, IsSplitPart = splitPart.HasValue, SplitPart = splitPart, SplitTotal = splitPart.HasValue ? 2 : null, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
+            WorkFile Held(int id, int? chapterPart) => new() { Id = id, SeriesId = 1, IsChapterPart = chapterPart.HasValue, ChapterPart = chapterPart, ChapterPartTotal = chapterPart.HasValue ? 2 : null, Quality = new QualityModel(Quality.RetailLQ), Languages = new List<Language> { Language.English } };
 
             var whole = Held(1, null);
             var first = Held(2, 1);
@@ -232,8 +232,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             });
 
             var release = Release();
-            release.ParsedWorkInfo.IsSplitChapter = true;
-            release.ParsedWorkInfo.SplitPart = 1;
+            release.ParsedWorkInfo.IsChapterPart = true;
+            release.ParsedWorkInfo.ChapterPart = 1;
 
             Mocker.Resolve<UpgradeDiskSpecification>().IsSatisfiedBy(release, new()).Accepted.Should().BeFalse();
         }
@@ -242,10 +242,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_cover_own_files_of_parts_held_through_another_series_chapter()
         {
             var full = new WorkFile { Id = 1, SeriesId = 1 };
-            var split = new WorkFile { Id = 2, SeriesId = 2, IsSplitPart = true, SplitPart = 1, SplitTotal = 2 };
+            var chapterPartFile = new WorkFile { Id = 2, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2 };
             var whole = new WorkFile { Id = 3, SeriesId = 2 };
             var chapter = new Work { Id = 10, Kind = WorkKind.Chapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { full } };
-            var first = new Work { Id = 11, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Indirect, WorkFiles = new List<WorkFile> { split } };
+            var first = new Work { Id = 11, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Indirect, WorkFiles = new List<WorkFile> { chapterPartFile } };
             var second = new Work { Id = 12, Kind = WorkKind.PartialChapter, FileState = WorkFileState.Direct, WorkFiles = new List<WorkFile> { whole } };
             var seriesWorks = new SeriesWorks
             {

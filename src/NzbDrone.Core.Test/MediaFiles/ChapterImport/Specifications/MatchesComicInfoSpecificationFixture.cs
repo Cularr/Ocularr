@@ -43,18 +43,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
 
         [TestCase("12.1")]
         [TestCase("12")]
-        public void should_accept_matching_split_chapter(string number)
+        public void should_accept_matching_chapter_part(string number)
         {
-            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [12], IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [12], IsChapterPart = true, IsDecimalChapterPart = true, ChapterPart = 1 };
             _localWork.MediaInfo.Number = number;
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_reject_other_split_part()
+        public void should_reject_other_chapter_part()
         {
-            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [12], IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [12], IsChapterPart = true, IsDecimalChapterPart = true, ChapterPart = 1 };
             _localWork.MediaInfo.Number = "12.2";
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeFalse();

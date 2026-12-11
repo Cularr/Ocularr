@@ -8,14 +8,14 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.ChapterImport
 {
-    public interface ISplitChapterGroupingService
+    public interface IChapterPartGroupingService
     {
-        List<SplitChapterGroup> GroupSplitChapters(List<LocalWork> localWorks);
-        bool ValidateSplitGroup(SplitChapterGroup group, IReadOnlyCollection<int> existingParts = null);
+        List<ChapterPartGroup> GroupChapterParts(List<LocalWork> localWorks);
+        bool ValidateChapterPartGroup(ChapterPartGroup group, IReadOnlyCollection<int> existingParts = null);
         List<ImportDecision> AllowCompleteSets(List<ImportDecision> decisions);
     }
 
-    public class SplitChapterGroup
+    public class ChapterPartGroup
     {
         public decimal ChapterNumber { get; set; }
         public int? VolumeNumber { get; set; }
@@ -24,13 +24,13 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         public int? ExpectedTotal { get; set; }
         public List<LocalWork> Parts { get; } = [];
 
-        public bool IsComplete => Parts.Select(p => SplitChapterGroupingService.GetChapterInfo(p)?.SplitPart).Where(p => p.HasValue).Distinct().Count() == Parts.Count &&
-                                  SplitChapterValidator.IsCompleteSplit(Parts.Select(p => SplitChapterGroupingService.GetChapterInfo(p)?.SplitPart),
-                                                                        Parts.Select(p => SplitChapterGroupingService.GetChapterInfo(p)?.SplitTotal).Append(ExpectedTotal));
+        public bool IsComplete => Parts.Select(p => ChapterPartGroupingService.GetChapterInfo(p)?.ChapterPart).Where(p => p.HasValue).Distinct().Count() == Parts.Count &&
+                                  ChapterPartValidator.IsCompleteChapterPartSet(Parts.Select(p => ChapterPartGroupingService.GetChapterInfo(p)?.ChapterPart),
+                                                                        Parts.Select(p => ChapterPartGroupingService.GetChapterInfo(p)?.ChapterPartTotal).Append(ExpectedTotal));
 
-        public bool HasConflictingTotals => Parts.Select(p => SplitChapterGroupingService.GetChapterInfo(p)?.SplitTotal).Where(t => t.HasValue).Distinct().Count() > 1;
+        public bool HasConflictingTotals => Parts.Select(p => ChapterPartGroupingService.GetChapterInfo(p)?.ChapterPartTotal).Where(t => t.HasValue).Distinct().Count() > 1;
 
-        public bool HasAllPartsFromSameSource => SplitChapterValidator.AreFromSameSource(Parts.Select(p => p.ReleaseGroup));
+        public bool HasAllPartsFromSameSource => ChapterPartValidator.AreFromSameSource(Parts.Select(p => p.ReleaseGroup));
 
         public List<int> GetMissingParts(IReadOnlyCollection<int> existingParts = null)
         {
@@ -43,9 +43,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             foreach (var part in Parts)
             {
-                if (SplitChapterGroupingService.GetChapterInfo(part)?.SplitPart is { } splitPart)
+                if (ChapterPartGroupingService.GetChapterInfo(part)?.ChapterPart is { } chapterPart)
                 {
-                    presentParts.Add(splitPart);
+                    presentParts.Add(chapterPart);
                 }
             }
 
@@ -63,25 +63,25 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         }
     }
 
-    public class SplitChapterGroupingService : ISplitChapterGroupingService
+    public class ChapterPartGroupingService : IChapterPartGroupingService
     {
         private readonly Logger _logger;
 
-        public SplitChapterGroupingService(Logger logger)
+        public ChapterPartGroupingService(Logger logger)
         {
             _logger = logger;
         }
 
-        public List<SplitChapterGroup> GroupSplitChapters(List<LocalWork> localWorks)
+        public List<ChapterPartGroup> GroupChapterParts(List<LocalWork> localWorks)
         {
-            var groups = new Dictionary<string, SplitChapterGroup>();
+            var groups = new Dictionary<string, ChapterPartGroup>();
 
             foreach (var localWork in localWorks)
             {
                 var chapterInfo = GetChapterInfo(localWork);
 
-                if (chapterInfo is not { IsSplitChapter: true, SplitPart: not null } ||
-                    !SplitChapterValidator.IsSupportedSplit(chapterInfo.SplitPart, chapterInfo.SplitTotal))
+                if (chapterInfo is not { IsChapterPart: true, ChapterPart: not null } ||
+                    !ChapterPartValidator.IsSupportedChapterPart(chapterInfo.ChapterPart, chapterInfo.ChapterPartTotal))
                 {
                     continue;
                 }
@@ -90,26 +90,26 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                 if (!groups.TryGetValue(groupKey, out var group))
                 {
-                    group = new SplitChapterGroup
+                    group = new ChapterPartGroup
                     {
                         ChapterNumber = GetChapterNumber(chapterInfo),
                         VolumeNumber = chapterInfo.VolumeNumbers.Any() ? chapterInfo.VolumeNumbers.First() : null,
                         ReleaseGroup = localWork.ReleaseGroup ?? chapterInfo.ReleaseGroup,
                         NamingPattern = ExtractNamingPattern(chapterInfo),
-                        ExpectedTotal = chapterInfo.SplitTotal
+                        ExpectedTotal = chapterInfo.ChapterPartTotal
                     };
                     groups[groupKey] = group;
                 }
 
                 // Update expected total if we find it in a later part
-                group.ExpectedTotal ??= chapterInfo.SplitTotal;
+                group.ExpectedTotal ??= chapterInfo.ChapterPartTotal;
                 group.Parts.Add(localWork);
             }
 
             foreach (var group in groups.Values)
             {
                 group.Parts.Sort((a, b) =>
-                    (GetChapterInfo(a)?.SplitPart ?? 0).CompareTo(GetChapterInfo(b)?.SplitPart ?? 0));
+                    (GetChapterInfo(a)?.ChapterPart ?? 0).CompareTo(GetChapterInfo(b)?.ChapterPart ?? 0));
             }
 
             return [.. groups.Values];
@@ -117,23 +117,23 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
         public List<ImportDecision> AllowCompleteSets(List<ImportDecision> decisions)
         {
-            var completeParts = GroupSplitChapters(decisions.Where(d => d.LocalWork != null).Select(d => d.LocalWork).ToList())
+            var completeParts = GroupChapterParts(decisions.Where(d => d.LocalWork != null).Select(d => d.LocalWork).ToList())
                                 .Where(g => g.IsComplete)
                                 .SelectMany(g => g.Parts)
                                 .Select(p => p.Path)
                                 .ToHashSet();
 
             return decisions.Select(d => d.LocalWork != null && completeParts.Contains(d.LocalWork.Path)
-                    ? new ImportDecision(d.LocalWork, d.Rejections.Where(r => r.Reason is not (ImportRejectionReason.SplitChapterDuplicate or ImportRejectionReason.SplitChapterReleaseGroupMismatch or ImportRejectionReason.SplitChapterIncompatible)).ToArray())
+                    ? new ImportDecision(d.LocalWork, d.Rejections.Where(r => r.Reason is not (ImportRejectionReason.ChapterPartDuplicate or ImportRejectionReason.ChapterPartReleaseGroupMismatch or ImportRejectionReason.ChapterPartIncompatible)).ToArray())
                     : d)
                 .ToList();
         }
 
-        public bool ValidateSplitGroup(SplitChapterGroup group, IReadOnlyCollection<int> existingParts = null)
+        public bool ValidateChapterPartGroup(ChapterPartGroup group, IReadOnlyCollection<int> existingParts = null)
         {
             if (group.Parts.Count == 0)
             {
-                _logger.Debug("Split group has no parts");
+                _logger.Debug("Chapter part group has no parts");
                 return false;
             }
 
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 }
                 else if (!string.Equals(releaseGroup, firstReleaseGroup, System.StringComparison.OrdinalIgnoreCase))
                 {
-                    _logger.Warn("Split chapter group has parts from different release groups: {0}, {1}", firstReleaseGroup, releaseGroup);
+                    _logger.Warn("Chapter part group has parts from different release groups: {0}, {1}", firstReleaseGroup, releaseGroup);
                     return false;
                 }
             }
@@ -165,35 +165,35 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             foreach (var part in group.Parts)
             {
-                if (GetChapterInfo(part)?.SplitPart is { } splitPart && !seenParts.Add(splitPart))
+                if (GetChapterInfo(part)?.ChapterPart is { } chapterPart && !seenParts.Add(chapterPart))
                 {
-                    _logger.Warn("Split chapter group has duplicate part number: {0}", splitPart);
+                    _logger.Warn("Chapter part group has duplicate part number: {0}", chapterPart);
                     return false;
                 }
             }
 
             if (group.HasConflictingTotals)
             {
-                _logger.Warn("Split chapter group has parts with different totals");
+                _logger.Warn("Chapter part group has parts with different totals");
                 return false;
             }
 
-            if (group.ExpectedTotal > SplitChapterValidator.MaxSplitParts)
+            if (group.ExpectedTotal > ChapterPartValidator.MaxChapterParts)
             {
-                _logger.Warn("Split chapter group has {0} parts, at most {1} are supported", group.ExpectedTotal.Value, SplitChapterValidator.MaxSplitParts);
+                _logger.Warn("Chapter part group has {0} parts, at most {1} are supported", group.ExpectedTotal.Value, ChapterPartValidator.MaxChapterParts);
                 return false;
             }
 
-            if (group.ExpectedTotal.HasValue && group.Parts.Any(p => GetChapterInfo(p)?.SplitPart > group.ExpectedTotal))
+            if (group.ExpectedTotal.HasValue && group.Parts.Any(p => GetChapterInfo(p)?.ChapterPart > group.ExpectedTotal))
             {
-                _logger.Warn("Split chapter group has parts beyond its total of {0}", group.ExpectedTotal.Value);
+                _logger.Warn("Chapter part group has parts beyond its total of {0}", group.ExpectedTotal.Value);
                 return false;
             }
 
             if (!group.ExpectedTotal.HasValue &&
-                group.Parts.Select(p => GetChapterInfo(p)?.SplitPart).Where(p => p.HasValue).Select(p => p.Value).Concat(existingParts ?? []).Distinct().Count() < 2)
+                group.Parts.Select(p => GetChapterInfo(p)?.ChapterPart).Where(p => p.HasValue).Select(p => p.Value).Concat(existingParts ?? []).Distinct().Count() < 2)
             {
-                _logger.Debug("Split chapter part without a total needs another part to be trusted");
+                _logger.Debug("Chapter part without a total needs another part to be trusted");
                 return false;
             }
 
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
         public static ParsedWorkInfo GetChapterInfo(LocalWork localWork)
         {
-            return localWork.SplitChapterInfo;
+            return localWork.ChapterPartInfo;
         }
 
         private static string GetGroupKey(LocalWork localWork, ParsedWorkInfo chapterInfo)
@@ -234,9 +234,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         {
             var title = chapterInfo.ReleaseTitle ?? string.Empty;
             return title
-                .Replace($"Part {chapterInfo.SplitPart}", "Part X")
-                .Replace($"{chapterInfo.SplitPart}/{chapterInfo.SplitTotal}", "X/Y")
-                .Replace($".{chapterInfo.SplitPart}", ".X");
+                .Replace($"Part {chapterInfo.ChapterPart}", "Part X")
+                .Replace($"{chapterInfo.ChapterPart}/{chapterInfo.ChapterPartTotal}", "X/Y")
+                .Replace($".{chapterInfo.ChapterPart}", ".X");
         }
     }
 }

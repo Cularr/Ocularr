@@ -179,8 +179,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Identification
                   .Callback<ParsedWorkInfo, Series, SeriesWorks>((info, _, _) =>
                   {
                       info.ChapterNumbers = [49.2m];
-                      info.IsSplitChapter = false;
-                      info.SplitPart = null;
+                      info.IsChapterPart = false;
+                      info.ChapterPart = null;
                   })
                   .Returns(new List<Work>());
 

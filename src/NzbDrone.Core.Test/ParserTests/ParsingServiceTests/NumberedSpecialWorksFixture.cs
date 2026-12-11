@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_map_split_special_to_partial_chapter_under_special_volume()
+        public void should_map_chapter_part_special_to_partial_chapter_under_special_volume()
         {
             var chapter = GivenChapter(1, 1, 5);
             var partial = new Work { Id = 2, SeriesId = 1, Kind = WorkKind.PartialChapter, VolumeNumber = 1, Number = 5.2m, CountType = WorkCountType.Main };
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_map_split_special_to_fractional_special_volume()
+        public void should_map_chapter_part_special_to_fractional_special_volume()
         {
             var volumes = new WorkCollection { Id = 2, SeriesId = 1, Kind = WorkKind.Volume, Language = "en", ForeignCollectionId = Guid.NewGuid() };
             var whole = new Work { Id = 3, SeriesId = 1, Kind = WorkKind.Volume, VolumeNumber = 0, Number = 0, CountType = WorkCountType.Main };
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var parsed = Parser.Parser.ParseTitle("Series Title - SP00.2.cbz");
 
             Subject.GetWorks(parsed, _series).Should().ContainSingle().Which.Should().Be(fraction);
-            parsed.IsSplitChapter.Should().BeFalse();
+            parsed.IsChapterPart.Should().BeFalse();
         }
 
         [Test]

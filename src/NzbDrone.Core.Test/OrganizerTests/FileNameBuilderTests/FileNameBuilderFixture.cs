@@ -74,11 +74,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_add_split_part_to_chapter_number()
+        public void should_add_chapter_part_to_chapter_number()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} v{volume:00}c{chapter:000}";
-            _workFile.IsSplitPart = true;
-            _workFile.SplitPart = 2;
+            _workFile.IsChapterPart = true;
+            _workFile.ChapterPart = 2;
 
             Subject.BuildFileName(new List<Work> { _chapter1 }, _series, _workFile)
                    .Should().Be("Series Title v01c001.2");

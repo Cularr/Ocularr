@@ -91,9 +91,9 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_cover_split_files_of_chapter_for_missing_partial_chapters()
+        public void should_cover_chapter_part_files_of_chapter_for_missing_partial_chapters()
         {
-            var file = new WorkFile { Id = 50, IsSplitPart = true, SplitPart = 1 };
+            var file = new WorkFile { Id = 50, IsChapterPart = true, ChapterPart = 1 };
             _chapter.FileState = WorkFileState.Partial;
             _chapter.WorkFiles = new List<WorkFile> { file };
             _partial1.WorkFiles = new List<WorkFile>();
@@ -108,20 +108,20 @@ namespace NzbDrone.Core.Test.WorkTests
 
         [TestCase(true)]
         [TestCase(false)]
-        public void should_cover_incomplete_split_file_of_chapter_held_through_its_parts(bool requestChapter)
+        public void should_cover_incomplete_chapter_part_file_of_chapter_held_through_its_parts(bool requestChapter)
         {
-            var splitFile = new WorkFile { Id = 50, IsSplitPart = true, SplitPart = 1 };
+            var chapterPartFile = new WorkFile { Id = 50, IsChapterPart = true, ChapterPart = 1 };
             var partFile1 = new WorkFile { Id = 51 };
             var partFile2 = new WorkFile { Id = 52 };
             _chapter.FileState = WorkFileState.Indirect;
-            _chapter.WorkFiles = new List<WorkFile> { splitFile };
+            _chapter.WorkFiles = new List<WorkFile> { chapterPartFile };
             _partial1.FileState = WorkFileState.Direct;
             _partial1.WorkFiles = new List<WorkFile> { partFile1 };
             _partial2.FileState = WorkFileState.Direct;
             _partial2.WorkFiles = new List<WorkFile> { partFile2 };
 
             Mocker.GetMock<IWorkRepository>()
-                  .Setup(s => s.GetByWorkFileId(splitFile.Id))
+                  .Setup(s => s.GetByWorkFileId(chapterPartFile.Id))
                   .Returns(new List<Work> { _chapter });
 
             Mocker.GetMock<IWorkRepository>()
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Test.WorkTests
 
             var works = requestChapter ? new List<Work> { _chapter } : new List<Work> { _partial1, _partial2 };
 
-            Subject.GetCoverage(works).Files.Select(f => f.Id).Should().BeEquivalentTo(new[] { splitFile.Id, partFile1.Id, partFile2.Id });
+            Subject.GetCoverage(works).Files.Select(f => f.Id).Should().BeEquivalentTo(new[] { chapterPartFile.Id, partFile1.Id, partFile2.Id });
         }
     }
 }

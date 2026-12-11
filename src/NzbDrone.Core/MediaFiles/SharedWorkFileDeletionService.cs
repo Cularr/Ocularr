@@ -75,7 +75,7 @@ namespace NzbDrone.Core.MediaFiles
 
                         var linked = _mediaFileService.GetFilesByWorks(workIds)
                                                       .Where(f => f.SeriesId != series.Id && f.Works.Value.All(w => workIds.Contains(w.Id)) && !removed.Contains(f.Id))
-                                                      .Where(f => !workFile.IsSplitPart || (f.IsSplitPart && f.SplitPart == workFile.SplitPart))
+                                                      .Where(f => !workFile.IsChapterPart || (f.IsChapterPart && f.ChapterPart == workFile.ChapterPart))
                                                       .DistinctBy(f => f.Id);
 
                         foreach (var file in linked)

@@ -431,8 +431,8 @@ public partial class StatisticsRepository : IStatisticsRepository
                         AND COALESCE(""Twin"".""ReleaseHash"", '') = COALESCE(""WorkFiles"".""ReleaseHash"", '')
                         AND COALESCE(""Twin"".""SceneName"", '') = COALESCE(""WorkFiles"".""SceneName"", '')
                         AND COALESCE(""Twin"".""OriginalFilePath"", '') = COALESCE(""WorkFiles"".""OriginalFilePath"", '')
-                        AND ""Twin"".""IsSplitPart"" = ""WorkFiles"".""IsSplitPart""
-                        AND COALESCE(""Twin"".""SplitPart"", 0) = COALESCE(""WorkFiles"".""SplitPart"", 0)
+                        AND ""Twin"".""IsChapterPart"" = ""WorkFiles"".""IsChapterPart""
+                        AND COALESCE(""Twin"".""ChapterPart"", 0) = COALESCE(""WorkFiles"".""ChapterPart"", 0)
                         AND {SameWorks("WorkFiles", "Twin")}
                         AND {SameWorks("Twin", "WorkFiles")})";
     }

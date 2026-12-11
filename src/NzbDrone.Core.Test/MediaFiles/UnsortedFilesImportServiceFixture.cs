@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GivenPdfReader();
             Mocker.SetConstant<IImportFileCheck>(Mocker.Resolve<ImportFileCheck>());
-            Mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(TestLogger));
+            Mocker.SetConstant<IChapterPartGroupingService>(new ChapterPartGroupingService(TestLogger));
             Mocker.SetConstant<IChapterBatchImporter>(Mocker.Resolve<ChapterBatchImporter>());
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);

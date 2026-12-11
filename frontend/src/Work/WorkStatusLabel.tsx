@@ -12,7 +12,7 @@ import Popover from 'Components/Tooltip/Popover';
 import { sizes, tooltipPositions } from 'Helpers/Props';
 import Queue from 'typings/Queue';
 import translate from 'Utilities/String/translate';
-import getSplitProgress from 'Work/getSplitProgress';
+import getChapterPartProgress from 'Work/getChapterPartProgress';
 import getWorkStatus, { WorkStatusType } from 'Work/getWorkStatus';
 import Work from 'Work/Work';
 import { useWorkFilesById } from 'WorkFile/WorkFileProvider';
@@ -25,7 +25,7 @@ interface WorkStatusLabelProps {
 
 function getStatusText(
   status: WorkStatusType,
-  splitProgress: ReturnType<typeof getSplitProgress>
+  chapterPartProgress: ReturnType<typeof getChapterPartProgress>
 ) {
   switch (status) {
     case 'downloaded':
@@ -33,10 +33,10 @@ function getStatusText(
     case 'downloading':
       return translate('Downloading');
     case 'partial':
-      return splitProgress.total
+      return chapterPartProgress.total
         ? translate('PartiallyImportedParts', {
-            imported: splitProgress.imported,
-            total: splitProgress.total,
+            imported: chapterPartProgress.imported,
+            total: chapterPartProgress.total,
           })
         : translate('PartiallyImported');
     case 'missing':
@@ -138,7 +138,7 @@ function WorkStatusLabel({ work, seriesMonitored }: WorkStatusLabelProps) {
     <>
       {hasFile || !queueItem ? (
         <Label className={styles[status]} size={sizes.MEDIUM}>
-          {getStatusText(textStatus, getSplitProgress(work, workFiles))}
+          {getStatusText(textStatus, getChapterPartProgress(work, workFiles))}
         </Label>
       ) : null}
 

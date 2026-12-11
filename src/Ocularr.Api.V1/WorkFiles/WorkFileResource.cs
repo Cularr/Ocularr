@@ -28,9 +28,9 @@ namespace Ocularr.Api.V1.WorkFiles
         public MediaInfoResource? MediaInfo { get; set; }
 
         public bool QualityCutoffNotMet { get; set; }
-        public bool IsSplitPart { get; set; }
-        public int? SplitPart { get; set; }
-        public int? SplitTotal { get; set; }
+        public bool IsChapterPart { get; set; }
+        public int? ChapterPart { get; set; }
+        public int? ChapterPartTotal { get; set; }
     }
 
     public static class WorkFileResourceMapper
@@ -61,9 +61,9 @@ namespace Ocularr.Api.V1.WorkFiles
                 CustomFormatScore = customFormatScore,
                 IndexerFlags = (int)model.IndexerFlags,
                 ReleaseType = model.ReleaseType,
-                IsSplitPart = model.IsSplitPart,
-                SplitPart = model.SplitPart,
-                SplitTotal = model.SplitTotal,
+                IsChapterPart = model.IsChapterPart,
+                ChapterPart = model.ChapterPart,
+                ChapterPartTotal = model.ChapterPartTotal,
             };
         }
     }

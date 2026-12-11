@@ -249,11 +249,11 @@ namespace NzbDrone.Core.Download
         {
             FollowImportedSeries(trackedDownload, importResults);
 
-            var missingSplitPart = SplitChapterValidator.FindMissingSplitPart(importResults, _mediaFileService.GetFilesByWork);
+            var missingChapterPart = ChapterPartValidator.FindMissingChapterPart(importResults, _mediaFileService.GetFilesByWork);
 
-            if (missingSplitPart != null)
+            if (missingChapterPart != null)
             {
-                _logger.Debug("Split part {0} of {1} was not imported", missingSplitPart.SplitChapterInfo.SplitPart, trackedDownload.DownloadItem.Title);
+                _logger.Debug("Chapter part {0} of {1} was not imported", missingChapterPart.ChapterPartInfo.ChapterPart, trackedDownload.DownloadItem.Title);
                 return false;
             }
 

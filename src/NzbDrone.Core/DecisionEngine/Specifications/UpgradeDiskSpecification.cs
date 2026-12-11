@@ -44,7 +44,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 .Where(u => u.Work.Kind == WorkKind.Chapter && (u.Work.FileState == WorkFileState.Partial || (u.Files.Any() && u.Files.All(u.PartFiles.Contains) && u.MissesPart)))
                 .Select(u => u.Work.Id)
                 .ToHashSet();
-            var coverage = owned.ExceptOtherSplitParts(subject.ParsedWorkInfo.SplitPartNumber);
+            var coverage = owned.ExceptOtherChapterParts(subject.ChapterPartInfo?.ChapterPartNumber);
             var partFiles = coverage.Units
                 .Where(u => partialIds.Contains(u.Work.Id))
                 .SelectMany(u => u.PartFiles.Where(f => !u.Work.WorkFiles.Value.Contains(f)))

@@ -5,6 +5,7 @@ using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Parser.Model
 {
@@ -37,9 +38,9 @@ namespace NzbDrone.Core.Parser.Model
         public bool Webtoon { get; set; }
         public bool CoverToCover { get; set; }
         public bool Edited { get; set; }
-        public bool IsSplitChapter { get; set; }
-        public bool IsDecimalSplit { get; set; }
-        public int? SplitPartNumber => IsSplitChapter ? SplitPart : null;
+        public bool IsChapterPart { get; set; }
+        public bool IsDecimalChapterPart { get; set; }
+        public int? ChapterPartNumber => IsChapterPart ? ChapterPart : null;
         public bool IsMiniSeries { get; set; }
         public bool Special { get; set; }
         public bool NumberedSpecial { get; set; }
@@ -50,8 +51,8 @@ namespace NzbDrone.Core.Parser.Model
         public string ReleaseTokens { get; set; }
         public int? DailyPart { get; set; }
 
-        public int? SplitPart { get; set; }
-        public int? SplitTotal { get; set; }
+        public int? ChapterPart { get; set; }
+        public int? ChapterPartTotal { get; set; }
 
         public ParsedWorkInfo()
         {
@@ -157,20 +158,41 @@ namespace NzbDrone.Core.Parser.Model
         public List<decimal> GetTagNumbers()
         {
             var numbers = AbsoluteChapterNumbers.Concat(ChapterNumbers ?? []).ToList();
-
-            if (IsSplitChapter && SplitPart is >= 1 and <= 9)
-            {
-                numbers.AddRange(numbers.Select(n => n + (SplitPart.Value / 10m)).ToList());
-            }
+            numbers.AddRange(GetChapterPartNumbers(numbers));
 
             return numbers;
         }
 
-        public bool IsOtherSplitPart(ParsedWorkInfo other) => SplitPartNumber != null && other?.SplitPartNumber != null && SplitPartNumber != other.SplitPartNumber;
+        public List<decimal> GetMappedNumbers(IEnumerable<decimal> numbers, IReadOnlyCollection<Work> works)
+        {
+            var list = numbers.ToList();
 
-        public bool IsSameSplitSource(ParsedWorkInfo other) =>
+            if (!IsTakenByWork(works))
+            {
+                return list;
+            }
+
+            var mapped = works.First().Kind == WorkKind.PartialChapter ? list.ToList() : new List<decimal>();
+            mapped.AddRange(GetChapterPartNumbers(list));
+
+            return mapped;
+        }
+
+        public List<decimal> GetChapterPartNumbers(IEnumerable<decimal> numbers)
+        {
+            return IsChapterPart && ChapterPart is >= 1 and <= 9 ? numbers.Select(n => n + (ChapterPart.Value / 10m)).ToList() : [];
+        }
+
+        public bool IsTakenByWork(IReadOnlyCollection<Work> works)
+        {
+            return works?.Count == 1 && GetChapterPartNumbers(AbsoluteChapterNumbers.Concat(ChapterNumbers ?? [])).Any(works.First().MatchesNumber);
+        }
+
+        public bool IsOtherChapterPart(ParsedWorkInfo other) => ChapterPartNumber != null && other?.ChapterPartNumber != null && ChapterPartNumber != other.ChapterPartNumber;
+
+        public bool IsSameChapterPartSource(ParsedWorkInfo other) =>
             (ReleaseGroup.IsNullOrWhiteSpace() || other.ReleaseGroup.IsNullOrWhiteSpace() || ReleaseGroup.Equals(other.ReleaseGroup, StringComparison.OrdinalIgnoreCase)) &&
-            (!SplitTotal.HasValue || !other.SplitTotal.HasValue || SplitTotal == other.SplitTotal);
+            (!ChapterPartTotal.HasValue || !other.ChapterPartTotal.HasValue || ChapterPartTotal == other.ChapterPartTotal);
 
         public ParsedWorkInfo WithEditionEvidenceOf(ParsedWorkInfo other)
         {

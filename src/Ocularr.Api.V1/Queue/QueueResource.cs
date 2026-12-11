@@ -41,9 +41,9 @@ namespace Ocularr.Api.V1.Queue
         public string? OutputPath { get; set; }
         public int ChaptersWithFilesCount { get; set; }
         public bool IsFullVolume { get; set; }
-        public bool IsSplitPart { get; set; }
-        public int? SplitPart { get; set; }
-        public int? SplitTotal { get; set; }
+        public bool IsChapterPart { get; set; }
+        public int? ChapterPart { get; set; }
+        public int? ChapterPartTotal { get; set; }
     }
 
     public static class QueueResourceMapper
@@ -95,9 +95,9 @@ namespace Ocularr.Api.V1.Queue
                 OutputPath = model.OutputPath,
                 ChaptersWithFilesCount = model.Works?.Count(e => e.HasFile) ?? 0,
                 IsFullVolume = model.RemoteWork?.ParsedWorkInfo?.FullVolume ?? false,
-                IsSplitPart = model.RemoteWork?.ParsedWorkInfo?.IsSplitChapter ?? false,
-                SplitPart = model.RemoteWork?.ParsedWorkInfo?.SplitPartNumber,
-                SplitTotal = model.RemoteWork?.ParsedWorkInfo?.IsSplitChapter == true ? model.RemoteWork.ParsedWorkInfo.SplitTotal : null
+                IsChapterPart = model.RemoteWork?.ChapterPartInfo?.IsChapterPart ?? false,
+                ChapterPart = model.RemoteWork?.ChapterPartInfo?.ChapterPartNumber,
+                ChapterPartTotal = model.RemoteWork?.ChapterPartInfo?.IsChapterPart == true ? model.RemoteWork.ChapterPartInfo.ChapterPartTotal : null
             };
         }
 

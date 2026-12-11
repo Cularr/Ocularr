@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Organizer
                 pattern = namingConfig.SequentialChapterFormat;
             }
 
-            var splitOffset = chapters.Count == 1 ? SplitChapterValidator.GetNumberOffset(workFile) : 0m;
+            var chapterPartOffset = chapters.Count == 1 ? ChapterPartValidator.GetNumberOffset(workFile) : 0m;
             var splitPatterns = pattern.Split(new char[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
             var components = new List<string>();
 
@@ -225,7 +225,7 @@ namespace NzbDrone.Core.Organizer
                 var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
                 var patternHasChapterIdentifier = GetPatternHasChapterIdentifier(splitPattern);
 
-                splitPattern = AddVolumeChapterNumberingTokens(splitPattern, tokenHandlers, chapters, namingConfig, splitOffset);
+                splitPattern = AddVolumeChapterNumberingTokens(splitPattern, tokenHandlers, chapters, namingConfig, chapterPartOffset);
 
                 if (splitPattern.IsNullOrWhiteSpace())
                 {
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.Organizer
                     splitPattern = "{Series Title}";
                 }
 
-                splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, series, chapters, namingConfig, splitOffset);
+                splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, series, chapters, namingConfig, chapterPartOffset);
                 splitPattern = splitPattern.Replace("...", "{{ellipsis}}");
 
                 UpdateMediaInfoIfNeeded(splitPattern, workFile, series);
@@ -297,7 +297,7 @@ namespace NzbDrone.Core.Organizer
                     continue;
                 }
 
-                if (component.IsNullOrWhiteSpace() && IsWithoutNumber(chapters, splitOffset))
+                if (component.IsNullOrWhiteSpace() && IsWithoutNumber(chapters, chapterPartOffset))
                 {
                     component = CleanFileName(series.Title, namingConfig);
                 }
@@ -692,16 +692,16 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Series GutterId}"] = m => series.ForeignSeriesId.ToString();
         }
 
-        private static bool IsWithoutNumber(List<Work> chapters, decimal splitOffset)
+        private static bool IsWithoutNumber(List<Work> chapters, decimal chapterPartOffset)
         {
-            return splitOffset == 0 && chapters.All(c => c.VolumeNumber == null && !c.HasNumber);
+            return chapterPartOffset == 0 && chapters.All(c => c.VolumeNumber == null && !c.HasNumber);
         }
 
-        private string AddVolumeChapterNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters, NamingConfig namingConfig, decimal splitOffset)
+        private string AddVolumeChapterNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Work> chapters, NamingConfig namingConfig, decimal chapterPartOffset)
         {
             var chapterFormats = GetChapterFormat(pattern).DistinctBy(v => v.VolumeChapterPattern).ToList();
             var withoutVolume = chapters.All(c => c.VolumeNumber == null);
-            var withoutNumber = IsWithoutNumber(chapters, splitOffset);
+            var withoutNumber = IsWithoutNumber(chapters, chapterPartOffset);
             var special = chapters.All(c => c.VolumeNumber == 0);
 
             var index = 1;
@@ -724,33 +724,33 @@ namespace NzbDrone.Core.Organizer
                 {
                     case MultiChapterStyle.Duplicate:
                         formatPattern = (special && chapterFormat.Separator.IsNullOrWhiteSpace() ? " " : chapterFormat.Separator) + basePattern;
-                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
+                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     case MultiChapterStyle.Repeat:
                         formatPattern = chapterSeparator + chapterFormat.ChapterPattern;
-                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
+                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     case MultiChapterStyle.Scene:
                         formatPattern = "-" + chapterSeparator.TrimStart(' ', '.', '_', '-') + chapterFormat.ChapterPattern;
-                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
+                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     case MultiChapterStyle.Range:
                         formatPattern = "-" + chapterFormat.ChapterPattern;
-                        volumeChapterPattern = FormatRangeNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
+                        volumeChapterPattern = FormatRangeNumberTokens(volumeChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     case MultiChapterStyle.PrefixedRange:
                         formatPattern = "-" + chapterSeparator.TrimStart(' ', '.', '_', '-') + chapterFormat.ChapterPattern;
-                        volumeChapterPattern = FormatRangeNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
+                        volumeChapterPattern = FormatRangeNumberTokens(volumeChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     // MultiChapterStyle.Extend
                     default:
                         formatPattern = "-" + chapterFormat.ChapterPattern;
-                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, splitOffset);
+                        volumeChapterPattern = FormatNumberTokens(volumeChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
                 }
 
@@ -791,7 +791,7 @@ namespace NzbDrone.Core.Organizer
             return pattern;
         }
 
-        private string AddAbsoluteNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, List<Work> chapters, NamingConfig namingConfig, decimal splitOffset)
+        private string AddAbsoluteNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, List<Work> chapters, NamingConfig namingConfig, decimal chapterPartOffset)
         {
             var absoluteChapterFormats = GetAbsoluteFormat(pattern).DistinctBy(v => v.AbsoluteChapterPattern).ToList();
 
@@ -811,19 +811,19 @@ namespace NzbDrone.Core.Organizer
                 {
                     case MultiChapterStyle.Duplicate:
                         formatPattern = absoluteChapterFormat.Separator + absoluteChapterFormat.AbsoluteChapterPattern;
-                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, splitOffset);
+                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     case MultiChapterStyle.Repeat:
                         var repeatSeparator = absoluteChapterFormat.Separator.Trim().IsNullOrWhiteSpace() ? " " : absoluteChapterFormat.Separator.Trim();
 
                         formatPattern = repeatSeparator + absoluteChapterFormat.AbsoluteChapterPattern;
-                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, splitOffset);
+                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     case MultiChapterStyle.Scene:
                         formatPattern = "-" + absoluteChapterFormat.AbsoluteChapterPattern;
-                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, splitOffset);
+                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
 
                     case MultiChapterStyle.Range:
@@ -836,13 +836,13 @@ namespace NzbDrone.Core.Organizer
                             eps.Add(chapters.Last());
                         }
 
-                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, eps, splitOffset);
+                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, eps, chapterPartOffset);
                         break;
 
                         // MultiChapterStyle.Extend
                     default:
                         formatPattern = "-" + absoluteChapterFormat.AbsoluteChapterPattern;
-                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, splitOffset);
+                        absoluteChapterPattern = FormatAbsoluteNumberTokens(absoluteChapterPattern, formatPattern, chapters, chapterPartOffset);
                         break;
                 }
 
@@ -1092,14 +1092,14 @@ namespace NzbDrone.Core.Organizer
             return replacementText;
         }
 
-        private string FormatNumberTokens(string basePattern, string formatPattern, List<Work> chapters, decimal splitOffset)
+        private string FormatNumberTokens(string basePattern, string formatPattern, List<Work> chapters, decimal chapterPartOffset)
         {
             var pattern = string.Empty;
 
             for (var i = 0; i < chapters.Count; i++)
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
-                var segment = ChapterRegex.Replace(patternToReplace, match => ReplaceChapterToken(match.Groups["chapter"].Value, chapters[i], splitOffset));
+                var segment = ChapterRegex.Replace(patternToReplace, match => ReplaceChapterToken(match.Groups["chapter"].Value, chapters[i], chapterPartOffset));
 
                 pattern += i == 0 ? ReplaceVolumeRangeToken(segment, basePattern, formatPattern, chapters) : ReplaceVolumeTokens(segment, chapters[i].VolumeNumber ?? 0);
             }
@@ -1124,7 +1124,7 @@ namespace NzbDrone.Core.Organizer
             return VolumeRegex.Replace(segment, match => ReplaceNumberToken(token, firstVolume.Value) + "-" + prefix + ReplaceNumberToken(token, lastVolume.Value), 1);
         }
 
-        private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Work> chapters, decimal splitOffset)
+        private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Work> chapters, decimal chapterPartOffset)
         {
             var pattern = string.Empty;
 
@@ -1132,13 +1132,13 @@ namespace NzbDrone.Core.Organizer
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
 
-                pattern += AbsoluteChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, chapters[i].AbsoluteNumber.Value + splitOffset));
+                pattern += AbsoluteChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, chapters[i].AbsoluteNumber.Value + chapterPartOffset));
             }
 
             return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber ?? 0);
         }
 
-        private string FormatRangeNumberTokens(string volumeChapterPattern, string formatPattern, List<Work> chapters, decimal splitOffset)
+        private string FormatRangeNumberTokens(string volumeChapterPattern, string formatPattern, List<Work> chapters, decimal chapterPartOffset)
         {
             var eps = new List<Work> { chapters.First() };
 
@@ -1147,7 +1147,7 @@ namespace NzbDrone.Core.Organizer
                 eps.Add(chapters.Last());
             }
 
-            return FormatNumberTokens(volumeChapterPattern, formatPattern, eps, splitOffset);
+            return FormatNumberTokens(volumeChapterPattern, formatPattern, eps, chapterPartOffset);
         }
 
         private string ReplaceVolumeTokens(string pattern, int volumeNumber)
@@ -1174,26 +1174,26 @@ namespace NzbDrone.Core.Organizer
             return text;
         }
 
-        private static string FormatChapterNumber(Work chapter, string format, decimal splitOffset)
+        private static string FormatChapterNumber(Work chapter, string format, decimal chapterPartOffset)
         {
             if (chapter.NumberLabel.IsNotNullOrWhiteSpace())
             {
                 if (chapter.LabelNumber is { } labelNumber)
                 {
-                    return FormatWorkNumber(labelNumber + splitOffset, format);
+                    return FormatWorkNumber(labelNumber + chapterPartOffset, format);
                 }
 
-                return splitOffset == 0 ? chapter.NumberLabel : chapter.NumberLabel + splitOffset.ToString("0.##########", CultureInfo.InvariantCulture).TrimStart('0');
+                return chapterPartOffset == 0 ? chapter.NumberLabel : chapter.NumberLabel + chapterPartOffset.ToString("0.##########", CultureInfo.InvariantCulture).TrimStart('0');
             }
 
-            return FormatWorkNumber((chapter.Number ?? 0) + splitOffset, format);
+            return FormatWorkNumber((chapter.Number ?? 0) + chapterPartOffset, format);
         }
 
-        private string ReplaceChapterToken(string token, Work chapter, decimal splitOffset)
+        private string ReplaceChapterToken(string token, Work chapter, decimal chapterPartOffset)
         {
             var split = token.Trim('{', '}').Split(':');
 
-            return FormatChapterNumber(chapter, split.Length == 1 ? "0" : split[1], splitOffset);
+            return FormatChapterNumber(chapter, split.Length == 1 ? "0" : split[1], chapterPartOffset);
         }
 
         private string ReplaceNumberToken(string token, decimal value)

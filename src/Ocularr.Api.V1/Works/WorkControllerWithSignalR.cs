@@ -147,12 +147,12 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
             {
                 resource.WorkFiles = workFiles.Select(f => f.ToResource(FileSeries(f, series, seriesDict), _upgradableSpecification, _formatCalculator)).ToList();
 
-                var splitFile = workFiles.FirstOrDefault(f => f.IsSplitPart);
+                var chapterPartFile = workFiles.FirstOrDefault(f => f.IsChapterPart);
 
-                if (splitFile != null)
+                if (chapterPartFile != null)
                 {
-                    resource.ImportedSplitParts = workFiles.Count(f => f.IsSplitPart);
-                    resource.ExpectedSplitTotal = splitFile.SplitTotal;
+                    resource.ImportedChapterParts = workFiles.Count(f => f.IsChapterPart);
+                    resource.ExpectedChapterPartTotal = chapterPartFile.ChapterPartTotal;
                     resource.IsPartiallyImported = work.FileState == WorkFileState.Partial;
                 }
             }

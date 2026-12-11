@@ -315,7 +315,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var number = firstChapter.NumberLabel ?? firstChapter.Number?.ToString("0.##", CultureInfo.InvariantCulture);
 
-                chapterNumber = isVolumeFile ? null : (firstChapter.Number + SplitChapterValidator.GetNumberOffset(workFile))?.ToString("0.##", CultureInfo.InvariantCulture);
+                chapterNumber = isVolumeFile ? null : (firstChapter.Number + ChapterPartValidator.GetNumberOffset(workFile))?.ToString("0.##", CultureInfo.InvariantCulture);
                 var workTitle = firstChapter.TitleFor(language);
                 chapterTitle = workTitle.IsNotNullOrWhiteSpace() ? workTitle : $"{kindName} {number}";
 
@@ -325,7 +325,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private static List<string> Stories(WorkFile workFile, string title, List<string> stories)
         {
-            if (stories.Empty() && workFile.IsSplitPart && workFile.SplitPart > 0)
+            if (stories.Empty() && workFile.IsChapterPart && workFile.ChapterPart > 0)
             {
                 return [title];
             }
@@ -335,12 +335,12 @@ namespace NzbDrone.Core.MediaFiles
 
         private static string WithPart(string title, WorkFile workFile)
         {
-            if (title == null || !workFile.IsSplitPart || workFile.SplitPart is not > 0)
+            if (title == null || !workFile.IsChapterPart || workFile.ChapterPart is not > 0)
             {
                 return title;
             }
 
-            return workFile.SplitTotal.HasValue ? $"{title} (Part {workFile.SplitPart} of {workFile.SplitTotal})" : $"{title} (Part {workFile.SplitPart})";
+            return workFile.ChapterPartTotal.HasValue ? $"{title} (Part {workFile.ChapterPart} of {workFile.ChapterPartTotal})" : $"{title} (Part {workFile.ChapterPart})";
         }
 
         private static bool IsKnownLanguage(Language language)

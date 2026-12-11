@@ -75,9 +75,9 @@ interface InteractiveImportRowProps
   rejections: Rejection[];
   columns: Column[];
   workFileId?: number;
-  isSplitPart?: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart?: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
   isReprocessing?: boolean;
   modalTitle: string;
   onReprocessItems: (ids: number[]) => void;
@@ -102,9 +102,9 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     customFormatScore,
     indexerFlags,
     rejections,
-    isSplitPart,
-    splitPart,
-    splitTotal,
+    isChapterPart,
+    chapterPart,
+    chapterPartTotal,
     isReprocessing,
     modalTitle,
     workFileId,
@@ -375,9 +375,11 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
         {work.title ? ` - ${work.title}` : ''}
 
-        {isSplitPart && splitPart
-          ? ` (${translate('SplitPart')} ${
-              splitTotal ? `${splitPart}/${splitTotal}` : splitPart
+        {isChapterPart && chapterPart
+          ? ` (${translate('ChapterPart')} ${
+              chapterPartTotal
+                ? `${chapterPart}/${chapterPartTotal}`
+                : chapterPart
             })`
           : ''}
       </div>

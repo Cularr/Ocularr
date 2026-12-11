@@ -44,7 +44,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         {
             var parsedWorkInfo = remoteWork.ParsedWorkInfo;
             var absoluteOnly = !parsedWorkInfo.ChapterNumbers.Any() && parsedWorkInfo.VolumeNumbers.FirstOrDefault() == 0 && parsedWorkInfo.AbsoluteChapterNumbers?.Any() == true;
-            var chapterNumbers = absoluteOnly ? parsedWorkInfo.AbsoluteChapterNumbers : parsedWorkInfo.ChapterNumbers;
+            var chapterNumbers = parsedWorkInfo.GetMappedNumbers(parsedWorkInfo.ChapterNumbers.Any() ? parsedWorkInfo.ChapterNumbers : parsedWorkInfo.AbsoluteChapterNumbers ?? [], remoteWork.Works);
 
             if (parsedWorkInfo.PackSpans(singleChapterSpec.ChapterNumber))
             {

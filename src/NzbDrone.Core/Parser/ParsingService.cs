@@ -139,18 +139,18 @@ namespace NzbDrone.Core.Parser
 
         private List<Work> GetSpecialVolumes(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo)
         {
-            if (parsedWorkInfo.ChapterNumbers.Length == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
+            if (parsedWorkInfo.ChapterNumbers.Length == 1 && parsedWorkInfo.IsDecimalChapterPart && parsedWorkInfo.ChapterPartNumber is { } chapterPart && chapterPart is >= 1 and <= ChapterPartValidator.MaxChapterParts)
             {
-                var decimalNumber = parsedWorkInfo.ChapterNumbers[0] + (splitPart / 10m);
+                var decimalNumber = parsedWorkInfo.ChapterNumbers[0] + (chapterPart / 10m);
                 var decimalVolume = PickSpecialVolume(seriesWorks, series, parsedWorkInfo, decimalNumber);
 
                 if (decimalVolume != null)
                 {
                     parsedWorkInfo.ChapterNumbers = [decimalNumber];
-                    parsedWorkInfo.IsSplitChapter = false;
-                    parsedWorkInfo.IsDecimalSplit = false;
-                    parsedWorkInfo.SplitPart = null;
-                    parsedWorkInfo.SplitTotal = null;
+                    parsedWorkInfo.IsChapterPart = false;
+                    parsedWorkInfo.IsDecimalChapterPart = false;
+                    parsedWorkInfo.ChapterPart = null;
+                    parsedWorkInfo.ChapterPartTotal = null;
 
                     return [decimalVolume];
                 }
@@ -344,7 +344,7 @@ namespace NzbDrone.Core.Parser
         private List<Work> GetChapterWorks(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<decimal> numbers, List<Work> searchWorks, int volumeNumber)
         {
             var specialIds = parsedWorkInfo.NumberedSpecial ? GetSpecialVolumeChapterIds(seriesWorks) : null;
-            var markedExtra = parsedWorkInfo.Special && !parsedWorkInfo.NumberedSpecial && !parsedWorkInfo.IsSplitChapter;
+            var markedExtra = parsedWorkInfo.Special && !parsedWorkInfo.NumberedSpecial && !parsedWorkInfo.IsChapterPart;
             var chapters = seriesWorks.Works.Where(w => (w.Kind is WorkKind.Chapter or WorkKind.Magazine || (w.Kind == WorkKind.PartialChapter && !markedExtra)) && w.EffectiveNumber.HasValue && (specialIds == null || w.VolumeNumber == 0 || specialIds.Contains(w.Id))).ToList();
             searchWorks = specialIds != null ? searchWorks?.Where(w => w.VolumeNumber == 0 || specialIds.Contains(w.Id)).ToList() : searchWorks;
             searchWorks = markedExtra ? searchWorks?.Where(w => w.Kind != WorkKind.PartialChapter).ToList() : searchWorks;
@@ -360,28 +360,14 @@ namespace NzbDrone.Core.Parser
                 .Select(g => PickNumberedWork(seriesWorks, series, parsedWorkInfo, g.ToList(), FindInSearchCriteria(searchWorks, volumeNumber, g.Key)))
                 .ToList();
 
-            if (numbers.Count == 1 && parsedWorkInfo.IsDecimalSplit && parsedWorkInfo.SplitPartNumber is { } splitPart && splitPart is >= 1 and <= SplitChapterValidator.MaxSplitParts)
+            if (numbers.Count == 1 && parsedWorkInfo.ChapterPartNumber is { } chapterPart && chapterPart is >= 1 and <= ChapterPartValidator.MaxChapterParts)
             {
-                var decimalNumber = numbers[0] + (splitPart / 10m);
-                var decimalWorks = chapters.Where(w => w.MatchesNumber(decimalNumber)).ToList();
+                var decimalNumber = numbers[0] + (chapterPart / 10m);
+                var decimalWorks = chapters.Where(w => w.MatchesNumber(decimalNumber) && (parsedWorkInfo.IsDecimalChapterPart || ChapterPartValidator.IsNamedPart(seriesWorks, w, numbers[0], parsedWorkInfo.ChapterPartTotal))).ToList();
 
                 if (decimalWorks.Any())
                 {
-                    _logger.Debug("Chapter {0} part {1} is published as chapter {2}", numbers[0], splitPart, decimalNumber);
-
-                    if (parsedWorkInfo.AbsoluteChapterNumbers.Contains(numbers[0]))
-                    {
-                        parsedWorkInfo.AbsoluteChapterNumbers = [decimalNumber];
-                    }
-                    else
-                    {
-                        parsedWorkInfo.ChapterNumbers = [decimalNumber];
-                    }
-
-                    parsedWorkInfo.IsSplitChapter = false;
-                    parsedWorkInfo.IsDecimalSplit = false;
-                    parsedWorkInfo.SplitPart = null;
-                    parsedWorkInfo.SplitTotal = null;
+                    _logger.Debug("Chapter {0} part {1} is published as chapter {2}", numbers[0], chapterPart, decimalNumber);
 
                     return [PickNumberedWork(seriesWorks, series, parsedWorkInfo, decimalWorks, FindInSearchCriteria(searchWorks, volumeNumber, decimalNumber))];
                 }
@@ -832,10 +818,10 @@ namespace NzbDrone.Core.Parser
 
                 if (parsedWorkInfo != null)
                 {
-                    info.IsSplitChapter = parsedWorkInfo.IsSplitChapter;
-                    info.IsDecimalSplit = parsedWorkInfo.IsDecimalSplit;
-                    info.SplitPart = parsedWorkInfo.SplitPart;
-                    info.SplitTotal = parsedWorkInfo.SplitTotal;
+                    info.IsChapterPart = parsedWorkInfo.IsChapterPart;
+                    info.IsDecimalChapterPart = parsedWorkInfo.IsDecimalChapterPart;
+                    info.ChapterPart = parsedWorkInfo.ChapterPart;
+                    info.ChapterPartTotal = parsedWorkInfo.ChapterPartTotal;
                 }
             }
             else if (work.EffectiveNumber == null)

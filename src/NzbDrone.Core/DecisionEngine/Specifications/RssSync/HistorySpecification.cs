@@ -49,11 +49,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             foreach (var chapter in subject.Works)
             {
                 _logger.Debug("Checking current status of chapter [{0}] in history", chapter.Id);
-                var mostRecent = subject.ParsedWorkInfo.SplitPartNumber == null
+                var mostRecent = subject.ChapterPartInfo?.ChapterPartNumber == null
                     ? _historyService.MostRecentForWork(chapter.Id)
                     : _historyService.FindByWorkId(chapter.Id)
                                      .Where(h => h.EventType != WorkHistoryEventType.WorkFileRetagged)
-                                     .Where(h => h.SourceTitle == null || !subject.ParsedWorkInfo.IsOtherSplitPart(Parser.Parser.ParseTitle(h.SourceTitle)))
+                                     .Where(h => h.SourceTitle == null || subject.ChapterPartInfo?.IsOtherChapterPart(Parser.Parser.ParseTitle(h.SourceTitle)) != true)
                                      .MaxBy(h => h.Date);
 
                 if (mostRecent != null && mostRecent.EventType == WorkHistoryEventType.Grabbed)

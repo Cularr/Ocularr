@@ -70,9 +70,9 @@ namespace NzbDrone.Core.Test.WorkTests
             }
         }
 
-        private void GivenSplitFile(int seriesId, string group, int part, int total, Work work)
+        private void GivenChapterPartFile(int seriesId, string group, int part, int total, Work work)
         {
-            var file = Db.Insert(new WorkFile { SeriesId = seriesId, Quality = new QualityModel(), Languages = new(), RelativePath = Guid.NewGuid().ToString(), ReleaseGroup = group, IsSplitPart = true, SplitPart = part, SplitTotal = total });
+            var file = Db.Insert(new WorkFile { SeriesId = seriesId, Quality = new QualityModel(), Languages = new(), RelativePath = Guid.NewGuid().ToString(), ReleaseGroup = group, IsChapterPart = true, ChapterPart = part, ChapterPartTotal = total });
 
             Db.Insert(new WorkFileWork { WorkFileId = file.Id, WorkId = work.Id });
         }
@@ -107,11 +107,11 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_keep_complete_split_set_direct_despite_split_file_in_other_series()
+        public void should_keep_complete_chapter_part_set_direct_despite_chapter_part_file_in_other_series()
         {
-            GivenSplitFile(SeriesId, "GroupA", 1, 2, _shared);
-            GivenSplitFile(SeriesId, "GroupA", 2, 2, _shared);
-            GivenSplitFile(MagazineId, "GroupB", 1, 2, _shared);
+            GivenChapterPartFile(SeriesId, "GroupA", 1, 2, _shared);
+            GivenChapterPartFile(SeriesId, "GroupA", 2, 2, _shared);
+            GivenChapterPartFile(MagazineId, "GroupB", 1, 2, _shared);
 
             Subject.Recalculate(SeriesId);
 

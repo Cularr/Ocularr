@@ -40,9 +40,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 Id = _files.Count + 1,
                 SeriesId = seriesId,
-                IsSplitPart = part.HasValue,
-                SplitPart = part,
-                SplitTotal = total,
+                IsChapterPart = part.HasValue,
+                ChapterPart = part,
+                ChapterPartTotal = total,
                 Works = workIds.Select(id => new Work { Id = id }).ToList()
             });
         }
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_hold_with_an_incomplete_split_set()
+        public void should_not_hold_with_an_incomplete_chapter_part_set()
         {
             GivenFile(2, 1, 2, 1);
 
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_hold_with_a_complete_split_set()
+        public void should_hold_with_a_complete_chapter_part_set()
         {
             GivenFile(2, 1, 2, 1);
             GivenFile(2, 2, 2, 1);
@@ -147,23 +147,23 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_hold_split_parts_the_source_shows_incomplete()
+        public void should_not_hold_chapter_parts_the_source_shows_incomplete()
         {
             GivenFile(2, 1, null, 1);
             GivenFile(2, 2, null, 1);
 
-            var source = new WorkFile { IsSplitPart = true, SplitPart = 3, SplitTotal = 3 };
+            var source = new WorkFile { IsChapterPart = true, ChapterPart = 3, ChapterPartTotal = 3 };
 
             Subject.HoldsFile(new List<Series> { _holder }, new List<int> { 1 }, source).Should().BeFalse();
         }
 
         [Test]
-        public void should_hold_split_parts_that_include_the_source_part()
+        public void should_hold_chapter_parts_that_include_the_source_part()
         {
             GivenFile(2, 1, 2, 1);
             GivenFile(2, 2, 2, 1);
 
-            var source = new WorkFile { IsSplitPart = true, SplitPart = 2, SplitTotal = 2 };
+            var source = new WorkFile { IsChapterPart = true, ChapterPart = 2, ChapterPartTotal = 2 };
 
             Subject.HoldsFile(new List<Series> { _holder }, new List<int> { 1 }, source).Should().BeTrue();
         }
@@ -177,7 +177,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_hold_split_parts_without_declared_totals()
+        public void should_hold_chapter_parts_without_declared_totals()
         {
             GivenFile(2, 1, null, 1);
             GivenFile(2, 2, null, 1);
@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_hold_split_parts_of_different_releases()
+        public void should_not_hold_chapter_parts_of_different_releases()
         {
             GivenFile(2, 1, 2, 1);
             GivenFile(2, 2, 2, 1);

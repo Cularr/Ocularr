@@ -73,13 +73,13 @@ namespace NzbDrone.Core.MediaFiles
         public WorkFileMoveResult UpgradeWorkFile(WorkFile workFile, LocalWork localWork, bool copyOnly = false)
         {
             var moveFileResult = new WorkFileMoveResult();
-            var splitPart = localWork.SplitChapterInfo?.SplitPartNumber;
+            var chapterPart = localWork.ChapterPartInfo?.ChapterPartNumber;
             var coverage = _workService.GetCoverage(localWork.Works);
             var coveredFiles = localWork.Series.QualityProfile.Value.PartialUpgradeAllowed ? coverage.Files : coverage.Files.Concat(coverage.SubjectFiles).ToList();
 
             var existingFiles = coveredFiles
                                             .Where(f => f.SeriesId == localWork.Series.Id)
-                                            .Where(f => !splitPart.HasValue || !f.IsSplitPart || f.SplitPart == splitPart || (splitPart == 1 && f.SplitPart > localWork.CompleteSplitSetTotal))
+                                            .Where(f => !chapterPart.HasValue || !f.IsChapterPart || f.ChapterPart == chapterPart || (chapterPart == 1 && f.ChapterPart > localWork.CompleteChapterPartSetTotal))
                                             .GroupBy(e => e.Id)
                                             .ToList();
 
@@ -330,9 +330,9 @@ namespace NzbDrone.Core.MediaFiles
         private static bool SameLayout(WorkFile copy, WorkFile newFile, LocalWork localWork)
         {
             return copy.WorkIds().ToHashSet().SetEquals(localWork.Works.Select(w => w.Id)) &&
-                   copy.IsSplitPart == newFile.IsSplitPart &&
-                   copy.SplitPart == newFile.SplitPart &&
-                   copy.SplitTotal == newFile.SplitTotal;
+                   copy.IsChapterPart == newFile.IsChapterPart &&
+                   copy.ChapterPart == newFile.ChapterPart &&
+                   copy.ChapterPartTotal == newFile.ChapterPartTotal;
         }
 
         private bool HoldsExtraFiles(string path)

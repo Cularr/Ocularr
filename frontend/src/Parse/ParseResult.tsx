@@ -36,9 +36,9 @@ function ParseResult(props: ParseResultProps) {
     absoluteChapterNumbers,
     packChapterNumbers,
     issueLabel,
-    isSplitChapter,
-    splitPart,
-    splitTotal,
+    isChapterPart,
+    chapterPart,
+    chapterPartTotal,
     special,
     fullVolume,
     isMultiVolume,
@@ -130,10 +130,10 @@ function ParseResult(props: ParseResultProps) {
             />
 
             <ParseResultItem
-              title={translate('SplitPart')}
+              title={translate('ChapterPart')}
               data={
-                isSplitChapter && splitPart
-                  ? `${splitPart}/${splitTotal ?? '?'}`
+                isChapterPart && chapterPart
+                  ? `${chapterPart}/${chapterPartTotal ?? '?'}`
                   : '-'
               }
             />

@@ -271,18 +271,18 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_match_split_part_to_published_decimal_chapter()
+        public void should_match_chapter_part_to_published_decimal_chapter()
         {
             GivenWork(_enChapters, 49.1m, WorkCountType.Extra);
             var part2 = GivenWork(_enChapters, 49.2m, WorkCountType.Extra);
             var info = Chapters(49m);
-            info.IsSplitChapter = true;
-            info.IsDecimalSplit = true;
-            info.SplitPart = 2;
+            info.IsChapterPart = true;
+            info.IsDecimalChapterPart = true;
+            info.ChapterPart = 2;
 
             Subject.GetWorks(info, _series).Should().Equal(part2);
-            info.ChapterNumbers.Should().Equal(49.2m);
-            info.IsSplitChapter.Should().BeFalse();
+            info.ChapterNumbers.Should().Equal(49m);
+            info.IsChapterPart.Should().BeTrue();
         }
 
         [Test]
@@ -305,15 +305,15 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_match_split_part_to_partial_chapter()
+        public void should_match_chapter_part_to_partial_chapter()
         {
             var chapter = GivenWork(_enChapters, 180m);
             GivenPartialChapter(chapter, 180.1m);
             var part2 = GivenPartialChapter(chapter, 180.2m);
             var info = Chapters(180m);
-            info.IsSplitChapter = true;
-            info.IsDecimalSplit = true;
-            info.SplitPart = 2;
+            info.IsChapterPart = true;
+            info.IsDecimalChapterPart = true;
+            info.ChapterPart = 2;
 
             Subject.GetWorks(info, _series).Should().Equal(part2);
         }
@@ -324,13 +324,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenWork(_enChapters, 700m);
             var decimalChapter = GivenWork(_enChapters, 700.1m);
             var info = Chapters(700m);
-            info.IsSplitChapter = true;
-            info.IsDecimalSplit = true;
-            info.SplitPart = 1;
+            info.IsChapterPart = true;
+            info.IsDecimalChapterPart = true;
+            info.ChapterPart = 1;
 
             Subject.GetWorks(info, _series).Should().Equal(decimalChapter);
-            info.ChapterNumbers.Should().Equal(700.1m);
-            info.IsSplitChapter.Should().BeFalse();
+            info.ChapterNumbers.Should().Equal(700m);
+            info.IsChapterPart.Should().BeTrue();
         }
 
         [Test]
@@ -341,9 +341,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var english = GivenWork(_enChapters, 700.1m);
             _series.SelectedCollectionId = _jaChapters.Id;
             var info = Chapters(700m);
-            info.IsSplitChapter = true;
-            info.IsDecimalSplit = true;
-            info.SplitPart = 1;
+            info.IsChapterPart = true;
+            info.IsDecimalChapterPart = true;
+            info.ChapterPart = 1;
 
             var result = MapForSearch(info, english);
 
@@ -352,29 +352,29 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_not_map_explicit_split_part_to_decimal_chapter()
+        public void should_not_map_explicit_chapter_part_to_decimal_chapter()
         {
             GivenWork(_enChapters, 49.2m, WorkCountType.Extra);
             var info = Chapters(49m);
-            info.IsSplitChapter = true;
-            info.SplitPart = 2;
-            info.SplitTotal = 3;
+            info.IsChapterPart = true;
+            info.ChapterPart = 2;
+            info.ChapterPartTotal = 3;
 
             Subject.GetWorks(info, _series).Should().BeEmpty();
-            info.IsSplitChapter.Should().BeTrue();
+            info.IsChapterPart.Should().BeTrue();
         }
 
         [Test]
-        public void should_keep_split_part_when_whole_chapter_exists()
+        public void should_keep_chapter_part_when_whole_chapter_exists()
         {
             var chapter = GivenWork(_enChapters, 49m);
             GivenWork(_enChapters, 49.2m, WorkCountType.Extra);
             var info = Chapters(49m);
-            info.IsSplitChapter = true;
-            info.SplitPart = 2;
+            info.IsChapterPart = true;
+            info.ChapterPart = 2;
 
             Subject.GetWorks(info, _series).Should().Equal(chapter);
-            info.IsSplitChapter.Should().BeTrue();
+            info.IsChapterPart.Should().BeTrue();
         }
 
         [Test]

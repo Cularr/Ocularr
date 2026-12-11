@@ -336,18 +336,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_prefer_none_split_chapter_over_split_when_other_values_are_equal()
+        public void should_prefer_whole_chapter_over_chapter_part_when_other_values_are_equal()
         {
-            var splitChapter = GivenRemoteWork(new List<Work> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var chapterPart = GivenRemoteWork(new List<Work> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
             var regularChapter = GivenRemoteWork(new List<Work> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
-            splitChapter.ParsedWorkInfo.IsSplitChapter = true;
-            regularChapter.ParsedWorkInfo.IsSplitChapter = false;
+            chapterPart.ParsedWorkInfo.IsChapterPart = true;
+            regularChapter.ParsedWorkInfo.IsChapterPart = false;
 
             var decisions = new List<DownloadDecision>
             {
                 new DownloadDecision(regularChapter),
-                new DownloadDecision(splitChapter)
+                new DownloadDecision(chapterPart)
             };
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
@@ -356,23 +356,23 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_keep_order_when_both_are_split_chapters_and_all_else_equal()
+        public void should_keep_order_when_both_are_chapter_parts_and_all_else_equal()
         {
-            var splitChapter1 = GivenRemoteWork(new List<Work> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
-            var splitChapter2 = GivenRemoteWork(new List<Work> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var chapterPart1 = GivenRemoteWork(new List<Work> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
+            var chapterPart2 = GivenRemoteWork(new List<Work> { GivenChapter(1) }, new QualityModel(Quality.ScanMQ), Language.English);
 
-            splitChapter1.ParsedWorkInfo.IsSplitChapter = true;
-            splitChapter2.ParsedWorkInfo.IsSplitChapter = true;
+            chapterPart1.ParsedWorkInfo.IsChapterPart = true;
+            chapterPart2.ParsedWorkInfo.IsChapterPart = true;
 
             var decisions = new List<DownloadDecision>
             {
-                new DownloadDecision(splitChapter1),
-                new DownloadDecision(splitChapter2)
+                new DownloadDecision(chapterPart1),
+                new DownloadDecision(chapterPart2)
             };
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
 
-            qualifiedReports.First().RemoteWork.Should().Be(splitChapter1);
+            qualifiedReports.First().RemoteWork.Should().Be(chapterPart1);
         }
 
         [Test]

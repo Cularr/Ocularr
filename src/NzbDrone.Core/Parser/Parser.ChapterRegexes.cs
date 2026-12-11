@@ -29,46 +29,46 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^(?:(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:(?:[-_]|C(?:h(?:ap(?:ter)?)?)?|x){1,2}(?<chapter>\d{2,3}(?!\d+))){2,})", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ChaptersNoTitleMultiRegex();
 
-        // Split chapters (V01C05a, V01C05b, etc)
-        [GeneratedRegex(@"^(?<title>.+?)(?:(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:(?:[-_ ]?(?:C(?:h(?:ap(?:ter)?)?)?|x))(?<chapter>\d{2,3}(?!\d+))(?<splitchapter>[a-d])(?:[ _.])))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChaptersRegex();
+        // Chapter parts with a letter (V01C05a, V01C05b, etc)
+        [GeneratedRegex(@"^(?<title>.+?)(?:(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:(?:[-_ ]?(?:C(?:h(?:ap(?:ter)?)?)?|x))(?<chapter>\d{2,3}(?!\d+))(?<partletter>[a-d])(?:[ _.])))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex ChapterPartsRegex();
 
-        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]?)?(?<title>[^\[\]()]+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_. ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:Ch(?:ap(?:ter)?)?\.?[-_. ]*(?<chapter>\d{1,4})|C[-_. ]?(?<chapter>\d{2,4}))(?<splitchapter>[a-d])(?=[-_. ()\[\]]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterLetterRegex();
+        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]?)?(?<title>[^\[\]()]+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_. ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:Ch(?:ap(?:ter)?)?\.?[-_. ]*(?<chapter>\d{1,4})|C[-_. ]?(?<chapter>\d{2,4}))(?<partletter>[a-d])(?=[-_. ()\[\]]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex ChapterLetterRegex();
 
-        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]?)?(?<title>[^\[\]()]+?)[-_. ]+(?<!\d[-.])(?<chapter>\d{1,4})(?<splitchapter>[ab])(?=[-_. ()\[\]]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex BareSplitChapterLetterRegex();
+        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]?)?(?<title>[^\[\]()]+?)[-_. ]+(?<!\d[-.])(?<chapter>\d{1,4})(?<partletter>[ab])(?=[-_. ()\[\]]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex BareChapterLetterRegex();
 
         [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]?)?(?<title>.+?\bNo\.?[-_. ]*\d{1,4}[-_. ]+Facsimile[-_. ]+Edition)[-_. ]+(?<absolutechapter>(?<!\d)\d{2,4}(\.\d{1,2})?)(?!\d|[ip])(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex FacsimileEditionAbsoluteChapterRegex();
 
-        // Split chapters with "Part X of Y" format, with optional volume (Title.v01.Ch.012.Part.1.of.3 or Title - Chapter 12 Part 1 of 3)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]+\(?(?:Part|Pt\.?)[-_. ]?(?<splitpart>\d{1,2})[-_. ]+(?:of[-_. ]?)(?<splittotal>\d{1,2})\)?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterPartOfTotalRegex();
+        // Chapter parts with "Part X of Y" format, with optional volume (Title.v01.Ch.012.Part.1.of.3 or Title - Chapter 12 Part 1 of 3)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]+\(?(?:Part|Pt\.?)[-_. ]?(?<chapterpart>\d{1,2})[-_. ]+(?:of[-_. ]?)(?<chapterparttotal>\d{1,2})\)?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex ChapterPartOfTotalRegex();
 
-        // Split chapters with X/Y format, with optional volume (Title.v02.Ch.008[1/3] or Title c012 [2/3])
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]*[(\[]?(?<splitpart>\d{1,2})[/\\](?<splittotal>\d{1,2})[)\]]?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterPartSlashTotalRegex();
+        // Chapter parts with X/Y format, with optional volume (Title.v02.Ch.008[1/3] or Title c012 [2/3])
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]*[(\[]?(?<chapterpart>\d{1,2})[/\\](?<chapterparttotal>\d{1,2})[)\]]?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex ChapterPartSlashTotalRegex();
 
-        // Split chapters with "Part X/Y" format (Title.v05.Ch.015.Part.2/3)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]+(?:Part[-_. ]?)(?<splitpart>\d{1,2})[/\\](?<splittotal>\d{1,2})", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterPartSlashRegex();
+        // Chapter parts with "Part X/Y" format (Title.v05.Ch.015.Part.2/3)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]+(?:Part[-_. ]?)(?<chapterpart>\d{1,2})[/\\](?<chapterparttotal>\d{1,2})", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex ChapterPartSlashRegex();
 
-        // Split chapters with "Part X" only (no total), with optional volume (Title.v04.Ch.009.Part.1 or Title.v04.Ch.009.Fade.Out.Part.1)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})(?:[-_. ]+[A-Za-z]+)*[-_. ]+\(?(?:Part|Pt\.?)[-_. ]?(?<splitpart>\d{1,2})\)?(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterPartOnlyRegex();
+        // Chapter parts with "Part X" only (no total), with optional volume (Title.v04.Ch.009.Part.1 or Title.v04.Ch.009.Fade.Out.Part.1)
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})(?:[-_. ]+[A-Za-z]+)*[-_. ]+\(?(?:Part|Pt\.?)[-_. ]?(?<chapterpart>\d{1,2})\)?(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex ChapterPartOnlyRegex();
 
-        // Split chapters with letter-based Part (Part.A, Part.B, Part.C) or Side (Side.A, Side.B), with optional volume
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]+(?:Part|Side)[-_. ]?(?<splitpart>[A-Da-d])(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterPartLetterRegex();
+        // Chapter parts with letter-based Part (Part.A, Part.B, Part.C) or Side (Side.A, Side.B), with optional volume
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?\.?[-_ ]?)(?<volume>(?<!\d+)\d{1,4}(?!\d+))[-_. ]+)?(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<chapter>\d{1,4})[-_. ]+(?:Part|Side)[-_. ]?(?<chapterpart>[A-Da-d])(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        private static partial Regex ChapterPartLetterRegex();
 
-        // Split chapters with decimal notation and volume (Title.v01.Ch.3.2, Title_v02_Ch.25.1)
+        // Chapter parts with decimal notation and volume (Title.v01.Ch.3.2, Title_v02_Ch.25.1)
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:V(?:ol(?:ume)?)?\.?\s*)(?<volume>(?<!\d+)\d{1,3}(?!\d+))[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?\.?\s*)(?<chapter>\d{1,4}\.[1-46-9])(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterDecimalWithVolumeRegex();
+        private static partial Regex ChapterPartDecimalWithVolumeRegex();
 
-        // Split chapters with decimal notation without volume (Title - c012.1, Title Chapter 12.2, Title - 012.3)
+        // Chapter parts with decimal notation without volume (Title - c012.1, Title Chapter 12.2, Title - 012.3)
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]*)(?<absolutechapter>\d{1,4}\.[1-46-9])(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex SplitChapterDecimalRegex();
+        private static partial Regex ChapterPartDecimalRegex();
 
         // Chapters without a title, Single (V01C05, 1x05)
         [GeneratedRegex(@"^(?:(?:V(?:ol(?:ume)?)?[-_. ]?)?(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:(?:[-_ ]?(?:C(?:h(?:ap(?:ter)?)?)?|x))(?<chapter>\d{2,3}(?!\d+))))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]

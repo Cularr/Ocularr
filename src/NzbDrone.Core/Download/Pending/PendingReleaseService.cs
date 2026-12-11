@@ -35,9 +35,6 @@ namespace NzbDrone.Core.Download.Pending
         Queue.Queue FindPendingQueueItem(int queueId);
         void RemovePendingQueueItems(int queueId);
         RemoteWork OldestPendingRelease(int seriesId, int[] workIds);
-        List<Queue.Queue> GetPendingQueueObsolete();
-        Queue.Queue FindPendingQueueItemObsolete(int queueId);
-        void RemovePendingQueueItemsObsolete(int queueId);
     }
 
     public class PendingReleaseService : IPendingReleaseService,
@@ -230,79 +227,17 @@ namespace NzbDrone.Core.Download.Pending
             return deduped.ToList();
         }
 
-        public List<Queue.Queue> GetPendingQueueObsolete()
-        {
-            var queued = new List<Queue.Queue>();
-            var nextRssSync = new Lazy<DateTime>(() => _taskManager.GetNextExecution(typeof(RssSyncCommand)));
-            var pendingReleases = _pendingReleases.Where(p => p.Reason != PendingReleaseReason.Fallback).ToList();
-
-            foreach (var pendingRelease in pendingReleases)
-            {
-                if (pendingRelease.RemoteWork.Works.Empty())
-                {
-                    var noChapterItem = GetQueueItem(pendingRelease, nextRssSync, (Work)null);
-
-                    noChapterItem.ErrorMessage = "Unable to find matching chapter(s)";
-
-                    queued.Add(noChapterItem);
-
-                    continue;
-                }
-
-                foreach (var chapter in pendingRelease.RemoteWork.Works)
-                {
-                    queued.Add(GetQueueItem(pendingRelease, nextRssSync, chapter));
-                }
-            }
-
-            var deduped = queued.Where(q => q.Works.Any()).GroupBy(q => q.Works.First().Id).Select(g =>
-            {
-                var series = g.First().Series;
-
-                return g.OrderByDescending(e => e.Quality, new QualityModelComparer(series.QualityProfile))
-                    .ThenBy(q => PrioritizeDownloadProtocol(q.Series, q.Protocol))
-                    .First();
-            });
-
-            return deduped.ToList();
-        }
-
         public Queue.Queue FindPendingQueueItem(int queueId)
         {
             return GetPendingQueue().SingleOrDefault(p => p.Id == queueId);
         }
 
-        public Queue.Queue FindPendingQueueItemObsolete(int queueId)
-        {
-            return GetPendingQueueObsolete().SingleOrDefault(p => p.Id == queueId);
-        }
-
         public void RemovePendingQueueItems(int queueId)
         {
             var targetItem = FindPendingRelease(queueId);
-            var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
+            var seriesReleases = GetPendingReleases(targetItem.SeriesId);
 
-            var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedWorkInfo.VolumeNumbers.SequenceEqual(targetItem.ParsedWorkInfo.VolumeNumbers) &&
-                     c.ParsedWorkInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedWorkInfo.ChapterNumbers) &&
-                     Work.LabelsMatch(c.ParsedWorkInfo.IssueLabel, targetItem.ParsedWorkInfo.IssueLabel) &&
-                     c.ParsedWorkInfo.WorkId == targetItem.ParsedWorkInfo.WorkId);
-
-            _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
-
-            UpdatePendingReleases();
-        }
-
-        public void RemovePendingQueueItemsObsolete(int queueId)
-        {
-            var targetItem = FindPendingReleaseObsolete(queueId);
-            var seriesReleases = _repository.AllBySeriesId(targetItem.SeriesId);
-
-            var releasesToRemove = seriesReleases.Where(
-                c => c.ParsedWorkInfo.VolumeNumbers.SequenceEqual(targetItem.ParsedWorkInfo.VolumeNumbers) &&
-                     c.ParsedWorkInfo.ChapterNumbers.SequenceEqual(targetItem.ParsedWorkInfo.ChapterNumbers) &&
-                     Work.LabelsMatch(c.ParsedWorkInfo.IssueLabel, targetItem.ParsedWorkInfo.IssueLabel) &&
-                     c.ParsedWorkInfo.WorkId == targetItem.ParsedWorkInfo.WorkId);
+            var releasesToRemove = seriesReleases.Where(c => IsSameRelease(c, targetItem));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
 
@@ -470,60 +405,6 @@ namespace NzbDrone.Core.Download.Pending
             return queue;
         }
 
-        private Queue.Queue GetQueueItem(PendingRelease pendingRelease, Lazy<DateTime> nextRssSync, Work chapter)
-        {
-            var ect = pendingRelease.Release.PublishDate.AddMinutes(GetDelay(pendingRelease.RemoteWork));
-
-            if (ect < nextRssSync.Value)
-            {
-                ect = nextRssSync.Value;
-            }
-            else
-            {
-                ect = ect.AddMinutes(_configService.RssSyncInterval);
-            }
-
-            var timeLeft = ect.Subtract(DateTime.UtcNow);
-
-            if (timeLeft.TotalSeconds < 0)
-            {
-                timeLeft = TimeSpan.Zero;
-            }
-
-            string downloadClientName = null;
-            var indexer = _indexerFactory.Find(pendingRelease.Release.IndexerId);
-
-            if (indexer is { DownloadClientId: > 0 })
-            {
-                var downloadClient = _downloadClientFactory.Find(indexer.DownloadClientId);
-
-                downloadClientName = downloadClient?.Name;
-            }
-
-            var queue = new Queue.Queue
-            {
-                Id = GetQueueId(pendingRelease, chapter),
-                Series = pendingRelease.RemoteWork.Series,
-                Works = chapter == null ? new List<Work>() : new List<Work> { chapter },
-                VolumeWorkIds = chapter == null ? [] : pendingRelease.RemoteWork.SeriesWorks?.GetVolumeIds([chapter]) ?? [],
-                Languages = pendingRelease.RemoteWork.Languages,
-                Quality = pendingRelease.RemoteWork.ParsedWorkInfo.Quality,
-                Title = pendingRelease.Title,
-                Size = pendingRelease.RemoteWork.Release.Size,
-                SizeLeft = pendingRelease.RemoteWork.Release.Size,
-                RemoteWork = pendingRelease.RemoteWork,
-                TimeLeft = timeLeft,
-                EstimatedCompletionTime = ect,
-                Added = pendingRelease.Added,
-                Status = Enum.TryParse(pendingRelease.Reason.ToString(), out QueueStatus outValue) ? outValue : QueueStatus.Unknown,
-                Protocol = pendingRelease.RemoteWork.Release.DownloadProtocol,
-                Indexer = pendingRelease.RemoteWork.Release.Indexer,
-                DownloadClient = downloadClientName
-            };
-
-            return queue;
-        }
-
         private void Insert(DownloadDecision decision, PendingReleaseReason reason)
         {
             _repository.Insert(new PendingRelease
@@ -566,7 +447,7 @@ namespace NzbDrone.Core.Download.Pending
             }
 
             var seriesWorks = remoteWork.SeriesWorks ?? _workService.GetSeriesWorks(remoteWork.Series.Id);
-            var existingReports = pendingReleases.Where(r => !remoteWork.ParsedWorkInfo.IsOtherSplitPart(r.RemoteWork.ParsedWorkInfo) && seriesWorks.Overlaps(r.RemoteWork.Works, remoteWork.Works))
+            var existingReports = pendingReleases.Where(r => remoteWork.ChapterPartInfo?.IsOtherChapterPart(r.RemoteWork.ChapterPartInfo) != true && seriesWorks.Overlaps(r.RemoteWork.Works, remoteWork.Works))
                                                  .ToList();
 
             if (existingReports.Empty())
@@ -608,24 +489,22 @@ namespace NzbDrone.Core.Download.Pending
             }
         }
 
+        private bool IsSameRelease(PendingRelease release, PendingRelease target)
+        {
+            return release.ParsedWorkInfo.VolumeNumbers.SequenceEqual(target.ParsedWorkInfo.VolumeNumbers) &&
+                   release.RemoteWork.MappedChapterNumbers.SequenceEqual(target.RemoteWork.MappedChapterNumbers) &&
+                   Work.LabelsMatch(release.ParsedWorkInfo.IssueLabel, target.ParsedWorkInfo.IssueLabel) &&
+                   release.ParsedWorkInfo.WorkId == target.ParsedWorkInfo.WorkId && release.RemoteWork.ChapterPartInfo?.ChapterPartNumber == target.RemoteWork.ChapterPartInfo?.ChapterPartNumber;
+        }
+
         private PendingRelease FindPendingRelease(int queueId)
         {
             return GetPendingReleases().First(p => GetQueueId(p) == queueId);
         }
 
-        private PendingRelease FindPendingReleaseObsolete(int queueId)
-        {
-            return GetPendingReleases().First(p => p.RemoteWork.Works.Any(e => queueId == GetQueueId(p, e)));
-        }
-
         private int GetQueueId(PendingRelease pendingRelease)
         {
             return HashConverter.GetHashInt31(string.Format("pending-{0}", pendingRelease.Id));
-        }
-
-        private int GetQueueId(PendingRelease pendingRelease, Work chapter)
-        {
-            return HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", pendingRelease.Id, chapter?.Id ?? 0));
         }
 
         private int PrioritizeDownloadProtocol(Series series, DownloadProtocol downloadProtocol)

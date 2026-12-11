@@ -125,12 +125,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_keep_copy_of_another_split_layout()
+        public void should_keep_copy_of_another_chapter_part_layout()
         {
             GivenMagazineWantsUpgrade(true);
-            _newFile.IsSplitPart = true;
-            _newFile.SplitPart = 1;
-            _newFile.SplitTotal = 2;
+            _newFile.IsChapterPart = true;
+            _newFile.ChapterPart = 1;
+            _newFile.ChapterPartTotal = 2;
 
             VerifyKept();
         }

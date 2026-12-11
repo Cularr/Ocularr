@@ -28,7 +28,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IArchivePackExtractor _archivePackExtractor;
         private readonly IUnsortedUpgradeSpecification _unsortedUpgradeSpecification;
         private readonly ISeriesIdentificationService _seriesIdentificationService;
-        private readonly ISplitChapterGroupingService _splitChapterGroupingService;
+        private readonly IChapterPartGroupingService _chapterPartGroupingService;
         private readonly IImportSeriesMatchService _importSeriesMatchService;
         private readonly IDownloadTitleParser _downloadTitleParser;
         private readonly Logger _logger;
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.MediaFiles
                                     IArchivePackExtractor archivePackExtractor,
                                     IUnsortedUpgradeSpecification unsortedUpgradeSpecification,
                                     ISeriesIdentificationService seriesIdentificationService,
-                                    ISplitChapterGroupingService splitChapterGroupingService,
+                                    IChapterPartGroupingService chapterPartGroupingService,
                                     IImportSeriesMatchService importSeriesMatchService,
                                     IDownloadTitleParser downloadTitleParser,
                                     Logger logger)
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.MediaFiles
             _archivePackExtractor = archivePackExtractor;
             _unsortedUpgradeSpecification = unsortedUpgradeSpecification;
             _seriesIdentificationService = seriesIdentificationService;
-            _splitChapterGroupingService = splitChapterGroupingService;
+            _chapterPartGroupingService = chapterPartGroupingService;
             _importSeriesMatchService = importSeriesMatchService;
             _downloadTitleParser = downloadTitleParser;
             _logger = logger;
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.MediaFiles
                         : batch);
                 }
 
-                var importResults = _importApprovedChapters.Import(_splitChapterGroupingService.AllowCompleteSets(decisions), true, downloadClientItem, importMode);
+                var importResults = _importApprovedChapters.Import(_chapterPartGroupingService.AllowCompleteSets(decisions), true, downloadClientItem, importMode);
                 DeleteImportedPacks(extractions, importResults, importMode, downloadClientItem);
                 importResults.AddRange(extractions.Where(e => !e.Success).Select(UnpackFailedResult));
 

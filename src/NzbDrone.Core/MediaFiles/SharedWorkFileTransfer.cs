@@ -101,14 +101,14 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var own = held.Where(f => f.SeriesId == holder.Id && f.Works.Value.Any(w => w.Id == id)).ToList();
 
-                if (source is { IsSplitPart: true } && workIds.Contains(id) && own.Any() && own.All(f => f.IsSplitPart))
+                if (source is { IsChapterPart: true } && workIds.Contains(id) && own.Any() && own.All(f => f.IsChapterPart))
                 {
-                    return own.Any(f => f.SplitPart == source.SplitPart) &&
-                           SplitChapterValidator.AreFromSameSource(own.Select(f => f.ReleaseGroup)) &&
-                           SplitChapterValidator.IsCompleteSplit(own.Select(f => f.SplitPart), own.Select(f => f.SplitTotal).Append(source.SplitTotal));
+                    return own.Any(f => f.ChapterPart == source.ChapterPart) &&
+                           ChapterPartValidator.AreFromSameSource(own.Select(f => f.ReleaseGroup)) &&
+                           ChapterPartValidator.IsCompleteChapterPartSet(own.Select(f => f.ChapterPart), own.Select(f => f.ChapterPartTotal).Append(source.ChapterPartTotal));
                 }
 
-                return SplitChapterValidator.IsCompleteSet(own);
+                return ChapterPartValidator.IsCompleteSet(own);
             }
 
             var missing = workIds.Where(id => !Complete(files, id)).ToList();

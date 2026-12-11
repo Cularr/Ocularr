@@ -26,6 +26,8 @@ namespace NzbDrone.Core.Parser.Model
         public SeriesMatchType SeriesMatchType { get; set; }
         public List<Language> Languages { get; set; }
         public ReleaseSourceType ReleaseSource { get; set; }
+        public List<decimal> MappedChapterNumbers => ParsedWorkInfo.GetMappedNumbers(ParsedWorkInfo.AbsoluteChapterNumbers.Concat(ParsedWorkInfo.ChapterNumbers ?? []).Distinct(), Works);
+        public ParsedWorkInfo ChapterPartInfo => ParsedWorkInfo?.IsTakenByWork(Works) == true ? null : ParsedWorkInfo;
 
         public RemoteWork()
         {

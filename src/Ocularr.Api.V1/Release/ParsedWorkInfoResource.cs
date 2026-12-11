@@ -1,5 +1,6 @@
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Works;
 
 namespace Ocularr.Api.V1.Release;
 
@@ -19,15 +20,17 @@ public class ParsedWorkInfoResource
     public bool IsAbsoluteNumbering { get; set; }
     public bool IsPossibleSpecialChapter { get; set; }
     public bool Special { get; set; }
-    public bool IsSplitChapter { get; set; }
-    public int? SplitPart { get; set; }
-    public int? SplitTotal { get; set; }
+    public bool IsChapterPart { get; set; }
+    public int? ChapterPart { get; set; }
+    public int? ChapterPartTotal { get; set; }
 }
 
 public static class ParsedWorkInfoResourceMapper
 {
-    public static ParsedWorkInfoResource ToResource(this ParsedWorkInfo parsedWorkInfo)
+    public static ParsedWorkInfoResource ToResource(this ParsedWorkInfo parsedWorkInfo, IReadOnlyCollection<Work>? works = null)
     {
+        var taken = parsedWorkInfo.IsTakenByWork(works);
+
         return new ParsedWorkInfoResource
         {
             Quality = parsedWorkInfo.Quality,
@@ -37,16 +40,16 @@ public static class ParsedWorkInfoResourceMapper
             VolumeNumbers = parsedWorkInfo.VolumeNumbers,
             ReleaseDate = parsedWorkInfo.ReleaseDate,
             SeriesTitle = parsedWorkInfo.SeriesTitle,
-            ChapterNumbers = parsedWorkInfo.ChapterNumbers,
-            AbsoluteChapterNumbers = parsedWorkInfo.AbsoluteChapterNumbers,
+            ChapterNumbers = taken ? parsedWorkInfo.GetChapterPartNumbers(parsedWorkInfo.ChapterNumbers).ToArray() : parsedWorkInfo.ChapterNumbers,
+            AbsoluteChapterNumbers = taken ? parsedWorkInfo.GetChapterPartNumbers(parsedWorkInfo.AbsoluteChapterNumbers).ToArray() : parsedWorkInfo.AbsoluteChapterNumbers,
             PackChapterNumbers = parsedWorkInfo.PackChapterNumbers,
             IsChronological = parsedWorkInfo.IsChronological,
             IsAbsoluteNumbering = parsedWorkInfo.IsAbsoluteNumbering,
             IsPossibleSpecialChapter = parsedWorkInfo.IsPossibleSpecialChapter,
             Special = parsedWorkInfo.Special,
-            IsSplitChapter = parsedWorkInfo.IsSplitChapter,
-            SplitPart = parsedWorkInfo.SplitPart,
-            SplitTotal = parsedWorkInfo.SplitTotal,
+            IsChapterPart = !taken && parsedWorkInfo.IsChapterPart,
+            ChapterPart = taken ? null : parsedWorkInfo.ChapterPart,
+            ChapterPartTotal = taken ? null : parsedWorkInfo.ChapterPartTotal,
         };
     }
 }

@@ -183,7 +183,7 @@ namespace NzbDrone.Core.Download
             {
                 var sharedWorks = _workService.GetSharedSeriesWorks(report.RemoteWork);
 
-                if (otherSeries.Any(d => !report.RemoteWork.ParsedWorkInfo.IsOtherSplitPart(d.RemoteWork.ParsedWorkInfo) &&
+                if (otherSeries.Any(d => report.RemoteWork.ChapterPartInfo?.IsOtherChapterPart(d.RemoteWork.ChapterPartInfo) != true &&
                                          sharedWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works) &&
                                          !IsWantedUpgrade(d.RemoteWork, report.RemoteWork)))
                 {
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Download
 
             var seriesWorks = report.RemoteWork.SeriesWorks ?? _workService.GetSeriesWorks(report.RemoteWork.Series.Id);
 
-            return sameSeries.Any(d => !report.RemoteWork.ParsedWorkInfo.IsOtherSplitPart(d.RemoteWork.ParsedWorkInfo) && seriesWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works));
+            return sameSeries.Any(d => report.RemoteWork.ChapterPartInfo?.IsOtherChapterPart(d.RemoteWork.ChapterPartInfo) != true && seriesWorks.Overlaps(d.RemoteWork.Works, report.RemoteWork.Works));
         }
 
         private bool IsWantedUpgrade(RemoteWork processed, RemoteWork subject)

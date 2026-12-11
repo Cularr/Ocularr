@@ -52,14 +52,14 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_mark_chapter_indirect_when_all_parts_have_files_beside_incomplete_split_file()
+        public void should_mark_chapter_indirect_when_all_parts_have_files_beside_incomplete_chapter_part_file()
         {
             var part1 = GivenWork(WorkKind.PartialChapter, 3.1m);
             var part2 = GivenWork(WorkKind.PartialChapter, 3.2m);
             GivenBinding(Chapter3, part1, part2);
             GivenFile(part1);
             GivenFile(part2);
-            GivenSplitFile(1, 2, Chapter3);
+            GivenChapterPartFile(1, 2, Chapter3);
 
             Subject.Recalculate(1);
 
@@ -118,9 +118,9 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_keep_chapter_partial_until_all_split_parts_exist()
+        public void should_keep_chapter_partial_until_all_chapter_parts_exist()
         {
-            GivenSplitFile(1, 2, Chapter1);
+            GivenChapterPartFile(1, 2, Chapter1);
 
             Subject.Recalculate(1);
 
@@ -129,10 +129,10 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_mark_chapter_direct_when_all_split_parts_exist()
+        public void should_mark_chapter_direct_when_all_chapter_parts_exist()
         {
-            GivenSplitFile(1, 2, Chapter1);
-            GivenSplitFile(2, 2, Chapter1);
+            GivenChapterPartFile(1, 2, Chapter1);
+            GivenChapterPartFile(2, 2, Chapter1);
 
             Subject.Recalculate(1);
 
@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_keep_chapter_partial_when_lone_part_has_no_total()
         {
-            GivenSplitFile(1, null, Chapter1);
+            GivenChapterPartFile(1, null, Chapter1);
 
             Subject.Recalculate(1);
 
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.WorkTests
         [Test]
         public void should_keep_chapter_partial_when_first_part_without_total_is_missing()
         {
-            GivenSplitFile(2, null, Chapter1);
+            GivenChapterPartFile(2, null, Chapter1);
 
             Subject.Recalculate(1);
 

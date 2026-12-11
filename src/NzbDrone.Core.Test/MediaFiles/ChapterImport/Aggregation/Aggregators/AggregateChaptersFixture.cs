@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
@@ -61,6 +62,28 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             Mocker.GetMock<IParsingService>()
                   .Verify(v => v.GetWorks(fileChapterInfo, _series, null), Times.Once());
+        }
+
+        [Test]
+        public void should_not_take_file_as_chapter_part_when_download_maps_it_to_partial_chapter()
+        {
+            var fileChapterInfo = Parser.Parser.ParseTitle("Series Title - Chapter 180 Part 2");
+            var downloadClientChapterInfo = Parser.Parser.ParseTitle("Series Title - Chapter 180 Part 2");
+            var localWork = new LocalWork
+            {
+                FileChapterInfo = fileChapterInfo,
+                DownloadClientChapterInfo = downloadClientChapterInfo,
+                Path = @"C:\Test\Unsorted Comic\Series Title - Chapter 180 Part 2.cbz".AsOsAgnostic(),
+                Series = _series
+            };
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(downloadClientChapterInfo, _series, null))
+                  .Returns(new List<Work> { new() { Id = 2, Kind = WorkKind.PartialChapter, Number = 180.2m } });
+
+            Subject.Aggregate(localWork, null);
+
+            localWork.ChapterPartInfo.Should().BeNull();
         }
 
         [Test]

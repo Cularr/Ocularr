@@ -56,9 +56,9 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
         public DetectSampleResult IsSample(LocalWork localWork)
         {
-            if (localWork.SplitChapterInfo?.IsSplitChapter == true)
+            if (localWork.ChapterPartInfo?.IsChapterPart == true)
             {
-                _logger.Debug("Split chapter part, skipping sample check");
+                _logger.Debug("Chapter part, skipping sample check");
                 return DetectSampleResult.NotSample;
             }
 

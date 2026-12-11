@@ -263,7 +263,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_delete_folder_if_split_parts_remain()
+        public void should_not_delete_folder_if_chapter_parts_remain()
         {
             GivenValidSeries();
 

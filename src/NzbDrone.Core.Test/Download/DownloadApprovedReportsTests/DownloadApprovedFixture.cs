@@ -96,15 +96,15 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         }
 
         [Test]
-        public async Task should_download_each_split_part_of_a_shared_work_for_two_series()
+        public async Task should_download_each_chapter_part_of_a_shared_work_for_two_series()
         {
             var chapters = new List<Work> { GetChapter(1) };
             var part1 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
-            part1.ParsedWorkInfo.IsSplitChapter = true;
-            part1.ParsedWorkInfo.SplitPart = 1;
+            part1.ParsedWorkInfo.IsChapterPart = true;
+            part1.ParsedWorkInfo.ChapterPart = 1;
             var part2 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
-            part2.ParsedWorkInfo.IsSplitChapter = true;
-            part2.ParsedWorkInfo.SplitPart = 2;
+            part2.ParsedWorkInfo.IsChapterPart = true;
+            part2.ParsedWorkInfo.ChapterPart = 2;
             part2.Series.Id = 2;
 
             await Subject.ProcessDecisions(new List<DownloadDecision> { new DownloadDecision(part1), new DownloadDecision(part2) });
@@ -169,16 +169,16 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         }
 
         [Test]
-        public async Task should_download_each_split_part_of_a_chapter()
+        public async Task should_download_each_chapter_part_of_a_chapter()
         {
             var chapters = new List<Work> { GetChapter(1) };
             var part1 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
-            part1.ParsedWorkInfo.IsSplitChapter = true;
-            part1.ParsedWorkInfo.SplitPart = 1;
+            part1.ParsedWorkInfo.IsChapterPart = true;
+            part1.ParsedWorkInfo.ChapterPart = 1;
 
             var part2 = GetRemoteWork(chapters, new QualityModel(Quality.ScanMQ));
-            part2.ParsedWorkInfo.IsSplitChapter = true;
-            part2.ParsedWorkInfo.SplitPart = 2;
+            part2.ParsedWorkInfo.IsChapterPart = true;
+            part2.ParsedWorkInfo.ChapterPart = 2;
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(part1));

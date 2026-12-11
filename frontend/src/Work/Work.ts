@@ -48,8 +48,8 @@ interface Work extends ModelBase {
   series?: Series;
   images?: Image[];
   isPartiallyImported: boolean;
-  expectedSplitTotal?: number;
-  importedSplitParts: number;
+  expectedChapterPartTotal?: number;
+  importedChapterParts: number;
   grabbed?: boolean;
 }
 

@@ -58,16 +58,16 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             info.PackChapterNumbers = [];
             info.IssueLabel = null;
             info.ReleaseDate = null;
-            info.IsSplitChapter = false;
-            info.IsDecimalSplit = false;
-            info.SplitPart = null;
+            info.IsChapterPart = false;
+            info.IsDecimalChapterPart = false;
+            info.ChapterPart = null;
 
             if (Parser.Parser.TryParseTagNumber(number, out var parsed))
             {
-                info.ChapterNumbers = [Parser.Parser.GetWorkNumber(parsed, out var splitPart)];
-                info.IsSplitChapter = splitPart.HasValue;
-                info.IsDecimalSplit = splitPart.HasValue;
-                info.SplitPart = splitPart;
+                info.ChapterNumbers = [Parser.Parser.GetWorkNumber(parsed, out var chapterPart)];
+                info.IsChapterPart = chapterPart.HasValue;
+                info.IsDecimalChapterPart = chapterPart.HasValue;
+                info.ChapterPart = chapterPart;
             }
             else if (number.IsNotNullOrWhiteSpace())
             {

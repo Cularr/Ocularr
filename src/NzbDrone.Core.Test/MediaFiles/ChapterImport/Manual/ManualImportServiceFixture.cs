@@ -217,7 +217,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         }
 
         [Test]
-        public void should_return_split_part_when_reprocessing()
+        public void should_return_chapter_part_when_reprocessing()
         {
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
@@ -225,13 +225,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
 
             var item = Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01 Ch.001.Part.2.of.3.cbz".AsOsAgnostic(), null, _series.Id, null, new List<int> { 10 }, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown);
 
-            item.IsSplitPart.Should().BeTrue();
-            item.SplitPart.Should().Be(2);
-            item.SplitTotal.Should().Be(3);
+            item.IsChapterPart.Should().BeTrue();
+            item.ChapterPart.Should().Be(2);
+            item.ChapterPartTotal.Should().Be(3);
         }
 
         [Test]
-        public void should_not_return_split_part_for_whole_chapter()
+        public void should_not_return_chapter_part_for_whole_chapter()
         {
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(s => s.GetDecision(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
@@ -239,9 +239,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
 
             var item = Subject.ReprocessItem(@"C:\Test\Downloads\Series Title v01 Ch.001.cbz".AsOsAgnostic(), null, _series.Id, null, new List<int> { 10 }, null, new QualityModel(Quality.Unknown), new List<Language> { Language.Unknown }, 0, ReleaseType.Unknown);
 
-            item.IsSplitPart.Should().BeFalse();
-            item.SplitPart.Should().BeNull();
-            item.SplitTotal.Should().BeNull();
+            item.IsChapterPart.Should().BeFalse();
+            item.ChapterPart.Should().BeNull();
+            item.ChapterPartTotal.Should().BeNull();
         }
 
         [TestCase(true)]
@@ -258,7 +258,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
         }
 
         [Test]
-        public void should_import_split_parts_of_a_chapter_together()
+        public void should_import_chapter_parts_of_a_chapter_together()
         {
             var command = new ManualImportCommand
             {
@@ -272,7 +272,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Manual
             Subject.Execute(command);
 
             Mocker.GetMock<IImportApprovedChapters>()
-                  .Verify(v => v.Import(It.Is<List<ImportDecision>>(d => d.Count == 2 && d.All(i => i.LocalWork.SplitChapterInfo.IsSplitChapter)), true, null, It.IsAny<ImportMode>()), Times.Once());
+                  .Verify(v => v.Import(It.Is<List<ImportDecision>>(d => d.Count == 2 && d.All(i => i.LocalWork.ChapterPartInfo.IsChapterPart)), true, null, It.IsAny<ImportMode>()), Times.Once());
         }
 
         [Test]

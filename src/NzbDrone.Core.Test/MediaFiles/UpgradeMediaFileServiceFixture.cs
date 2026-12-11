@@ -183,19 +183,19 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_delete_other_split_parts_of_the_chapter()
+        public void should_not_delete_other_chapter_parts_of_the_chapter()
         {
             _localWork.Works = Builder<Work>.CreateListOfSize(1)
                                             .All()
                                             .With(e => e.FileState = WorkFileState.Direct)
                                             .With(e => e.WorkFiles = new List<WorkFile>
                                             {
-                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.series.title.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
-                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.series.title.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 }
+                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.series.title.v01c01.part1.cbz", IsChapterPart = true, ChapterPart = 1 },
+                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.series.title.v01c01.part2.cbz", IsChapterPart = true, ChapterPart = 2 }
                                             })
                                             .Build()
                                             .ToList();
-            _localWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 2 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { IsChapterPart = true, ChapterPart = 2 };
 
             Subject.UpgradeWorkFile(_workFile, _localWork);
 
@@ -212,14 +212,14 @@ namespace NzbDrone.Core.Test.MediaFiles
                                             .With(e => e.FileState = WorkFileState.Direct)
                                             .With(e => e.WorkFiles = new List<WorkFile>
                                             {
-                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.series.title.v01c01.part1.cbz", IsSplitPart = true, SplitPart = 1 },
-                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.series.title.v01c01.part2.cbz", IsSplitPart = true, SplitPart = 2 },
-                                                new WorkFile { Id = 3, RelativePath = @"Volume 01\30.series.title.v01c01.part3.cbz", IsSplitPart = true, SplitPart = 3 }
+                                                new WorkFile { Id = 1, RelativePath = @"Volume 01\30.series.title.v01c01.part1.cbz", IsChapterPart = true, ChapterPart = 1 },
+                                                new WorkFile { Id = 2, RelativePath = @"Volume 01\30.series.title.v01c01.part2.cbz", IsChapterPart = true, ChapterPart = 2 },
+                                                new WorkFile { Id = 3, RelativePath = @"Volume 01\30.series.title.v01c01.part3.cbz", IsChapterPart = true, ChapterPart = 3 }
                                             })
                                             .Build()
                                             .ToList();
-            _localWork.FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1 };
-            _localWork.CompleteSplitSetTotal = completeSet ? 2 : null;
+            _localWork.FileChapterInfo = new ParsedWorkInfo { IsChapterPart = true, ChapterPart = 1 };
+            _localWork.CompleteChapterPartSetTotal = completeSet ? 2 : null;
 
             Subject.UpgradeWorkFile(_workFile, _localWork);
 

@@ -140,9 +140,9 @@ namespace NzbDrone.Core.MediaFiles
                         return false;
                     }
 
-                    if (chapterParseResult.IsSplitChapter)
+                    if (chapterParseResult.IsChapterPart)
                     {
-                        _logger.Warn("Split chapter part detected: [{0}]", mediaFile);
+                        _logger.Warn("Chapter part detected: [{0}]", mediaFile);
                         return false;
                     }
 

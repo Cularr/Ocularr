@@ -76,6 +76,15 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             });
         }
 
+        private void GivenMappedTo(int index, Work work)
+        {
+            var info = _pending[index].ParsedWorkInfo;
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(p => p == info), It.IsAny<Series>()))
+                  .Returns(new RemoteWork { Works = new List<Work> { work } });
+        }
+
         private void InitializeReleases()
         {
             Subject.Handle(new ApplicationStartedEvent());
@@ -214,6 +223,120 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             Subject.RemovePendingQueueItems(queueId);
 
             AssertRemoved(1);
+        }
+
+        [Test]
+        public void should_not_remove_other_chapter_part()
+        {
+            AddPending(id: 1, volumeNumber: 11, chapters: new[] { 67 });
+            _pending[0].ParsedWorkInfo.IsChapterPart = true;
+            _pending[0].ParsedWorkInfo.ChapterPart = 1;
+            AddPending(id: 2, volumeNumber: 11, chapters: new[] { 67 });
+            _pending[1].ParsedWorkInfo.IsChapterPart = true;
+            _pending[1].ParsedWorkInfo.ChapterPart = 2;
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1);
+        }
+
+        [Test]
+        public void should_remove_other_naming_of_same_extra()
+        {
+            var extra = new Work { Id = 5, Kind = WorkKind.Chapter, Number = 49.2m, CountType = WorkCountType.Extra };
+            AddPending(id: 1, volumeNumber: 6, chapters: new[] { 49 });
+            _pending[0].ParsedWorkInfo.IsChapterPart = true;
+            _pending[0].ParsedWorkInfo.IsDecimalChapterPart = true;
+            _pending[0].ParsedWorkInfo.ChapterPart = 2;
+            AddPending(id: 2, volumeNumber: 6, chapters: new int[0]);
+            _pending[1].ParsedWorkInfo.ChapterNumbers = [49.2m];
+            GivenMappedTo(0, extra);
+            GivenMappedTo(1, extra);
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1, 2);
+        }
+
+        [Test]
+        public void should_not_remove_named_part_of_chapter_next_to_extra()
+        {
+            AddPending(id: 1, volumeNumber: 6, chapters: new[] { 49 });
+            _pending[0].ParsedWorkInfo.IsChapterPart = true;
+            _pending[0].ParsedWorkInfo.IsDecimalChapterPart = true;
+            _pending[0].ParsedWorkInfo.ChapterPart = 2;
+            AddPending(id: 2, volumeNumber: 6, chapters: new[] { 49 });
+            _pending[1].ParsedWorkInfo.IsChapterPart = true;
+            _pending[1].ParsedWorkInfo.ChapterPart = 2;
+            GivenMappedTo(0, new Work { Id = 5, Kind = WorkKind.Chapter, Number = 49.2m, CountType = WorkCountType.Extra });
+            GivenMappedTo(1, new Work { Id = 6, Kind = WorkKind.Chapter, Number = 49m });
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1);
+        }
+
+        [Test]
+        public void should_not_remove_other_absolute_chapter()
+        {
+            AddPending(id: 1, volumeNumber: 0, chapters: new int[0]);
+            _pending[0].ParsedWorkInfo.AbsoluteChapterNumbers = [67m];
+            AddPending(id: 2, volumeNumber: 0, chapters: new int[0]);
+            _pending[1].ParsedWorkInfo.AbsoluteChapterNumbers = [68m];
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1);
+        }
+
+        [Test]
+        public void should_not_remove_other_partial_chapter_with_absolute_numbers()
+        {
+            AddPending(id: 1, volumeNumber: 0, chapters: new int[0]);
+            _pending[0].ParsedWorkInfo.AbsoluteChapterNumbers = [67m];
+            _pending[0].ParsedWorkInfo.IsChapterPart = true;
+            _pending[0].ParsedWorkInfo.IsDecimalChapterPart = true;
+            _pending[0].ParsedWorkInfo.ChapterPart = 1;
+            AddPending(id: 2, volumeNumber: 0, chapters: new int[0]);
+            _pending[1].ParsedWorkInfo.AbsoluteChapterNumbers = [67m];
+            _pending[1].ParsedWorkInfo.IsChapterPart = true;
+            _pending[1].ParsedWorkInfo.ChapterPart = 2;
+            GivenMappedTo(0, new Work { Id = 5, Kind = WorkKind.PartialChapter, Number = 67.1m });
+            GivenMappedTo(1, new Work { Id = 6, Kind = WorkKind.PartialChapter, Number = 67.2m });
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1);
+        }
+
+        [Test]
+        public void should_remove_release_with_same_absolute_and_volume_chapter()
+        {
+            AddPending(id: 1, volumeNumber: 11, chapters: new[] { 67 });
+            _pending[0].ParsedWorkInfo.AbsoluteChapterNumbers = [67m];
+            AddPending(id: 2, volumeNumber: 11, chapters: new[] { 67 });
+
+            var queueId = HashConverter.GetHashInt31($"pending-{1}");
+
+            InitializeReleases();
+            Subject.RemovePendingQueueItems(queueId);
+
+            AssertRemoved(1, 2);
         }
 
         private void AssertRemoved(params int[] ids)

@@ -47,15 +47,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var overlapping = sameSeries.Where(q => seriesWorks.Overlaps(q.RemoteWork.Works, subject.Works)).ToList();
             var sharedOverlapping = otherSeries.Where(q => sharedWorks.Overlaps(q.RemoteWork.Works, subject.Works)).ToList();
             var otherSource = overlapping.Concat(sharedOverlapping).FirstOrDefault(q => q.TrackedDownloadState != TrackedDownloadState.FailedPending &&
-                                                               subject.ParsedWorkInfo.IsOtherSplitPart(q.RemoteWork.ParsedWorkInfo) &&
-                                                               !subject.ParsedWorkInfo.IsSameSplitSource(q.RemoteWork.ParsedWorkInfo));
+                                                               subject.ChapterPartInfo?.IsOtherChapterPart(q.RemoteWork.ChapterPartInfo) == true &&
+                                                               !subject.ChapterPartInfo.IsSameChapterPartSource(q.RemoteWork.ChapterPartInfo));
 
             if (otherSource != null)
             {
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.SplitChapterIncompatible, "Queued split part is from another release: {0}", otherSource.Title);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.ChapterPartIncompatible, "Queued chapter part is from another release: {0}", otherSource.Title);
             }
 
-            var matchingChapter = overlapping.Concat(sharedOverlapping).Where(q => !subject.ParsedWorkInfo.IsOtherSplitPart(q.RemoteWork.ParsedWorkInfo)).ToList();
+            var matchingChapter = overlapping.Concat(sharedOverlapping).Where(q => subject.ChapterPartInfo?.IsOtherChapterPart(q.RemoteWork.ChapterPartInfo) != true).ToList();
 
             foreach (var queueItem in matchingChapter)
             {

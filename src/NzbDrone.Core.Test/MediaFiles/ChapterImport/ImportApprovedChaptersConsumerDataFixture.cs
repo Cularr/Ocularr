@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Mocker.GetMock<IMediaFileService>().Setup(s => s.Add(It.IsAny<WorkFile>())).Returns<WorkFile>(f => f);
             Mocker.GetMock<IUpgradeMediaFiles>().Setup(s => s.UpgradeWorkFile(It.IsAny<WorkFile>(), It.IsAny<LocalWork>(), It.IsAny<bool>())).Returns(new WorkFileMoveResult());
             Mocker.GetMock<IHistoryService>().Setup(s => s.FindByDownloadId(It.IsAny<string>())).Returns(new List<WorkHistory>());
-            Mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(TestLogger));
+            Mocker.SetConstant<IChapterPartGroupingService>(new ChapterPartGroupingService(TestLogger));
         }
 
         [Test]

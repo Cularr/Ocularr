@@ -125,10 +125,10 @@ namespace NzbDrone.Api.Test.Works
         }
 
         [Test]
-        public void should_broadcast_split_parts_of_imported_work()
+        public void should_broadcast_chapter_parts_of_imported_work()
         {
             var work = GivenWork(2, WorkFileState.Partial);
-            GivenFiles(new WorkFile { Id = 5, SeriesId = 2, RelativePath = "c809 part 1.cbz", IsSplitPart = true, SplitPart = 1, SplitTotal = 2 });
+            GivenFiles(new WorkFile { Id = 5, SeriesId = 2, RelativePath = "c809 part 1.cbz", IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2 });
 
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.GetWorks(2, It.IsAny<IEnumerable<int>>()))
@@ -136,8 +136,8 @@ namespace NzbDrone.Api.Test.Works
 
             Import();
 
-            Broadcast().ImportedSplitParts.Should().Be(1);
-            Broadcast().ExpectedSplitTotal.Should().Be(2);
+            Broadcast().ImportedChapterParts.Should().Be(1);
+            Broadcast().ExpectedChapterPartTotal.Should().Be(2);
         }
 
         [Test]

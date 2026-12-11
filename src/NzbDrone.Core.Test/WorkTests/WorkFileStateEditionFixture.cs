@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
-        public void should_cover_volume_through_chapter_split_into_parts()
+        public void should_cover_volume_through_chapter_with_partial_chapters()
         {
             var part1 = GivenWork(WorkKind.PartialChapter, 1.1m);
             var part2 = GivenWork(WorkKind.PartialChapter, 1.2m);

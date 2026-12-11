@@ -549,16 +549,15 @@ function InteractiveImportModalContentInner(
         }
 
         if (!hasDuplicateWorks) {
-          const splitPart = item.isSplitPart ? item.splitPart ?? null : null;
+          const itemPart = item.isChapterPart ? item.chapterPart ?? null : null;
 
           for (const work of works) {
             const seenParts = seenWorkParts.get(work.id) ?? [];
             const hasAlreadySeen = seenParts.some(
-              (part) =>
-                part === null || splitPart === null || part === splitPart
+              (part) => part === null || itemPart === null || part === itemPart
             );
 
-            seenWorkParts.set(work.id, [...seenParts, splitPart]);
+            seenWorkParts.set(work.id, [...seenParts, itemPart]);
 
             if (hasAlreadySeen) {
               hasDuplicateWorks = true;

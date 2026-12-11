@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            Mocker.SetConstant<ISplitChapterGroupingService>(new SplitChapterGroupingService(TestLogger));
+            Mocker.SetConstant<IChapterPartGroupingService>(new ChapterPartGroupingService(TestLogger));
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), _series, null, null, It.IsAny<ParsedWorkInfo>(), true, true, It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()))
@@ -41,11 +41,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var localWork = new LocalWork { Path = path, Series = series, FileChapterInfo = Parser.Parser.ParseTitle(System.IO.Path.GetFileNameWithoutExtension(path)) };
 
-            return new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.SplitChapterDuplicate, "duplicate"));
+            return new ImportDecision(localWork, new ImportRejection(ImportRejectionReason.ChapterPartDuplicate, "duplicate"));
         }
 
         [Test]
-        public void should_approve_complete_split_replacement_spread_over_folders()
+        public void should_approve_complete_chapter_part_replacement_spread_over_folders()
         {
             var batches = new[] { 1, 2 }.Select(p => new ChapterImportBatch(null, new List<string> { $@"C:\Comics\Series Title\Part {p}\Series Title v03 Ch.115.Part.{p}.of.2.cbz".AsOsAgnostic() }));
 

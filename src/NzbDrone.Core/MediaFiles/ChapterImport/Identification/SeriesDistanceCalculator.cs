@@ -100,7 +100,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
             var local = LocalPageCount(file);
             var stored = StoredPageCount(works);
 
-            if (local > 0 && stored > 0 && (file.FileInfo?.IsSplitChapter != true || works.Any(w => w.EffectiveNumber.HasValue && w.EffectiveNumber.Value % 1 != 0)))
+            if (local > 0 && stored > 0 && (file.FileInfo?.IsChapterPart != true || works.Any(w => w.EffectiveNumber.HasValue && w.EffectiveNumber.Value % 1 != 0)))
             {
                 dist.AddRatio("page_count", Math.Abs(local.Value - stored) - Math.Max(4, stored * 0.03), Math.Max(20, stored * 0.15));
             }

@@ -10,7 +10,7 @@ using NzbDrone.Core.Works;
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-    public class SharedSplitPartFixture
+    public class SharedChapterPartFixture
     {
         private List<ImportResult> _results;
 
@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var localWork = new LocalWork
             {
-                FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 2 },
+                FileChapterInfo = new ParsedWorkInfo { IsChapterPart = true, ChapterPart = 2 },
                 Works = new List<Work> { new() { Id = 10, SeriesId = 2 } }
             };
 
@@ -29,17 +29,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_report_missing_part_when_only_another_series_holds_the_work()
         {
-            var files = new List<WorkFile> { new() { SeriesId = 1, IsSplitPart = false } };
+            var files = new List<WorkFile> { new() { SeriesId = 1, IsChapterPart = false } };
 
-            SplitChapterValidator.FindMissingSplitPart(_results, _ => files).Should().NotBeNull();
+            ChapterPartValidator.FindMissingChapterPart(_results, _ => files).Should().NotBeNull();
         }
 
         [Test]
         public void should_not_report_missing_part_when_the_series_holds_that_part()
         {
-            var files = new List<WorkFile> { new() { SeriesId = 2, IsSplitPart = true, SplitPart = 2 } };
+            var files = new List<WorkFile> { new() { SeriesId = 2, IsChapterPart = true, ChapterPart = 2 } };
 
-            SplitChapterValidator.FindMissingSplitPart(_results, _ => files).Should().BeNull();
+            ChapterPartValidator.FindMissingChapterPart(_results, _ => files).Should().BeNull();
         }
     }
 }

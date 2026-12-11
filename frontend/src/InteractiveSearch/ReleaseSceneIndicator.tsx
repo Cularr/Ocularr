@@ -59,9 +59,9 @@ interface ReleaseSceneIndicatorProps {
   sceneChapterNumbers?: number[];
   sceneAbsoluteChapterNumbers?: number[];
   packChapterNumbers: number[];
-  isSplitChapter: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
   workRequested: boolean;
   isChronological: boolean;
 }
@@ -76,9 +76,9 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
     sceneChapterNumbers,
     sceneAbsoluteChapterNumbers,
     packChapterNumbers,
-    isSplitChapter,
-    splitPart,
-    splitTotal,
+    isChapterPart,
+    chapterPart,
+    chapterPartTotal,
     workRequested,
     isChronological,
   } = props;
@@ -104,7 +104,7 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
     !mappingDifferent &&
     workRequested &&
     !hasPackChapters &&
-    !isSplitChapter
+    !isChapterPart
   ) {
     return null;
   }
@@ -170,12 +170,16 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
         />
       ) : null}
 
-      {isSplitChapter && splitPart ? (
+      {isChapterPart && chapterPart ? (
         <DescriptionListItem
           titleClassName={styles.title}
           descriptionClassName={styles.description}
-          title={translate('SplitPart')}
-          data={splitTotal ? `${splitPart}/${splitTotal}` : splitPart}
+          title={translate('ChapterPart')}
+          data={
+            chapterPartTotal
+              ? `${chapterPart}/${chapterPartTotal}`
+              : chapterPart
+          }
         />
       ) : null}
     </DescriptionList>

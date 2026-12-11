@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications.Search;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatchSpecificationTests
@@ -22,10 +24,75 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleChapterSearchMatch
             _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
             _remoteWork.ParsedWorkInfo.VolumeNumbers = [5];
             _remoteWork.ParsedWorkInfo.ChapterNumbers = new decimal[] { 1 };
+            _remoteWork.Works = new List<Work>();
 
             _searchCriteria.VolumeNumber = 5;
             _searchCriteria.ChapterNumber = 1;
             _information = new ReleaseDecisionInformation(false, _searchCriteria);
+        }
+
+        [Test]
+        public void should_return_true_for_chapter_part_of_searched_partial_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.IsChapterPart = true;
+            _remoteWork.ParsedWorkInfo.ChapterPart = 2;
+            _remoteWork.Works = new List<Work> { new Work { Kind = WorkKind.PartialChapter, Number = 1.2m } };
+            _searchCriteria.ChapterNumber = 1.2m;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_true_for_chapter_part_taken_by_partial_chapter_when_searching_parent_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.IsChapterPart = true;
+            _remoteWork.ParsedWorkInfo.ChapterPart = 2;
+            _remoteWork.Works = new List<Work> { new Work { Kind = WorkKind.PartialChapter, Number = 1.2m } };
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_for_chapter_part_kept_on_whole_chapter_when_searching_partial_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.IsChapterPart = true;
+            _remoteWork.ParsedWorkInfo.ChapterPart = 1;
+            _remoteWork.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 1m } };
+            _searchCriteria.ChapterNumber = 1.1m;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_false_for_decimal_part_taken_by_extra_when_searching_whole_chapter()
+        {
+            _remoteWork.ParsedWorkInfo.IsChapterPart = true;
+            _remoteWork.ParsedWorkInfo.IsDecimalChapterPart = true;
+            _remoteWork.ParsedWorkInfo.ChapterPart = 2;
+            _remoteWork.Works = new List<Work> { new Work { Kind = WorkKind.Chapter, Number = 1.2m, CountType = WorkCountType.Extra } };
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_true_for_absolute_chapter_with_volume()
+        {
+            _remoteWork.ParsedWorkInfo = Parser.Parser.ParseTitle("Series Title v33 c288");
+            _searchCriteria.VolumeNumber = 33;
+            _searchCriteria.ChapterNumber = 288;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_true_for_absolute_chapter_part_with_volume_taken_by_partial_chapter()
+        {
+            _remoteWork.ParsedWorkInfo = Parser.Parser.ParseTitle("Series Title v32 - Chapter 339 Part 2");
+            _remoteWork.Works = new List<Work> { new Work { Kind = WorkKind.PartialChapter, Number = 339.2m } };
+            _searchCriteria.VolumeNumber = 32;
+            _searchCriteria.ChapterNumber = 339;
+
+            Subject.IsSatisfiedBy(_remoteWork, _information).Accepted.Should().BeTrue();
         }
 
         [Test]

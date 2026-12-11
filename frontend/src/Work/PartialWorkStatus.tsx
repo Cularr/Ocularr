@@ -4,8 +4,8 @@ import Label from 'Components/Label';
 import StatusIndicator from 'Components/StatusIndicator';
 import { icons, kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
+import getChapterPartProgress from 'Work/getChapterPartProgress';
 import getChildWorks from 'Work/getChildWorks';
-import getSplitProgress from 'Work/getSplitProgress';
 import useWorks from 'Work/useWorks';
 import Work from 'Work/Work';
 import { WorkFile } from 'WorkFile/WorkFile';
@@ -14,7 +14,7 @@ import styles from './WorkStatus.module.css';
 interface PartialWorkStatusProps {
   work: Pick<
     Work,
-    'id' | 'seriesId' | 'expectedSplitTotal' | 'importedSplitParts'
+    'id' | 'seriesId' | 'expectedChapterPartTotal' | 'importedChapterParts'
   >;
   hasParts: boolean;
   workFiles: WorkFile[];
@@ -44,13 +44,13 @@ function PartialWorkStatus({
         ).length,
         total: parts.length,
       }
-    : getSplitProgress(work, workFiles);
+    : getChapterPartProgress(work, workFiles);
 
   const label = total
     ? translate(
         isParts
           ? 'PartiallyImportedPartialChapters'
-          : 'PartiallyImportedSplitFiles',
+          : 'PartiallyImportedChapterParts',
         { imported, total }
       )
     : translate('PartiallyImported');

@@ -51,16 +51,16 @@ namespace NzbDrone.Core.Parser
             MultiPartChaptersNoTitleVRegex(),
             MultiPartChaptersNoTitleXRegex(),
             ChaptersNoTitleMultiRegex(),
-            SplitChaptersRegex(),
-            SplitChapterLetterRegex(),
-            SplitChapterPartOfTotalRegex(),
-            SplitChapterPartSlashTotalRegex(),
-            SplitChapterPartSlashRegex(),
-            SplitChapterPartLetterRegex(),
-            SplitChapterPartOnlyRegex(),
+            ChapterPartsRegex(),
+            ChapterLetterRegex(),
+            ChapterPartOfTotalRegex(),
+            ChapterPartSlashTotalRegex(),
+            ChapterPartSlashRegex(),
+            ChapterPartLetterRegex(),
+            ChapterPartOnlyRegex(),
             ChapterVolumeExplicitRegex(),
-            SplitChapterDecimalWithVolumeRegex(),
-            SplitChapterDecimalRegex(),
+            ChapterPartDecimalWithVolumeRegex(),
+            ChapterPartDecimalRegex(),
             ChaptersNoTitleSingleRegex(),
             VolumeNumberedSubtitleRegex(),
             VolumeRangeChapterRangeRegex(),
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.Parser
             FansubTitleChapitreAbsoluteRegex(),
             FansubAniLibriaTVRegex(),
             SimpleVolumeTemporadaRegex(),
-            BareSplitChapterLetterRegex(),
+            BareChapterLetterRegex(),
             FacsimileEditionAbsoluteChapterRegex(),
             FansubTitleAbsoluteChapterRegex(),
             FansubTitleAbsoluteBracesRegex(),
@@ -1100,14 +1100,14 @@ namespace NzbDrone.Core.Parser
                             lastVolumeChapterStringIndex = Math.Max(lastVolumeChapterStringIndex, chapterCaptures.Last().EndIndex());
                         }
 
-                        if (matchGroup.Groups["splitchapter"].Success)
+                        if (matchGroup.Groups["partletter"].Success)
                         {
-                            result.IsSplitChapter = true;
-                            var splitLetter = matchGroup.Groups["splitchapter"].Value.ToLowerInvariant();
+                            result.IsChapterPart = true;
+                            var partLetter = matchGroup.Groups["partletter"].Value.ToLowerInvariant();
 
-                            if (splitLetter.Length == 1 && splitLetter[0] >= 'a' && splitLetter[0] <= 'd')
+                            if (partLetter.Length == 1 && partLetter[0] >= 'a' && partLetter[0] <= 'd')
                             {
-                                result.SplitPart = splitLetter[0] - 'a' + 1;
+                                result.ChapterPart = partLetter[0] - 'a' + 1;
                             }
                         }
                     }
@@ -1189,28 +1189,28 @@ namespace NzbDrone.Core.Parser
                     }
                 }
 
-                if (matchCollection[0].Groups["splitpart"].Success)
+                if (matchCollection[0].Groups["chapterpart"].Success)
                 {
-                    result.IsSplitChapter = true;
-                    var splitPartValue = matchCollection[0].Groups["splitpart"].Value;
+                    result.IsChapterPart = true;
+                    var chapterPartValue = matchCollection[0].Groups["chapterpart"].Value;
 
-                    if (int.TryParse(splitPartValue, out var splitPart))
+                    if (int.TryParse(chapterPartValue, out var chapterPart))
                     {
-                        result.SplitPart = splitPart;
+                        result.ChapterPart = chapterPart;
                     }
-                    else if (splitPartValue.Length == 1)
+                    else if (chapterPartValue.Length == 1)
                     {
-                        var letter = char.ToLowerInvariant(splitPartValue[0]);
+                        var letter = char.ToLowerInvariant(chapterPartValue[0]);
 
                         if (letter >= 'a' && letter <= 'd')
                         {
-                            result.SplitPart = letter - 'a' + 1;
+                            result.ChapterPart = letter - 'a' + 1;
                         }
                     }
 
-                    if (matchCollection[0].Groups["splittotal"].Success && int.TryParse(matchCollection[0].Groups["splittotal"].Value, out var splitTotal))
+                    if (matchCollection[0].Groups["chapterparttotal"].Success && int.TryParse(matchCollection[0].Groups["chapterparttotal"].Value, out var chapterPartTotal))
                     {
-                        result.SplitTotal = splitTotal;
+                        result.ChapterPartTotal = chapterPartTotal;
                     }
                 }
 
@@ -1277,7 +1277,7 @@ namespace NzbDrone.Core.Parser
                 {
                     result.VolumeNumbers = [0];
                 }
-                else if (result.AbsoluteChapterNumbers.Empty() && result.ChapterNumbers.Any() && result.IsSplitChapter)
+                else if (result.AbsoluteChapterNumbers.Empty() && result.ChapterNumbers.Any() && result.IsChapterPart)
                 {
                     result.AbsoluteChapterNumbers = result.ChapterNumbers;
                     result.ChapterNumbers = [];
@@ -1520,16 +1520,16 @@ namespace NzbDrone.Core.Parser
                    decimal.TryParse(ParserCommon.FractionNumberRegex.Replace(value.Trim()), NumberStyles.Float, CultureInfo.InvariantCulture, out number);
         }
 
-        public static decimal GetWorkNumber(decimal number, out int? splitPart)
+        public static decimal GetWorkNumber(decimal number, out int? chapterPart)
         {
             var whole = decimal.Truncate(number);
             var fraction = number - whole;
 
-            splitPart = null;
+            chapterPart = null;
 
             if (fraction is 0.1m or 0.2m or 0.3m or 0.4m)
             {
-                splitPart = (int)(fraction * 10);
+                chapterPart = (int)(fraction * 10);
 
                 return whole;
             }
@@ -1556,14 +1556,14 @@ namespace NzbDrone.Core.Parser
             var number = TrimTrailingZeros(decimal.Parse(marked.Groups["number"].Value, CultureInfo.InvariantCulture));
             var whole = decimal.Truncate(number);
 
-            if (!result.IsDecimalSplit)
+            if (!result.IsDecimalChapterPart)
             {
                 if (!result.ChapterNumbers.Concat(result.AbsoluteChapterNumbers).SequenceEqual([number]))
                 {
                     return;
                 }
             }
-            else if ((number - whole) * 10 != result.SplitPart)
+            else if ((number - whole) * 10 != result.ChapterPart)
             {
                 return;
             }
@@ -1580,22 +1580,22 @@ namespace NzbDrone.Core.Parser
                 return;
             }
 
-            result.IsSplitChapter = false;
-            result.IsDecimalSplit = false;
-            result.SplitPart = null;
-            result.SplitTotal = null;
+            result.IsChapterPart = false;
+            result.IsDecimalChapterPart = false;
+            result.ChapterPart = null;
+            result.ChapterPartTotal = null;
             result.Special = true;
         }
 
         private static decimal GetWorkNumber(decimal number, ParsedWorkInfo result)
         {
-            var workNumber = GetWorkNumber(number, out var splitPart);
+            var workNumber = GetWorkNumber(number, out var chapterPart);
 
-            if (splitPart.HasValue)
+            if (chapterPart.HasValue)
             {
-                result.IsSplitChapter = true;
-                result.IsDecimalSplit = true;
-                result.SplitPart = splitPart;
+                result.IsChapterPart = true;
+                result.IsDecimalChapterPart = true;
+                result.ChapterPart = chapterPart;
             }
 
             return workNumber;

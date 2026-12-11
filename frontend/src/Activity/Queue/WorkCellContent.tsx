@@ -8,18 +8,18 @@ import Work from 'Work/Work';
 interface WorkCellContentProps {
   works: Work[];
   isFullVolume: boolean;
-  isSplitPart: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
   series?: Series;
 }
 
 export default function WorkCellContent({
   works,
   isFullVolume,
-  isSplitPart,
-  splitPart,
-  splitTotal,
+  isChapterPart,
+  chapterPart,
+  chapterPartTotal,
   series,
 }: WorkCellContentProps) {
   if (works.length === 0) {
@@ -40,10 +40,10 @@ export default function WorkCellContent({
     return formatVolumeNumbers(volumeNumbers);
   }
 
-  const splitPartText =
-    isSplitPart && splitPart
-      ? ` (${translate('SplitPart')} ${
-          splitTotal ? `${splitPart}/${splitTotal}` : splitPart
+  const chapterPartText =
+    isChapterPart && chapterPart
+      ? ` (${translate('ChapterPart')} ${
+          chapterPartTotal ? `${chapterPart}/${chapterPartTotal}` : chapterPart
         })`
       : '';
 
@@ -63,7 +63,7 @@ export default function WorkCellContent({
           ordering={series?.ordering}
           chapterTerm={series?.chapterTerm}
         />
-        {splitPartText}
+        {chapterPartText}
       </>
     );
   }
@@ -94,7 +94,7 @@ export default function WorkCellContent({
         ordering={series?.ordering}
         chapterTerm={series?.chapterTerm}
       />
-      {splitPartText}
+      {chapterPartText}
     </>
   );
 }

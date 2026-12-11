@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Works
 
         private static bool IsComplete(IEnumerable<WorkFile> workFiles)
         {
-            return workFiles.GroupBy(f => f.SeriesId).Any(g => SplitChapterValidator.IsCompleteSet(g.ToList()));
+            return workFiles.GroupBy(f => f.SeriesId).Any(g => ChapterPartValidator.IsCompleteSet(g.ToList()));
         }
 
         private static bool Memo(Dictionary<CoverKey, bool> memo, HashSet<CoverKey> visiting, CoverKey key, Func<bool> compute)

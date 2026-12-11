@@ -222,20 +222,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(_localWork, null);
 
             _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10.5m);
-            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
-            _localWork.FileChapterInfo.SplitPart.Should().BeNull();
+            _localWork.FileChapterInfo.IsChapterPart.Should().BeFalse();
+            _localWork.FileChapterInfo.ChapterPart.Should().BeNull();
         }
 
         [Test]
-        public void should_mark_split_chapter_for_fractional_number()
+        public void should_mark_chapter_part_for_fractional_number()
         {
             _mediaInfo.Number = "10.3";
 
             Subject.Aggregate(_localWork, null);
 
             _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
-            _localWork.FileChapterInfo.IsSplitChapter.Should().BeTrue();
-            _localWork.FileChapterInfo.SplitPart.Should().Be(3);
+            _localWork.FileChapterInfo.IsChapterPart.Should().BeTrue();
+            _localWork.FileChapterInfo.ChapterPart.Should().Be(3);
         }
 
         [TestCase("12.6", 12.6)]
@@ -253,8 +253,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
             Subject.Aggregate(_localWork, null);
 
             _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(chapter);
-            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
-            _localWork.FileChapterInfo.SplitPart.Should().BeNull();
+            _localWork.FileChapterInfo.IsChapterPart.Should().BeFalse();
+            _localWork.FileChapterInfo.ChapterPart.Should().BeNull();
         }
 
         [Test]
@@ -301,14 +301,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_not_set_special_or_split_for_whole_number()
+        public void should_not_set_special_or_chapter_part_for_whole_number()
         {
             _mediaInfo.Number = "42";
 
             Subject.Aggregate(_localWork, null);
 
             _localWork.FileChapterInfo.Special.Should().BeFalse();
-            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localWork.FileChapterInfo.IsChapterPart.Should().BeFalse();
         }
 
         [Test]
@@ -331,7 +331,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
 
             _localWork.FileChapterInfo.ChapterNumbers.Should().Equal(10);
             _localWork.FileChapterInfo.Special.Should().BeFalse();
-            _localWork.FileChapterInfo.IsSplitChapter.Should().BeFalse();
+            _localWork.FileChapterInfo.IsChapterPart.Should().BeFalse();
         }
 
         [Test]
@@ -346,14 +346,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_set_split_part_correctly_for_dot_one()
+        public void should_set_chapter_part_correctly_for_dot_one()
         {
             _mediaInfo.Number = "5.1";
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.IsSplitChapter.Should().BeTrue();
-            _localWork.FileChapterInfo.SplitPart.Should().Be(1);
+            _localWork.FileChapterInfo.IsChapterPart.Should().BeTrue();
+            _localWork.FileChapterInfo.ChapterPart.Should().Be(1);
         }
 
         [Test]
@@ -369,36 +369,36 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_read_split_total_from_written_title()
+        public void should_read_chapter_part_total_from_written_title()
         {
             _mediaInfo.Title = "Pressure (Part 1 of 2)";
-            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsChapterPart = true, IsDecimalChapterPart = true, ChapterPart = 1 };
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.SplitTotal.Should().Be(2);
+            _localWork.FileChapterInfo.ChapterPartTotal.Should().Be(2);
         }
 
         [Test]
-        public void should_not_read_split_total_when_title_part_differs()
+        public void should_not_read_chapter_part_total_when_title_part_differs()
         {
             _mediaInfo.Title = "Pressure (Part 2 of 2)";
-            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsSplitChapter = true, IsDecimalSplit = true, SplitPart = 1 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsChapterPart = true, IsDecimalChapterPart = true, ChapterPart = 1 };
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.SplitTotal.Should().BeNull();
+            _localWork.FileChapterInfo.ChapterPartTotal.Should().BeNull();
         }
 
         [Test]
-        public void should_keep_parsed_split_total()
+        public void should_keep_parsed_chapter_part_total()
         {
             _mediaInfo.Title = "Pressure (Part 1 of 3)";
-            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsSplitChapter = true, SplitPart = 1, SplitTotal = 2 };
+            _localWork.FileChapterInfo = new ParsedWorkInfo { ChapterNumbers = [268], IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2 };
 
             Subject.Aggregate(_localWork, null);
 
-            _localWork.FileChapterInfo.SplitTotal.Should().Be(2);
+            _localWork.FileChapterInfo.ChapterPartTotal.Should().Be(2);
         }
     }
 }

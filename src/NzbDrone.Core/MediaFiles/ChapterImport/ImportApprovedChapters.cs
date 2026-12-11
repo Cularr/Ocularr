@@ -32,7 +32,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IHistoryService _historyService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
-        private readonly ISplitChapterGroupingService _splitChapterGroupingService;
+        private readonly IChapterPartGroupingService _chapterPartGroupingService;
         private readonly IComicTagService _comicTagService;
         private readonly IWorkFileStateService _fileStateService;
         private readonly IWorkService _workService;
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                       IHistoryService historyService,
                                       IEventAggregator eventAggregator,
                                       IManageCommandQueue commandQueueManager,
-                                      ISplitChapterGroupingService splitChapterGroupingService,
+                                      IChapterPartGroupingService chapterPartGroupingService,
                                       IComicTagService comicTagService,
                                       IWorkFileStateService fileStateService,
                                       IWorkService workService,
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _historyService = historyService;
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
-            _splitChapterGroupingService = splitChapterGroupingService;
+            _chapterPartGroupingService = chapterPartGroupingService;
             _comicTagService = comicTagService;
             _fileStateService = fileStateService;
             _workService = workService;
@@ -81,25 +81,25 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             var importResults = new List<ImportResult>();
 
-            var splitLocalWorks = qualifiedImports.Select(d => d.LocalWork).ToList();
-            var splitGroups = _splitChapterGroupingService.GroupSplitChapters(splitLocalWorks);
+            var chapterPartLocalWorks = qualifiedImports.Select(d => d.LocalWork).ToList();
+            var chapterPartGroups = _chapterPartGroupingService.GroupChapterParts(chapterPartLocalWorks);
             var rejectedByGrouping = new Dictionary<string, string>();
 
-            var validGroups = new List<SplitChapterGroup>();
+            var validGroups = new List<ChapterPartGroup>();
 
-            foreach (var group in splitGroups)
+            foreach (var group in chapterPartGroups)
             {
                 var existingFiles = group.Parts.First().Works
                                          .SelectMany(w => _mediaFileService.GetFilesByWork(w.Id).Where(f => f.SeriesId == w.SeriesId))
-                                         .Where(f => f.IsSplitPart && f.SplitPart.HasValue)
+                                         .Where(f => f.IsChapterPart && f.ChapterPart.HasValue)
                                          .ToList();
 
-                var replacesParts = group.Parts.Any(p => p.SplitChapterInfo?.SplitPart is { } part && existingFiles.Any(f => f.SplitPart == part));
-                var existingParts = existingFiles.Where(f => group.ExpectedTotal == null || f.SplitTotal == group.ExpectedTotal)
-                                                 .Select(f => f.SplitPart.Value)
+                var replacesParts = group.Parts.Any(p => p.ChapterPartInfo?.ChapterPart is { } part && existingFiles.Any(f => f.ChapterPart == part));
+                var existingParts = existingFiles.Where(f => group.ExpectedTotal == null || f.ChapterPartTotal == group.ExpectedTotal)
+                                                 .Select(f => f.ChapterPart.Value)
                                                  .ToHashSet();
 
-                group.Parts.ForEach(p => p.CompleteSplitSetTotal = group.IsComplete ? group.ExpectedTotal ?? group.Parts.Count : null);
+                group.Parts.ForEach(p => p.CompleteChapterPartSetTotal = group.IsComplete ? group.ExpectedTotal ?? group.Parts.Count : null);
 
                 if (!newDownload && group.Parts.All(p => p.ExistingFile))
                 {
@@ -107,10 +107,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 }
 
                 var rejection = replacesParts && !group.IsComplete
-                    ? "Split chapter parts are only replaced as a complete set"
-                    : _splitChapterGroupingService.ValidateSplitGroup(group, replacesParts ? null : existingParts)
+                    ? "Chapter parts are only replaced as a complete set"
+                    : _chapterPartGroupingService.ValidateChapterPartGroup(group, replacesParts ? null : existingParts)
                         ? null
-                        : "Split chapter part can't be trusted without its other parts";
+                        : "Chapter part can't be trusted without its other parts";
 
                 if (rejection == null)
                 {
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
                 if (preferred != group)
                 {
-                    group.Parts.ForEach(p => rejectedByGrouping[p.Path] = "Split chapter parts come from another release");
+                    group.Parts.ForEach(p => rejectedByGrouping[p.Path] = "Chapter parts come from another release");
                 }
             }
 
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
 
             foreach (var importDecision in qualifiedImports.OrderBy(e => e.LocalWork.Works.Select(chapter => chapter.Number ?? 0).DefaultIfEmpty().Min())
                                                            .ThenByDescending(e => e.LocalWork.Size)
-                                                           .ThenBy(e => e.LocalWork.FileChapterInfo?.SplitPart ?? e.LocalWork.FolderChapterInfo?.SplitPart ?? 0))
+                                                           .ThenBy(e => e.LocalWork.FileChapterInfo?.ChapterPart ?? e.LocalWork.FolderChapterInfo?.ChapterPart ?? 0))
             {
                 var localWork = importDecision.LocalWork;
                 var oldFiles = new List<DeletedWorkFile>();
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 try
                 {
                     // check if already imported
-                    if (importResults.Where(r => localWork.SplitChapterInfo?.IsOtherSplitPart(r.ImportDecision.LocalWork.SplitChapterInfo) != true)
+                    if (importResults.Where(r => localWork.ChapterPartInfo?.IsOtherChapterPart(r.ImportDecision.LocalWork.ChapterPartInfo) != true)
                                      .SelectMany(r => r.ImportDecision.LocalWork.Works)
                                      .Select(e => e.Id)
                                      .Intersect(localWork.Works.Select(e => e.Id))
@@ -166,10 +166,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                     var workFile = localWork.ToWorkFile();
                     workFile.Size = _diskProvider.GetMediaSize(localWork.Path);
 
-                    var splitChapterInfo = localWork.SplitChapterInfo;
-                    workFile.IsSplitPart = splitChapterInfo?.IsSplitChapter ?? false;
-                    workFile.SplitPart = splitChapterInfo?.SplitPart;
-                    workFile.SplitTotal = splitChapterInfo?.SplitTotal;
+                    var chapterPartInfo = localWork.ChapterPartInfo;
+                    workFile.IsChapterPart = chapterPartInfo?.IsChapterPart ?? false;
+                    workFile.ChapterPart = chapterPartInfo?.ChapterPart;
+                    workFile.ChapterPartTotal = chapterPartInfo?.ChapterPartTotal;
 
                     if (downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() == true)
                     {

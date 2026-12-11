@@ -35,7 +35,7 @@ namespace NzbDrone.Core.DecisionEngine
                 CompareQuality,
                 CompareCustomFormatScore,
                 CompareProtocol,
-                CompareSplitChapter,
+                CompareChapterPart,
                 CompareChapterCount,
                 CompareChapterNumber,
                 CompareIndexerPriority,
@@ -47,12 +47,12 @@ namespace NzbDrone.Core.DecisionEngine
             return comparers.Select(comparer => comparer(x, y)).FirstOrDefault(result => result != 0);
         }
 
-        private int CompareSplitChapter(DownloadDecision x, DownloadDecision y)
+        private int CompareChapterPart(DownloadDecision x, DownloadDecision y)
         {
-            var xIsSplit = x.RemoteWork.ParsedWorkInfo?.IsSplitChapter ?? false;
-            var yIsSplit = y.RemoteWork.ParsedWorkInfo?.IsSplitChapter ?? false;
+            var xIsChapterPart = x.RemoteWork.ChapterPartInfo?.IsChapterPart ?? false;
+            var yIsChapterPart = y.RemoteWork.ChapterPartInfo?.IsChapterPart ?? false;
 
-            return xIsSplit == yIsSplit ? 0 : xIsSplit ? -1 : 1;
+            return xIsChapterPart == yIsChapterPart ? 0 : xIsChapterPart ? -1 : 1;
         }
 
         private int CompareBy<TSubject, TValue>(TSubject left, TSubject right, Func<TSubject, TValue> funcValue)

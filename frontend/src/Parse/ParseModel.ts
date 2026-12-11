@@ -32,9 +32,9 @@ export interface ParsedWorkInfo {
   volumePart: number;
   releaseGroup?: string;
   publisher?: string;
-  isSplitChapter: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
   collectedEdition: boolean;
   coloredEdition: boolean;
   translationType: 'unknown' | 'fan' | 'machine';

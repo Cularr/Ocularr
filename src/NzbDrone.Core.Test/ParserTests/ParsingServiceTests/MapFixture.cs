@@ -413,12 +413,12 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_keep_split_part_of_title_matched_work_without_number()
+        public void should_keep_chapter_part_of_title_matched_work_without_number()
         {
             var special = new Work { Id = 7, Kind = WorkKind.Chapter, Title = "Origins" };
-            _parsedWorkInfo.IsSplitChapter = true;
-            _parsedWorkInfo.SplitPart = 2;
-            _parsedWorkInfo.SplitTotal = 2;
+            _parsedWorkInfo.IsChapterPart = true;
+            _parsedWorkInfo.ChapterPart = 2;
+            _parsedWorkInfo.ChapterPartTotal = 2;
 
             Mocker.GetMock<IWorkService>()
                   .Setup(s => s.FindWorkByTitle(_series.Id, It.IsAny<string>()))
@@ -426,8 +426,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             var result = Subject.ParseSpecialChapterTitle(_parsedWorkInfo, "Series Title Part 2 of 2 - Origins", _series);
 
-            result.SplitPartNumber.Should().Be(2);
-            result.SplitTotal.Should().Be(2);
+            result.ChapterPartNumber.Should().Be(2);
+            result.ChapterPartTotal.Should().Be(2);
         }
 
         [Test]

@@ -56,9 +56,9 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
     chapterNumbers,
     packChapterNumbers,
     isChronological,
-    isSplitChapter,
-    splitPart,
-    splitTotal,
+    isChapterPart,
+    chapterPart,
+    chapterPartTotal,
     volumeNumbers,
     quality,
   } = parsedInfo;
@@ -109,9 +109,9 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
           sceneChapterNumbers={chapterNumbers}
           sceneAbsoluteChapterNumbers={absoluteChapterNumbers}
           packChapterNumbers={packChapterNumbers}
-          isSplitChapter={isSplitChapter}
-          splitPart={splitPart}
-          splitTotal={splitTotal}
+          isChapterPart={isChapterPart}
+          chapterPart={chapterPart}
+          chapterPartTotal={chapterPartTotal}
           workRequested={workRequested}
           isChronological={isChronological}
         />

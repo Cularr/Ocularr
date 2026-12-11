@@ -56,9 +56,9 @@ interface Queue extends ModelBase {
   volumes: QueueVolume[];
   downloadClientHasPostImportCategory: boolean;
   isFullVolume: boolean;
-  isSplitPart: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
   works?: Work[];
 }
 

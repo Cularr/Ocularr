@@ -34,7 +34,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IDetectSample _detectSample;
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly ILocalWorkCustomFormatCalculationService _formatCalculator;
-        private readonly ISplitChapterGroupingService _splitChapterGroupingService;
+        private readonly IChapterPartGroupingService _chapterPartGroupingService;
         private readonly IWorkService _workService;
         private readonly IEvidenceReader _evidenceReader;
         private readonly Logger _logger;
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                    IDetectSample detectSample,
                                    ITrackedDownloadService trackedDownloadService,
                                    ILocalWorkCustomFormatCalculationService formatCalculator,
-                                   ISplitChapterGroupingService splitChapterGroupingService,
+                                   IChapterPartGroupingService chapterPartGroupingService,
                                    IWorkService workService,
                                    IEvidenceReader evidenceReader,
                                    Logger logger)
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _detectSample = detectSample;
             _trackedDownloadService = trackedDownloadService;
             _formatCalculator = formatCalculator;
-            _splitChapterGroupingService = splitChapterGroupingService;
+            _chapterPartGroupingService = chapterPartGroupingService;
             _workService = workService;
             _evidenceReader = evidenceReader;
             _logger = logger;
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                 decisions.AddIfNotNull(GetDecision(localWork, downloadClientItem, nonSampleMediaFileCount > 1));
             }
 
-            return _splitChapterGroupingService.AllowCompleteSets(decisions);
+            return _chapterPartGroupingService.AllowCompleteSets(decisions);
         }
 
         public ImportDecision GetDecision(LocalWork localWork, DownloadClientItem downloadClientItem)

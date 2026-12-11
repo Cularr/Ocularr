@@ -158,14 +158,14 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_delete_other_split_part_of_the_grabbed_chapter()
+        public void should_not_delete_other_chapter_part_of_the_grabbed_chapter()
         {
-            _parsedWorkInfo.IsSplitChapter = true;
-            _parsedWorkInfo.SplitPart = 2;
+            _parsedWorkInfo.IsChapterPart = true;
+            _parsedWorkInfo.ChapterPart = 2;
             GivenHeldRelease(_parsedWorkInfo.Quality);
 
             _remoteWork.ParsedWorkInfo = _parsedWorkInfo.JsonClone();
-            _remoteWork.ParsedWorkInfo.SplitPart = 1;
+            _remoteWork.ParsedWorkInfo.ChapterPart = 1;
 
             InitializeReleases();
             Subject.Handle(new ChapterGrabbedEvent(_remoteWork));

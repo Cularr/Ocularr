@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             _augmented = null;
 
             Mocker.SetConstant<IEnumerable<IImportDecisionEngineSpecification>>(new List<IImportDecisionEngineSpecification>());
-            Mocker.SetConstant<ISplitChapterGroupingService>(Mocker.Resolve<SplitChapterGroupingService>());
+            Mocker.SetConstant<IChapterPartGroupingService>(Mocker.Resolve<ChapterPartGroupingService>());
             Mocker.GetMock<IEvidenceReader>().Setup(s => s.IsCurrent(_evidence)).Returns(true);
             Mocker.GetMock<IAggregationService>()
                   .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))

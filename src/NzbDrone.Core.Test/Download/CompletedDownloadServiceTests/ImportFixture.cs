@@ -280,7 +280,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_mark_as_imported_when_split_chapter_stays_partial()
+        public void should_mark_as_imported_when_chapter_part_stays_partial()
         {
             var chapter = new Work { Id = 1, Kind = WorkKind.Chapter, FileState = WorkFileState.Partial };
             _trackedDownload.RemoteWork.Works = new List<Work> { chapter };
@@ -608,7 +608,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_not_mark_as_imported_if_split_part_failed_to_import()
+        public void should_not_mark_as_imported_if_chapter_part_failed_to_import()
         {
             var chapter = new Work { Id = 1, Kind = WorkKind.Chapter };
             _trackedDownload.RemoteWork.Works = new List<Work> { chapter };
@@ -619,14 +619,14 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesByWork(1))
-                  .Returns(new List<WorkFile> { new WorkFile { IsSplitPart = true, SplitPart = 1, SplitTotal = 2 } });
+                  .Returns(new List<WorkFile> { new WorkFile { IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2 } });
 
             Mocker.GetMock<IDownloadedChaptersImportService>()
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalWork { Path = @"C:\TestPath\Comic c001 Part 1 of 2.cbz", Works = new List<Work> { chapter }, FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 1, SplitTotal = 2 } })),
-                               new ImportResult(new ImportDecision(new LocalWork { Path = @"C:\TestPath\Comic c001 Part 2 of 2.cbz", Works = new List<Work> { chapter }, FileChapterInfo = new ParsedWorkInfo { IsSplitChapter = true, SplitPart = 2, SplitTotal = 2 } }), "Test Failure")
+                               new ImportResult(new ImportDecision(new LocalWork { Path = @"C:\TestPath\Comic c001 Part 1 of 2.cbz", Works = new List<Work> { chapter }, FileChapterInfo = new ParsedWorkInfo { IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2 } })),
+                               new ImportResult(new ImportDecision(new LocalWork { Path = @"C:\TestPath\Comic c001 Part 2 of 2.cbz", Works = new List<Work> { chapter }, FileChapterInfo = new ParsedWorkInfo { IsChapterPart = true, ChapterPart = 2, ChapterPartTotal = 2 } }), "Test Failure")
                            });
 
             Subject.Import(_trackedDownload);

@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
             _quality = new QualityModel(Quality.ScanMQ);
 
-            Mocker.SetConstant<ISplitChapterGroupingService>(Mocker.Resolve<SplitChapterGroupingService>());
+            Mocker.SetConstant<IChapterPartGroupingService>(Mocker.Resolve<ChapterPartGroupingService>());
 
             _localWork = new LocalWork
             {
@@ -287,11 +287,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
 
         [TestCase(2, true)]
         [TestCase(1, false)]
-        public void should_only_allow_replacing_existing_split_parts_with_a_complete_set(int parts, bool approved)
+        public void should_only_allow_replacing_existing_chapter_parts_with_a_complete_set(int parts, bool approved)
         {
             var duplicate = new Mock<IImportDecisionEngineSpecification>();
             duplicate.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()))
-                     .Returns(ImportSpecDecision.Reject(ImportRejectionReason.SplitChapterDuplicate, "duplicate"));
+                     .Returns(ImportSpecDecision.Reject(ImportRejectionReason.ChapterPartDuplicate, "duplicate"));
 
             GivenSpecifications(_pass1, duplicate);
             GivenAugmentationSuccess();

@@ -63,9 +63,9 @@ interface QueueRowProps {
   indexer?: string;
   isFullVolume: boolean;
   volumeWorkIds: number[];
-  isSplitPart: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
   outputPath?: string;
   downloadClient?: string;
   downloadClientHasPostImportCategory?: boolean;
@@ -103,9 +103,9 @@ function QueueRow(props: QueueRowProps) {
     estimatedCompletionTime,
     isFullVolume,
     volumeWorkIds,
-    isSplitPart,
-    splitPart,
-    splitTotal,
+    isChapterPart,
+    chapterPart,
+    chapterPartTotal,
     added,
     timeLeft,
     size,
@@ -240,9 +240,9 @@ function QueueRow(props: QueueRowProps) {
               <WorkCellContent
                 works={works}
                 isFullVolume={isFullVolume}
-                isSplitPart={isSplitPart}
-                splitPart={splitPart}
-                splitTotal={splitTotal}
+                isChapterPart={isChapterPart}
+                chapterPart={chapterPart}
+                chapterPartTotal={chapterPartTotal}
                 series={series}
               />
             </TableRowCell>

@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Extras.Others
                     }
 
                     if (fileChapterInfo.VolumeNumbers.SequenceEqual(localWork.FileChapterInfo.VolumeNumbers) &&
-                        fileChapterInfo.ChapterNumbers.SequenceEqual(localWork.FileChapterInfo.ChapterNumbers))
+                        fileChapterInfo.ChapterNumbers.SequenceEqual(localWork.FileChapterInfo.ChapterNumbers) && fileChapterInfo.ChapterPartNumber == localWork.FileChapterInfo.ChapterPartNumber)
                     {
                         matchingFiles.Add(file);
                     }

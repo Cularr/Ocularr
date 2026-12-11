@@ -84,13 +84,13 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [Test]
-        public void should_keep_decimal_scan_issue_as_split_part()
+        public void should_keep_decimal_scan_issue_as_chapter_part()
         {
             var result = Parser.Parser.ParseTitle("Series Title 620.1 (2011) (Digital) (2063px) (TheHand-Empire) [CV266640].cbr");
 
             result.SeriesTitle.Should().Be("Series Title");
             result.AbsoluteChapterNumbers.Should().Equal(620m);
-            result.SplitPartNumber.Should().Be(1);
+            result.ChapterPartNumber.Should().Be(1);
         }
 
         [TestCase("Series Title 17 18 (1987) (Webrip) (787px) (LesterFreamon) [CV1030353].cbr", "Series Title")]

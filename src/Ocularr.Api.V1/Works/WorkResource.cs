@@ -39,8 +39,8 @@ namespace Ocularr.Api.V1.Works
         public List<MediaCover>? Images { get; set; }
 
         public bool IsPartiallyImported { get; set; }
-        public int? ExpectedSplitTotal { get; set; }
-        public int ImportedSplitParts { get; set; }
+        public int? ExpectedChapterPartTotal { get; set; }
+        public int ImportedChapterParts { get; set; }
 
         // Hiding this so people don't think its usable (only used to set the initial state)
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

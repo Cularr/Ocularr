@@ -69,12 +69,12 @@ namespace NzbDrone.Core.Test.WorkTests
 
         protected void GivenFile(params Work[] works)
         {
-            GivenSplitFile(null, null, works);
+            GivenChapterPartFile(null, null, works);
         }
 
-        protected void GivenSplitFile(int? part, int? total, params Work[] works)
+        protected void GivenChapterPartFile(int? part, int? total, params Work[] works)
         {
-            var file = Db.Insert(new WorkFile { SeriesId = 1, Quality = new QualityModel(), Languages = new(), RelativePath = Guid.NewGuid().ToString(), IsSplitPart = part.HasValue, SplitPart = part, SplitTotal = total });
+            var file = Db.Insert(new WorkFile { SeriesId = 1, Quality = new QualityModel(), Languages = new(), RelativePath = Guid.NewGuid().ToString(), IsChapterPart = part.HasValue, ChapterPart = part, ChapterPartTotal = total });
 
             foreach (var work in works)
             {

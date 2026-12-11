@@ -94,9 +94,9 @@ function WorkFileCard({
     customFormatScore,
     releaseGroup,
     mediaInfo,
-    isSplitPart,
-    splitPart,
-    splitTotal,
+    isChapterPart,
+    chapterPart,
+    chapterPartTotal,
   } = workFile;
 
   const [
@@ -248,9 +248,11 @@ function WorkFileCard({
 
         {image ? <FileChip label={translate('Image')}>{image}</FileChip> : null}
 
-        {isSplitPart && splitPart ? (
-          <FileChip label={translate('SplitPart')}>
-            {splitTotal ? `${splitPart}/${splitTotal}` : splitPart}
+        {isChapterPart && chapterPart ? (
+          <FileChip label={translate('ChapterPart')}>
+            {chapterPartTotal
+              ? `${chapterPart}/${chapterPartTotal}`
+              : chapterPart}
           </FileChip>
         ) : null}
 

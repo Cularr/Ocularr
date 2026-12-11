@@ -221,9 +221,9 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseHash").AsString().Nullable()
-                .WithColumn("IsSplitPart").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("SplitPart").AsInt32().Nullable()
-                .WithColumn("SplitTotal").AsInt32().Nullable()
+                .WithColumn("IsChapterPart").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("ChapterPart").AsInt32().Nullable()
+                .WithColumn("ChapterPartTotal").AsInt32().Nullable()
                 .WithColumn("IsDamaged").AsBoolean().NotNullable().WithDefaultValue(false);
 
             // WorkFileWorks

@@ -40,9 +40,9 @@ interface InteractiveImport extends ModelBase {
   releaseType: ReleaseType;
   rejections: Rejection[];
   workFileId?: number;
-  isSplitPart: boolean;
-  splitPart?: number;
-  splitTotal?: number;
+  isChapterPart: boolean;
+  chapterPart?: number;
+  chapterPartTotal?: number;
   downloadId?: string;
   seriesMatch?: SeriesMatch;
 }

@@ -36,7 +36,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var coverage = _workService.GetCoverage(localWork.Works).ExceptOtherSplitParts(localWork.SplitChapterInfo?.SplitPartNumber);
+            var coverage = _workService.GetCoverage(localWork.Works).ExceptOtherChapterParts(localWork.ChapterPartInfo?.ChapterPartNumber);
             var existing = coverage.AllFiles;
 
             if (existing.Empty() || coverage.BlockingFiles.Any() || coverage.Units.Any(HasAmbiguousFiles) || existing.Any(f => (f.MediaInfo?.PageCount ?? 0) == 0 || f.MediaInfo.IsWebtoon))

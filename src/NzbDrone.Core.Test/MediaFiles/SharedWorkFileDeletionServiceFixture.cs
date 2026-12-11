@@ -63,9 +63,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_decide_for_every_split_part_before_moving_any()
+        public void should_decide_for_every_chapter_part_before_moving_any()
         {
-            var parts = Enumerable.Range(1, 3).Select(p => new WorkFile { Id = 20 + p, SeriesId = 1, IsSplitPart = true, SplitPart = p, SplitTotal = p == 3 ? 3 : null, Works = new List<Work> { new Work { Id = 823 } } }).ToList();
+            var parts = Enumerable.Range(1, 3).Select(p => new WorkFile { Id = 20 + p, SeriesId = 1, IsChapterPart = true, ChapterPart = p, ChapterPartTotal = p == 3 ? 3 : null, Works = new List<Work> { new Work { Id = 823 } } }).ToList();
             var moved = 0;
 
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesBySeries(1)).Returns(parts);
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_decide_for_every_selected_file_before_moving_any()
         {
-            var parts = Enumerable.Range(1, 3).Select(p => new WorkFile { Id = 20 + p, SeriesId = 1, IsSplitPart = true, SplitPart = p, SplitTotal = p == 3 ? 3 : null, Works = new List<Work> { new Work { Id = 823 } } }).ToList();
+            var parts = Enumerable.Range(1, 3).Select(p => new WorkFile { Id = 20 + p, SeriesId = 1, IsChapterPart = true, ChapterPart = p, ChapterPartTotal = p == 3 ? 3 : null, Works = new List<Work> { new Work { Id = 823 } } }).ToList();
             var moved = 0;
 
             Mocker.GetMock<ISharedWorkFileTransfer>()
@@ -272,12 +272,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_delete_only_the_matching_split_part_everywhere()
+        public void should_delete_only_the_matching_chapter_part_everywhere()
         {
-            _shared.IsSplitPart = true;
-            _shared.SplitPart = 1;
-            var first = new WorkFile { Id = 20, SeriesId = 2, IsSplitPart = true, SplitPart = 1, Works = new List<Work> { new Work { Id = 823 } } };
-            var second = new WorkFile { Id = 21, SeriesId = 2, IsSplitPart = true, SplitPart = 2, Works = new List<Work> { new Work { Id = 823 } } };
+            _shared.IsChapterPart = true;
+            _shared.ChapterPart = 1;
+            var first = new WorkFile { Id = 20, SeriesId = 2, IsChapterPart = true, ChapterPart = 1, Works = new List<Work> { new Work { Id = 823 } } };
+            var second = new WorkFile { Id = 21, SeriesId = 2, IsChapterPart = true, ChapterPart = 2, Works = new List<Work> { new Work { Id = 823 } } };
             var whole = new WorkFile { Id = 22, SeriesId = 2, Works = new List<Work> { new Work { Id = 823 } } };
 
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorks(It.IsAny<List<int>>())).Returns(new List<WorkFile> { _shared, first, second, whole });

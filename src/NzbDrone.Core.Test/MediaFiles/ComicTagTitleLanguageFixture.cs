@@ -209,11 +209,11 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_keep_part_of_split_chapter_in_story()
+        public void should_keep_chapter_part_in_story()
         {
-            _file.IsSplitPart = true;
-            _file.SplitPart = 1;
-            _file.SplitTotal = 3;
+            _file.IsChapterPart = true;
+            _file.ChapterPart = 1;
+            _file.ChapterPartTotal = 3;
 
             BuildTag().Stories.Should().Equal("Chapter Title (Part 1 of 3)");
         }
@@ -244,13 +244,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_keep_part_of_untitled_split_chapter_in_story()
+        public void should_keep_chapter_part_of_untitled_chapter_in_story()
         {
             _file.Languages = new List<Language> { Language.French };
             _file.MediaInfo.LanguageISO = "fr";
-            _file.IsSplitPart = true;
-            _file.SplitPart = 1;
-            _file.SplitTotal = 3;
+            _file.IsChapterPart = true;
+            _file.ChapterPart = 1;
+            _file.ChapterPartTotal = 3;
 
             BuildTag().Stories.Should().Equal("Chapter 1 (Part 1 of 3)");
         }

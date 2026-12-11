@@ -170,17 +170,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_reject_a_split_part_from_another_source_queued_for_another_series()
+        public void should_reject_a_chapter_part_from_another_source_queued_for_another_series()
         {
             var queued = Queued(_magazine, 823, Quality.RetailLQ);
-            queued.ParsedWorkInfo.IsSplitChapter = true;
-            queued.ParsedWorkInfo.SplitPart = 1;
-            queued.ParsedWorkInfo.SplitTotal = 2;
+            queued.ParsedWorkInfo.IsChapterPart = true;
+            queued.ParsedWorkInfo.ChapterPart = 1;
+            queued.ParsedWorkInfo.ChapterPartTotal = 2;
             GivenQueue(queued);
 
-            _subject.ParsedWorkInfo.IsSplitChapter = true;
-            _subject.ParsedWorkInfo.SplitPart = 2;
-            _subject.ParsedWorkInfo.SplitTotal = 3;
+            _subject.ParsedWorkInfo.IsChapterPart = true;
+            _subject.ParsedWorkInfo.ChapterPart = 2;
+            _subject.ParsedWorkInfo.ChapterPartTotal = 3;
 
             Mocker.Resolve<QueueSpecification>().IsSatisfiedBy(_subject, new()).Accepted.Should().BeFalse();
         }
