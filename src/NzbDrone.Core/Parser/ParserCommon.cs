@@ -9,6 +9,18 @@ internal static class ParserCommon
 {
     internal const string OfficialPlatforms = @"Manga[\s._-]?Plus|Comikey|INKR|Tapas|Lezhin|Tappytoon";
 
+    internal const string VolumeSuffix = @"[巻권卷册]";
+    internal const string VolumeMarker = @"(?:V(?:ol(?:ume)?s?)?|T(?:om[eo]s?)?|Band|Bände|Bd\.?|Books|" + VolumeSuffix + @"|เล่ม(?:ที่)?|Том[а]?)";
+    internal const string DottedIssueLabel = @"\d{1,4}(?:\.\d{1,2})?\.[A-Z]{1,4}";
+    internal const string VolumeIssuePrefix = VolumeNumber + @"[ ]Issue[ ]";
+
+    private const string ChapterWords = @"Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Issues?|No";
+    private const string ChapterMarker = @"(?<!\p{L})(?:" + ChapterWords + @"|c)[-_. ]*\d|" + NativeMarker;
+    private const string NativeMarker = @"[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่";
+    private const string ComicTitleBoundary = @"(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|" + ChapterWords + @"|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d))[-_. ]*\d|" + NativeMarker + @"|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d";
+    private const string VolumeNumber = @"Volume[ ]\d{1,3}";
+    private const string DuplicateSuffixOrEnd = @"(?:[ ]\(\d+\))?$";
+
     internal static readonly Regex PlaceholderTitleRegex = new(@"^\s*(?:vol(?:ume)?|ch(?:apter)?|issue|book|part|tome|band|episode|#)?\.?\s*#?\s*[0-9]+(?:[.,][0-9]+)?\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     internal static readonly RegexReplace[] PreSubstitutionRegex = new[]
@@ -19,6 +31,18 @@ internal static class ParserCommon
         new RegexReplace(@"^\[(?<title>[^\[\]]+)\](?=[-_. ]*(?:V(?:ol(?:ume)?)?|T(?:ome)?|Band)\.?[_. ]?\d)", "${title}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
         new RegexReplace(@"(?<![\p{L}\p{N}])Chp(?=\.?[-_ ]*\d)", "Ch", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        new RegexReplace(@"^#(?:(?<issue>-?\d{1,4})[ ](?<dash>-)[ ](?<end>\d{1,4})|(?<issue>-?\d{1,4}(?:\.\d{1,2})?(?:\.?[A-Z]{1,4})?|\.\d{1,2}|[A-Z]{1,8}|\d{0,4}[½¼¾]))[ ]-[ ](?<title>.+[ ]\((?:19|20)\d{2}\)[ ]" + VolumeNumber + ")" + DuplicateSuffixOrEnd, "${title} Issue ${issue}${dash}${end}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        new RegexReplace(@"(?<=\((?:19|20)\d{2}\)[ ])" + VolumeIssuePrefix + @"(?=" + DottedIssueLabel + @"\b(?!$|[ ]\(|[ ]-[ ]))", "Issue ", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+        new RegexReplace(
+            @"[ ](?<year>\((?:19|20)\d{2}\))[ ](?:" +
+            VolumeIssuePrefix + @"(?:0*(?=[A-Z]+" + DuplicateSuffixOrEnd + @"|(?-i:[A-Z][a-z]{0,7})[ ]-[ ]\S)|(?=-?\d|[½¼¾]))|" +
+            @"(?!(?:19|20)\d{2}(?:-|[ ]-[ ])\d{1,2}(?!\d))(?=\d{1,4}(?:-|[ ]-[ ])\d{1,4}" + DuplicateSuffixOrEnd + ")" +
+            @"(?<!(?:(?<!\p{L})" + VolumeMarker + @"[-_. ]*\d|" + ChapterMarker + @"|#[ ]?\d)[^\\/]*))",
+            " ${year} #",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
         new RegexReplace(@"(?:(?<=#[ ]?)|(?<number>\d+))(?<fraction>[½¼¾])", FractionToDecimal, RegexOptions.Compiled),
 
@@ -110,23 +134,23 @@ internal static class ParserCommon
     [
         new RegexReplace(@"^\((?:19|20)\d{2}-(?:0[1-9]|1[0-2])\)[ ]+(?=\S)", string.Empty, RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!,|(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?),[ ]+(?:19|20)\d{2}-\d{2}-\d{2}[ ]+\(#?(?<issue>\d{1,4})\)", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!,|" + ComicTitleBoundary + @").)+?),[ ]+(?:19|20)\d{2}-\d{2}-\d{2}[ ]+\(#?(?<issue>\d{1,4})\)", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)[ ]+vol\.?[ ]?(?<year>(?:19|20)\d{2})[ ]+(?:#(?<issue>\d{1,4})|(?<issue>\d{3}))(?=[ ]*\(|[ ]+(?:19|20)\d{2}$|$)", "${title} V${year} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)[ ]+vol\.?[ ]?(?<year>(?:19|20)\d{2})[ ]+(?:#(?<issue>\d{1,4})|(?<issue>\d{3}))(?=[ ]*\(|[ ]+(?:19|20)\d{2}$|$)", "${title} V${year} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)[ ]+vol\.?[ ]?\d{1,2}[ ]+(?:#(?<issue>\d{1,4})|(?<issue>\d{3}))(?=[ ]*\(|[ ]+(?:19|20)\d{2}$|$)", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)[ ]+vol\.?[ ]?\d{1,2}[ ]+(?:#(?<issue>\d{1,4})|(?<issue>\d{3}))(?=[ ]*\(|[ ]+(?:19|20)\d{2}$|$)", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)[ ]+v\d{1,2}[ ]+(?<issue>\d{3})[ ]+(?:19|20)\d{2}$", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)[ ]+v\d{1,2}[ ]+(?<issue>\d{3})[ ]+(?:19|20)\d{2}$", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)(?<![-–—~])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)(?:[ ]+#[ ]*|(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+)(?<issue>\d{1,4})[ ]+V(?<year>(?:19|20)\d{2})(?=[ ]*\(|$)", "${title} V${year} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)(?<![-–—~])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)(?:[ ]+#[ ]*|(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+)(?<issue>\d{1,4})[ ]+V(?<year>(?:19|20)\d{2})(?=[ ]*\(|$)", "${title} V${year} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)[ ]+-[ ]+(?:19|20)\d{2}[ ]+-[ ]+(?<issue>\d{1,4})(?=[ ]*[(\[]|$)", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)[ ]+-[ ]+(?:19|20)\d{2}[ ]+-[ ]+(?<issue>\d{1,4})(?=[ ]*[(\[]|$)", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+(?<issue>\d{1,4})[ ]+[{\[(](?:19|20)\d{2}-\d{2}-\d{2}[\]})]", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+(?<issue>\d{1,4})[ ]+[{\[(](?:19|20)\d{2}-\d{2}-\d{2}[\]})]", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+(?<issue>\d{1,4})(?=[ ]+\d{1,3}p[ ])", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+(?<issue>\d{1,4})(?=[ ]+\d{1,3}p[ ])", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-        new RegexReplace(@"^(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|S|E|x|(?-i:[ciI])|(?<!-)(?-i:C)|(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:[,+&~–—-]|bis|à)[ ]*\d|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+(?<issue>\d{3})(?=[ ]+\((?:19|20)\d{2}\))", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new RegexReplace(@"^(?<title>(?:(?!" + ComicTitleBoundary + @").)+?)(?<![-–—~_. ])(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|#|Issues?|No)[-_. ]{0,3}(?:\d{1,4})?)(?<!(?:^|[_. ])[ci][-_. ]{0,3}(?:\d{1,4})?)(?<!-(?-i:[ciI])[-_. ]{0,3}(?:\d{1,4})?)[ ]+(?<issue>\d{3})(?=[ ]+\((?:19|20)\d{2}\))", "${title} #${issue}", RegexOptions.IgnoreCase | RegexOptions.Compiled),
     ];
 
     internal static readonly RegexReplace[] PathPreSubstitutionRegex = new[]

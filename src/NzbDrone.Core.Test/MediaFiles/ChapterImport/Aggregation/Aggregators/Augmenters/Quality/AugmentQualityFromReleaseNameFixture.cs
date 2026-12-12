@@ -61,6 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Aggregation.Aggregators.Au
         [TestCase("Series.Title.V01.Retail.HQ", QualitySource.Retail, Confidence.Tag, ResolutionTier.HQ, Confidence.Tag)]
         [TestCase("Series.Title.V01.SD", QualitySource.WebRip, Confidence.Fallback, ResolutionTier.LQ, Confidence.Tag)]
         [TestCase("Series.Title.V01.Digital", QualitySource.Digital, Confidence.Tag, ResolutionTier.LQ, Confidence.Fallback)]
+        [TestCase("Vector Title v01 (2026) (Digital)", QualitySource.Digital, Confidence.Tag, ResolutionTier.LQ, Confidence.Fallback)]
         public void should_return_augmented_quality(string title, QualitySource source, Confidence sourceConfidence, ResolutionTier resolution, Confidence resolutionConfidence)
         {
             Mocker.GetMock<IDownloadHistoryService>()

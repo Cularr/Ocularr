@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
                 return null;
             }
 
-            var historyQuality = QualityParser.ParseQuality(history.SourceTitle);
+            var historyQuality = Parser.Parser.ParseTitle(history.SourceTitle)?.Quality ?? QualityParser.ParseQuality(history.SourceTitle);
 
             var sourceConfidence = historyQuality.SourceDetectionSource == QualityDetectionSource.Name
                 ? Confidence.Tag

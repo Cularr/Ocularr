@@ -51,6 +51,11 @@ namespace NzbDrone.Core.Parser
             Value = value;
         }
 
+        public int GetOriginalStartIndex(int startIndex)
+        {
+            return startIndex < _origins.Count ? _origins[startIndex] : _originalLength;
+        }
+
         public int GetOriginalEndIndex(int endIndex)
         {
             if (endIndex <= 0 || _origins.Count == 0)

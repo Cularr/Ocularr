@@ -9,10 +9,14 @@ namespace NzbDrone.Core.Parser
         private static partial Regex ComicVolChRegex();
 
         // Comic - Issue/# number (supports ranges like #1-5, #Issue10, Issue#1, Issue 1, i.42)
-        [GeneratedRegex(@"(?:.*(?:""|^))(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|\d{1,3}))?[-_. ]+(?:Issues?[-_. ]*#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*(?:Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*)?|Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|i[-_. ]*)(?<absolutechapter>-?(?<!\d+)\d{1,4}(?:\.\d{1,2})?(?!\d+))(?:(?:[-~]|[ ]?[–—][ ]?|[ ]-[ ](?=\d+(?:v\d)?(?:[ ]*(?:$|[\[(])|[ ]-[ ](?!\d))))(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(
+            @"^#(?<absolutechapter>\d{1,4})\.(?<issuelanguage>\p{L}+)$|" +
+            @"(?:.*(?:""|^))(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|\d{1,3}))?[-_. ]+(?:" +
+            @"(?<=\((?:19|20)\d{2}\)[ ])" + ParserCommon.VolumeIssuePrefix + @"(?<absolutechapter>\.\d{1,2})(?=$|[ ]\(|[ ]-[ ]\p{L})|" +
+            @"(?:Issues?[-_. ]*#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*(?:Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*)?|Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|i[-_. ]*)(?<absolutechapter>-?(?<!\d+)\d{1,4}(?:\.\d{1,2})?(?!\d+))(?:(?:[-~]|[ ]?[–—][ ]?|[ ]-[ ](?=\d+(?:v\d)?(?:[ ]*(?:$|[\[(])|[ ]-[ ](?!\d))))(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ComicIssueNumberRegex();
 
-        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|\d{1,3}))?(?:(?:[-_. ]+Issues?[-_. ]*|[-_. ]+)#[ ]?(?<issuelabel>\d{1,4}(?:\.\d{1,2})?\.[A-Z]{1,4}|\d{1,4}(?-i:[A-Z]{1,3})|(?-i:[A-Z])\d{1,3})(?=$|[ (\[{]|[._-]+(?:[(\[{]|v\d))|(?:[-_. ]+Issues?[-_. ]*|[-_. ]+)#[ ]?(?<issuelabel>(?-i:[A-Z](?:[a-z]{1,7})?))(?=[ ]*$|[-_. ]*[(\[{]|[-_. ]+v\d)|(?<!(?:^|[-_. ])Ch(?:ap(?:ter)?)?\.?)[ ](?<issuelabel>\d{1,4}\.(?!(?:U?HQ|E?LQ|MQ|SD|F?HD|UHD)(?![A-Z]))(?-i:[A-Z]{2,4}))(?=$|[ ]+(?:v\d|[(\[{])))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|\d{1,3}))?(?:(?:[-_. ]+Issues?[-_. ]*|[-_. ]+)#[ ]?(?<issuelabel>" + ParserCommon.DottedIssueLabel + @"|\d{1,4}(?-i:[A-Z]{1,3})|(?-i:[A-Z])\d{1,3})(?=$|[ (\[{]|[._-]+(?:[(\[{]|v\d))|(?:[-_. ]+Issues?[-_. ]*|[-_. ]+)#[ ]?(?<issuelabel>(?-i:[A-Z](?:[a-z]{1,7})?))(?=[ ]*$|[ ]-[ ]\S|[-_. ]*[(\[{]|[-_. ]+v\d)|(?<!(?:^|[-_. ])Ch(?:ap(?:ter)?)?\.?)[ ](?<issuelabel>\d{1,4}\.(?!(?:U?HQ|E?LQ|MQ|SD|F?HD|UHD)(?![A-Z]))(?-i:[A-Z]{2,4}))(?=$|[ ]+(?:v\d|[(\[{])))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ComicIssueLabelRegex();
 
         [GeneratedRegex(@"^(?<title>.+?)(?:[._ ]Issues?)?[._](?<absolutechapter>-0*\d{1,4})(?=[._ ]*[(\[])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]

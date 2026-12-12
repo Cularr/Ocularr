@@ -251,7 +251,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex ChaptersTitleDotSeparatorRegex();
 
         // Multi-volume pack
-        [GeneratedRegex(@"^(?<title>(?:(?!第?\d{1,3}[-‐~～]\d{1,3}[巻권卷册]|第\d{1,3}巻).)+?)(Complete Series)?[-_. ]+(?:V(?:ol(?:ume)?s?)?|T(?:om[eo]s?)?|Band|Bände|Bd\.?|Books|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[_. ]{0,2}(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:(?:[-_. ]{1}|[-_. ]{3}|[ ]?[–—~][ ]?|[ ](?:to|à|bis)[ ])(?:(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd)\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))+|(?<list>[ ]?[+&][ ]?)(?:(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd)\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>(?:(?!第?\d{1,3}[-‐~～]\d{1,3}" + ParserCommon.VolumeSuffix + @"|第\d{1,3}巻).)+?)(Complete Series)?[-_. ]+" + ParserCommon.VolumeMarker + @"[_. ]{0,2}(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:(?:[-_. ]{1}|[-_. ]{3}|[ ]?[–—~][ ]?|[ ](?:to|à|bis)[ ])(?:(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd)\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))+|(?<list>[ ]?[+&][ ]?)(?:(?:V(?:ol(?:ume)?)?|T(?:om[eo])?|Band|Bd)\.?)?[_. ]?(?<volume>(?<!\d+)(?:\d{1,2})(?!\d+)))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex MultiVolumePackRegex();
 
         [GeneratedRegex(@"^(?<title>.+?)[-_. ]+Том[а]?[-_. ]?(?<volume>\d{1,3})[-_. ]+(?<chapter>\d{1,4})-(?<chapter>\d{1,4})[-_. ]+Глав[аы](?=$|[-_. (\[])", RegexOptions.IgnoreCase)]

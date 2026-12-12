@@ -6,6 +6,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -55,6 +56,29 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(id)).Returns(works);
 
             return series;
+        }
+
+        private RemoteWork MapIssueWithOnlySeries(Series series)
+        {
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle(series.Title)).Returns(new List<Series> { series });
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindAllByTitle(series.Title, series.Year)).Returns(new List<Series> { series });
+
+            return Subject.Map(Parser.Parser.ParseTitle("Series Title (2016) Volume 03 Issue 001.cbz"), Guid.Empty);
+        }
+
+        [Test]
+        public void should_not_map_issue_to_the_only_series_when_run_year_differs()
+        {
+            MapIssueWithOnlySeries(_series2011).Series.Should().BeNull();
+        }
+
+        [Test]
+        public void should_map_issue_to_the_only_series_when_run_year_matches()
+        {
+            var remoteWork = MapIssueWithOnlySeries(_series2016);
+
+            remoteWork.Series.Should().Be(_series2016);
+            remoteWork.Works.Should().ContainSingle().Which.Number.Should().Be(1);
         }
 
         [TestCase("Series Title 050 (2018) (Digital) (Zone-Empire).cbr", 3)]

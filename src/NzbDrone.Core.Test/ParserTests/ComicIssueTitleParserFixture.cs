@@ -39,17 +39,11 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title No. 947 (2016) (Digital) (Zone-Empire)", 2016)]
         [TestCase("All Series Title Series Title 001 (2016) (Webrip) (The Last Kryptonian-DCP).cb", 2016)]
         [TestCase("Series Title 40,000- Alternate Title 001 (2018) (Digital) (2014px) (d'argh-Empire) [CV668827].cbr", 2018)]
-        public void should_parse_issue_cover_year(string postTitle, int year)
-        {
-            Parser.Parser.ParseTitle(postTitle).CoverYear.Should().Be(year);
-        }
+        public void should_parse_issue_cover_year(string postTitle, int year) => Parser.Parser.ParseTitle(postTitle).CoverYear.Should().Be(year);
 
         [TestCase("Series-Title 2099 v3 001 2016.cbz")]
         [TestCase("Series Title v01 (2012) (Digital).cbz")]
-        public void should_not_parse_cover_year_without_year_after_issue(string postTitle)
-        {
-            Parser.Parser.ParseTitle(postTitle)?.CoverYear.Should().BeNull();
-        }
+        public void should_not_parse_cover_year_without_year_after_issue(string postTitle) => Parser.Parser.ParseTitle(postTitle)?.CoverYear.Should().BeNull();
 
         [TestCase("SERIES-23 003 (2011) (Digital) (2063px) (Zone-Empire) [CV244789].cbr", "SERIES-23", 3)]
         [TestCase("SERIES-23- Chapter Title 001 (2011) (Digital) (2063px) (Kileko-Empire) [CV269289].cbr", "SERIES-23- Chapter Title", 1)]
@@ -123,17 +117,23 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("Series Title 01 (2002) (ABCDEF12).cbz")]
         [TestCase("Series Title 01 (2002) (Uncut) [ABCDEF12].cbz")]
-        public void should_keep_trailing_hash_after_year(string postTitle)
-        {
-            Parser.Parser.ParseTitle(postTitle).ReleaseHash.Should().Be("ABCDEF12");
-        }
+        public void should_keep_trailing_hash_after_year(string postTitle) => Parser.Parser.ParseTitle(postTitle).ReleaseHash.Should().Be("ABCDEF12");
 
         [TestCase("Series-Title 2099 v3 001 2016.cbz")]
         [TestCase("Series Title - Other Series 001 (2024)")]
-        public void should_not_take_title_hyphen_as_release_group(string postTitle)
-        {
-            Parser.Parser.ParseTitle(postTitle).ReleaseGroup.Should().BeNull();
-        }
+        [TestCase("Series-Title (1986) Volume 01 Issue 001.cbz")]
+        [TestCase("Series-Title (1986) #001.cbz")]
+        [TestCase("Series-Title 01 (2013).cbz")]
+        [TestCase("#1.MU - Series Title-Other (2016) Volume 01.cbz")]
+        public void should_not_take_title_hyphen_as_release_group(string postTitle) => Parser.Parser.ParseTitle(postTitle).ReleaseGroup.Should().BeNull();
+
+        [TestCase("Series-Title #001.cbz", "Title")]
+        [TestCase("Series-Title (1986) #001-21X1.cbz", "21X1")]
+        [TestCase("Series-Title (1986) #001 (Digital) (Rel-Grp).cbz", "Rel-Grp")]
+        [TestCase("Series-Title (1986) #001 [Group].cbz", "Group")]
+        [TestCase("[Name-Group] Series Title-Other #006AU (2013).cbr", "Name-Group")]
+        [TestCase("[Rel-Grp] Series Title-Other (2018) #78.BEY.cbr", "Rel-Grp")]
+        public void should_keep_release_group_with_hyphenated_title(string postTitle, string group) => Parser.Parser.ParseTitle(postTitle).ReleaseGroup.Should().Be(group);
 
         [TestCase("Series Title # 008 V2016.cbz", "Series Title", 8)]
         [TestCase("Series Title V21 999 (2015)", "Series Title V21", 999)]
@@ -160,6 +160,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title #001 – 008 V2016")]
         [TestCase("Series Title #001 – 008 (2015)")]
         [TestCase("Series Title #001 ~ 008 (2015)")]
+        [TestCase("Series Title Episode 01-08 (2018) 001-008.cbz")]
         public void should_keep_issue_ranges(string postTitle)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -170,12 +171,41 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("Series Title Vol 1 V2016", 1)]
         [TestCase("Series Title Vol 008 V2016", 8)]
-        public void should_keep_marked_volume_before_run_year_a_volume(string postTitle, int volume)
+        [TestCase("Series Title v01 (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title v101 (1997) 1016-1025.cbz", 101)]
+        [TestCase("Series Title Vol. 01 (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title Vol. 1 (Volume Subtitle) (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title Vol. 1 [Volume Subtitle] (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title Vol. 1 - Volume Subtitle (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title Volume 01 (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title Volume 01: Volume Subtitle (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title - Tome 01 (1997) 01-08.cbz", 1)]
+        [TestCase("Series Title v01-03 (1997) 01-26.cbz", 1, 2, 3)]
+        [TestCase("Series Title 17巻 (2024) 144-153.cbz", 17)]
+        [TestCase("Series Title 17권 (2024) 144-153.cbz", 17)]
+        [TestCase("Series Title 17卷 (2024) 144-153.cbz", 17)]
+        [TestCase("Series Title 17册 (2024) 144-153.cbz", 17)]
+        [TestCase("Series Title Vol. 1 & 2 (1997) 01-17.cbz", 1, 2)]
+        [TestCase("Series Title Vol. 1 + 2 (1997) 01-17.cbz", 1, 2)]
+        public void should_keep_marked_volume_before_run_year_a_volume(string postTitle, params int[] volumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
 
             result.SeriesTitle.Should().Be("Series Title");
-            result.VolumeNumbers.Should().Equal(volume);
+            result.VolumeNumbers.Should().Equal(volumes);
+            result.FullVolume.Should().BeTrue();
+        }
+
+        [TestCase("Series Title (2026) Volume 1 TPB.cbz", "Series Title (2026)", 2026)]
+        [TestCase("Series Title Volume 1 (Digital)", "Series Title", 0)]
+        public void should_keep_volume_without_an_issue_number(string postTitle, string title, int year)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.SeriesTitle.Should().Be(title);
+            result.SeriesTitleInfo.TitleWithoutYear.Should().Be("Series Title");
+            result.SeriesTitleInfo.Year.Should().Be(year);
+            result.VolumeNumbers.Should().Equal(1);
             result.FullVolume.Should().BeTrue();
         }
 
@@ -209,6 +239,36 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.SeriesTitle.Should().Be("Series Title");
             result.AbsoluteChapterNumbers.Should().Equal(1);
+        }
+
+        [TestCase("Series Title (2026) Volume 1 Issue 7.cbz", "Series Title", 2026, new[] { 7 })]
+        [TestCase("Series Title (2026) Volume 1 Issue 7-8.cbz", "Series Title", 2026, new[] { 7, 8 })]
+        [TestCase("#1 - Series Title Book 2 - Subtitle (2026) Volume 1.cbr", "Series Title Book 2 - Subtitle", 2026, new[] { 1 })]
+        [TestCase("#001 - 006 - Series Title (2012) Volume 01.cbz", "Series Title", 2012, new[] { 1, 2, 3, 4, 5, 6 })]
+        [TestCase("Series Title Book 2 - Subtitle (2026) 1-2", "Series Title Book 2 - Subtitle", 2026, new[] { 1, 2 })]
+        [TestCase("Series Title (2011) 1 - 2.cbz", "Series Title", 2011, new[] { 1, 2 })]
+        [TestCase("Series Title Book 2 - Subtitle (2026) 1-2 (1).cbr", "Series Title Book 2 - Subtitle", 2026, new[] { 1, 2 })]
+        [TestCase("Series Title (1981) Volume 01 Issue -01.cbz", "Series Title", 1981, new[] { -1 })]
+        [TestCase("#-01 - Series Title (1981) Volume 01.cbz", "Series Title", 1981, new[] { -1 })]
+        [TestCase("#013 - Series Title (2024) Volume 01 (1).cbz", "Series Title", 2024, new[] { 13 })]
+        [TestCase("Series Title 2099 (1992) Volume 01 Issue 001.cbz", "Series Title 2099", 1992, new[] { 1 })]
+        [TestCase("Series Title 2099 - Subtitle (2022) Volume 01 Issue 001.cbz", "Series Title 2099 - Subtitle", 2022, new[] { 1 })]
+        [TestCase("Series Title 2099 Subtitle (2023) Volume 01 Issue 001.cbz", "Series Title 2099 Subtitle", 2023, new[] { 1 })]
+        [TestCase("Series Title 1602 - Subtitle (2006) Volume 01 Issue 001.cbz", "Series Title 1602 - Subtitle", 2006, new[] { 1 })]
+        [TestCase("Series Title 2099 - Subtitle (2022) #001.cbz", "Series Title 2099 - Subtitle", 2022, new[] { 1 })]
+        [TestCase("Series Title 2099 Subtitle (2023) #001.cbz", "Series Title 2099 Subtitle", 2023, new[] { 1 })]
+        [TestCase("Series Title 1602 - Subtitle (2006) #001.cbz", "Series Title 1602 - Subtitle", 2006, new[] { 1 })]
+        public void should_parse_issues_with_parenthesized_run_year(string postTitle, string title, int year, int[] issues)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.SeriesTitle.Should().Be($"{title} ({year})");
+            result.SeriesTitleInfo.TitleWithoutYear.Should().Be(title);
+            result.SeriesTitleInfo.Year.Should().Be(year);
+            result.AbsoluteChapterNumbers.Should().Equal(issues.Select(i => (decimal)i));
+            result.ChapterNumbers.Should().BeEmpty();
+            result.VolumeNumbers.Should().Equal(0);
+            result.FullVolume.Should().BeFalse();
         }
 
         [TestCase("Series Title Vol.2016 #001.cbz", "Series Title", 1, 2016)]
@@ -258,6 +318,8 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteChapterNumbers.Should().Equal(absolute.Select(a => (decimal)a));
         }
 
+        [TestCase("Series Title Vol01Ch01-08 (1997) 01-08.cbz", "Series Title", "1", "1,2,3,4,5,6,7,8", "")]
+        [TestCase("Series Title Ch01-08 (1997) 01-08.cbz", "Series Title", "0", "", "1,2,3,4,5,6,7,8")]
         [TestCase("Series Title V1, 2 V2016", "Series Title", "1,2", "", "")]
         [TestCase("Series Title V1, 2 125p (2015)", "Series Title", "1,2", "", "")]
         [TestCase("Series Title V01, 04 V2016", "Series Title", "1,4", "", "")]
@@ -307,6 +369,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title 2077 - Chapter Title 02 (2021) (digital) (Name of Group-Empire).cbr", "Series Title 2077 - Chapter Title", 2)]
         [TestCase("SERIES-23 Legacy 003.cbz", "SERIES-23 Legacy", 3)]
         [TestCase("SERIES-23 - Chapter Title 001.cbz", "SERIES-23 - Chapter Title", 1)]
+        [TestCase("Series Title Book 3 #7 (2020)", "Series Title Book 3", 7)]
         public void should_parse_rare_comic_issue_forms(string postTitle, string title, int number)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -321,10 +384,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title '89 (2021) (Webrip) (The Last Kryptonian-DCP).cbr")]
         [TestCase("Series Title - Chapter Title - DIAMOND-88 (2021) (Digital) (Kileko-Empire).cbz")]
         [TestCase("Series Title vol 4 125p (2015)")]
-        public void should_not_take_title_numbers_as_issue(string postTitle)
-        {
-            Parser.Parser.ParseTitle(postTitle).Should().BeNull();
-        }
+        public void should_not_take_title_numbers_as_issue(string postTitle) => Parser.Parser.ParseTitle(postTitle).Should().BeNull();
 
         [TestCase("Series Title v01-03 (2003).cbz", "Series Title", "1,2,3")]
         [TestCase("Series Title v1-5.cbz", "Series Title", "1,2,3,4,5")]

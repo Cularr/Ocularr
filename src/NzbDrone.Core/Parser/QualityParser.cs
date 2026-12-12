@@ -14,6 +14,9 @@ namespace NzbDrone.Core.Parser
 {
     public partial class QualityParser
     {
+        private const string WebRipPattern = @"Web[\s._-]?Rips?";
+        private const string HyphenatedCreditStart = @"(?<prefix>[\p{L}\d]+)-[\p{L}\d]";
+
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(QualityParser));
 
         public static string ParsePublisher(string name)
@@ -73,26 +76,53 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
+        public static string RemovePixelSizeTags(string name)
+        {
+            return PixelWidthTagRegex().Replace(PixelHeightRegex().Replace(name, string.Empty), string.Empty).Trim();
+        }
+
         public static QualityModel ParseQualityName(string name)
         {
             var normalizedName = name.Replace('_', ' ').Trim();
             var result = ParseQualityModifiers(name, normalizedName);
 
             var sourceMatch = SelectSourceMatch(normalizedName, SourceRegex().Matches(normalizedName).ToList());
-            var tier = ParseResolutionTier(normalizedName);
+            var tier = ParseResolutionTier(normalizedName, out var hasPixelWidth);
+            var inferScan = sourceMatch == null &&
+                            (hasPixelWidth || CoverToCoverParser.IsCoverToCover(normalizedName) || Regex.IsMatch(normalizedName, @"\bno[\s._-]?ads\b", RegexOptions.IgnoreCase));
+            var groupSource = GetGroupSource();
 
             if (tier != ResolutionTier.Unknown)
             {
                 result.ResolutionDetectionSource = QualityDetectionSource.Name;
             }
+            else if (groupSource != null && !IsSource("camera"))
+            {
+                tier = ResolutionTier.MQ;
+            }
 
             // Source-based quality detection
-            if (sourceMatch != null && sourceMatch.Success)
+            if (inferScan || sourceMatch != null || groupSource != null)
             {
                 result.SourceDetectionSource = QualityDetectionSource.Name;
 
+                // Scan source (generic scans)
+                if (inferScan || IsSource("scan"))
+                {
+                    result.Quality = tier switch
+                    {
+                        ResolutionTier.ELQ => Quality.ScanELQ,
+                        ResolutionTier.LQ => Quality.ScanLQ,
+                        ResolutionTier.MQ => Quality.ScanMQ,
+                        ResolutionTier.HQ => Quality.ScanHQ,
+                        ResolutionTier.UHQ => Quality.ScanUHQ,
+                        _ => Quality.ScanLQ
+                    };
+                    return result;
+                }
+
                 // Master source (publisher files)
-                if (sourceMatch.Groups["master"].Success)
+                if (IsSource("master"))
                 {
                     result.Quality = tier switch
                     {
@@ -104,7 +134,7 @@ namespace NzbDrone.Core.Parser
                 }
 
                 // Digital source (official releases from publishers/platforms)
-                if (sourceMatch.Groups["digital"].Success)
+                if (IsSource("digital"))
                 {
                     result.Quality = tier switch
                     {
@@ -125,7 +155,7 @@ namespace NzbDrone.Core.Parser
                 }
 
                 // Hybrid source (mixed sources with enhancement)
-                if (sourceMatch.Groups["hybrid"].Success)
+                if (IsSource("hybrid"))
                 {
                     result.Quality = tier switch
                     {
@@ -140,7 +170,7 @@ namespace NzbDrone.Core.Parser
                 }
 
                 // Retail source (high quality volume scans from trusted groups)
-                if (sourceMatch.Groups["retail"].Success)
+                if (IsSource("retail"))
                 {
                     result.Quality = tier switch
                     {
@@ -154,23 +184,8 @@ namespace NzbDrone.Core.Parser
                     return result;
                 }
 
-                // Scan source (generic scans)
-                if (sourceMatch.Groups["scan"].Success)
-                {
-                    result.Quality = tier switch
-                    {
-                        ResolutionTier.ELQ => Quality.ScanELQ,
-                        ResolutionTier.LQ => Quality.ScanLQ,
-                        ResolutionTier.MQ => Quality.ScanMQ,
-                        ResolutionTier.HQ => Quality.ScanHQ,
-                        ResolutionTier.UHQ => Quality.ScanUHQ,
-                        _ => Quality.ScanLQ
-                    };
-                    return result;
-                }
-
                 // WebRip source (aggregators like MangaDex)
-                if (sourceMatch.Groups["webrip"].Success)
+                if (IsSource("webrip"))
                 {
                     result.Quality = tier switch
                     {
@@ -184,7 +199,7 @@ namespace NzbDrone.Core.Parser
                 }
 
                 // Camera source (phone captures, photos of pages)
-                if (sourceMatch.Groups["camera"].Success)
+                if (IsSource("camera"))
                 {
                     result.Quality = tier switch
                     {
@@ -214,73 +229,6 @@ namespace NzbDrone.Core.Parser
                 return result;
             }
 
-            // Scene group detection (when source tag is missing)
-
-            // Hybrid groups: 21A1, LiBRiCiDE, TONER
-            if (HybridGroupRegex().IsMatch(normalizedName))
-            {
-                result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.Quality = tier switch
-                {
-                    ResolutionTier.ELQ => Quality.ScanELQ,
-                    ResolutionTier.LQ => Quality.HybridLQ,
-                    ResolutionTier.MQ => Quality.HybridMQ,
-                    ResolutionTier.HQ => Quality.HybridHQ,
-                    ResolutionTier.UHQ => Quality.HybridUHQ,
-                    _ => Quality.HybridMQ
-                };
-                return result;
-            }
-
-            // Retail groups: BitBook, LuCaZ, danke-empire
-            if (RetailGroupRegex().IsMatch(normalizedName))
-            {
-                result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.Quality = tier switch
-                {
-                    ResolutionTier.ELQ => Quality.ScanELQ,
-                    ResolutionTier.LQ => Quality.RetailLQ,
-                    ResolutionTier.MQ => Quality.RetailMQ,
-                    ResolutionTier.HQ => Quality.RetailHQ,
-                    ResolutionTier.UHQ => Quality.RetailUHQ,
-                    _ => Quality.RetailMQ
-                };
-                return result;
-            }
-
-            // Digital groups: Kileko-Empire, Shan-Empire, etc.
-            if (DigitalGroupRegex().IsMatch(normalizedName))
-            {
-                result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.Quality = tier switch
-                {
-                    ResolutionTier.Vector => Quality.DigitalVector,
-                    ResolutionTier.ELQ => Quality.ScanELQ,
-                    ResolutionTier.LQ => Quality.DigitalLQ,
-                    ResolutionTier.MQ => Quality.DigitalMQ,
-                    ResolutionTier.HQ => Quality.DigitalHQ,
-                    ResolutionTier.UHQ => Quality.DigitalUHQ,
-                    _ => Quality.DigitalMQ
-                };
-                return result;
-            }
-
-            // Scan groups: iNTENSiTY
-            if (ScanGroupRegex().IsMatch(normalizedName))
-            {
-                result.SourceDetectionSource = QualityDetectionSource.Name;
-                result.Quality = tier switch
-                {
-                    ResolutionTier.ELQ => Quality.ScanELQ,
-                    ResolutionTier.LQ => Quality.ScanLQ,
-                    ResolutionTier.MQ => Quality.ScanMQ,
-                    ResolutionTier.HQ => Quality.ScanHQ,
-                    ResolutionTier.UHQ => Quality.ScanUHQ,
-                    _ => Quality.ScanMQ
-                };
-                return result;
-            }
-
             if (tier != ResolutionTier.Unknown)
             {
                 result.ResolutionDetectionSource = QualityDetectionSource.Name;
@@ -297,6 +245,90 @@ namespace NzbDrone.Core.Parser
             }
 
             return result;
+
+            bool IsSource(string source) => sourceMatch?.Groups[source].Success ?? groupSource == source;
+
+            string GetGroupSource()
+            {
+                var stem = name;
+
+                while (Path.HasExtension(stem))
+                {
+                    var stripped = ComicFolder.IsPage(stem) ? Path.ChangeExtension(stem, null) : FileExtensions.RemoveFileExtension(stem);
+
+                    if (stripped == stem)
+                    {
+                        break;
+                    }
+
+                    stem = stripped;
+                }
+
+                if (Regex.IsMatch(stem, @"^[\p{L}\d]+(?:-[\p{L}\d]+)+$"))
+                {
+                    return null;
+                }
+
+                string fallback = null;
+                var leadingTagEnd = name.StartsWith('[') ? name.IndexOf(']') : -1;
+                var issueIndex = Regex.Match(normalizedName, @"\b(?:v|ch?)?\d+\b", RegexOptions.IgnoreCase).Index;
+
+                foreach (Match match in GroupCreditRegex().Matches(stem.TrimEnd(' ', '.')))
+                {
+                    if ((match.Index > 0 && match.Index < leadingTagEnd) || RepackRegex().IsMatch(match.Groups["prefix"].Value))
+                    {
+                        continue;
+                    }
+
+                    var bracket = match.Groups["bracket"];
+                    var credit = match.Groups["credit"].Value;
+
+                    if (bracket.Success && match.Index < issueIndex && !(match.Index == 0 && bracket.Value == "["))
+                    {
+                        var offset = issueIndex - match.Groups["credit"].Index;
+                        var separator = offset < credit.Length ? credit.IndexOfAny([',', '|'], offset) : -1;
+
+                        if (separator < 0)
+                        {
+                            continue;
+                        }
+
+                        credit = credit[(separator + 1)..];
+                    }
+
+                    credit = credit.Trim();
+
+                    if (bracket.Success && credit.Contains('-'))
+                    {
+                        credit = Regex.Replace(credit, @"\s*-\s*", "-");
+                    }
+
+                    var tokens = credit.Split([' ', '-', '_', '&', '+', ',', '|'], StringSplitOptions.RemoveEmptyEntries);
+
+                    for (var i = 0; i < tokens.Length; i++)
+                    {
+                        switch (tokens[i].ToUpperInvariant())
+                        {
+                            case "EMPIRE" or "DCP" when sourceMatch == null && !inferScan && i > 0 &&
+                                (bracket.Success ? credit.EndsWith(" " + tokens[i], StringComparison.Ordinal) : !tokens[i - 1].Any(char.IsLetter)):
+                                break;
+                            case "EMPIRE" or "DCP" or "1R0N" or "LUCAZ" or "RILLANT" or "DANKE" or "OAK":
+                                fallback = "digital";
+                                break;
+                            case "MINUTEMEN" or "NOVUS" or "INTENSITY":
+                                return "scan";
+                            case "21A1" or "LIBRICIDE" or "TONER" or "PNLS":
+                            case "PRINTER" when credit.Split('-', StringSplitOptions.TrimEntries).Contains(tokens[i]):
+                                return fallback ?? "hybrid";
+                            case "BITBOOK" or "SHUEISHA.HQ":
+                            case "SHUEISHA" when i + 1 < tokens.Length && tokens[i + 1].Equals("HQ", StringComparison.OrdinalIgnoreCase):
+                                return fallback ?? "retail";
+                        }
+                    }
+                }
+
+                return fallback;
+            }
         }
 
         private static Match SelectSourceMatch(string name, List<Match> sourceMatches)
@@ -334,8 +366,9 @@ namespace NzbDrone.Core.Parser
             return trailing.LastOrDefault(m => m.Groups["scan"].Success || m.Groups["camera"].Success) ?? candidates.Last(m => m.Index <= explicitWebRip.Index || m.Index < trailingTags.Index);
         }
 
-        private static ResolutionTier ParseResolutionTier(string name)
+        private static ResolutionTier ParseResolutionTier(string name, out bool hasPixelWidth)
         {
+            hasPixelWidth = false;
             var wxhMatch = WidthHeightRegex().Match(name);
 
             if (wxhMatch.Success)
@@ -346,13 +379,29 @@ namespace NzbDrone.Core.Parser
                 return ComicPageLayout.GetTier(height, width, false);
             }
 
-            var match = ResolutionRegex().Match(name);
+            var pxMatch = PixelWidthRegex().Match(name);
 
-            if (!match.Success)
+            if (pxMatch.Success)
             {
-                return ResolutionTier.Unknown;
+                var tier = Quality.GetTierFromWidth(int.Parse(pxMatch.Groups["width"].Value));
+                hasPixelWidth = tier != ResolutionTier.Unknown;
+                return tier;
             }
 
+            var heightMatch = PixelHeightRegex().Match(name);
+
+            if (heightMatch.Success)
+            {
+                return Quality.GetTierFromHeight(int.Parse(heightMatch.Groups["height"].Value));
+            }
+
+            var tiers = ResolutionRegex().Matches(name).Select(GetResolutionTier).ToList();
+
+            return tiers.Count == 0 ? ResolutionTier.Unknown : tiers.Min();
+        }
+
+        private static ResolutionTier GetResolutionTier(Match match)
+        {
             if (match.Groups["ELQ"].Success)
             {
                 return ResolutionTier.ELQ;
@@ -447,18 +496,18 @@ namespace NzbDrone.Core.Parser
                                                                 \b(?<hybrid>HYBRID|ハイブリッド|混合版|하이브리드|ไฮบริด)[\s._-]*(?:COMIC|COMiC|Comic)?|
                                                                 \b(?<retail>Retail|Einzelhandel|公式版|리테일|正版|ขายปลีก)[\s._-]*(?:COMiC|Comic)?|
                                                                 \b(?<scan>SCAN(?:lation)?|スキャン|扫描|掃描|스캔|สแกน|Numérisation)[\s._-]*(?:COMIC)?|
-                                                                \b(?<digital>Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?|\(Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?\)|DL版|電子版|デジタル|数字版|數位版|디지털|ดิจิทัล|Numérique|Digitale)|
-                                                                \b(?<webrip>WebRip|Web[\s._-]Rip|WEBMux|MangaDex|MD|MangaStream|ウェブリップ|网络版|웹립|เว็บริป)|
+                                                                \b(?<digital>Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?|\(Digital(?:[\s._-](?:MQ|HQ|UHQ|HD|FHD|UHD))?\)|DL版|[電电]子版|デジタル|数字版|數位版|디지털|ดิจิทัล|Numérique|Digitale)|
+                                                                \b(?<webrip>" + WebRipPattern + @"|WEBMux|MangaDex|MD|MangaStream|ウェブリップ|网络版|웹립|เว็บริป)|
                                                                 \b(?<master>Master|Publisher[\s._-]Source|RAW[\s._-]Source|マスター|原版|마스터|มาสเตอร์)
                                                                 )(?:\b|$|[\s._-]|(?=(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ|ELQ|Vector|SVG)))", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
         private static partial Regex SourceRegex();
 
         // Resolution/quality indicators for comics
         // Matches: "720p", "HD", "FHD", "UHD", "4K", "SVG", "Vector", etc.
-        [GeneratedRegex(@"(?:(?<=(?:Hybrid|Scan|Digital|Retail|WebRip|Master|Web[\s._-]?Rip|CAM|Camera))|\b)(?:
+        [GeneratedRegex(@"(?:(?<=(?:Hybrid|Scan|Digital|Retail|Master|" + WebRipPattern + @"|CAM|Camera))|\b)(?:
                                                                 (?<Vector>SVG|Vector|EPS)|
                                                                 (?<UHQ>UHQ|UHD|Ultra[\s._-]?HD|4K|2160p|3200p|4096p)|
-                                                                (?<HQ>FHD|HQ|Full[\s._-]?HD|2K|1440p|2048p|2200p)|
+                                                                (?<HQ>Novus-HD|FHD|HQ|Full[\s._-]?HD|2K|1440p|2048p|2200p)|
                                                                 (?<MQ>MQ|HD|High[\s._-]?Quality|Medium[\s._-]?Quality|900p|960p|1080p|1200p|1400p)|
                                                                 (?<LQ>LQ|SD|Low[\s._-]?Quality|540p|576p|600p|720p)|
                                                                 (?<ELQ>ELQ|Trash|VLQ|Very[\s._-]?Low[\s._-]?Quality|360p|480p|480i)
@@ -468,6 +517,15 @@ namespace NzbDrone.Core.Parser
         // Width x Height dimensions (e.g., 1280x720, 1600x2400, 2480x3508)
         [GeneratedRegex(@"(?<!\d)(?<width>\d{3,5})\s*[xX×]\s*(?<height>\d{3,5})(?!\d)", RegexOptions.IgnoreCase)]
         private static partial Regex WidthHeightRegex();
+
+        [GeneratedRegex(@"(?<!\d|\d\s*[-–]\s*)(?<width>\d{3,4}) ?px(?:HD)?\b")]
+        private static partial Regex PixelWidthRegex();
+
+        [GeneratedRegex(@"[\s._-]*[(\[]x(?<height>\d{3,4})[)\]]", RegexOptions.IgnoreCase)]
+        private static partial Regex PixelHeightRegex();
+
+        [GeneratedRegex(@"[\s._-]*[(\[]\d{3,4} ?px[)\]]", RegexOptions.IgnoreCase)]
+        private static partial Regex PixelWidthTagRegex();
 
         // Publisher indicators (help identify Digital releases)
         [GeneratedRegex(@"\b(?<publisher>Viz|Kodansha|Crunchyroll|ComiXology|Kindle|BookWalker|Seven[\s._-]Seas|Yen[\s._-]Press|Square[\s._-]Enix|Dark[\s._-]Horse|Image[\s._-]Comics|Marvel|DC[\s._-]Comics|Fantagraphics|TOKYOPOP|Denpa)\b", RegexOptions.IgnoreCase)]
@@ -485,22 +543,19 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"(?:[\s.]*\[(?<tag>[^\[\]]*)\])+\s*(?:\.[a-z0-9]{2,4})?$", RegexOptions.IgnoreCase)]
         private static partial Regex TrailingTagsRegex();
 
-        [GeneratedRegex(@"^Web[\s._-]?Rip$", RegexOptions.IgnoreCase)]
+        [GeneratedRegex("^" + WebRipPattern + "$", RegexOptions.IgnoreCase)]
         private static partial Regex ExplicitWebRipRegex();
 
         // Scene group quality indicators
         // Known groups and their typical quality levels
-        [GeneratedRegex(@"(?:eBook|Comic)[\s._-](?<group>BitBook|LuCaZ|danke[\s._-]?empire|danke|Shueisha[\s._-]HQ|1r0n)\b", RegexOptions.IgnoreCase)]
-        private static partial Regex RetailGroupRegex();
-
-        [GeneratedRegex(@"(?:eBook|Comic)[\s._-](?<group>21A1|LiBRiCiDE|TONER)\b", RegexOptions.IgnoreCase)]
-        private static partial Regex HybridGroupRegex();
-
-        [GeneratedRegex(@"\((?<group>(?:Kileko|Shan|Marika|Son[\s._-]of[\s._-]Ultron|Dipole|Pyrate)[\s._-]?(?:Empire|DCP))\)", RegexOptions.IgnoreCase)]
-        private static partial Regex DigitalGroupRegex();
-
-        [GeneratedRegex(@"(?:eBook|Comic)[\s._-](?<group>iNTENSiTY)\b", RegexOptions.IgnoreCase)]
-        private static partial Regex ScanGroupRegex();
+        [GeneratedRegex(@"(?<bracket>[(\[{])(?<credit>[^()\[\]{}#:]+)(?:[)\]}]|$)|
+                          (?:
+                              (?:_{2,}|_(?=" + HyphenatedCreditStart + @")|(?<=(?:\b|_)Digital[. _])(?=\w+[-_])|(?<=[)\]}\s])-|\bComic-|(?:\b|_)eBook[\s._-])
+                              (?<credit>[\p{L}\d][\w &+,|'.-]*?(?:\.HQ)?)|
+                              (?<=[^\w-])(?<credit>" + HyphenatedCreditStart + @"[\w&+,|'-]*(?:\.\w+)*?)
+                          )
+                          (?=\s+-\s+\[|(?:\s*\((?:cb[rz]|\d+|[\w.-]+\.[a-z]+)\)|\.(?:part)?\d+|(?:\.?\s+)?\.[a-z0-9]{2,4}(?:""|\s+\(-[^()]+-\))?)?$)", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace)]
+        private static partial Regex GroupCreditRegex();
 
         // Proper/Repack/Version detection
         [GeneratedRegex(@"\b(?<proper>proper|fix)\b", RegexOptions.IgnoreCase)]

@@ -7,7 +7,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class QualityParserFixture : CoreTest
+    public partial class QualityParserFixture : CoreTest
     {
         public static object[] SelfQualityParserCases =
         {
@@ -162,21 +162,21 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("[LuCaZ] Series Title - Ch.142 (Retail SD)", false)]
         [TestCase("[FroZen] Series Title - 291 [Retail SD][7F6170E6]", false)]
-        [TestCase("Yen.Press.-.Series.Title.Vol.13.2026.Retail.Comic.eBook-BitBook", false)]
-        [TestCase("Yen.Press.-.Series.Title.Vol.14.2025.Retail.Comic.eBook-BitBook", false)]
-        [TestCase("Seven.Seas.Entertainment.-.Series.Title.Vol.08.2018.Retail.Comic.eBook-BitBook", false)]
         [TestCase("Series.Title.Ch.013.Retail.SD-CtrlSD", false)]
         [TestCase("Series.Title.Ch.006.Retail.SD-WiDE", false)]
         [TestCase("Series.Title.Ch.006.Retail.SD.cbz-WiDE", false)]
         [TestCase("[AniDL] Series Title - 26 [Retail LQ]", false)]
         [TestCase("[HorribleSubs] Series Title! Vol.01 [Retail SD]", false)]
         [TestCase("Series.Title.Ch.011.Retail.SD-4SF", false)]
-        [TestCase("Meadow.Comics.-.Series.Title.Book.One.Wax.2021.Retail.Comic.eBook-BitBook", false)]
         public void should_parse_retail_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.RetailLQ, proper);
         }
 
+        [TestCase("Publisher.Name.-.Series.Title.Vol.13.2026.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Publisher.Name.-.Series.Title.Vol.14.2025.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Publisher.Name.-.Series.Title.Vol.08.2018.Retail.Comic.eBook-BitBook", false)]
+        [TestCase("Publisher.Name.-.Series.Title.Book.One.Title.2021.Retail.Comic.eBook-BitBook", false)]
         [TestCase("[danke-Empire] Series Title - Ch.231 (Retail HD)", false)]
         [TestCase("[BitBook] Series Title v17 Ch.142 (Retail HD)", false)]
         [TestCase("[danke-Empire] Series Title v17 Ch.148 Retail HD-aAF", false)]
@@ -242,19 +242,19 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title Ch.271 (Hybrid SD)", false)]
         [TestCase("[Aquila] Series Title - Ch.307 (Hybrid SD Restored)[0BB96AD8]", false)]
         [TestCase("MANGA.Ch.001-006.DUAL.Hybrid.REPACK-danke-Empire", true)]
-        [TestCase("Quarrystone.-.Series.Title.One.Shot.2025.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("Quarrystone.-.Series.Title.Special.One.Shot.No.01.2025.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("Barrows.Finch.-.Series.Title.Collection.2022.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("One.Willow.Ebooks-Series.Title.Vol.07.2023.Hybrid.Comic.eBook-BitBook", false)]
-        [TestCase("Image.Comics-Series.Title.Vol.02.Volume.Title.2022.Hybrid.Comic.eBook-BitBook", false)]
         [TestCase("Series.Title.Ch.005.576p.Hybrid-HiSD", false)]
-        [TestCase("The.Series.Title.and.The.Other.Series.T05.2025.FRENCH.HYBRiD.COMiC.eBook-TONER", false)]
         [TestCase("MANGA.Ch.001-006.DUAL.Hybrid.Repack-danke-Empire", true)]
         public void should_parse_hybrid_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.HybridLQ, proper);
         }
 
+        [TestCase("Publisher.Name.-.Series.Title.One.Shot.2025.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Publisher.Name.-.Series.Title.Special.One.Shot.No.01.2025.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Publisher.Name.-.Series.Title.Collection.2022.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Publisher.Name-Series.Title.Vol.07.2023.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("Publisher.Name-Series.Title.Vol.02.Volume.Title.2022.Hybrid.Comic.eBook-BitBook", false)]
+        [TestCase("The.Series.Title.and.The.Other.Series.T05.2025.FRENCH.HYBRiD.COMiC.eBook-TONER", false)]
         [TestCase("[Aquila] Series Title Ch.148 (Hybrid HD)[043EA407]", false)]
         [TestCase("[Aquila] Series Title v07 Ch.059.1 (Hybrid HD)[B7EEE164]", false)]
         [TestCase("[iNTENSiTY] Series Title Ch.172 (Hybrid HD)", false)]
@@ -299,32 +299,32 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("[Name-Empire] Series Title - Ch.147 (Digital SD)", false)]
-        [TestCase("Series Title (2024) (Digital) (1r0n)", false)]
-        [TestCase("Series Title v01-17 + 148-224 (2022-2026) (Digital) (1r0n)", false)]
         [TestCase("Series.Title.Ch.001.Digital.SD-Zone-Empire", false)]
-        [TestCase("Series_Title_s_Chapter_Title_v01__2026___digital___Name-Empire_", false)]
         [TestCase("[sandoe41] Series Title Vol. 01 (Digital) (DigitalSeriesFan)", false)]
-        [TestCase("Series Title 265 (2024) (Digital) (danke-Empire)", false)]
-        [TestCase("Series_Title_004__2026___Digital___Zone-Empire_", false)]
-        [TestCase("Series Title v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", false)]
-        [TestCase("Series Title Vol.01-29 (2021-2026) (Digital) (1r0n)", false)]
-        [TestCase("The Series Title - Chapter Title v01-12 (Digital-Compilation) (danke-Empire, Rillant, Aquila)", false)]
-        [TestCase("[Unpaid Ferryman] Series Title: Alternate Title v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)", false)]
         [TestCase("The Series Title's Chapter Title 001-028 (Digital) (Aquila)", false)]
-        [TestCase("Series_Title_Volume_One_02__of_04___2025___digital___Name_of_Group-Empire_", false)]
-        [TestCase("Series_Title_By_Violin_Chilly_v03__2026___digital___Name-Empire_", false)]
         [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版] - MangaRoo", false)]
         [TestCase("シリーズタイトル 第01‐03巻 [コミック][EPUB][DL版] - MangaEpub", false)]
         [TestCase("シリーズタイトル 第05巻 [電子版]", false)]
         [TestCase("[Quillmark] Series Title - #1100 [Digital].cbz", false)]
         [TestCase("[MangaDex] Series Title - #1100 [Digital].cbz", false)]
+        [TestCase("[Name-Empire] Series Title - Ch.147 (Digital HD 720p)", false)]
         public void should_parse_digital_lq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalLQ, proper);
         }
 
+        [TestCase("Series Title (2024) (Digital) (1r0n)", false)]
+        [TestCase("Series Title v01-17 + 148-224 (2022-2026) (Digital) (1r0n)", false)]
+        [TestCase("Series_Title_s_Chapter_Title_v01__2026___digital___Name-Empire_", false)]
+        [TestCase("Series Title 265 (2024) (Digital) (danke-Empire)", false)]
+        [TestCase("Series_Title_004__2026___Digital___Name-Empire_", false)]
+        [TestCase("Series Title v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", false)]
+        [TestCase("Series Title Vol.01-29 (2021-2026) (Digital) (1r0n)", false)]
+        [TestCase("The Series Title - Chapter Title v01-12 (Digital-Compilation) (danke-Empire, Rillant, Other)", false)]
+        [TestCase("[Group Name] Series Title: Alternate Title v01-31 (2022-2025) (Digital) (danke-Empire, Other, Rillant)", false)]
+        [TestCase("Series_Title_Volume_One_02__of_04___2025___digital___Name_of_Other-Empire_", false)]
+        [TestCase("Series_Title_By_Creator_Name_v03__2026___digital___Name-Empire_", false)]
         [TestCase("[Kileko-Empire] Series Title - Ch.148 [Digital HD]", false)]
-        [TestCase("[Name-Empire] Series Title - Ch.147 (Digital HD 720p)", false)]
         [TestCase("Series_Title_Special_2025_001__2025___One_Shot___Digital-HD___LeDuch_", false)]
         [TestCase("Series_Title_-_Volume_Title__2025___One-Shot___Digital-HD___LeDuch_", false)]
         [TestCase("Series_Title__2025___One_Shot___PEN_Studios___Digital-HD___webp___LeDuch_", false)]
@@ -338,19 +338,19 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Vodes] Series Title (2020) [Digital 1080p]", false)]
         [TestCase("Series Title Vol.01 2018 1080p Digital-ZR-", false)]
         [TestCase("Series.Title.Vol.01.2018.1080p.Digital-ZR-", false)]
+        [TestCase("[Name_of_Group-Empire] Series Title - Ch.228 Digital.FHD.1080p", false)]
+        [TestCase("Series.Title.2x11.Digital.FHD.1080p.ITA", false)]
+        [TestCase("Series.Title.Ch.008.Digital.FHD.1080p-FraMeSToR", false)]
+        [TestCase("Series.Title.Ch.008.Digital.HQ.1080p-FraMeSToR", false)]
         public void should_parse_digital_mq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalMQ, proper);
         }
 
         [TestCase("[Name-Empire] Series Title - Ch.147 (Digital FHD)", false)]
-        [TestCase("[Name_of_Group-Empire] Series Title - Ch.228 Digital.FHD.1080p", false)]
         [TestCase("[Name-Empire] Series Title - Ch.271 (Digital FHD)", false)]
         [TestCase("[Kileko-Empire] Series Title - Ch.148 [Digital FHD]", false)]
-        [TestCase("Series.Title.2x11.Digital.FHD.1080p.ITA", false)]
         [TestCase("Series!!! on ICE - Ch.012[JP Digital FHD]", false)]
-        [TestCase("Series.Title.Ch.008.Digital.FHD.1080p-FraMeSToR", false)]
-        [TestCase("Series.Title.Ch.008.Digital.HQ.1080p-FraMeSToR", false)]
         public void should_parse_digital_hq_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, Quality.DigitalHQ, proper);

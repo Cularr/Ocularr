@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex CleanQualityBracketsRegex();
 
         // Year in title
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+?[\(\[]?(?<year>\d{4})[\]\)]?", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+?(?:\((?<year>\d{4})\)(?=[ ]\(\d{4}\)$)|[\(\[]?(?<year>\d{4})(?!.*[ ]\((?:19|20)\d{2}\)$)[\]\)]?)", RegexOptions.IgnoreCase)]
         private static partial Regex YearInTitleRegex();
 
         // Title components

@@ -7,6 +7,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -28,6 +29,23 @@ namespace NzbDrone.Core.Test.OrganizerTests
             Subject.GetHierarchicalSample(NamingConfig.Default);
 
             customFormats.Select(c => c.Name).Should().Equal("Colored", "English");
+        }
+
+        [TestCase("{Edition Language}", "#001.German")]
+        [TestCase("{Custom Formats}", "#001.Colored English")]
+        [TestCase("{Release Group}", "#001.RlsGrp")]
+        [TestCase("{Chapter Title}", "#001.Chapter Title (1)")]
+        public void should_validate_sequential_sample_with_dotted_token(string token, string expected)
+        {
+            var namingConfig = NamingConfig.Default;
+            namingConfig.RenameChapters = true;
+            namingConfig.SequentialChapterFormat = "{Series TitleYear} #{absolute:000}." + token;
+            Mocker.GetMock<IQualityDefinitionService>().Setup(s => s.Get(It.IsAny<Quality>())).Returns(new QualityDefinition());
+            Mocker.SetConstant<IBuildFileNames>(Mocker.Resolve<FileNameBuilder>());
+            var sample = Subject.GetSequentialSample(namingConfig);
+
+            sample.FileName.Should().Contain(expected);
+            new FileNameValidationService().ValidateSequentialFilename(sample).Should().BeNull();
         }
 
         [Test]

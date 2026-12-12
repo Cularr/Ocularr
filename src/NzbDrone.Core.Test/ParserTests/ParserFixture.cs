@@ -26,6 +26,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("www.Torrenting.com - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "series")]
         [TestCase("Series.v02.Ch.009.ScanSD-2HD [eztv]-[rarbg.com]", "series")]
         [TestCase("Series.911.v01.Retail-DEEP", "series911")]
+        [TestCase("Series Title (2026) Volume 1 Issue 7.cbz", "seriestitle2026")]
+        [TestCase("#1 - Series Title Book 2 - Subtitle (2026) Volume 1.cbr", "seriestitlebook2subtitle2026")]
         [TestCase("www.Torrenting.org - Series.v03.Ch.014.ScanHD.Scan-DIMENSION", "series")]
         public void should_parse_series_name(string postTitle, string title)
         {
@@ -39,6 +41,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series_v03_Ch_014_ScanHD_Scan-DIMENSION", "Series")]
         [TestCase("Series 2022 v03.Ch.014 ScanHD Scan-DIMENSION", "Series", 2022)]
         [TestCase("Series (2022) v03.Ch.014 ScanHD Scan-DIMENSION", "Series", 2022)]
+        [TestCase("Series Title (2003) (2019) #193.cbz", "Series Title", 2003)]
         [TestCase("Series.2022.v03.Ch.014.ScanHD.Scan-DIMENSION", "Series", 2022)]
         [TestCase("Series-2022-v03.Ch.014-ScanHD-Scan-DIMENSION", "Series", 2022)]
         [TestCase("Series_2022_v03_Ch_014_ScanHD_Scan-DIMENSION", "Series", 2022)]
@@ -58,12 +61,41 @@ namespace NzbDrone.Core.Test.ParserTests
             seriesTitleInfo.Year.Should().Be(year);
         }
 
+        [TestCase("Series-Title 2099 (1992) Volume 01 Issue 001.cbz")]
+        [TestCase("#001 - Series-Title 2099 (1992) Volume 01 (1).cbz")]
+        [TestCase("Other-Series Title-Name (2012) Volume 01 Issue 001.cbz")]
+        [TestCase("#001 - Other-Series Title-Name (2012) Volume 01 (1).cbz")]
+        public void should_keep_numbered_hyphenated_title_out_of_release_group(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).ReleaseGroup.Should().BeNull();
+        }
+
+        [TestCase("Series Title Digital HQ-RlsGrp (2016) #001.cbz")]
+        [TestCase("Series Title Digital MQ REAL-RlsGrp (2011) #001.cbz")]
+        [TestCase("Series Title Digital HQ Proper-RlsGrp (2013) #023.cbz")]
+        [TestCase("Series Title Digital HQ Repack-RlsGrp (2013) #023.cbz")]
+        [TestCase("Series Title Digital HQ v2-RlsGrp (2013) #023.cbz")]
+        [TestCase("Series Title Digital-RlsGrp (2016) #001.cbz")]
+        [TestCase("Series Title Retail HD-RlsGrp (2016) #001.cbz")]
+        [TestCase("Series Title HQ-RlsGrp 01 (2011).cbz")]
+        [TestCase("Series Title Digital HQ-RlsGrp 01 (2011).cbz")]
+        [TestCase("Series Title Digital HQ-RlsGrp Issue 01 (2011).cbz")]
+        [TestCase("Series Title Digital HQ-RlsGrp Volume 01 (2020).cbz")]
+        public void should_keep_release_group_before_number_and_year(string postTitle)
+        {
+            Parser.Parser.ParseTitle(postTitle).ReleaseGroup.Should().Be("RlsGrp");
+        }
+
         [TestCase("Series Title (2020-2021) v01 (Digital) (1r0n)", " (Digital) (1r0n)")]
         [TestCase("Who Am I? v02 (Digital) [ENG]", " (Digital) [ENG]")]
         [TestCase("Series [] v03 [ITA]", " [ITA]")]
         [TestCase("Title [ScanHD] v04 [ITA]", " [ITA]")]
         [TestCase("www.site.com - Title v05 [ITA]", " [ITA]")]
         [TestCase("series-v01.com - series-v01 [ITA]", " [ITA]")]
+        [TestCase("Series Title Ch01-08 (1997) 01-08.cbz", " (1997) 01-08")]
+        [TestCase("Series Title Ep. 01-08 (2018) 001-008.cbz", " (2018) 001-008")]
+        [TestCase("Series Title 第01-08話 (2018) 001-008.cbz", "話 (2018) 001-008")]
+        [TestCase("Series Title 01-08화 (2018) 001-008.cbz", "화 (2018) 001-008")]
         [TestCase("Series.240101.ENG.release-group.240101.extra.cbz", ".ENG.release-group.240101.extra")]
         public void should_take_release_tokens_from_original_title_positions(string postTitle, string tokens)
         {

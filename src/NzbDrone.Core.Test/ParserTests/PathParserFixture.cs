@@ -60,6 +60,26 @@ namespace NzbDrone.Core.Test.ParserTests
             ExceptionVerification.IgnoreWarns();
         }
 
+        [TestCase("#001.English.cbz")]
+        [TestCase("#001.Indonesian.cbz")]
+        public void should_reject_titleless_issue_file_with_language(string fileName)
+        {
+            Parser.Parser.ParseTitle(fileName).Should().BeNull();
+        }
+
+        [TestCase("/comics/Series Title (2011)/#001.English.cbz", "English")]
+        [TestCase("/comics/Series Title (2011)/#001.Indonesian.cbz", "Unknown")]
+        public void should_use_series_folder_for_titleless_issue_with_language(string path, string language)
+        {
+            var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
+
+            result.SeriesTitle.Should().Be("Series Title (2011)");
+            result.SeriesTitleInfo.TitleWithoutYear.Should().Be("Series Title");
+            result.SeriesTitleInfo.Year.Should().Be(2011);
+            result.AbsoluteChapterNumbers.Should().Equal(1m);
+            result.Languages.Should().Equal((Language)language);
+        }
+
         [TestCase(@"C:\Manga\Series Title [es]\012.cbz")]
         [TestCase(@"C:\Manga\Series Title [es]\012 - Chapter Title.cbz")]
         public void should_parse_language_tag_from_series_folder(string path)

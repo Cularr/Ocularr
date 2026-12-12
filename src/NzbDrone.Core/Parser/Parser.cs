@@ -591,6 +591,7 @@ namespace NzbDrone.Core.Parser
                 }
 
                 var releaseTitle = FileExtensions.RemoveFileExtension(title);
+                var hasFileExtension = releaseTitle.Length != title.Length;
 
                 releaseTitle = releaseTitle.Replace("【", "[").Replace("】", "]");
 
@@ -685,7 +686,7 @@ namespace NzbDrone.Core.Parser
 
                     if (match.Count != 0)
                     {
-                        if (IsIncompleteMatch(match, simpleTitle))
+                        if (IsIncompleteMatch(match, simpleTitle, hasFileExtension))
                         {
                             Logger.Trace("Skipping incomplete match: {0}", regex);
                             continue;
@@ -730,10 +731,23 @@ namespace NzbDrone.Core.Parser
                                 result.Languages = LanguageParser.ParseReleaseLanguages(result.ReleaseTokens, title);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
-                                result.Quality = QualityParser.ParseQuality(title);
+                                var releaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseGroupTitle);
+
+                                result.Quality = QualityParser.ParseQuality(RemoveSeriesTitle(title, releaseTitle, mappedTitle, match[0].Groups["title"], result.SeriesTitle, releaseGroup));
                                 Logger.Debug("Quality parsed: {0}", result.Quality);
 
-                                result.ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseGroupTitle);
+                                result.CoverYear = GetCoverYear(result);
+                                result.ReleaseGroup = releaseGroup;
+
+                                if (result.CoverYear.HasValue && result.ReleaseGroup != null &&
+                                    result.SeriesTitle.EndsWithTitleFragment(result.ReleaseGroup) &&
+                                    result.Quality.SourceDetectionSource != Qualities.QualityDetectionSource.Name &&
+                                    result.Quality.ResolutionDetectionSource != Qualities.QualityDetectionSource.Name &&
+                                    (!releaseGroupTitle.Contains('#') || result.IssueLabel != null || match[0].Groups["absolutechapter"].Value.Contains('.')))
+                                {
+                                    result.ReleaseGroup = null;
+                                }
+
                                 result.Publisher = QualityParser.ParsePublisher(title);
 
                                 var subGroup = GetSubGroup(match);
@@ -744,8 +758,6 @@ namespace NzbDrone.Core.Parser
                                 }
 
                                 Logger.Debug("Release Group parsed: {0}", result.ReleaseGroup);
-
-                                result.CoverYear = GetCoverYear(result);
 
                                 result.ReleaseHash = GetReleaseHash(match);
                                 if (!result.ReleaseHash.IsNullOrWhiteSpace())
@@ -811,6 +823,9 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"\[[^\[\]]+\]|\([^()]+\)|\{[^{}]+\}")]
         private static partial Regex FansubVolumeReleaseMetadataRegex();
+
+        [GeneratedRegex(@"\[[^\[\]]+\]|\([^()]+\)|（[^（）]+）")]
+        private static partial Regex TitleTagRegex();
 
         public static ParsedWorkInfo ParseVolumeTitle(string title)
         {
@@ -1129,7 +1144,7 @@ namespace NzbDrone.Core.Parser
                                 return null;
                             }
 
-                            var workNumber = GetWorkNumber(first, result);
+                            var workNumber = absoluteChapterCaptures[0].Value.StartsWith('.') ? first : GetWorkNumber(first, result);
 
                             result.AbsoluteChapterNumbers = [workNumber];
 
@@ -1417,7 +1432,7 @@ namespace NzbDrone.Core.Parser
             return count == 1 || (last - first < MAX_CHAPTER_RANGE && !(first < 1900 && last is >= 1900 and < 2100));
         }
 
-        private static bool IsIncompleteMatch(MatchCollection matchCollection, string title)
+        private static bool IsIncompleteMatch(MatchCollection matchCollection, string title, bool hasFileExtension)
         {
             var explicitChapter = ChapterPrefixAbsoluteRegex().Match(title);
 
@@ -1428,6 +1443,19 @@ namespace NzbDrone.Core.Parser
 
             foreach (Match match in matchCollection)
             {
+                var label = match.Groups["issuelabel"].Value;
+                var dot = label.LastIndexOf('.');
+
+                if (dot >= 0 && IsoLanguages.FindByName(label[(dot + 1)..]) != null)
+                {
+                    return true;
+                }
+
+                if (match.Groups["issuelanguage"] is { Success: true } language && (hasFileExtension || IsoLanguages.FindByName(language.Value) == null))
+                {
+                    return true;
+                }
+
                 var numbers = match.Groups["chapter"].Captures
                     .Concat(match.Groups["absolutechapter"].Captures)
                     .ToList();
@@ -1544,6 +1572,88 @@ namespace NzbDrone.Core.Parser
             return MarkedDecimalRegex().IsMatch(title.Replace("【", "[").Replace("】", "]"));
         }
 
+        private static string RemoveSeriesTitle(string title, string releaseTitle, MappedTitle mappedTitle, Group titleGroup, string seriesTitle, string releaseGroup)
+        {
+            if (!titleGroup.Success || titleGroup.Length == 0 || seriesTitle.IsNullOrWhiteSpace())
+            {
+                return title;
+            }
+
+            var start = mappedTitle.GetOriginalStartIndex(titleGroup.Captures[0].Index);
+            var end = mappedTitle.GetOriginalEndIndex(titleGroup.Index + titleGroup.Length);
+
+            if (end <= start || end > releaseTitle.Length || end > title.Length || string.CompareOrdinal(title, start, releaseTitle, start, end - start) != 0)
+            {
+                return title;
+            }
+
+            var candidate = start;
+
+            while (candidate < end)
+            {
+                var seriesStart = candidate;
+
+                while (seriesStart < end && !char.IsLetterOrDigit(title[seriesStart]))
+                {
+                    seriesStart++;
+                }
+
+                var seriesEnd = GetSeriesTitleEnd(title, seriesStart, end, seriesTitle);
+
+                if (seriesEnd >= 0)
+                {
+                    if (releaseGroup != null && title.IndexOf("-" + releaseGroup, seriesStart, seriesEnd - seriesStart, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return title;
+                    }
+
+                    var tags = TitleTagRegex().Matches(title, seriesStart).TakeWhile(m => m.Index < seriesEnd).ToList();
+
+                    if (tags.Count != 0)
+                    {
+                        seriesEnd = Math.Max(seriesEnd, tags[^1].Index + tags[^1].Length);
+                    }
+
+                    return title[..seriesStart] + string.Join(" ", tags.Select(m => m.Value)) + title[seriesEnd..];
+                }
+
+                var next = title.IndexOfAny([']', ')'], candidate, end - candidate);
+
+                if (next < 0)
+                {
+                    break;
+                }
+
+                candidate = next + 1;
+            }
+
+            return title;
+        }
+
+        private static int GetSeriesTitleEnd(string title, int start, int end, string seriesTitle)
+        {
+            var letters = seriesTitle.Where(char.IsLetterOrDigit).ToList();
+            var matched = 0;
+            var index = start;
+
+            for (; index < end && matched < letters.Count; index++)
+            {
+                if (!char.IsLetterOrDigit(title[index]))
+                {
+                    continue;
+                }
+
+                if (char.ToUpperInvariant(title[index]) != char.ToUpperInvariant(letters[matched]))
+                {
+                    return -1;
+                }
+
+                matched++;
+            }
+
+            return matched == letters.Count ? index : -1;
+        }
+
         private static void KeepMarkedDecimal(ParsedWorkInfo result, string title)
         {
             var marked = MarkedDecimalRegex().Match(title);
@@ -1635,7 +1745,7 @@ namespace NzbDrone.Core.Parser
         {
             var subGroup = matchCollection[0].Groups["subgroup"];
 
-            if (subGroup.Success && !subGroup.Value.All(char.IsDigit) && !subGroup.Value.EndsWith("コミック"))
+            if (subGroup.Success && !subGroup.Value.All(char.IsDigit) && !subGroup.Value.EndsWith("コミック") && !ReleaseGroupParser.IsBracketTagWord(subGroup.Value))
             {
                 return subGroup.Value;
             }

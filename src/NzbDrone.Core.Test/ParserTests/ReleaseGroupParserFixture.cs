@@ -58,11 +58,70 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - Other Series 001 (2024)", null)]
         [TestCase("Series.Title.v03.Retail.Comic.eBook-GER", null)]
         [TestCase("Series-Title-v01-c001[MD].zip", null)]
+        [TestCase("Series-Title (1986) Volume 01 Issue 001.cbz", null)]
+        [TestCase("Series-Title (1986) #001.cbz", null)]
+        [TestCase("Series Title (2003) #001-006-RlsGrp.cbz", "RlsGrp")]
+        [TestCase("Series Title (2003) #001-RlsGrp.cbz", "RlsGrp")]
+        [TestCase("Series Title (2003) Issue 001-006-RlsGrp.cbz", "RlsGrp")]
+        [TestCase("Series.Title.v02.Ch.019.Retail.HD-RlsGrp-RP/ba27283b17c00d01193eacc02a8ba98eeb523a76.cbz", "RlsGrp-RP")]
+        [TestCase("/downloads/Series.Title.v02.Ch.019.Retail.HD-RlsGrp-RP/ba27283b17c00d01193eacc02a8ba98eeb523a76.cbz", "RlsGrp-RP")]
+        [TestCase("#001 - Series-Title (1986) Volume 01.cbz", null)]
+        [TestCase("/downloads/#001 - Series-Title (1986) Volume 01.cbz", null)]
+        [TestCase("/downloads/#013 - The Series-Name (1963) Volume 01 (1).cbz", null)]
+        [TestCase("#-01 - Series-Title (1981) Volume 01.cbz", null)]
+        [TestCase("/downloads/comics/#-01 - Series-Title (1981) Volume 01.cbz", null)]
+        [TestCase("#½ - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("/downloads/#½ - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("#¼ - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("/downloads/#¼ - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("#¾ - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("/downloads/#¾ - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("#Alpha - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("/downloads/#Alpha - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("#.1 - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("/downloads/#.1 - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("#1.5 - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("/downloads/#1.5 - Series-Name (1991) Volume 02.cbz", null)]
+        [TestCase("/downloads/Series-Title (1986) #001 (Digital) (Name-Group).cbz", "Name-Group")]
+        [TestCase("[Name-Group] Series-Title #006AU (2013).cbr", "Name-Group")]
+        [TestCase("/downloads/[Series Title] v13.cbz", null)]
+        [TestCase("Series.150.2024.Hybrid.Comic.eBook-RlsGrp/#150 - Series (2016) Volume 03.cbz", "RlsGrp")]
+        [TestCase("Series.Title.v02.Ch.019.Retail.HD-RlsGrp-RP/#019.cbz", "RlsGrp-RP")]
+        [TestCase("Series.Title.v02.Ch.019.Retail.HD-RlsGrp-RP/[CBZ] #019.cbz", "RlsGrp-RP")]
+        [TestCase("Series (2011) Retail HQ-RlsGrp #023.cbz", "RlsGrp")]
+        [TestCase("Series Title (2012) #023 Digital LQ-Rel-Grp (2014).cbr", "Rel-Grp")]
+        [TestCase("Series Title (2019) Retail MQ-RlsGrp #090 (2023).cbz", "RlsGrp")]
+        [TestCase("Series Title #001 Digital HQ-Rel-Grp (2016).cbz", "Rel-Grp")]
+        [TestCase("Series 001 Digital MQ-RlsGrp (2011).cbz", "RlsGrp")]
+        [TestCase("Series 003 Digital HQ-RlsGrp (2011).cbz", "RlsGrp")]
+        [TestCase("Series Title v01 Digital-RlsGrp (2020).cbz", "RlsGrp")]
+        [TestCase("Series Title Retail MQ-RlsGrp #090 (2023).cbz", "RlsGrp")]
+        [TestCase("Series Title (2012) Ch.023 Digital LQ-Rel-Grp (2014).cbr", "Rel-Grp")]
+        [TestCase("Series Title #001.5 Digital HQ-Rel-Grp (2016).cbz", "Rel-Grp")]
+        [TestCase("Series Title (2016) Digital Quality Title-RlsGrp #001.cbz", "RlsGrp")]
+        [TestCase("Series Title (1963) Digital HQ REAL-RlsGrp #001.cbz", "RlsGrp")]
+        [TestCase("Series-Title - 02.cbz", "Title")]
+        [TestCase("Series (1963) Digital Vector-RlsGrp #001.pdf", "RlsGrp")]
+        [TestCase("X-Name (1991) Digital Vector-RlsGrp #023.cbz", "RlsGrp")]
+        [TestCase("Series (1986) Master-RlsGrp #012.pdf", "RlsGrp")]
+        [TestCase("Series (1986) Master Vector-RlsGrp #012.pdf", "RlsGrp")]
+        [TestCase("Series (1986) Unknown-RlsGrp #012.cbz", "RlsGrp")]
+        [TestCase("Series (2016) -Rel-Grp #001.cbr", "Rel-Grp")]
+        [TestCase("The Series X-Name #-001-Rel-Grp.cbr", "Rel-Grp")]
 
         // P2P manga
         [TestCase("Series Title v00-29 + 264-271 (2021-2026) (Digital) (1r0n)", "1r0n")]
         [TestCase("Series Title v01-04 + 036-043 (2025-2026) (Digital) (1r0n)", "1r0n")]
         [TestCase("Series Title 265 (2024) (Digital) (danke-Empire)", "danke-Empire")]
+        [TestCase("Series Title v01 (2009) (Digital) (Rls-Grp).cbz", "Rls-Grp")]
+        [TestCase("Series Title v01 (2009) (Digital) (RlsGrp).cbz", "RlsGrp")]
+        [TestCase("Series Title v01 (2009) (Paperback) (Rls-Grp).cbz", "Rls-Grp")]
+        [TestCase("Series Title v01 (2009) (Scan) (Rls-Grp).cbz", "Rls-Grp")]
+        [TestCase("Series Title v01 (2009) (Webrip) (Rls-Grp).cbz", "Rls-Grp")]
+        [TestCase("Series Title v01 (2009) (Retail) (Rls-Grp).cbz", "Rls-Grp")]
+        [TestCase("Series Title v01 (2009) (Hybrid) (Rls-Grp).cbz", "Rls-Grp")]
+        [TestCase("Series Title Vol.34 Ch.139 (2021) (English) (Retail) (Digital)", null)]
+        [TestCase("[ScanGroup] Series Title Vol.05 (LAV) (Retail) (ENG) (LV)", "ScanGroup")]
         [TestCase("[Unpaid Ferryman] Series Title: Alternate Title v01-31 (2022-2025) (Digital) (danke-Empire, Kaos, Rillant)", "danke-Empire, Kaos, Rillant")]
         [TestCase("[sandoe41] Series Title Vol. 01-20 (Digital) (DigitalSeriesFan + danke-Empire)", "DigitalSeriesFan + danke-Empire")]
         [TestCase("Series Title by Violin Chilly v02 - Volume Title (2025) (Digital) (Shan-Empire) (cbz)", "Shan-Empire")]
@@ -102,17 +161,20 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title 052 (c2c) (2008) (Minutemen-TheCouple)", "Minutemen-TheCouple")]
         [TestCase("Series_Title_028_(2006)_(c2c)_(TeamO-DCP).cbr", "TeamO-DCP")]
         [TestCase("The Series Title No. 263 Facsimile Edition 001 (2025) (c2c) (digital) (Name-Empire)", "Name-Empire")]
-        public void should_parse_release_group(string title, string expected)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
-        }
+        [TestCase("Series Title v01 (2015) (Digital) (LuCaZ) [English]", "LuCaZ")]
+        [TestCase("Series Title v01 (2015) (Digital) (LuCaZ) [ English ]", "LuCaZ")]
+        [TestCase("Series Title - Vol01 Ch01 [Tritinia] [German]", "Tritinia")]
+        [TestCase("Series Title v01 (2018) (c2c) (Trite) [English]", "Trite")]
+        [TestCase("Series.Title.v01.Ch.012.[Tritinia].[German]", "Tritinia")]
+        [TestCase("Series Title - v01 [Tritinia] - [German]", "Tritinia")]
+        [TestCase("[German] Series Title - Vol01 Ch00-05 [Tritinia]", "Tritinia")]
+        [TestCase("Series Title - v01 (Digital) (RlsGroup) [German] (Upscaled)", "RlsGroup")]
+        [TestCase("Series Title - V1 Chap 5 [Tritinia] [Omnibus]", "Tritinia")]
+        public void should_parse_release_group(string title, string expected) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
 
         [TestCase("[Digital-Color] Title - 05 [ABCD1234]", "Digital-Color")]
         [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版] - MangaRoo", "MangaRoo")]
-        public void should_parse_subgroup_as_release_group(string title, string expected)
-        {
-            Parser.Parser.ParseTitle(title).ReleaseGroup.Should().Be(expected);
-        }
+        public void should_parse_subgroup_as_release_group(string title, string expected) => Parser.Parser.ParseTitle(title).ReleaseGroup.Should().Be(expected);
 
         [TestCase("Series Title Magazine - July-August 2024")]
         [TestCase("Series Title Magazine Jul-Aug 2009 Double Issue (SteRipper)")]
@@ -122,26 +184,17 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title Magazine - August 17 2024 [true-pdf]")]
         [TestCase("週刊シリーズタイトル 2026年35号（2026年7月29日発売号） [雑誌] [CBZ]")]
         [TestCase("シリーズタイトル 2026年10月号(2026年9月11日発売) [雑誌] [EPUB]")]
-        public void should_not_parse_month_or_file_format_as_release_group(string title)
-        {
-            Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
-        }
+        public void should_not_parse_month_or_file_format_as_release_group(string title) => Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
 
         [TestCase("A Series Title | 시리즈 제목 Season 1 - Season 2 (Ongoing) [Official] [Tapas]")]
         [TestCase("[MANGA Plus] Series Title (Alternate Title)")]
         [TestCase("[MANGA Plus] Series Title (Alternate Title) (Complete)")]
-        public void should_not_parse_platform_as_release_group(string title)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
-        }
+        public void should_not_parse_platform_as_release_group(string title) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
 
         [TestCase("【一般コミック】シリーズタイトル vol 01-22")]
         [TestCase("[一般コミック][山本タロウ] シリーズタイトル 第10巻")]
         [TestCase("(一般コミック) [森太郎] シリーズタイトル 第09巻")]
-        public void should_not_parse_category_as_release_group(string title)
-        {
-            Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
-        }
+        public void should_not_parse_category_as_release_group(string title) => Parser.Parser.ParseTitle(title).ReleaseGroup.Should().BeNull();
 
         [TestCase("Series.Title.v01.Ch.001.Retail.FHD-Fight-BB.cbz", "Fight-BB")]
         [TestCase("Series Title (2021) Volume 1 (Retail FHD HEVC 10bit Tigole) [QxR]", "QxR")]
@@ -214,10 +267,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title's Chapter Title 001-035 as v01-06 (Digital-Compilation) (danke-Empire + Aquila) [Oak]", "Oak")]
         [TestCase("Series Title's 30s 001-069 as v01-16 + 70 (Digital) (danke-Empire + Aquila) [Oak]", "Oak")]
         [TestCase("Series Title v01-28 (2015-2025) (2-in-1 Edition) (Digital) (XRA9, danke-Empire, Rillant)", "XRA9, danke-Empire, Rillant")]
-        public void should_parse_exception_release_group(string title, string expected)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
-        }
+        public void should_parse_exception_release_group(string title, string expected) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
 
         [Test]
         public void should_not_include_extension_in_release_group()
@@ -230,34 +280,24 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.v02.Ch.004.Retail.HD-SKGTV English", "SKGTV")]
         [TestCase("Series.Title.v02.Ch.004.Retail.HD-SKGTV_English", "SKGTV")]
         [TestCase("Series.Title.v02.Ch.004.Retail.HD-SKGTV.English", "SKGTV")]
-        public void should_not_include_language_in_release_group(string title, string expected)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
-        }
+        public void should_not_include_language_in_release_group(string title, string expected) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
 
         [TestCase("Series Title-san - Chapter 338")]
         [TestCase("Series Title-sama wa Other Series - Chapter 100")]
         [TestCase("Series Title-chan Wishes to Other Series! - Chapter 12")]
         [TestCase("Series Title-san wa, Other Series desu - Chapter 5")]
         [TestCase("Series Title-sama - Ch.100")]
-        public void should_not_parse_title_honorific_as_release_group(string title)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
-        }
+        public void should_not_parse_title_honorific_as_release_group(string title) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
 
         [TestCase("Series Title 21 - Ch.026 [en]")]
         [TestCase("Series Title-sama - Ch.100 [en]")]
         [TestCase("Series Title-sama - Ch.100 [ENG]")]
-        public void should_not_parse_language_tag_as_release_group(string title)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
-        }
+        [TestCase("[FRA] Series Title 1859 (1945) (802px)")]
+        [TestCase("[German] Series Title - Vol01 Ch00-05")]
+        public void should_not_parse_language_tag_as_release_group(string title) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
 
         [Test]
-        public void should_parse_trailing_bracketed_release_group()
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup("Series Title 21 - Ch.026 [Tritinia]").Should().Be("Tritinia");
-        }
+        public void should_parse_trailing_bracketed_release_group() => Parser.ReleaseGroupParser.ParseReleaseGroup("Series Title 21 - Ch.026 [Tritinia]").Should().Be("Tritinia");
 
         [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Lantern scan]", "Lantern scan")]
         [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Pebble Moon Scans]", "Pebble Moon Scans")]
@@ -267,10 +307,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Digital Heron]", "Digital Heron")]
         [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Larkspur]", "Larkspur")]
         [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Quillmark]", "Quillmark")]
-        public void should_parse_multi_word_trailing_bracketed_release_group(string title, string expected)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
-        }
+        public void should_parse_multi_word_trailing_bracketed_release_group(string title, string expected) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
 
         [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [CAM]")]
         [TestCase("Series Title - Ch. 1100 (WebRip) [EN] [Scan SD]")]
@@ -302,10 +339,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title T21 [Manga Français]")]
         [TestCase("Series Title T21 [Manga Francais]")]
         [TestCase("Series Title T21 [Manga French]")]
-        public void should_not_parse_trailing_quality_tags_as_release_group(string title)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
-        }
+        [TestCase("Series Title - v01 [German]")]
+        [TestCase("Series Title - v01 [French]")]
+        [TestCase("Series Title - v01 [English]")]
+        [TestCase("Series Title - v01 [Italian]")]
+        [TestCase("Series Title - v01 [Japanese]")]
+        [TestCase("Series Title - v01.Ch.001 [Castellano]")]
+        [TestCase("Series Title - V1 Chap 5 [omnibus]")]
+        [TestCase("Series Title - v01 [Deluxe Edition]")]
+        public void should_not_parse_trailing_quality_tags_as_release_group(string title) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
 
         [TestCase("Series.Title.v02.Ch.004.Digital.HD-EVL-RP", "EVL")]
         [TestCase("Series.Title.v02.Ch.004.Digital.HD-EVL-RP-RP", "EVL")]
@@ -333,10 +375,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.v01.Ch.002.Retail.HD-REWARD-4Planet", "REWARD")]
         [TestCase("Series.v01.Ch.001.Retail.FHD-DON-AlteZachen", "DON")]
         [TestCase("Series.Title.v04.Ch.006.Chapter.Name.Digital.HD-HarrHD-RePACKPOST", "HarrHD")]
-        public void should_not_include_repost_in_release_group(string title, string expected)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
-        }
+        public void should_not_include_repost_in_release_group(string title, string expected) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
 
         [TestCase("[FFF] Series Title!! - v01.Ch.011 - Chapter Title", "FFF")]
         [TestCase("[HorribleSubs] Series Title!! - v01.Ch.012 - Chapter Title!!", "HorribleSubs")]
@@ -347,33 +386,21 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[LuCaZ] Series Title - Ch.069 (Digital FHD)", "LuCaZ")]
         [TestCase("[SeriesDex] Series Title - Ch.100 (WebRip FHD)", "SeriesDex")]
         [TestCase("[Aquila] Series Title Ch.148 [Hybrid HD][043EA407]", "Aquila")]
-        public void should_parse_sequential_release_groups(string title, string expected)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
-        }
+        public void should_parse_sequential_release_groups(string title, string expected) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
 
         [TestCase("Terrible.Sequential.Title.Ch.001.Scan.HD-iKaos [v3] [6AFFEF6B]")]
-        public void should_not_parse_sequential_hash_as_release_group(string title)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
-        }
+        public void should_not_parse_sequential_hash_as_release_group(string title) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
 
         [TestCase("Some Series (1979) - v02.Ch.010 - Chapter-Shaped Mystery [Retail SD]")]
         [TestCase("Some Series (1979) - v02.Ch.010 - Chapter-Shaped Mystery [Scan HD]")]
         [TestCase("Some Series (1979) - v02.Ch.010 - Chapter-Shaped Mystery [Digital FHD]")]
-        public void should_not_parse_chapter_title_as_release_group(string title)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
-        }
+        public void should_not_parse_chapter_title_as_release_group(string title) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
 
         [TestCase("[20210104][一般コミック][山本タロウ] シリーズタイトル 10 [ステップコミックスDIGITAL][AVIF][DL版]")]
         [TestCase("Series Title - [02x01] - Scan.cbz")]
         [TestCase("Series Title [DL版] - 20210104")]
         [TestCase("Series Title [DL版] - 6AFFEF6B")]
         [TestCase("Series Title [DL版] - v3")]
-        public void should_not_parse_bracketed_prefix_or_suffix_as_release_group(string title)
-        {
-            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
-        }
+        public void should_not_parse_bracketed_prefix_or_suffix_as_release_group(string title) => Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
     }
 }
