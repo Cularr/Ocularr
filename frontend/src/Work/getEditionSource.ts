@@ -1,4 +1,5 @@
 import Series, { Collection } from 'Series/Series';
+import getEffectiveNumber from './getEffectiveNumber';
 import Work from './Work';
 
 export type EditionWork = Pick<
@@ -6,6 +7,7 @@ export type EditionWork = Pick<
   | 'id'
   | 'kind'
   | 'number'
+  | 'numberLabel'
   | 'countType'
   | 'fileState'
   | 'workFileIds'
@@ -102,7 +104,9 @@ function findCounterpart(
       (v) => chapters !== '' && getChildIds(index, v.id) === chapters
     ) ??
     volumes.find(
-      (v) => volume.number !== undefined && v.number === volume.number
+      (v) =>
+        getEffectiveNumber(volume) !== undefined &&
+        getEffectiveNumber(v) === getEffectiveNumber(volume)
     )
   );
 }
@@ -126,6 +130,49 @@ export function getCounterpartVolumes(
 
       return counterpart ? [{ edition, volume: counterpart }] : [];
     });
+}
+
+export interface EditionChoice {
+  edition: Collection;
+  volumes: EditionWork[];
+}
+
+export function getEditionChoices(
+  series: Pick<Series, 'collections' | 'selectedCollectionId'>,
+  works: readonly EditionWork[],
+  volumeIds: number[]
+): EditionChoice[] {
+  const index = getWorkIndex(works);
+  const volumes = volumeIds.flatMap((id) => index.volumeById.get(id) ?? []);
+
+  if (!volumes.length || volumes.length !== volumeIds.length) {
+    return [];
+  }
+
+  return series.collections.flatMap((edition) => {
+    const targets = volumes.map((volume) =>
+      findCounterpart(index, edition.workIds, volume)
+    );
+
+    return targets.every(Boolean)
+      ? [{ edition, volumes: targets as EditionWork[] }]
+      : [];
+  });
+}
+
+export function pickEditionChoice(
+  { selectedCollectionId }: Pick<Series, 'selectedCollectionId'>,
+  choices: EditionChoice[]
+): EditionChoice | undefined {
+  const isSelected = ({ edition }: EditionChoice) =>
+    Number(edition.id === selectedCollectionId);
+
+  return [...choices].sort(
+    (a, b) =>
+      Number(b.edition.monitored) - Number(a.edition.monitored) ||
+      isSelected(b) - isSelected(a) ||
+      a.edition.id - b.edition.id
+  )[0];
 }
 
 export function getMoveTargets(

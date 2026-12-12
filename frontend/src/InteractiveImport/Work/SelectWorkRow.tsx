@@ -37,6 +37,15 @@ interface SelectWorkRowProps {
   showVolumeNumber: boolean;
   chapterTerm?: string;
   seriesTitle?: string;
+  depth: number;
+}
+
+function getNumberClassName(depth: number) {
+  if (depth > 1) {
+    return styles.grandchild;
+  }
+
+  return depth === 1 ? styles.child : undefined;
 }
 
 function SelectWorkRow({
@@ -52,6 +61,7 @@ function SelectWorkRow({
   showVolumeNumber,
   chapterTerm,
   seriesTitle,
+  depth,
 }: SelectWorkRowProps) {
   const { toggleSelected, useIsSelected } = useSelect<Work>();
   const isSelected = useIsSelected(id);
@@ -83,7 +93,7 @@ function SelectWorkRow({
         onSelectedChange={handleSelectedChange}
       />
 
-      <TableRowCell>
+      <TableRowCell className={getNumberClassName(depth)}>
         {formatWorkNumber(
           { kind, volumeNumber, number, numberLabel },
           showVolumeNumber,

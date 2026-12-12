@@ -29,8 +29,13 @@ export const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'works',
-    label: 'Works',
+    name: 'edition',
+    label: 'Edition',
+    isVisible: true,
+  },
+  {
+    name: 'chapters',
+    label: 'Chapters',
     isVisible: true,
   },
   {

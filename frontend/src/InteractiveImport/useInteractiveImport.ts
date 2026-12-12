@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ModelBase from 'App/ModelBase';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
@@ -41,7 +41,17 @@ const useInteractiveImport = (
   });
 
   const items = data ?? DEFAULT_ITEMS;
-  const originalItems = [...items];
+  const latestItems = useRef(items);
+  const [originalItems, setOriginalItems] =
+    useState<readonly InteractiveImport[]>(DEFAULT_ITEMS);
+
+  latestItems.current = items;
+
+  useEffect(() => {
+    if (isFetched && !isFetching) {
+      setOriginalItems(latestItems.current);
+    }
+  }, [isFetched, isFetching]);
 
   const { data: sortedItems } = useMemo(() => {
     const sortPredicates = {
@@ -155,7 +165,14 @@ export const useReprocessInteractiveImportItems = () => {
                 (updatedItem) => updatedItem.id === oldItem.id
               );
 
-              return reprocessedItem ? reprocessedItem : oldItem;
+              return reprocessedItem
+                ? {
+                    ...reprocessedItem,
+                    workFileId:
+                      reprocessedItem.workFileId ?? oldItem.workFileId,
+                    editionId: oldItem.editionId,
+                  }
+                : oldItem;
             });
           }
         );

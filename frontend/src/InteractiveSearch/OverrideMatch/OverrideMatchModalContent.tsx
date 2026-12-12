@@ -9,23 +9,37 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import usePrevious from 'Helpers/Hooks/usePrevious';
+import SelectEditionModal from 'InteractiveImport/Edition/SelectEditionModal';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
+import {
+  getChapterVolumeIds,
+  getVolumeLabel,
+  getVolumeWorks,
+  getWorksEditionId,
+  VolumeSelection,
+} from 'InteractiveImport/Volume/getVolumeSelection';
 import SelectVolumeModal from 'InteractiveImport/Volume/SelectVolumeModal';
 import SelectWorkModal from 'InteractiveImport/Work/SelectWorkModal';
 import { SelectedWork } from 'InteractiveImport/Work/SelectWorkModalContent';
 import { ReleaseWork, useGrabRelease } from 'InteractiveSearch/useReleases';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
+import { getEditionName } from 'Series/Edit/getEditionOptions';
 import Series from 'Series/Series';
 import { useSingleSeries } from 'Series/useSeries';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import translate from 'Utilities/String/translate';
 import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
 import formatWorkNumber from 'Work/formatWorkNumber';
+import { getCoveredWorks } from 'Work/getChildWorks';
+import { getEditionChoices } from 'Work/getEditionSource';
+import useWorks from 'Work/useWorks';
+import Work from 'Work/Work';
 import WorkLanguages from 'Work/WorkLanguages';
 import WorkQuality from 'Work/WorkQuality';
+import { getWorkTerm } from 'Work/workTerms';
 import SelectDownloadClientModal from './DownloadClient/SelectDownloadClientModal';
 import OverrideMatchData from './OverrideMatchData';
 import styles from './OverrideMatchModalContent.module.css';
@@ -34,10 +48,23 @@ type SelectType =
   | 'select'
   | 'series'
   | 'volume'
+  | 'edition'
   | 'work'
   | 'quality'
   | 'language'
   | 'downloadClient';
+
+function toReleaseWork(work: Work): ReleaseWork {
+  return {
+    id: work.id,
+    kind: work.kind,
+    volumeNumber: work.volumeNumber,
+    chapterNumber: work.number,
+    numberLabel: work.numberLabel,
+    absoluteChapterNumber: work.absoluteNumber,
+    title: work.title,
+  };
+}
 
 export interface OverrideMatchModalContentProps {
   indexerId: number;
@@ -77,6 +104,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       ),
     ].sort((a, b) => a - b)
   );
+  const [keptEditionId, setKeptEditionId] = useState<number>();
   const [works, setWorks] = useState(props.works);
   const [languages, setLanguages] = useState(props.languages);
   const [quality, setQuality] = useState(props.quality);
@@ -90,8 +118,54 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const series: Series | undefined = useSingleSeries(seriesId);
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
+  const { data: allWorks } = useWorks({ seriesId }, { isShared: false });
+
+  const selectedWorks = useMemo(
+    () => allWorks.filter(({ id }) => works.some((work) => work.id === id)),
+    [allWorks, works]
+  );
+  const volumeWorks = useMemo(
+    () => getVolumeWorks(selectedWorks),
+    [selectedWorks]
+  );
+  const chapterWorks = useMemo(
+    () => works.filter(({ kind }) => kind !== 'volume'),
+    [works]
+  );
+  const editionId =
+    (series ? getWorksEditionId(series, selectedWorks) : undefined) ??
+    keptEditionId;
+  const choices = useMemo(
+    () =>
+      series && volumeWorks.length
+        ? getEditionChoices(
+            series,
+            allWorks,
+            volumeWorks.map(({ id }) => id)
+          )
+        : [],
+    [series, allWorks, volumeWorks]
+  );
+  const edition = choices.find((choice) => choice.edition.id === editionId);
+  const selectedVolumeIds = useMemo(
+    () =>
+      volumeWorks.length
+        ? volumeWorks.map(({ id }) => id)
+        : getChapterVolumeIds(
+            series,
+            allWorks,
+            chapterWorks.map(({ id }) => id),
+            editionId
+          ),
+    [series, allWorks, volumeWorks, chapterWorks, editionId]
+  );
+  const numberLabel =
+    volumeNumbers.length > 1
+      ? formatVolumeNumbers(volumeNumbers)
+      : volumeNumbers[0];
+
   const chapterInfo = useMemo(() => {
-    return works.map((work) => {
+    return chapterWorks.map((work) => {
       return (
         <div key={work.id}>
           {formatWorkNumber(
@@ -109,7 +183,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         </div>
       );
     });
-  }, [volumeNumbers, works, series?.chapterTerm, series?.title]);
+  }, [volumeNumbers, chapterWorks, series?.chapterTerm, series?.title]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
@@ -123,6 +197,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     (s: Series) => {
       setSeriesId(s.id);
       setVolumeNumbers([]);
+      setKeptEditionId(undefined);
       setWorks([]);
       setSelectModalOpen(null);
     },
@@ -134,12 +209,38 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   }, [setSelectModalOpen]);
 
   const onVolumesSelect = useCallback(
-    (s: number[]) => {
-      setVolumeNumbers(s);
-      setWorks([]);
+    (selection: VolumeSelection) => {
+      setVolumeNumbers(selection.volumeNumbers);
+      setKeptEditionId(selection.editionId);
+      setWorks(selection.works.map(toReleaseWork));
       setSelectModalOpen(null);
     },
     [setVolumeNumbers, setWorks, setSelectModalOpen]
+  );
+
+  const onSelectEditionPress = useCallback(() => {
+    setSelectModalOpen('edition');
+  }, [setSelectModalOpen]);
+
+  const onEditionSelect = useCallback(
+    (newEditionId: number) => {
+      const choice = choices.find(({ edition }) => edition.id === newEditionId);
+      const target = allWorks.filter(({ id }) =>
+        choice?.volumes.some((volume) => volume.id === id)
+      );
+      const covered = getCoveredWorks(
+        allWorks,
+        target.map(({ id }) => id)
+      ).map(({ id }) => id);
+      const chapters = selectedWorks.filter(
+        ({ id, kind }) => kind !== 'volume' && !covered.includes(id)
+      );
+
+      setKeptEditionId(newEditionId);
+      setWorks([...target, ...chapters].map(toReleaseWork));
+      setSelectModalOpen(null);
+    },
+    [choices, allWorks, selectedWorks, setWorks, setSelectModalOpen]
   );
 
   const onSelectWorkPress = useCallback(() => {
@@ -148,20 +249,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
   const onWorksSelect = useCallback(
     (workMap: SelectedWork[]) => {
-      setWorks(
-        workMap[0].works.map((work) => ({
-          id: work.id,
-          kind: work.kind,
-          volumeNumber: work.volumeNumber,
-          chapterNumber: work.number,
-          numberLabel: work.numberLabel,
-          absoluteChapterNumber: work.absoluteNumber,
-          title: work.title,
-        }))
-      );
+      setKeptEditionId(editionId);
+      setWorks(workMap[0].works.map(toReleaseWork));
       setSelectModalOpen(null);
     },
-    [setWorks, setSelectModalOpen]
+    [editionId, setWorks, setSelectModalOpen]
   );
 
   const onSelectQualityPress = useCallback(() => {
@@ -205,7 +297,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       setError(translate('OverrideGrabNoSeries'));
       return;
     } else if (!works.length) {
-      setError(translate('OverrideGrabNoWork'));
+      setError(
+        translate('OverrideGrabNoWork', {
+          kind: getWorkTerm('chapter', series?.chapterTerm).pluralLowercase(),
+        })
+      );
       return;
     } else if (!quality) {
       setError(translate('OverrideGrabNoQuality'));
@@ -229,6 +325,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   }, [
     indexerId,
     guid,
+    series,
     seriesId,
     works,
     quality,
@@ -269,9 +366,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  volumeNumbers.length > 1
-                    ? formatVolumeNumbers(volumeNumbers)
-                    : volumeNumbers[0]
+                  volumeWorks.length
+                    ? volumeWorks
+                        .map((work) => getVolumeLabel(series, work))
+                        .join(', ')
+                    : numberLabel
                 }
                 isDisabled={!series}
                 onPress={onSelectVolumePress}
@@ -281,11 +380,29 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('Works')}
+            title={translate('Edition')}
+            data={
+              <OverrideMatchData
+                value={
+                  edition
+                    ? getEditionName(edition.edition, series?.chapterTerm)
+                    : undefined
+                }
+                isDisabled={choices.length < 2}
+                isOptional={true}
+                onPress={onSelectEditionPress}
+              />
+            }
+          />
+
+          <DescriptionListItem
+            className={styles.item}
+            title={getWorkTerm('chapter', series?.chapterTerm).plural()}
             data={
               <OverrideMatchData
                 value={chapterInfo}
                 isDisabled={!series}
+                isOptional={volumeWorks.length > 0}
                 onPress={onSelectWorkPress}
               />
             }
@@ -366,8 +483,23 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         isOpen={selectModalOpen === 'volume'}
         modalTitle={modalTitle}
         seriesId={seriesId}
-        selectedVolumeNumbers={volumeNumbers}
+        selectedVolumeNumbers={selectedVolumeIds.length ? [] : volumeNumbers}
+        selectedWorkIds={selectedVolumeIds}
+        editionId={editionId}
         onVolumesSelect={onVolumesSelect}
+        onModalClose={onSelectModalClose}
+      />
+
+      <SelectEditionModal
+        isOpen={selectModalOpen === 'edition'}
+        choices={choices}
+        editionId={editionId}
+        ownWorkFileIds={[]}
+        ownItemIds={[]}
+        isExistingFile={false}
+        chapterTerm={series?.chapterTerm}
+        modalTitle={modalTitle}
+        onEditionSelect={onEditionSelect}
         onModalClose={onSelectModalClose}
       />
 
@@ -377,6 +509,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         seriesId={seriesId}
         isSequential={series?.ordering === 'sequential'}
         volumeNumbers={volumeNumbers}
+        volumeIds={selectedVolumeIds}
         selectedDetails={title}
         modalTitle={modalTitle}
         onWorksSelect={onWorksSelect}

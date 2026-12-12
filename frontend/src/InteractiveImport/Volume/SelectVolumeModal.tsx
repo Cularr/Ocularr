@@ -1,5 +1,6 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
+import { VolumeSelection } from './getVolumeSelection';
 import SelectVolumeModalContent from './SelectVolumeModalContent';
 
 interface SelectVolumeModalProps {
@@ -7,8 +8,12 @@ interface SelectVolumeModalProps {
   modalTitle: string;
   seriesId?: number;
   selectedVolumeNumbers?: number[];
-  onVolumeSelect?(volumeNumber: number): void;
-  onVolumesSelect?(volumeNumbers: number[]): void;
+  selectedWorkIds?: number[];
+  editionId?: number;
+  onVolumesSelect(
+    selection: VolumeSelection,
+    pick: (editionId?: number) => VolumeSelection
+  ): void;
   onModalClose(): void;
 }
 
@@ -18,7 +23,8 @@ function SelectVolumeModal(props: SelectVolumeModalProps) {
     modalTitle,
     seriesId,
     selectedVolumeNumbers,
-    onVolumeSelect,
+    selectedWorkIds,
+    editionId,
     onVolumesSelect,
     onModalClose,
   } = props;
@@ -29,7 +35,8 @@ function SelectVolumeModal(props: SelectVolumeModalProps) {
         modalTitle={modalTitle}
         seriesId={seriesId}
         selectedVolumeNumbers={selectedVolumeNumbers}
-        onVolumeSelect={onVolumeSelect}
+        selectedWorkIds={selectedWorkIds}
+        editionId={editionId}
         onVolumesSelect={onVolumesSelect}
         onModalClose={onModalClose}
       />

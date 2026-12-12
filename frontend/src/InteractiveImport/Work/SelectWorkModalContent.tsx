@@ -18,13 +18,15 @@ import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
 import getChapterLabel from 'Work/getChapterLabel';
-import { getYearVolumeIds } from 'Work/getChildWorks';
+import { getCoveredWorks, getYearVolumeIds } from 'Work/getChildWorks';
 import useWorks from 'Work/useWorks';
 import Work from 'Work/Work';
 import {
   setWorkSelectionSort,
   useWorkSelectionOptions,
 } from 'Work/workSelectionOptionsStore';
+import { getWorkTerm } from 'Work/workTerms';
+import getWorkTree from './getWorkTree';
 import SelectWorkRow from './SelectWorkRow';
 import styles from './SelectWorkModalContent.module.css';
 
@@ -73,6 +75,7 @@ interface SelectWorkModalContentProps {
   selectedIds: number[] | string[];
   seriesId?: number;
   volumeNumbers?: number[];
+  volumeIds?: number[];
   selectedDetails?: string;
   isSequential: boolean;
   modalTitle: string;
@@ -82,26 +85,57 @@ interface SelectWorkModalContentProps {
 
 function useSelectableWorks(
   seriesId: number | undefined,
-  volumeNumbers: number[] = []
+  volumeNumbers: number[] = [],
+  volumeIds: number[] = []
 ) {
-  const isMultiVolume = volumeNumbers.length > 1;
+  const isByVolume = volumeIds.length > 0;
+  const isMultiVolume = !isByVolume && volumeNumbers.length > 1;
 
   const result = useWorks({
     seriesId,
-    volumeNumber: isMultiVolume ? undefined : volumeNumbers[0],
+    volumeNumber: isByVolume || isMultiVolume ? undefined : volumeNumbers[0],
     isSelection: true,
   });
 
   const data = useMemo(() => {
     const yearVolumeIds = getYearVolumeIds(result.data);
-    const works = result.data.filter(({ id }) => !yearVolumeIds.has(id));
+    const scoped = isByVolume
+      ? getCoveredWorks(result.data, volumeIds)
+      : result.data;
+    const works = scoped.filter(
+      ({ id, kind }) => kind !== 'volume' && !yearVolumeIds.has(id)
+    );
 
     return isMultiVolume
       ? works.filter((e) => volumeNumbers.includes(e.volumeNumber ?? -1))
       : works;
-  }, [result.data, isMultiVolume, volumeNumbers]);
+  }, [result.data, isByVolume, isMultiVolume, volumeIds, volumeNumbers]);
 
-  return { ...result, data };
+  const { sortKey, sortDirection } = useWorkSelectionOptions();
+  const showVolumeNumber = volumeNumbers.length !== 1;
+
+  const items = useMemo(() => {
+    const { data: sorted } = clientSideFilterAndSort<Work>(data, {
+      sortKey,
+      sortDirection,
+    });
+
+    const ordered = showVolumeNumber
+      ? [...sorted].sort(
+          (a, b) => (a.volumeNumber ?? 0) - (b.volumeNumber ?? 0)
+        )
+      : sorted;
+
+    if (sortKey === 'number' && sortDirection === 'ascending') {
+      return getWorkTree(ordered);
+    }
+
+    return ordered.map((work) => ({ work, depth: 0 }));
+  }, [data, sortKey, sortDirection, showVolumeNumber]);
+
+  const orderedWorks = useMemo(() => items.map(({ work }) => work), [items]);
+
+  return { ...result, data, items, orderedWorks };
 }
 
 function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
@@ -109,6 +143,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
     selectedIds,
     seriesId,
     volumeNumbers,
+    volumeIds,
     selectedDetails,
     isSequential,
     modalTitle,
@@ -118,12 +153,15 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
 
   const [filter, setFilter] = useState('');
 
-  const { isFetching, isFetched, data, error } = useSelectableWorks(
+  const { isFetching, isFetched, data, items, error } = useSelectableWorks(
     seriesId,
-    volumeNumbers
+    volumeNumbers,
+    volumeIds
   );
   const showVolumeNumber = (volumeNumbers?.length ?? 0) !== 1;
-  const { chapterTerm, title: seriesTitle } = useSingleSeries(seriesId) ?? {};
+  const series = useSingleSeries(seriesId);
+  const { chapterTerm, title: seriesTitle } = series ?? {};
+  const workTerm = getWorkTerm('chapter', chapterTerm);
 
   const { sortKey, sortDirection } = useWorkSelectionOptions();
 
@@ -137,7 +175,10 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
   } = useSelect<Work>();
 
   const filterNumber = parseFloat(filter);
-  const errorMessage = getErrorMessage(error, translate('WorksLoadError'));
+  const errorMessage = getErrorMessage(
+    error,
+    translate('WorksOfKindLoadError', { kind: workTerm.pluralLowercase() })
+  );
   const selectedCount = selectedIds.length;
   const selectionIsValid =
     selectedWorksCount > 0 && selectedWorksCount % selectedCount === 0;
@@ -211,23 +252,13 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
         : translate('CountSelectedFile', { selectedCount });
   }
 
-  const items = useMemo(() => {
-    const { data: sorted } = clientSideFilterAndSort<Work>(data, {
-      sortKey,
-      sortDirection,
-    });
-
-    return showVolumeNumber
-      ? [...sorted].sort(
-          (a, b) => (a.volumeNumber ?? 0) - (b.volumeNumber ?? 0)
-        )
-      : sorted;
-  }, [data, sortKey, sortDirection, showVolumeNumber]);
-
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {translate('SelectWorksModalTitle', { modalTitle })}
+        {translate('SelectChaptersModalTitle', {
+          modalTitle,
+          kind: workTerm.plural(),
+        })}
       </ModalHeader>
 
       <ModalBody
@@ -236,7 +267,9 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
       >
         <TextInput
           className={styles.filterInput}
-          placeholder={translate('FilterWorksPlaceholder')}
+          placeholder={translate('FilterWorksOfKindPlaceholder', {
+            kind: workTerm.pluralLowercase(),
+          })}
           name="filter"
           value={filter}
           autoFocus={true}
@@ -260,7 +293,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
               onSelectAllChange={onSelectAllChange}
             >
               <TableBody>
-                {items.map((item) => {
+                {items.map(({ work: item, depth }) => {
                   return isMatch(item, filter, filterNumber, seriesTitle) ? (
                     <SelectWorkRow
                       key={item.id}
@@ -276,6 +309,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
                       showVolumeNumber={showVolumeNumber}
                       chapterTerm={chapterTerm}
                       seriesTitle={seriesTitle}
+                      depth={filter ? 0 : depth}
                     />
                   ) : null;
                 })}
@@ -284,7 +318,9 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
           ) : null}
 
           {isFetched && !data.length
-            ? translate('NoWorksFoundForSelectedVolume')
+            ? translate('NoWorksInThisVolume', {
+                kind: workTerm.pluralLowercase(),
+              })
             : null}
         </Scroller>
       </ModalBody>
@@ -300,7 +336,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
             isDisabled={!selectionIsValid}
             onPress={onWorksSelectWrapper}
           >
-            {translate('SelectWorks')}
+            {translate('SelectChapters', { kind: workTerm.plural() })}
           </Button>
         </div>
       </ModalFooter>
@@ -309,10 +345,14 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
 }
 
 function SelectWorkModalContent(props: SelectWorkModalContentProps) {
-  const { data } = useSelectableWorks(props.seriesId, props.volumeNumbers);
+  const { orderedWorks } = useSelectableWorks(
+    props.seriesId,
+    props.volumeNumbers,
+    props.volumeIds
+  );
 
   return (
-    <SelectProvider items={data}>
+    <SelectProvider items={orderedWorks}>
       <SelectWorkModalContentInner {...props} />
     </SelectProvider>
   );

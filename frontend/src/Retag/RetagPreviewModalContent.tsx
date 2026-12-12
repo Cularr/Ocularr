@@ -14,6 +14,7 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
 import styles from 'Organize/OrganizePreviewModalContent.module.css';
 import { useSingleSeries } from 'Series/useSeries';
+import { useMetadata } from 'Settings/Metadata/useMetadata';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import getSelectAllValue from 'Utilities/Table/getSelectAllValue';
@@ -57,6 +58,10 @@ function RetagPreviewModalContentInner({
   });
   const volumeTitle = useVolumeTitle(seriesId, volumeWorkId, volumeNumber);
   const series = useSingleSeries(seriesId)!;
+  const { data: metadata, isFetched: isMetadataFetched } = useMetadata();
+  const isTaggingEnabled = metadata.some(
+    (item) => item.enable && item.implementation === 'ComicTagsMetadata'
+  );
   const isFetching = isPreviewFetching && !isFetched;
 
   const { allSelected, allUnselected, getSelectedIds, selectAll, unselectAll } =
@@ -100,8 +105,12 @@ function RetagPreviewModalContentInner({
           <Alert kind={kinds.DANGER}>{translate('RetagLoadError')}</Alert>
         ) : null}
 
-        {!isFetching && isFetched && !items.length ? (
-          <div>{translate('RetagNothingToRetag')}</div>
+        {!isFetching && isFetched && isMetadataFetched && !items.length ? (
+          <div>
+            {isTaggingEnabled
+              ? translate('RetagNothingToRetag')
+              : translate('RetagTaggingDisabled')}
+          </div>
         ) : null}
 
         {!isFetching && isFetched && items.length ? (

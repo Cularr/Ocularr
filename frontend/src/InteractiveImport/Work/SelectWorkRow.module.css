@@ -1,3 +1,15 @@
 .warning {
   margin-left: 8px;
 }
+
+.child {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  padding-left: 34px;
+}
+
+.grandchild {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  padding-left: 58px;
+}

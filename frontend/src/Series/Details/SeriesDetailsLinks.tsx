@@ -21,14 +21,18 @@ function SeriesDetailsLinkText({
   children,
 }: {
   url?: string;
-  children: React.ReactNode;
+  children?: string;
 }) {
   if (!url) {
-    return <span className={styles.text}>{children}</span>;
+    return (
+      <span className={styles.text} title={children}>
+        {children}
+      </span>
+    );
   }
 
   return (
-    <Link className={styles.link} to={url}>
+    <Link className={styles.link} to={url} title={children}>
       {children}
     </Link>
   );

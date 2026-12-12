@@ -23,6 +23,8 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, kinds, scrollDirections } from 'Helpers/Props';
+import BulkSelectEditionModal from 'InteractiveImport/Edition/BulkSelectEditionModal';
+import useHasEditionChoices from 'InteractiveImport/Edition/useHasEditionChoices';
 import ImportMode from 'InteractiveImport/ImportMode';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import InteractiveImport, {
@@ -43,12 +45,19 @@ import useInteractiveImport, {
   useUpdateInteractiveImportItem,
   useUpdateInteractiveImportItems,
 } from 'InteractiveImport/useInteractiveImport';
+import {
+  getItemEditionId,
+  getWorkVolumeNumbers,
+  VolumeSelection,
+} from 'InteractiveImport/Volume/getVolumeSelection';
 import SelectVolumeModal from 'InteractiveImport/Volume/SelectVolumeModal';
+import useItemsVolumeIds from 'InteractiveImport/Volume/useItemsVolumeIds';
 import SelectWorkModal from 'InteractiveImport/Work/SelectWorkModal';
 import { SelectedWork } from 'InteractiveImport/Work/SelectWorkModalContent';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import Series from 'Series/Series';
+import useSeries from 'Series/useSeries';
 import { SortCallback } from 'typings/callbacks';
 import { CheckInputChanged } from 'typings/inputs';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -56,6 +65,7 @@ import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import hasDifferentItems from 'Utilities/Object/hasDifferentItems';
 import translate from 'Utilities/String/translate';
 import { isWithoutWorkNumber } from 'Work/getChapterLabel';
+import { getWorkTerm } from 'Work/workTerms';
 import { useDeleteWorkFiles, useUpdateWorkFiles } from 'WorkFile/useWorkFiles';
 import { WorkFile } from 'WorkFile/WorkFile';
 import InteractiveImportRow from './InteractiveImportRow';
@@ -65,6 +75,7 @@ type SelectType =
   | 'select'
   | 'series'
   | 'volume'
+  | 'edition'
   | 'work'
   | 'releaseGroup'
   | 'quality'
@@ -96,8 +107,13 @@ const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'works',
-    label: () => translate('Works'),
+    name: 'edition',
+    label: () => translate('Edition'),
+    isVisible: true,
+  },
+  {
+    name: 'chapters',
+    label: () => translate('Chapters'),
     isVisible: true,
   },
   {
@@ -298,6 +314,10 @@ function InteractiveImportModalContentInner(
     useSelectedIds,
   } = useSelect<InteractiveImport>();
 
+  const { seriesMap } = useSeries();
+
+  const showEdition = useHasEditionChoices(items, seriesMap);
+
   const columns: Column[] = useMemo(() => {
     const result: Column[] = cloneDeep(COLUMNS);
 
@@ -306,6 +326,27 @@ function InteractiveImportModalContentInner(
 
       if (seriesColumn) {
         seriesColumn.isVisible = false;
+      }
+    }
+
+    if (!showEdition) {
+      const editionColumn = result.find((c) => c.name === 'edition');
+
+      if (editionColumn) {
+        editionColumn.isVisible = false;
+      }
+    }
+
+    const chapterTerms = [
+      ...new Set(items.map(({ series }) => series?.chapterTerm)),
+    ];
+
+    if (chapterTerms.length === 1) {
+      const chaptersColumn = result.find((c) => c.name === 'chapters');
+
+      if (chaptersColumn) {
+        chaptersColumn.label = () =>
+          getWorkTerm('chapter', chapterTerms[0]).plural();
       }
     }
 
@@ -320,35 +361,60 @@ function InteractiveImportModalContentInner(
     }
 
     return result;
-  }, [showSeries, items]);
+  }, [showSeries, showEdition, items]);
 
   const selectedIds = useSelectedIds();
+  const selectedItems = useMemo(
+    () => items.filter(({ id }) => selectedIds.includes(id)),
+    [items, selectedIds]
+  );
+  const selectedVolumeIds = useItemsVolumeIds(
+    selectedItems,
+    selectModalOpen === 'work'
+  );
 
   const bulkSelectOptions = useMemo(() => {
-    const { volumeSelectDisabled, workSelectDisabled } = items.reduce(
-      (acc, item) => {
-        if (!selectedIds.includes(item.id)) {
+    const { volumeSelectDisabled, workSelectDisabled, editionSelectDisabled } =
+      items.reduce(
+        (acc, item) => {
+          if (!selectedIds.includes(item.id)) {
+            return acc;
+          }
+
+          const volumeNumber = item.volumeNumber ?? null;
+
+          acc.volumeSelectDisabled ||=
+            !item.series ||
+            (acc.hasSelected && item.series.id !== acc.lastSeriesId);
+          acc.editionSelectDisabled ||=
+            !item.works.some(({ kind }) => kind === 'volume') ||
+            (acc.hasSelected && item.series?.id !== acc.lastSeriesId);
+          acc.lastSeriesId = item.series?.id;
+          acc.workSelectDisabled ||=
+            !item.series ||
+            (acc.hasSelected && volumeNumber !== acc.lastSelectedVolume);
+          acc.lastSelectedVolume = volumeNumber;
+          acc.hasSelected = true;
+
           return acc;
+        },
+        {
+          volumeSelectDisabled: false,
+          workSelectDisabled: false,
+          editionSelectDisabled: false,
+          lastSeriesId: undefined as number | undefined,
+          lastSelectedVolume: null as number | null,
+          hasSelected: false,
         }
+      );
 
-        const volumeNumber = item.volumeNumber ?? null;
-
-        acc.volumeSelectDisabled ||= !item.series;
-        acc.workSelectDisabled ||=
-          !item.series ||
-          (acc.hasSelected && volumeNumber !== acc.lastSelectedVolume);
-        acc.lastSelectedVolume = volumeNumber;
-        acc.hasSelected = true;
-
-        return acc;
-      },
-      {
-        volumeSelectDisabled: false,
-        workSelectDisabled: false,
-        lastSelectedVolume: null as number | null,
-        hasSelected: false,
-      }
-    );
+    const chapterTerms = [
+      ...new Set(
+        items
+          .filter(({ id }) => selectedIds.includes(id))
+          .map(({ series }) => series?.chapterTerm)
+      ),
+    ];
 
     const options: SelectInputOption[] = [
       {
@@ -362,8 +428,18 @@ function InteractiveImportModalContentInner(
         disabled: volumeSelectDisabled,
       },
       {
+        key: 'edition',
+        value: translate('SelectEdition'),
+        disabled: editionSelectDisabled,
+      },
+      {
         key: 'work',
-        value: translate('SelectWorks'),
+        value: translate('SelectChapters', {
+          kind: getWorkTerm(
+            'chapter',
+            chapterTerms.length === 1 ? chapterTerms[0] : undefined
+          ).plural(),
+        }),
         disabled: workSelectDisabled,
       },
       {
@@ -503,6 +579,7 @@ function InteractiveImportModalContentInner(
 
     const seenWorkParts = new Map<number, (number | null)[]>();
     let hasDuplicateWorks = false;
+    let duplicateChapterTerm = '';
 
     items.forEach((item) => {
       const isSelected = selectedIds.indexOf(item.id) > -1;
@@ -529,7 +606,12 @@ function InteractiveImportModalContentInner(
 
         if (!works || !works.length) {
           setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoWork')
+            translate('InteractiveImportNoWork', {
+              kind: getWorkTerm(
+                'chapter',
+                series.chapterTerm
+              ).pluralLowercase(),
+            })
           );
           return;
         }
@@ -561,6 +643,7 @@ function InteractiveImportModalContentInner(
 
             if (hasAlreadySeen) {
               hasDuplicateWorks = true;
+              duplicateChapterTerm = series.chapterTerm ?? '';
               return;
             }
           }
@@ -603,7 +686,9 @@ function InteractiveImportModalContentInner(
 
     if (hasDuplicateWorks) {
       setInteractiveImportErrorMessage(
-        translate('InteractiveImportDuplicateWorks')
+        translate('InteractiveImportDuplicateWorks', {
+          kind: getWorkTerm('chapter', duplicateChapterTerm).pluralLowercase(),
+        })
       );
 
       return;
@@ -707,6 +792,7 @@ function InteractiveImportModalContentInner(
       const updates = {
         series,
         volumeNumber: undefined,
+        editionId: undefined,
         works: [],
       };
 
@@ -723,22 +809,52 @@ function InteractiveImportModalContentInner(
     ]
   );
 
-  const handleVolumeSelect = useCallback(
-    (volumeNumber: number) => {
-      const updates = {
-        volumeNumber,
-        works: [],
-      };
+  const handleEditionChange = useCallback(
+    (ids: number[]) => {
+      handleReprocessItems(ids);
+      items
+        .filter(({ id }) => ids.includes(id) && !selectedIds.includes(id))
+        .forEach(({ id, workFileId }) =>
+          handleSelectedChange({
+            id,
+            hasWorkFileId: !!workFileId,
+            value: true,
+            shiftKey: false,
+          })
+        );
+    },
+    [items, selectedIds, handleReprocessItems, handleSelectedChange]
+  );
 
-      updateInteractiveImportItems(selectedIds, updates);
+  const handleVolumeSelect = useCallback(
+    (_: VolumeSelection, pick: (editionId?: number) => VolumeSelection) => {
+      items
+        .filter(({ id }) => selectedIds.includes(id))
+        .forEach((item) => {
+          const { volumeNumbers, editionId, works } = pick(
+            getItemEditionId(
+              item.series && seriesMap.get(item.series.id),
+              item.works ?? [],
+              item.editionId
+            )
+          );
+
+          updateInteractiveImportItem(item.id, {
+            volumeNumber: volumeNumbers[0],
+            editionId,
+            works,
+          });
+        });
       handleReprocessItems(selectedIds);
 
       setSelectModalOpen(null);
     },
     [
+      items,
+      seriesMap,
       selectedIds,
       setSelectModalOpen,
-      updateInteractiveImportItems,
+      updateInteractiveImportItem,
       handleReprocessItems,
     ]
   );
@@ -746,14 +862,27 @@ function InteractiveImportModalContentInner(
   const handleWorksSelect = useCallback(
     (selectedWorks: SelectedWork[]) => {
       selectedWorks.forEach(({ id, works }) => {
-        updateInteractiveImportItem(id, { works });
+        const item = items.find((i) => i.id === id);
+        const editionId = getItemEditionId(
+          item?.series && seriesMap.get(item.series.id),
+          item?.works ?? [],
+          item?.editionId
+        );
+
+        updateInteractiveImportItem(id, { works, editionId });
       });
 
       const selectedIds = selectedWorks.map(({ id }) => id);
       handleReprocessItems(selectedIds);
       setSelectModalOpen(null);
     },
-    [updateInteractiveImportItem, setSelectModalOpen, handleReprocessItems]
+    [
+      items,
+      seriesMap,
+      updateInteractiveImportItem,
+      setSelectModalOpen,
+      handleReprocessItems,
+    ]
   );
 
   const handleReleaseGroupSelect = useCallback(
@@ -1003,8 +1132,21 @@ function InteractiveImportModalContentInner(
       <SelectVolumeModal
         isOpen={selectModalOpen === 'volume'}
         seriesId={selectedItem?.series?.id}
+        editionId={getItemEditionId(
+          selectedItem?.series && seriesMap.get(selectedItem.series.id),
+          selectedItem?.works ?? [],
+          selectedItem?.editionId
+        )}
         modalTitle={modalTitle}
-        onVolumeSelect={handleVolumeSelect}
+        onVolumesSelect={handleVolumeSelect}
+        onModalClose={handleSelectModalClose}
+      />
+
+      <BulkSelectEditionModal
+        isOpen={selectModalOpen === 'edition'}
+        items={selectedItems}
+        modalTitle={modalTitle}
+        onReprocessItems={handleEditionChange}
         onModalClose={handleSelectModalClose}
       />
 
@@ -1013,11 +1155,14 @@ function InteractiveImportModalContentInner(
         selectedIds={orderedSelectedIds}
         seriesId={selectedItem?.series?.id}
         volumeNumbers={
-          selectedItem?.volumeNumber == null ||
-          isWithoutWorkNumber(selectedItem.works)
+          !selectedItem || isWithoutWorkNumber(selectedItem.works)
             ? undefined
-            : [selectedItem.volumeNumber]
+            : getWorkVolumeNumbers(
+                selectedItem.works,
+                selectedItem.volumeNumber
+              )
         }
+        volumeIds={selectedVolumeIds}
         isSequential={selectedItem?.series?.ordering === 'sequential'}
         modalTitle={modalTitle}
         onWorksSelect={handleWorksSelect}

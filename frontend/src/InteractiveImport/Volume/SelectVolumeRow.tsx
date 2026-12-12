@@ -2,21 +2,21 @@ import React, { useCallback } from 'react';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
-import translate from 'Utilities/String/translate';
 import styles from './SelectVolumeRow.module.css';
 
 interface SelectVolumeRowProps {
-  volumeNumber: number;
-  isSelected?: boolean;
-  onVolumeSelect(volume: number): unknown;
+  volumeKey: string;
+  label: string;
+  isSelected: boolean;
+  onVolumeSelect(volumeKey: string): unknown;
 }
 
 function SelectVolumeRow(props: SelectVolumeRowProps) {
-  const { volumeNumber, isSelected, onVolumeSelect } = props;
+  const { volumeKey, label, isSelected, onVolumeSelect } = props;
 
   const onVolumeSelectWrapper = useCallback(() => {
-    onVolumeSelect(volumeNumber);
-  }, [volumeNumber, onVolumeSelect]);
+    onVolumeSelect(volumeKey);
+  }, [volumeKey, onVolumeSelect]);
 
   return (
     <Link
@@ -24,13 +24,11 @@ function SelectVolumeRow(props: SelectVolumeRowProps) {
       component="div"
       onPress={onVolumeSelectWrapper}
     >
-      {isSelected === undefined ? null : (
-        <Icon
-          className={styles.selectIcon}
-          name={isSelected ? icons.CHECK_SQUARE : icons.SQUARE}
-        />
-      )}
-      {translate('VolumeNumberToken', { volumeNumber })}
+      <Icon
+        className={styles.selectIcon}
+        name={isSelected ? icons.CHECK_SQUARE : icons.SQUARE}
+      />
+      {label}
     </Link>
   );
 }

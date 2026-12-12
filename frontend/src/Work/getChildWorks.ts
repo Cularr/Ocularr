@@ -22,6 +22,29 @@ export function getChildWorksByParentId(works: readonly Work[]) {
   return childWorksByParentId;
 }
 
+export function getCoveredWorks<T extends Pick<Work, 'id' | 'parentWorkIds'>>(
+  works: readonly T[],
+  parentWorkIds: number[]
+) {
+  const covered = new Set(parentWorkIds);
+  let pending = works.filter(({ id }) => !covered.has(id));
+  let found = true;
+
+  while (found) {
+    const children = pending.filter((work) =>
+      work.parentWorkIds.some((id) => covered.has(id))
+    );
+
+    children.forEach(({ id }) => covered.add(id));
+    pending = pending.filter((work) => !children.includes(work));
+    found = children.length > 0;
+  }
+
+  return works.filter(
+    ({ id }) => covered.has(id) && !parentWorkIds.includes(id)
+  );
+}
+
 export function getYearVolumeIds(works: readonly Work[]) {
   const volumeIds = new Set(
     works.filter(({ kind }) => kind === 'volume').map(({ id }) => id)

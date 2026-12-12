@@ -1,0 +1,23 @@
+.edition {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--borderColor);
+}
+
+.selectIcon {
+  flex: 0 0 auto;
+  margin-right: 8px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file {
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 16px;
+}

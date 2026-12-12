@@ -33,6 +33,7 @@ interface InteractiveImport extends ModelBase {
   languages: Language[];
   series?: Series;
   volumeNumber?: number;
+  editionId?: number;
   works: Work[];
   qualityWeight: number;
   customFormats: CustomFormat[];

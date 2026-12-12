@@ -7,6 +7,7 @@ interface SelectWorkModalProps {
   selectedIds: number[] | string[];
   seriesId?: number;
   volumeNumbers?: number[];
+  volumeIds?: number[];
   selectedDetails?: string;
   isSequential: boolean;
   modalTitle: string;
@@ -20,6 +21,7 @@ function SelectWorkModal(props: SelectWorkModalProps) {
     selectedIds,
     seriesId,
     volumeNumbers,
+    volumeIds,
     selectedDetails,
     isSequential,
     modalTitle,
@@ -33,6 +35,7 @@ function SelectWorkModal(props: SelectWorkModalProps) {
         selectedIds={selectedIds}
         seriesId={seriesId}
         volumeNumbers={volumeNumbers}
+        volumeIds={volumeIds}
         selectedDetails={selectedDetails}
         isSequential={isSequential}
         modalTitle={modalTitle}

@@ -1,4 +1,5 @@
 import Series from 'Series/Series';
+import { getCoveredWorks } from 'Work/getChildWorks';
 import { EditionWork, getCounterpartVolumes } from 'Work/getEditionSource';
 
 export default function hasCounterpartFiles(
@@ -9,7 +10,11 @@ export default function hasCounterpartFiles(
   return (
     volumeWorkId != null &&
     getCounterpartVolumes(series, works, volumeWorkId).some(
-      ({ volume }) => volume.workFileIds.length > 0
+      ({ volume }) =>
+        volume.workFileIds.length > 0 ||
+        getCoveredWorks(works, [volume.id]).some(
+          ({ workFileIds }) => workFileIds.length > 0
+        )
     )
   );
 }
