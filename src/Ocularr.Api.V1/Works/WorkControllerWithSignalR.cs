@@ -159,7 +159,7 @@ public abstract class WorkControllerWithSignalR : RestControllerWithSignalR<Work
 
             if (includeImages)
             {
-                resource.Images = _workCoverMapper.ConvertToLocalUrls(work);
+                resource.Images = _workCoverMapper.ConvertToLocalUrls(work, seriesWorks);
             }
         }
 

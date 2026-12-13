@@ -313,7 +313,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
 
             GivenCached();
 
-            Subject.ConvertToLocalUrls(shared).Should().ContainSingle()
+            Subject.ConvertToLocalUrls(shared, new SeriesWorks()).Should().ContainSingle()
                    .Which.Url.Should().Be("/MediaCover/works/5/" + CoverUrl.SHA256Hash()[..20] + ".jpg");
         }
 
@@ -322,14 +322,14 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         {
             GivenCached();
 
-            Subject.ConvertToLocalUrls(_volume).Should().ContainSingle()
+            Subject.ConvertToLocalUrls(_volume, new SeriesWorks()).Should().ContainSingle()
                    .Which.Url.Should().Be("/MediaCover/works/5/" + CoverUrl.SHA256Hash()[..20] + ".jpg");
         }
 
         [Test]
         public void should_not_map_cover_that_is_not_cached()
         {
-            Subject.ConvertToLocalUrls(_volume).Should().BeEmpty();
+            Subject.ConvertToLocalUrls(_volume, new SeriesWorks()).Should().BeEmpty();
         }
     }
 }

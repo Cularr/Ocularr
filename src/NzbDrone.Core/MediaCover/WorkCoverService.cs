@@ -18,7 +18,7 @@ namespace NzbDrone.Core.MediaCover
 {
     public interface IMapWorkCoversToLocal
     {
-        List<MediaCover> ConvertToLocalUrls(Work work);
+        List<MediaCover> ConvertToLocalUrls(Work work, SeriesWorks seriesWorks);
     }
 
     public class WorkCoverService : IHandleAsync<WorkInfoRefreshedEvent>, IMapWorkCoversToLocal
@@ -52,22 +52,11 @@ namespace NzbDrone.Core.MediaCover
             _coverRootFolder = appFolderInfo.GetMediaCoverPath();
         }
 
-        public List<MediaCover> ConvertToLocalUrls(Work work)
+        public List<MediaCover> ConvertToLocalUrls(Work work, SeriesWorks seriesWorks)
         {
-            var cover = GetCover(work);
+            var cover = GetLocalCover(work) ?? GetSisters(work, seriesWorks).Select(GetLocalCover).FirstOrDefault(c => c != null);
 
-            if (cover == null || !_diskProvider.FileExists(GetCoverPath(work, cover)))
-            {
-                return new List<MediaCover>();
-            }
-
-            return new List<MediaCover>
-            {
-                new(MediaCoverTypes.Poster, cover.RemoteUrl)
-                {
-                    Url = _configFileProvider.UrlBase + "/MediaCover/works/" + work.Id + "/" + GetFileName(cover)
-                }
-            };
+            return cover == null ? new List<MediaCover>() : new List<MediaCover> { cover };
         }
 
         public void HandleAsync(WorkInfoRefreshedEvent message)
@@ -196,6 +185,43 @@ namespace NzbDrone.Core.MediaCover
             }
 
             return files.Any();
+        }
+
+        private MediaCover GetLocalCover(Work work)
+        {
+            var cover = GetCover(work);
+
+            if (cover == null || !_diskProvider.FileExists(GetCoverPath(work, cover)))
+            {
+                return null;
+            }
+
+            return new MediaCover(MediaCoverTypes.Poster, cover.RemoteUrl)
+            {
+                Url = _configFileProvider.UrlBase + "/MediaCover/works/" + work.Id + "/" + GetFileName(cover)
+            };
+        }
+
+        private static IEnumerable<Work> GetSisters(Work work, SeriesWorks seriesWorks)
+        {
+            if (work.Kind != WorkKind.Volume || !work.EffectiveNumber.HasValue)
+            {
+                return Enumerable.Empty<Work>();
+            }
+
+            var editions = seriesWorks.GetCollections(work);
+
+            return seriesWorks.Works.Where(w => w.Id != work.Id && w.Kind == WorkKind.Volume && w.EffectiveNumber == work.EffectiveNumber)
+                              .Where(w => seriesWorks.GetCollections(w).Any(c => editions.Any(e => IsSisterEdition(e, c))))
+                              .OrderBy(w => w.Id);
+        }
+
+        private static bool IsSisterEdition(WorkCollection edition, WorkCollection other)
+        {
+            return other.Id != edition.Id &&
+                   other.Medium != edition.Medium &&
+                   string.Equals(other.EditionName, edition.EditionName, StringComparison.OrdinalIgnoreCase) &&
+                   other.GetLanguage() == edition.GetLanguage();
         }
 
         private static MediaCover GetCover(Work work)

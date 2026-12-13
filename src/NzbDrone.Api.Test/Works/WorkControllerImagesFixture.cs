@@ -55,7 +55,7 @@ namespace NzbDrone.Api.Test.Works
         public void should_return_local_cover_url()
         {
             Mocker.GetMock<IMapWorkCoversToLocal>()
-                  .Setup(s => s.ConvertToLocalUrls(_volume))
+                  .Setup(s => s.ConvertToLocalUrls(_volume, It.IsAny<SeriesWorks>()))
                   .Returns(new List<MediaCover> { new(MediaCoverTypes.Poster, "https://images.example/volumes/1.jpg") { Url = "/MediaCover/2/works/5/abc.jpg" } });
 
             GetWorksWithImages().Single().Images.Should().ContainSingle().Which.Url.Should().Be("/MediaCover/2/works/5/abc.jpg");
@@ -65,7 +65,7 @@ namespace NzbDrone.Api.Test.Works
         public void should_not_return_cover_that_is_not_cached()
         {
             Mocker.GetMock<IMapWorkCoversToLocal>()
-                  .Setup(s => s.ConvertToLocalUrls(_volume))
+                  .Setup(s => s.ConvertToLocalUrls(_volume, It.IsAny<SeriesWorks>()))
                   .Returns(new List<MediaCover>());
 
             GetWorksWithImages().Single().Images.Should().BeEmpty();
@@ -83,7 +83,7 @@ namespace NzbDrone.Api.Test.Works
                   .Returns(Task.CompletedTask);
 
             Mocker.GetMock<IMapWorkCoversToLocal>()
-                  .Setup(s => s.ConvertToLocalUrls(_volume))
+                  .Setup(s => s.ConvertToLocalUrls(_volume, It.IsAny<SeriesWorks>()))
                   .Returns(new List<MediaCover> { new(MediaCoverTypes.Poster, "https://images.example/volumes/1.jpg") { Url = "/MediaCover/2/works/5/abc.jpg" } });
 
             Subject.Handle(new ChapterGrabbedEvent(new RemoteWork { Works = new List<Work> { _volume } }));
@@ -128,7 +128,7 @@ namespace NzbDrone.Api.Test.Works
                   .Returns(new List<NzbDrone.Core.Comic.Series> { new() { Id = 2, Title = "Series Title" }, new() { Id = 3, Title = "Weekly Series Title Magazine" } });
 
             Mocker.GetMock<IMapWorkCoversToLocal>()
-                  .Setup(s => s.ConvertToLocalUrls(It.IsAny<Work>()))
+                  .Setup(s => s.ConvertToLocalUrls(It.IsAny<Work>(), It.IsAny<SeriesWorks>()))
                   .Returns(new List<MediaCover> { new(MediaCoverTypes.Poster, "https://images.example/volumes/1.jpg") { Url = "/MediaCover/works/5/abc.jpg" } });
 
             Subject.Handle(new WorkCoversUpdatedEvent(new NzbDrone.Core.Comic.Series { Id = 2 }, new List<Work> { _volume }));
