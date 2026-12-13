@@ -299,6 +299,12 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("SharedWorkFiles", value); }
         }
 
+        public EditionImportMode EditionImportMode
+        {
+            get { return GetValueEnum("EditionImportMode", EditionImportMode.MonitoredEdition); }
+            set { SetValue("EditionImportMode", value); }
+        }
+
         public bool SetPermissionsLinux
         {
             get { return GetValueBoolean("SetPermissionsLinux", false); }

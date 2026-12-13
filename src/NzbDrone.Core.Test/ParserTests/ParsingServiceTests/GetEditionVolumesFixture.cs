@@ -4,7 +4,9 @@ using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -42,6 +44,21 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = collection.Id, WorkId = work.Id });
 
             return work;
+        }
+
+        [Test]
+        public void should_put_file_into_edition_of_its_language_when_importing_into_matching_edition()
+        {
+            var japanese = GivenCollection(null, "ja");
+            japanese.Monitored = true;
+            _series.SelectedCollectionId = japanese.Id;
+            GivenVolume(japanese, null);
+            var english = GivenVolume(GivenCollection(null), null);
+            var info = new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = [1], FullVolume = true, Languages = new List<Language> { Language.English } };
+
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EditionImportMode).Returns(EditionImportMode.MatchingEdition);
+
+            Subject.GetWorks(info, _series, _seriesWorks).Should().Equal(english);
         }
 
         [Test]

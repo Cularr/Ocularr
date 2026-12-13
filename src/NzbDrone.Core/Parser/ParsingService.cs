@@ -8,8 +8,10 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
 
@@ -34,6 +36,7 @@ namespace NzbDrone.Core.Parser
         private readonly ISeriesService _seriesService;
         private readonly ISeriesExternalLinkService _seriesExternalLinkService;
         private readonly IAlternativeTitleService _alternativeTitleService;
+        private readonly IConfigService _configService;
         private readonly ConditionalWeakTable<ParsedWorkInfo, NamedSeries> _namedSeries = new();
         private readonly Logger _logger;
 
@@ -41,12 +44,14 @@ namespace NzbDrone.Core.Parser
                               ISeriesService seriesService,
                               ISeriesExternalLinkService seriesExternalLinkService,
                               IAlternativeTitleService alternativeTitleService,
+                              IConfigService configService,
                               Logger logger)
         {
             _workService = workService;
             _seriesService = seriesService;
             _seriesExternalLinkService = seriesExternalLinkService;
             _alternativeTitleService = alternativeTitleService;
+            _configService = configService;
             _logger = logger;
         }
 
@@ -270,7 +275,7 @@ namespace NzbDrone.Core.Parser
                 return [PickSearchedWork(seriesWorks, series, parsedWorkInfo, candidates.Where(w => w.Number == searched[0].Number).ToList(), searched[0])];
             }
 
-            var works = seriesWorks.PreferEdition(series, parsedWorkInfo, candidates)
+            var works = seriesWorks.PreferEdition(series, parsedWorkInfo, candidates, _configService.EditionImportMode)
                 .GroupBy(w => w.Number)
                 .OrderBy(g => g.Key)
                 .Select(g => PickWork(seriesWorks, series, parsedWorkInfo, g))
@@ -312,9 +317,11 @@ namespace NzbDrone.Core.Parser
 
             var isbnEditions = GetIsbnEditions(seriesWorks, parsedWorkInfo);
 
-            var inSelectedEdition = !parsedWorkInfo.CollectedEdition && volumes.All(v => seriesWorks.GetCollections(v).Any(c => c.Id == series.SelectedCollectionId || c.Monitored));
+            var inSelectedEdition = !parsedWorkInfo.CollectedEdition && volumes.All(v => seriesWorks.GetCollections(v).Any(c => c.Id == series.SelectedCollectionId || (c.Monitored && _configService.EditionImportMode == EditionImportMode.MonitoredEdition)));
 
-            if (inSelectedEdition || volumes.Any(v => seriesWorks.GetChildren(v).Empty() || seriesWorks.GetCollections(v).Any(c => isbnEditions.Contains(c.Id))))
+            var inMatchingEdition = _configService.EditionImportMode == EditionImportMode.MatchingEdition && seriesWorks.FitsMatchingEdition(series, parsedWorkInfo, volumes);
+
+            if (inSelectedEdition || inMatchingEdition || volumes.Any(v => seriesWorks.GetChildren(v).Empty() || seriesWorks.GetCollections(v).Any(c => isbnEditions.Contains(c.Id))))
             {
                 return null;
             }
@@ -406,7 +413,7 @@ namespace NzbDrone.Core.Parser
         {
             var list = candidates.ToList();
 
-            return seriesWorks.PickEditionWork(series, parsedWorkInfo, list, named ?? GetNamedSeriesWorkIds(series, parsedWorkInfo, list));
+            return seriesWorks.PickEditionWork(series, parsedWorkInfo, list, named ?? GetNamedSeriesWorkIds(series, parsedWorkInfo, list), _configService.EditionImportMode);
         }
 
         private sealed record NamedSeries(Series Series);

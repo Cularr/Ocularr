@@ -1,5 +1,6 @@
 using NLog;
 using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
@@ -20,6 +21,9 @@ namespace NzbDrone.Core.Comic
         private readonly IEventAggregator _eventAggregator;
         private readonly IUnsortedFolderScanner _unsortedFolderScanner;
         private readonly IRootFolderService _rootFolderService;
+        private readonly IConfigService _configService;
+        private readonly IEditionSelectionService _editionSelectionService;
+        private readonly IEditionMonitoredService _editionMonitoredService;
 
         private readonly Logger _logger;
 
@@ -30,6 +34,9 @@ namespace NzbDrone.Core.Comic
                                     IEventAggregator eventAggregator,
                                     IUnsortedFolderScanner unsortedFolderScanner,
                                     IRootFolderService rootFolderService,
+                                    IConfigService configService,
+                                    IEditionSelectionService editionSelectionService,
+                                    IEditionMonitoredService editionMonitoredService,
                                     Logger logger)
         {
             _workMonitoredService = workMonitoredService;
@@ -39,6 +46,9 @@ namespace NzbDrone.Core.Comic
             _eventAggregator = eventAggregator;
             _unsortedFolderScanner = unsortedFolderScanner;
             _rootFolderService = rootFolderService;
+            _configService = configService;
+            _editionSelectionService = editionSelectionService;
+            _editionMonitoredService = editionMonitoredService;
             _logger = logger;
         }
 
@@ -63,6 +73,16 @@ namespace NzbDrone.Core.Comic
             if (addOptions.UnsortedFiles?.Count > 0)
             {
                 _unsortedFolderScanner.ImportFiles(series, _rootFolderService.GetBestRootFolderPath(series.Path), addOptions.UnsortedFiles);
+            }
+
+            if (_configService.EditionImportMode == EditionImportMode.MatchingEdition)
+            {
+                _editionSelectionService.SelectFromFiles(series);
+
+                if (addOptions.MonitorsOnAdd())
+                {
+                    _editionMonitoredService.MonitorEditionsWithFiles(series);
+                }
             }
 
             _workMonitoredService.SetWorkMonitoredStatus(series, addOptions);

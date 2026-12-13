@@ -36,6 +36,7 @@ public class MediaManagementSettingsResource : RestResource
     public VolumePackUpgradeType VolumePackUpgrade { get; set; }
     public double? VolumePackUpgradeThreshold { get; set; }
     public SharedWorkFileMode SharedWorkFiles { get; set; }
+    public EditionImportMode EditionImportMode { get; set; }
 }
 
 public static class MediaManagementConfigResourceMapper
@@ -71,7 +72,8 @@ public static class MediaManagementConfigResourceMapper
             UserRejectedExtensions = model.UserRejectedExtensions,
             VolumePackUpgrade = model.VolumePackUpgrade,
             VolumePackUpgradeThreshold = model.VolumePackUpgradeThreshold,
-            SharedWorkFiles = model.SharedWorkFiles
+            SharedWorkFiles = model.SharedWorkFiles,
+            EditionImportMode = model.EditionImportMode
         };
     }
 }

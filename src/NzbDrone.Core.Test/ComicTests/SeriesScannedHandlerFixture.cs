@@ -5,6 +5,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.Events;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
@@ -71,6 +72,46 @@ namespace NzbDrone.Core.Test.ComicTests
         }
 
         [Test]
+        public void should_select_edition_and_monitor_editions_with_files_after_import_into_matching_edition()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.All, UnsortedFiles = new List<string> { "Series Title 001.cbz" } })
+                                        .Build();
+
+            var calls = new List<string>();
+
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EditionImportMode).Returns(EditionImportMode.MatchingEdition);
+            Mocker.GetMock<IUnsortedFolderScanner>()
+                  .Setup(s => s.ImportFiles(series, It.IsAny<string>(), It.IsAny<List<string>>()))
+                  .Callback(() => calls.Add("imported"));
+            Mocker.GetMock<IEditionSelectionService>()
+                  .Setup(s => s.SelectFromFiles(series))
+                  .Callback(() => calls.Add("selected"));
+            Mocker.GetMock<IEditionMonitoredService>()
+                  .Setup(s => s.MonitorEditionsWithFiles(series))
+                  .Callback(() => calls.Add("monitored"));
+
+            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+
+            calls.Should().Equal("imported", "selected", "monitored");
+        }
+
+        [Test]
+        public void should_not_monitor_editions_of_series_added_unmonitored_when_importing_into_matching_edition()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None })
+                                        .Build();
+
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EditionImportMode).Returns(EditionImportMode.MatchingEdition);
+
+            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+
+            Mocker.GetMock<IEditionSelectionService>().Verify(s => s.SelectFromFiles(series), Times.Once());
+            Mocker.GetMock<IEditionMonitoredService>().Verify(s => s.MonitorEditionsWithFiles(It.IsAny<Series>()), Times.Never());
+        }
+
+        [Test]
         public void should_not_select_edition_for_existing_series()
         {
             var series = Builder<Series>.CreateNew()
@@ -80,6 +121,21 @@ namespace NzbDrone.Core.Test.ComicTests
             Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
 
             Mocker.GetMock<IEditionSelectionService>().Verify(s => s.SelectFromFiles(It.IsAny<Series>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_change_editions_of_existing_series_when_importing_into_matching_edition()
+        {
+            var series = Builder<Series>.CreateNew()
+                                        .With(s => s.AddOptions = null)
+                                        .Build();
+
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EditionImportMode).Returns(EditionImportMode.MatchingEdition);
+
+            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+
+            Mocker.GetMock<IEditionSelectionService>().Verify(s => s.SelectFromFiles(It.IsAny<Series>()), Times.Never());
+            Mocker.GetMock<IEditionMonitoredService>().Verify(s => s.MonitorEditionsWithFiles(It.IsAny<Series>()), Times.Never());
         }
 
         [Test]

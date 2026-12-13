@@ -54,6 +54,25 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_monitor_every_edition_with_a_file()
+        {
+            var empty = new WorkCollection { Id = 30 };
+            _selected.Monitored = false;
+            _seriesWorks.Collections.Add(empty);
+            _seriesWorks.Works.Add(new Work { Id = 6, Kind = WorkKind.Volume, Number = 2 });
+            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = empty.Id, WorkId = 6, Position = 1 });
+
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(_series.Id)).Returns(_seriesWorks);
+            Mocker.GetMock<IWorkService>().Setup(s => s.WorksWithFiles(_series.Id)).Returns(new List<Work> { new Work { Id = 1, FileState = WorkFileState.Direct }, new Work { Id = _hiddenVolume.Id, FileState = WorkFileState.Direct } });
+
+            Subject.MonitorEditionsWithFiles(_series);
+
+            _selected.Monitored.Should().BeTrue();
+            _hidden.Monitored.Should().BeTrue();
+            empty.Monitored.Should().BeFalse();
+        }
+
+        [Test]
         public void should_keep_work_monitoring_when_hidden_edition_is_turned_on()
         {
             Subject.SetEditionsMonitored(_series.Id, new List<int> { _hidden.Id }, true);

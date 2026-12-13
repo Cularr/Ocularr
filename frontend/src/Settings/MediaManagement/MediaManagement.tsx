@@ -153,6 +153,21 @@ const sharedWorkFilesOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
+const editionImportModeOptions: EnhancedSelectInputValue<string>[] = [
+  {
+    key: 'monitoredEdition',
+    get value() {
+      return translate('MonitoredEdition');
+    },
+  },
+  {
+    key: 'matchingEdition',
+    get value() {
+      return translate('MatchingEdition');
+    },
+  },
+];
+
 const volumePackUpgradeThresholdExampleTotals = [8, 12, 24];
 
 function getVolumePackUpgradeThresholdExamples(threshold: number) {
@@ -543,6 +558,18 @@ function MediaManagement() {
                     />
                   </FormRow>
                 ) : null}
+
+                <FormRow size={sizes.MEDIUM}>
+                  <FormLabel>{translate('ImportInto')}</FormLabel>
+                  <FormInputHelpText text={translate('ImportIntoHelpText')} />
+                  <FormInput
+                    type={inputTypes.SELECT}
+                    name="editionImportMode"
+                    values={editionImportModeOptions}
+                    onChange={handleInputChange}
+                    {...settings.editionImportMode}
+                  />
+                </FormRow>
               </FieldSet>
 
               <FieldSet

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Qualities;
@@ -23,6 +24,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         private readonly IRootFolderService _rootFolderService;
         private readonly IWorkService _workService;
         private readonly IWorkFileWorkRepository _workFileWorkRepository;
+        private readonly IConfigService _configService;
         private readonly ILocalWorkCustomFormatCalculationService _formatCalculator;
 
         public ScanImportDecisionMaker(IMakeImportDecision importDecisionMaker,
@@ -31,6 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
                                        IRootFolderService rootFolderService,
                                        IWorkService workService,
                                        IWorkFileWorkRepository workFileWorkRepository,
+                                       IConfigService configService,
                                        ILocalWorkCustomFormatCalculationService formatCalculator)
         {
             _importDecisionMaker = importDecisionMaker;
@@ -39,6 +42,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
             _rootFolderService = rootFolderService;
             _workService = workService;
             _workFileWorkRepository = workFileWorkRepository;
+            _configService = configService;
             _formatCalculator = formatCalculator;
         }
 
@@ -51,7 +55,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport
         {
             var decisions = GetScanDecisions(mediaFiles, series);
 
-            if (series.AddOptions == null)
+            if (series.AddOptions == null || _configService.EditionImportMode == EditionImportMode.MatchingEdition)
             {
                 return decisions;
             }

@@ -32,6 +32,7 @@ export interface MediaManagementSettingsModel {
   volumePackUpgrade: string;
   volumePackUpgradeThreshold: number;
   sharedWorkFiles: string;
+  editionImportMode: string;
 }
 
 const PATH = '/settings/mediamanagement';

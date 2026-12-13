@@ -13,12 +13,14 @@ namespace NzbDrone.Core.Works
         void SetEditionsMonitored(int seriesId, List<int> collectionIds, bool monitored);
         void SetSelectedEditionMonitored(Series series, bool monitored);
         void UnmonitorHiddenEditions(Series series);
+        void MonitorEditionsWithFiles(Series series);
     }
 
     public class EditionMonitoredService : IEditionMonitoredService
     {
         private readonly ISeriesService _seriesService;
         private readonly IWorkCollectionRepository _collectionRepository;
+        private readonly IWorkService _workService;
         private readonly IWorkLayoutService _layoutService;
         private readonly IWorkFileStateService _fileStateService;
         private readonly IEventAggregator _eventAggregator;
@@ -26,6 +28,7 @@ namespace NzbDrone.Core.Works
 
         public EditionMonitoredService(ISeriesService seriesService,
                                        IWorkCollectionRepository collectionRepository,
+                                       IWorkService workService,
                                        IWorkLayoutService layoutService,
                                        IWorkFileStateService fileStateService,
                                        IEventAggregator eventAggregator,
@@ -33,6 +36,7 @@ namespace NzbDrone.Core.Works
         {
             _seriesService = seriesService;
             _collectionRepository = collectionRepository;
+            _workService = workService;
             _layoutService = layoutService;
             _fileStateService = fileStateService;
             _eventAggregator = eventAggregator;
@@ -60,6 +64,15 @@ namespace NzbDrone.Core.Works
             var hiddenIds = seriesCollections.Where(c => c.Id != series.SelectedCollectionId).Select(c => c.Id).ToList();
 
             SetMonitored(series, seriesCollections, hiddenIds, false);
+        }
+
+        public void MonitorEditionsWithFiles(Series series)
+        {
+            var withFiles = _workService.WorksWithFiles(series.Id).Where(w => w.FileState == WorkFileState.Direct).Select(w => w.Id).ToHashSet();
+            var seriesWorks = _workService.GetSeriesWorks(series.Id);
+            var collectionIds = seriesWorks.Collections.Where(c => seriesWorks.GetMemberIds(c.Id).Overlaps(withFiles)).Select(c => c.Id).ToList();
+
+            SetMonitored(series, seriesWorks.Collections, collectionIds, true);
         }
 
         private void SetMonitored(Series series, List<int> collectionIds, bool monitored)

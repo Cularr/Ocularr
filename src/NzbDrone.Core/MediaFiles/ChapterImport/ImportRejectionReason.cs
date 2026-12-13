@@ -48,5 +48,6 @@ public enum ImportRejectionReason
     SeriesAmbiguous,
     SeriesTagMismatch,
     PasswordProtected,
-    VolumeAlreadyHasFile
+    VolumeAlreadyHasFile,
+    NoMatchingEdition
 }

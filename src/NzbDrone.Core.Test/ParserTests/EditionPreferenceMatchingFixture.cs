@@ -4,6 +4,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -48,6 +49,48 @@ namespace NzbDrone.Core.Test.ParserTests
             return _seriesWorks.Works.Single(w => ids.Contains(w.Id) && w.Number == number);
         }
 
+        private List<Work> Candidates(int number)
+        {
+            return _seriesWorks.Works.Where(w => w.Number == number).ToList();
+        }
+
+        private static ParsedWorkInfo FileIn(Language language, params int[] volumeNumbers)
+        {
+            return new ParsedWorkInfo { Languages = new List<Language> { language }, VolumeNumbers = volumeNumbers.ToList(), FullVolume = true };
+        }
+
+        [Test]
+        public void should_pick_edition_of_file_language_over_monitored_edition()
+        {
+            var english = GivenEdition("en", false, 1);
+            var japanese = GivenEdition("ja", true, 1);
+            _series.SelectedCollectionId = japanese.Id;
+
+            _seriesWorks.PickEditionWork(_series, FileIn(Language.English, 1), Candidates(1), new HashSet<int>(), EditionImportMode.MatchingEdition)
+                        .Should().Be(VolumeOf(english, 1));
+        }
+
+        [Test]
+        public void should_put_multi_volume_file_into_edition_of_its_language()
+        {
+            var english = GivenEdition("en", false, 1, 2);
+            GivenEdition("ja", true, 1, 2);
+
+            _seriesWorks.PickEditionWork(_series, FileIn(Language.English, 1, 2), Candidates(1), new HashSet<int>(), EditionImportMode.MatchingEdition)
+                        .Should().Be(VolumeOf(english, 1));
+        }
+
+        [Test]
+        public void should_prefer_works_of_file_language_over_monitored_edition_for_dated_chapters()
+        {
+            var english = GivenEdition("en", false, 1);
+            var japanese = GivenEdition("ja", true, 1);
+            _series.SelectedCollectionId = japanese.Id;
+
+            _seriesWorks.PreferEdition(_series, FileIn(Language.English, 1), Candidates(1), EditionImportMode.MatchingEdition)
+                        .Should().Equal(VolumeOf(english, 1));
+        }
+
         private Work GivenSpecialVolume(WorkCollection collection, decimal? number, string label)
         {
             var volume = new Work { Id = _nextId++, Kind = WorkKind.Volume, Number = number, NumberLabel = label };
@@ -55,6 +98,87 @@ namespace NzbDrone.Core.Test.ParserTests
             _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = collection.Id, WorkId = volume.Id });
 
             return volume;
+        }
+
+        [TestCase(21.5, null, "en", true)]
+        [TestCase(null, "Special", "en", true)]
+        [TestCase(21.5, null, "es", false)]
+        [TestCase(null, "Special", "es", false)]
+        public void should_check_special_volume_against_its_own_edition(double? number, string label, string fileLanguage, bool fits)
+        {
+            var english = GivenEdition("en", true, 21);
+            var special = GivenSpecialVolume(english, (decimal?)number, label);
+            var file = new ParsedWorkInfo { Languages = new List<Language> { IsoLanguages.Find(fileLanguage).Language }, FullVolume = true };
+
+            _seriesWorks.FitsMatchingEdition(_series, file, new List<Work> { special }).Should().Be(fits);
+        }
+
+        [Test]
+        public void should_reject_file_assigned_to_edition_of_another_language()
+        {
+            GivenEdition("en", true, 1);
+            var japanese = GivenEdition("ja", true, 1);
+
+            _seriesWorks.FitsMatchingEdition(_series, FileIn(Language.English, 1), new List<Work> { VolumeOf(japanese, 1) }).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_accept_file_with_isbn_of_assigned_volume()
+        {
+            var english = GivenEdition("en", true, 1);
+            var volume = VolumeOf(english, 1);
+            volume.Isbn = "9780000000001";
+            var file = FileIn(Language.Spanish, 1);
+            file.Isbns = new List<string> { "9780000000001" };
+
+            _seriesWorks.FitsMatchingEdition(_series, file, new List<Work> { volume }).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_put_untagged_file_into_shown_edition()
+        {
+            var english = GivenEdition("en", true, 1);
+            GivenEdition("ja", true, 1);
+            _series.SelectedCollectionId = english.Id;
+            _series.OriginalLanguage = Language.Japanese;
+
+            _seriesWorks.PickEditionWork(_series, FileIn(Language.Unknown, 1), Candidates(1), new HashSet<int>(), EditionImportMode.MatchingEdition)
+                        .Should().Be(VolumeOf(english, 1));
+        }
+
+        [Test]
+        public void should_put_untagged_file_into_largest_edition_when_shown_edition_lacks_the_volume()
+        {
+            var english = GivenEdition("en", true, 2);
+            GivenEdition("de", true, 1);
+            var japanese = GivenEdition("ja", true, 1, 3);
+            _series.SelectedCollectionId = english.Id;
+            _series.OriginalLanguage = Language.German;
+
+            _seriesWorks.PickEditionWork(_series, FileIn(Language.Unknown, 1), Candidates(1), new HashSet<int>(), EditionImportMode.MatchingEdition)
+                        .Should().Be(VolumeOf(japanese, 1));
+        }
+
+        [Test]
+        public void should_put_untagged_multi_volume_file_into_shown_edition()
+        {
+            GivenEdition("ja", true, 1, 2);
+            var english = GivenEdition("en", true, 1, 2);
+            _series.SelectedCollectionId = english.Id;
+            _series.OriginalLanguage = Language.Japanese;
+
+            _seriesWorks.PickEditionWork(_series, FileIn(Language.Unknown, 1, 2), Candidates(1), new HashSet<int>(), EditionImportMode.MatchingEdition)
+                        .Should().Be(VolumeOf(english, 1));
+        }
+
+        [Test]
+        public void should_accept_untagged_file_assigned_to_translation()
+        {
+            var english = GivenEdition("en", true, 1);
+            GivenEdition("ja", true, 1);
+            _series.OriginalLanguage = Language.Japanese;
+
+            _seriesWorks.FitsMatchingEdition(_series, FileIn(Language.Unknown, 1), new List<Work> { VolumeOf(english, 1) }).Should().BeTrue();
         }
 
         [Test]
@@ -100,6 +224,17 @@ namespace NzbDrone.Core.Test.ParserTests
             var localWork = new LocalWork { Works = new List<Work> { englishSpecial }, Languages = new List<Language> { Language.Japanese }, LanguageDetected = true };
 
             _seriesWorks.GetMatchingEdition(_series, localWork).Should().Be(japanese);
+        }
+
+        [Test]
+        public void should_accept_multi_volume_file_with_isbn_of_one_volume()
+        {
+            var english = GivenEdition("en", true, 1, 2);
+            VolumeOf(english, 1).Isbn = "9780000000001";
+            var file = FileIn(Language.Spanish, 1, 2);
+            file.Isbns = new List<string> { "9780000000001" };
+
+            _seriesWorks.FitsMatchingEdition(_series, file, new List<Work> { VolumeOf(english, 1), VolumeOf(english, 2) }).Should().BeTrue();
         }
 
         [Test]

@@ -6,8 +6,10 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Comic.AlternativeTitles;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -532,6 +534,27 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _enVolumes.Monitored = true;
 
             Subject.GetWorks(Volumes(1, 2), _series).Should().Equal(volume1, volume2);
+        }
+
+        [Test]
+        public void should_keep_volumes_of_matching_edition_instead_of_omnibus()
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EditionImportMode).Returns(EditionImportMode.MatchingEdition);
+            var omnibusCollection = GivenCollection(WorkKind.Volume, "en");
+            var chapter1 = GivenWork(_jaChapters, 1);
+            var chapter2 = GivenWork(_jaChapters, 2);
+            var volume1 = GivenWork(_jaVolumes, 1);
+            var volume2 = GivenWork(_jaVolumes, 2);
+            var omnibus = GivenWork(omnibusCollection, 10);
+            Bind(volume1, chapter1);
+            Bind(volume2, chapter2);
+            Bind(omnibus, chapter1, chapter2);
+            _series.SelectedCollectionId = omnibusCollection.Id;
+
+            var info = Volumes(1, 2);
+            info.Languages = new List<Language> { Language.Japanese };
+
+            Subject.GetWorks(info, _series).Should().Equal(volume1, volume2);
         }
 
         [Test]

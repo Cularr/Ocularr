@@ -5,6 +5,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
@@ -47,6 +48,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport
             Mocker.GetMock<IUnsortedFileResolver>()
                   .Setup(s => s.GetImportDecisions(_series, It.IsAny<string>(), It.IsAny<IEnumerable<string>>()))
                   .Returns(() => _unsorted);
+        }
+
+        [Test]
+        public void should_not_select_edition_before_import_when_importing_into_matching_edition()
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.EditionImportMode).Returns(EditionImportMode.MatchingEdition);
+
+            Subject.GetImportDecisions(_files, _series);
+
+            Mocker.GetMock<IEditionSelectionService>().Verify(s => s.SelectFromDisk(It.IsAny<Series>(), It.IsAny<List<LocalWork>>()), Times.Never());
         }
 
         [Test]

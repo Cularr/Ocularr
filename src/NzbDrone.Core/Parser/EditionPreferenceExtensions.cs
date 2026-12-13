@@ -3,18 +3,21 @@ using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.Parser
 {
     public static class EditionPreferenceExtensions
     {
-        public static List<Work> PreferEdition(this SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates)
+        public static List<Work> PreferEdition(this SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates, EditionImportMode mode = EditionImportMode.MonitoredEdition)
         {
+            var monitoredFirst = mode == EditionImportMode.MonitoredEdition;
             var releaseLanguages = ReleaseLanguages(parsedWorkInfo, series);
-            var inMonitored = candidates.Where(w => seriesWorks.GetCollections(w).Any(col => col.Monitored)).ToList();
-            var inSelected = candidates.Where(w => series.SelectedCollectionId.HasValue && seriesWorks.GetCollections(w).Any(col => col.Id == series.SelectedCollectionId.Value)).ToList();
+            var inMonitored = candidates.Where(w => monitoredFirst && seriesWorks.GetCollections(w).Any(col => col.Monitored)).ToList();
+            var inSelected = candidates.Where(w => monitoredFirst && series.SelectedCollectionId.HasValue && seriesWorks.GetCollections(w).Any(col => col.Id == series.SelectedCollectionId.Value)).ToList();
 
             if (inMonitored.Empty() && inSelected.Any())
             {
@@ -36,18 +39,19 @@ namespace NzbDrone.Core.Parser
             return inSelectedCollection.Any() ? inSelectedCollection : scoped;
         }
 
-        public static Work PickEditionWork(this SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates, HashSet<int> named)
+        public static Work PickEditionWork(this SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> candidates, HashSet<int> named, EditionImportMode mode = EditionImportMode.MonitoredEdition)
         {
+            var monitoredFirst = mode == EditionImportMode.MonitoredEdition;
             var releaseLanguages = ReleaseLanguages(parsedWorkInfo, series);
-            var fileEdition = FileEdition(seriesWorks, series, parsedWorkInfo, releaseLanguages, candidates);
-            var noneMonitored = !candidates.Any(w => seriesWorks.GetCollections(w).Any(col => col.Monitored));
+            var fileEdition = FileEdition(seriesWorks, series, parsedWorkInfo, releaseLanguages, candidates, monitoredFirst);
+            var selectedFirst = monitoredFirst ? !candidates.Any(w => seriesWorks.GetCollections(w).Any(col => col.Monitored)) : IsUntagged(parsedWorkInfo, releaseLanguages);
 
             return candidates
                 .Select(w => new { Work = w, Collections = seriesWorks.GetCollections(w) })
                 .OrderBy(c => named.Contains(c.Work.Id) ? 0 : 1)
                 .ThenBy(c => !fileEdition.HasValue || c.Collections.Any(col => col.Id == fileEdition.Value) ? 0 : 1)
-                .ThenBy(c => c.Collections.Any(col => col.Monitored) ? 0 : 1)
-                .ThenBy(c => noneMonitored && series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
+                .ThenBy(c => !monitoredFirst || c.Collections.Any(col => col.Monitored) ? 0 : 1)
+                .ThenBy(c => selectedFirst && series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
                 .ThenBy(c => c.Work.Isbn != null && parsedWorkInfo.Isbns.Contains(c.Work.Isbn) ? 0 : 1)
                 .ThenBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(col.GetLanguage())) ? 0 : 1)
                 .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
@@ -77,13 +81,26 @@ namespace NzbDrone.Core.Parser
 
             var markers = localWork.FileChapterInfo ?? localWork.FolderChapterInfo ?? localWork.DownloadClientChapterInfo;
 
+            return EditionInfo(localWork.Works, localWork.LanguageDetected ? localWork.Languages : new List<Language>(), isbns, localWork.Quality, markers, localWork.FallbackLanguage ?? localWork.DownloadClientChapterInfo?.FallbackLanguage);
+        }
+
+        public static ParsedWorkInfo ToEditionInfo(this RemoteWork remoteWork)
+        {
+            var languages = remoteWork.Languages ?? remoteWork.ParsedWorkInfo.Languages;
+            var fellBack = remoteWork.ParsedWorkInfo.Languages.All(l => l == Language.Unknown) && remoteWork.Release?.Languages?.Any() != true && languages.Count == 1 && languages[0] == remoteWork.Series?.OriginalLanguage;
+
+            return EditionInfo(remoteWork.Works, fellBack ? new List<Language>() : languages, remoteWork.ParsedWorkInfo.Isbns, remoteWork.ParsedWorkInfo.Quality, remoteWork.ParsedWorkInfo, remoteWork.ParsedWorkInfo.FallbackLanguage);
+        }
+
+        private static ParsedWorkInfo EditionInfo(List<Work> works, List<Language> languages, List<string> isbns, QualityModel quality, ParsedWorkInfo markers, Language fallbackLanguage)
+        {
             return new ParsedWorkInfo
             {
-                VolumeNumbers = localWork.Works.Where(w => w.Kind == WorkKind.Volume && w.EffectiveNumber % 1 == 0).Select(w => (int)w.EffectiveNumber.Value).Distinct().ToList(),
-                Languages = localWork.LanguageDetected ? localWork.Languages : new List<Language>(),
-                FallbackLanguage = localWork.FallbackLanguage ?? localWork.DownloadClientChapterInfo?.FallbackLanguage,
+                VolumeNumbers = works.Where(w => w.Kind == WorkKind.Volume && w.EffectiveNumber % 1 == 0).Select(w => (int)w.EffectiveNumber.Value).Distinct().ToList(),
+                Languages = languages,
+                FallbackLanguage = fallbackLanguage,
                 Isbns = isbns ?? new List<string>(),
-                Quality = localWork.Quality,
+                Quality = quality,
                 CollectedEdition = markers?.CollectedEdition ?? false,
                 ColoredEdition = markers?.ColoredEdition ?? false
             };
@@ -97,6 +114,29 @@ namespace NzbDrone.Core.Parser
         public static WorkCollection GetMatchingEdition(this SeriesWorks seriesWorks, Series series, LocalWork localWork)
         {
             return OwnEdition(seriesWorks, series, localWork.ToEditionInfo(), VolumesOf(localWork.Works), true);
+        }
+
+        public static bool FitsMatchingEdition(this SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Work> works)
+        {
+            var languages = ReleaseLanguages(parsedWorkInfo, series);
+
+            if (IsUntagged(parsedWorkInfo, languages))
+            {
+                return true;
+            }
+
+            var volumes = VolumesOf(works);
+            var isbnEditions = volumes.Where(v => v.Isbn != null && parsedWorkInfo.Isbns.Contains(v.Isbn)).SelectMany(v => seriesWorks.GetCollections(v)).Select(c => c.Id).ToHashSet();
+
+            return volumes.All(v => FitsVolume(seriesWorks, v, isbnEditions, languages));
+        }
+
+        private static bool FitsVolume(SeriesWorks seriesWorks, Work volume, HashSet<int> isbnEditions, List<Language> languages)
+        {
+            var collections = seriesWorks.GetCollections(volume);
+            var editionLanguages = collections.Select(c => c.GetLanguage()).Where(l => l != null && l != Language.Unknown).ToList();
+
+            return editionLanguages.Empty() || collections.Any(c => isbnEditions.Contains(c.Id)) || editionLanguages.Any(languages.Contains);
         }
 
         private static List<Work> VolumesOf(List<Work> works)
@@ -121,7 +161,7 @@ namespace NzbDrone.Core.Parser
                 .FirstOrDefault();
         }
 
-        private static int? FileEdition(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Language> releaseLanguages, List<Work> candidates)
+        private static int? FileEdition(SeriesWorks seriesWorks, Series series, ParsedWorkInfo parsedWorkInfo, List<Language> releaseLanguages, List<Work> candidates, bool monitoredFirst)
         {
             if (!parsedWorkInfo.FullVolume || !parsedWorkInfo.IsMultiVolume)
             {
@@ -129,10 +169,10 @@ namespace NzbDrone.Core.Parser
             }
 
             var editions = ContainingEditions(seriesWorks, parsedWorkInfo, candidates, null);
-            var noneMonitored = !editions.Any(e => e.Collection?.Monitored == true);
+            var selectedFirst = monitoredFirst ? !editions.Any(e => e.Collection?.Monitored == true) : IsUntagged(parsedWorkInfo, releaseLanguages);
             var ordered = editions
-                .OrderBy(e => e.Collection?.Monitored == true ? 0 : 1)
-                .ThenBy(e => noneMonitored && series.SelectedCollectionId == e.CollectionId ? 0 : 1);
+                .OrderBy(e => !monitoredFirst || e.Collection?.Monitored == true ? 0 : 1)
+                .ThenBy(e => selectedFirst && series.SelectedCollectionId == e.CollectionId ? 0 : 1);
 
             return ThenByOwnEdition(ordered, parsedWorkInfo, releaseLanguages)
                 .ThenBy(e => series.SelectedCollectionId == e.CollectionId ? 0 : 1)
