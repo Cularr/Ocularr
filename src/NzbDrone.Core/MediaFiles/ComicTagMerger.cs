@@ -39,8 +39,8 @@ namespace NzbDrone.Core.MediaFiles
                 Title = Merge(existing.Title, server.Title),
                 Summary = Merge(existing.Summary, server.Summary),
                 Year = server.Year ?? existing.Year,
-                Month = server.Month ?? existing.Month,
-                Day = server.Day ?? existing.Day,
+                Month = KeepsYear(existing, server) ? server.Month ?? existing.Month : server.Month,
+                Day = KeepsYear(existing, server) && (server.Month == null || server.Month == existing.Month) ? server.Day ?? existing.Day : server.Day,
                 Writer = Merge(existing.Writer, server.Writer),
                 Penciller = Merge(existing.Penciller, server.Penciller),
                 Inker = Merge(existing.Inker, server.Inker),
@@ -82,6 +82,9 @@ namespace NzbDrone.Core.MediaFiles
                 Review = Merge(existing.Review, server.Review)
             };
         }
+
+        private static bool KeepsYear(ComicTag existing, ComicTag server) =>
+            server.Year == null || server.Year == existing.Year;
 
         private static void MergeMetronInfo(MetronInfoModel existing, MetronInfoModel incoming)
         {
