@@ -93,7 +93,7 @@ namespace NzbDrone.Core.MediaFiles
                 return null;
             }
 
-            var count = edition != null ? seriesWorks.Value.CountVolumesInEdition(edition) : seriesWorks.Value.Works.Count(w => w.InEdition && w.Kind == work.Kind && w.CountType == WorkCountType.Main);
+            var count = edition != null ? seriesWorks.Value.CountVolumesInEdition(edition) : seriesWorks.Value.Works.Count(w => w.InEdition && w.Kind == (work.Kind == WorkKind.PartialChapter ? WorkKind.Chapter : work.Kind) && w.CountType == WorkCountType.Main);
 
             return count > 0 ? count : null;
         }

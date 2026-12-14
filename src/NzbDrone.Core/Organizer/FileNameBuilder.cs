@@ -1132,7 +1132,7 @@ namespace NzbDrone.Core.Organizer
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
 
-                pattern += AbsoluteChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, chapters[i].AbsoluteNumber.Value + chapterPartOffset));
+                pattern += AbsoluteChapterRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, chapters[i].GetAbsoluteNumber().Value + chapterPartOffset));
             }
 
             return ReplaceVolumeTokens(pattern, chapters.First().VolumeNumber ?? 0);

@@ -167,6 +167,21 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_write_edition_chapter_total_as_count_for_partial_chapter_file()
+        {
+            _file.Works.Value[0].Kind = WorkKind.PartialChapter;
+
+            GivenEditionWorks(SeriesStatusType.Completed,
+                new Work { Id = 1, Kind = WorkKind.Chapter },
+                new Work { Id = 2, Kind = WorkKind.Chapter },
+                new Work { Id = 3, Kind = WorkKind.Chapter },
+                new Work { Id = 4, Kind = WorkKind.PartialChapter },
+                new Work { Id = 5, Kind = WorkKind.PartialChapter });
+
+            BuildComicInfo(_file).Count.Should().Be(3);
+        }
+
+        [Test]
         public void should_write_edition_volume_total_as_count_for_volume_file()
         {
             _file.Works.Value[0].Kind = WorkKind.Volume;

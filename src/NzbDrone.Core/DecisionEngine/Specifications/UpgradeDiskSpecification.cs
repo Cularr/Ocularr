@@ -47,7 +47,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var coverage = owned.ExceptOtherChapterParts(subject.ChapterPartInfo?.ChapterPartNumber);
             var partFiles = coverage.Units
                 .Where(u => partialIds.Contains(u.Work.Id))
-                .SelectMany(u => u.PartFiles.Where(f => !u.Work.WorkFiles.Value.Contains(f)))
+                .SelectMany(u => u.PartFiles.Where(f => !u.Work.WorkFiles.Value.Contains(f)).Concat(u.Files.Where(f => f.IsChapterPart)))
                 .ToHashSet();
 
             if (subject.ParsedWorkInfo.FullVolume && coverage.Units.Count > 1)

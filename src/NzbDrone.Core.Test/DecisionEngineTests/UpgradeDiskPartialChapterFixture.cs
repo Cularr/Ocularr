@@ -139,6 +139,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
+        public void should_accept_equal_chapter_release_that_completes_imported_chapter_part()
+        {
+            var file = new WorkFile { Id = 100, Quality = new QualityModel(Quality.HybridHQ), Languages = new List<Language> { Language.English }, IsChapterPart = true, ChapterPart = 1, ChapterPartTotal = 2 };
+            var chapter = new Work { Id = 1, Kind = WorkKind.Chapter, FileState = WorkFileState.Partial, WorkFiles = new List<WorkFile> { file } };
+
+            _seriesWorks.Works.Add(chapter);
+            _fileWorks[file.Id] = chapter;
+
+            Subject.IsSatisfiedBy(GivenRelease(new QualityModel(Quality.HybridHQ), chapter), new()).Accepted.Should().BeTrue();
+        }
+
+        [Test]
         public void should_accept_equal_volume_pack_that_completes_partial_chapters()
         {
             var volume = new Work { Id = 1, Kind = WorkKind.Volume, FileState = WorkFileState.Partial, WorkFiles = new List<WorkFile>() };

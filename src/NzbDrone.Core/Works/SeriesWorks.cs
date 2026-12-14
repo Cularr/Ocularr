@@ -252,13 +252,14 @@ namespace NzbDrone.Core.Works
 
             var ordered = Works
                 .GroupBy(w => w.Kind)
-                .SelectMany(g => OrderByPosition(g, w => null).Select((w, i) => new WorkPosition(w, i + 1)))
+                .SelectMany(g => OrderByPosition(g, w => null).Select((w, i) => new WorkPosition(w, positions.TryGetValue(w.Id, out var position) ? position : i + 1)))
                 .ToList();
+            var chapterNumbers = ordered.Where(o => o.Work.Kind == WorkKind.Chapter).DistinctBy(o => o.Work.Id).ToDictionary(o => o.Work.Id, o => o.Position);
 
             return ordered.Where(o =>
             {
                 var volumeNumber = (int?)GetVolumeNumber(o.Work, selectedCollectionId, yearVolumes, yearVolumeIds);
-                var absoluteNumber = positions.TryGetValue(o.Work.Id, out var position) ? position : o.Position;
+                var absoluteNumber = o.Work.Kind == WorkKind.PartialChapter ? GetAncestors(o.Work).Where(a => a.Kind == WorkKind.Chapter).Select(a => (int?)chapterNumbers[a.Id]).FirstOrDefault() : o.Position;
                 var inEdition = editionIds.Contains(o.Work.Id);
                 var inMonitoredEdition = monitoredIds.Contains(o.Work.Id);
 

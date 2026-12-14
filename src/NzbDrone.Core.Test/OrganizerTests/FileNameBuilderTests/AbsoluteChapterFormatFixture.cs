@@ -77,6 +77,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_add_fraction_of_partial_chapter_to_absolute_number()
+        {
+            _chapter.Kind = WorkKind.PartialChapter;
+            _chapter.Number = 10.1m;
+            _chapter.AbsoluteNumber = 11;
+            _namingConfig.SequentialChapterFormat = "{Series Title} {absolute:000}";
+
+            Subject.BuildFileName(new List<Work> { _chapter }, _series, _workFile)
+                   .Should().Be("Series Title 011.1");
+        }
+
+        [Test]
         public void should_use_absolute_format_if_absolute_format_does_not_require_absolute_chapter_number_and_it_is_not_available()
         {
             _namingConfig.HierarchicalChapterFormat = "{Series Title} V{volume:00}C{chapter:00}";
