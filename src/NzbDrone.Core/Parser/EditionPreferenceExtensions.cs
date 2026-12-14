@@ -54,12 +54,28 @@ namespace NzbDrone.Core.Parser
                 .ThenBy(c => selectedFirst && series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
                 .ThenBy(c => c.Work.Isbn != null && parsedWorkInfo.Isbns.Contains(c.Work.Isbn) ? 0 : 1)
                 .ThenBy(c => releaseLanguages.Any() && c.Collections.Any(col => releaseLanguages.Contains(col.GetLanguage())) ? 0 : 1)
+                .ThenBy(c => c.Collections.Any(col => MatchesMedium(parsedWorkInfo, col)) ? 0 : 1)
                 .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
                 .ThenBy(c => parsedWorkInfo.VolumeNumbers.FirstOrDefault() > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumbers.First() ? 0 : 1)
                 .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
                 .ThenBy(c => c.Work.Id)
                 .Select(c => c.Work)
                 .FirstOrDefault();
+        }
+
+        private static bool MatchesMedium(ParsedWorkInfo parsedWorkInfo, WorkCollection collection)
+        {
+            if (parsedWorkInfo.Quality?.SourceDetectionSource != QualityDetectionSource.Name)
+            {
+                return false;
+            }
+
+            return parsedWorkInfo.Quality.Quality?.Source switch
+            {
+                QualitySource.Digital or QualitySource.Master => collection.Medium == WorkCollectionMedium.Digital,
+                QualitySource.Retail or QualitySource.Scan => collection.Medium is WorkCollectionMedium.Paperback or WorkCollectionMedium.Hardcover or WorkCollectionMedium.Print,
+                _ => false
+            };
         }
 
         private static List<Language> ReleaseLanguages(ParsedWorkInfo parsedWorkInfo, Series series)
@@ -156,6 +172,7 @@ namespace NzbDrone.Core.Parser
 
             return ThenByOwnEdition(editions.OrderBy(e => untagged && e.CollectionId == series.SelectedCollectionId ? 0 : 1), parsedWorkInfo, releaseLanguages)
                 .ThenByDescending(e => e.Size)
+                .ThenBy(e => MatchesMedium(e, parsedWorkInfo) ? 0 : 1)
                 .ThenBy(e => e.CollectionId)
                 .Select(e => e.Collection)
                 .FirstOrDefault();
@@ -175,6 +192,7 @@ namespace NzbDrone.Core.Parser
                 .ThenBy(e => selectedFirst && series.SelectedCollectionId == e.CollectionId ? 0 : 1);
 
             return ThenByOwnEdition(ordered, parsedWorkInfo, releaseLanguages)
+                .ThenBy(e => MatchesMedium(e, parsedWorkInfo) ? 0 : 1)
                 .ThenBy(e => series.SelectedCollectionId == e.CollectionId ? 0 : 1)
                 .ThenByDescending(e => e.Size)
                 .ThenBy(e => e.CollectionId)
@@ -212,6 +230,11 @@ namespace NzbDrone.Core.Parser
             return editions
                 .ThenBy(e => MatchesIsbn(e, parsedWorkInfo) ? 0 : 1)
                 .ThenBy(e => MatchesLanguage(e, releaseLanguages) ? 0 : 1);
+        }
+
+        private static bool MatchesMedium(EditionCandidate edition, ParsedWorkInfo parsedWorkInfo)
+        {
+            return edition.Collection != null && MatchesMedium(parsedWorkInfo, edition.Collection);
         }
 
         private static bool MatchesIsbn(EditionCandidate edition, ParsedWorkInfo parsedWorkInfo)

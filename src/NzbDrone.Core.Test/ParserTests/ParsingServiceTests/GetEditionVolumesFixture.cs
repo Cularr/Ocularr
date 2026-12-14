@@ -9,6 +9,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -142,6 +143,54 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var info = new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = [1, 2], FullVolume = true, Languages = new List<Language> { Language.English } };
 
             Subject.GetWorks(info, _series, _seriesWorks).Should().BeEquivalentTo(new[] { first, second });
+        }
+
+        [TestCase(WorkCollectionMedium.Digital)]
+        [TestCase(WorkCollectionMedium.Paperback)]
+        public void should_prefer_edition_of_release_medium(WorkCollectionMedium medium)
+        {
+            GivenVolume(GivenMediumCollection(medium == WorkCollectionMedium.Digital ? WorkCollectionMedium.Paperback : WorkCollectionMedium.Digital), null);
+            var expected = GivenVolume(GivenMediumCollection(medium), null);
+            var info = GivenMediumRelease(medium == WorkCollectionMedium.Digital ? Quality.DigitalMQ : Quality.RetailMQ, QualityDetectionSource.Name, 1);
+
+            Subject.GetWorks(info, _series, _seriesWorks).Should().Equal(expected);
+        }
+
+        [Test]
+        public void should_prefer_digital_edition_for_multi_volume_digital_release()
+        {
+            var paperback = GivenMediumCollection(WorkCollectionMedium.Paperback);
+            GivenVolume(paperback, null, 1);
+            GivenVolume(paperback, null, 2);
+            var digital = GivenMediumCollection(WorkCollectionMedium.Digital);
+            var first = GivenVolume(digital, null, 1);
+            var second = GivenVolume(digital, null, 2);
+
+            Subject.GetWorks(GivenMediumRelease(Quality.DigitalMQ, QualityDetectionSource.Name, 1, 2), _series, _seriesWorks).Should().BeEquivalentTo(new[] { first, second });
+        }
+
+        [Test]
+        public void should_keep_selected_edition_when_source_comes_from_extension()
+        {
+            GivenVolume(GivenMediumCollection(WorkCollectionMedium.Paperback), null);
+            var digital = GivenMediumCollection(WorkCollectionMedium.Digital);
+            var expected = GivenVolume(digital, null);
+            _series.SelectedCollectionId = digital.Id;
+
+            Subject.GetWorks(GivenMediumRelease(Quality.ScanLQ, QualityDetectionSource.Extension, 1), _series, _seriesWorks).Should().Equal(expected);
+        }
+
+        private WorkCollection GivenMediumCollection(WorkCollectionMedium medium)
+        {
+            var collection = GivenCollection(null);
+            collection.Medium = medium;
+
+            return collection;
+        }
+
+        private static ParsedWorkInfo GivenMediumRelease(Quality quality, QualityDetectionSource detectionSource, params int[] volumes)
+        {
+            return new ParsedWorkInfo { SeriesTitle = "Series", VolumeNumbers = volumes.ToList(), FullVolume = true, Languages = new List<Language> { Language.English }, Quality = new QualityModel(quality) { SourceDetectionSource = detectionSource } };
         }
 
         private void GivenChapters(Work volume, params int[] numbers)

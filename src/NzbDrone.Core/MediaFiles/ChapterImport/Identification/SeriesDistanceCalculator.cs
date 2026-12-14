@@ -38,8 +38,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Identification
                 dist.Add("creators", 1.0 - ((double)creators.Count(candidateCreators.Contains) / creators.Count));
             }
 
-            var publishers = files.SelectMany(f => new[] { f.Publisher, f.Imprint }).Where(p => p.IsNotNullOrWhiteSpace()).Select(Distance.Clean).Where(p => p.Length > 0).Distinct().ToList();
             var candidatePublishers = series.GetPublisherNames().Select(Distance.Clean).Where(p => p.Length > 0).ToList();
+            var publishers = files.SelectMany(f => new[] { f.Publisher, f.Imprint }).Where(p => p.IsNotNullOrWhiteSpace()).Select(Distance.Clean).Where(p => p.Length > 0 && candidatePublishers.Any(c => c.IsLatin() == p.IsLatin())).Distinct().ToList();
 
             if (publishers.Count > 0 && candidatePublishers.Count > 0)
             {

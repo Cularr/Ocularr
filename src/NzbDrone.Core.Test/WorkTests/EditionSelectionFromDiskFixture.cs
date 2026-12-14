@@ -8,6 +8,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -104,6 +105,21 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SelectFromDisk(_series, files).Should().BeTrue();
 
             _series.SelectedCollectionId.Should().Be(german.Id);
+        }
+
+        [Test]
+        public void should_select_edition_with_most_volumes_over_matching_medium_when_no_edition_matches_the_language()
+        {
+            var japanese = GivenEdition("ja", 1, 6);
+            var english = GivenEdition("en", 1, 5);
+            english.Medium = WorkCollectionMedium.Digital;
+            _series.SelectedCollectionId = english.Id;
+            var files = Enumerable.Range(1, 3).Select(n => FileOf(english, n, Language.Spanish)).ToList();
+            files.ForEach(f => f.Quality = new QualityModel(Quality.DigitalHQ) { SourceDetectionSource = QualityDetectionSource.Name });
+
+            Subject.SelectFromDisk(_series, files).Should().BeTrue();
+
+            _series.SelectedCollectionId.Should().Be(japanese.Id);
         }
 
         [Test]

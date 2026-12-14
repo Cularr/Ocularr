@@ -197,8 +197,9 @@ namespace NzbDrone.Core.Parser.Model
         public ParsedWorkInfo WithEditionEvidenceOf(ParsedWorkInfo other)
         {
             var takesLanguages = !HasKnownLanguage(Languages) && HasKnownLanguage(other?.Languages);
+            var takesQuality = Quality?.SourceDetectionSource != QualityDetectionSource.Name && other?.Quality?.SourceDetectionSource == QualityDetectionSource.Name;
 
-            if (other == null || (other.Isbns.Empty() && other.FallbackLanguage == null && !takesLanguages))
+            if (other == null || (other.Isbns.Empty() && other.FallbackLanguage == null && !takesLanguages && !takesQuality))
             {
                 return this;
             }
@@ -207,6 +208,7 @@ namespace NzbDrone.Core.Parser.Model
             copy.Isbns = other.Isbns.Any() ? other.Isbns : Isbns;
             copy.FallbackLanguage = other.FallbackLanguage ?? FallbackLanguage;
             copy.Languages = takesLanguages ? other.Languages : Languages;
+            copy.Quality = takesQuality ? other.Quality : Quality;
 
             return copy;
         }

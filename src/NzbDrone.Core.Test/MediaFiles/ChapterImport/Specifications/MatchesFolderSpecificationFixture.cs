@@ -10,6 +10,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport.Specifications;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -105,6 +106,24 @@ namespace NzbDrone.Core.Test.MediaFiles.ChapterImport.Specifications
             _seriesWorks.Works.Add(folderVolume);
             _seriesWorks.Works.Add(fileVolume);
             _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = fileVolume.Id, ChildWorkId = 15 });
+
+            Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_resolve_folder_with_source_read_from_file_name()
+        {
+            var folderVolume = new Work { Id = 100, Kind = WorkKind.Volume, Number = 1 };
+            var fileVolume = new Work { Id = 200, Kind = WorkKind.Volume, Number = 1 };
+            _localWork.FileChapterInfo.Quality = new QualityModel(Quality.DigitalMQ) { SourceDetectionSource = QualityDetectionSource.Name };
+            _localWork.FolderChapterInfo.Quality = new QualityModel(Quality.ScanLQ) { SourceDetectionSource = QualityDetectionSource.Extension };
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Series>(), null))
+                  .Returns<ParsedWorkInfo, Series, SeriesWorks>((p, _, _) => new List<Work> { p.Quality.Quality == Quality.DigitalMQ ? fileVolume : folderVolume });
+
+            _seriesWorks.Works.Add(folderVolume);
+            _seriesWorks.Works.Add(fileVolume);
 
             Subject.IsSatisfiedBy(_localWork, null).Accepted.Should().BeTrue();
         }

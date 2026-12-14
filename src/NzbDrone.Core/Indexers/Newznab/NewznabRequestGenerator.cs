@@ -637,14 +637,9 @@ namespace NzbDrone.Core.Indexers.Newznab
         private static List<string> LatinTitles(IEnumerable<string> titles)
         {
             var all = titles.ToList();
-            var latin = all.Where(IsLatin).ToList();
+            var latin = all.Where(t => t.IsLatin()).ToList();
 
             return latin.Any() ? latin : all;
-        }
-
-        private static bool IsLatin(string title)
-        {
-            return title.All(c => !char.IsSurrogate(c) && (!char.IsLetter(c) || c <= '\u024F' || c is >= '\u1E00' and <= '\u1EFF' or >= '\uFF21' and <= '\uFF3A' or >= '\uFF41' and <= '\uFF5A'));
         }
 
         private static string[] GetChapterSuffixes(decimal chapterNumber)

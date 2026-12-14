@@ -277,6 +277,11 @@ namespace NzbDrone.Common.Extensions
             return input.StartsWith('[') && input.EndsWith(']');
         }
 
+        public static bool IsLatin(this string text)
+        {
+            return text.All(c => !char.IsSurrogate(c) && (!char.IsLetter(c) || c <= '\u024F' || c is >= '\u1E00' and <= '\u1EFF' or >= '\uFF21' and <= '\uFF3A' or >= '\uFF41' and <= '\uFF5A'));
+        }
+
         public static string Reverse(this string text)
         {
             var array = text.ToCharArray();
