@@ -81,5 +81,24 @@ namespace NzbDrone.Core.Test.CustomFormats
         {
             Score(_chapter, Language.Japanese).Should().Contain(_editionLanguage);
         }
+
+        [Test]
+        public void should_take_language_of_selected_volume_for_chapter_in_chapter_edition()
+        {
+            var chapters = new WorkCollection { Id = 3, SeriesId = 4, Kind = WorkKind.Chapter };
+            _seriesWorks.Collections.Add(chapters);
+            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = chapters.Id, WorkId = _chapter.Id });
+
+            Score(_chapter, Language.Japanese).Should().Contain(_editionLanguage);
+        }
+
+        [Test]
+        public void should_not_match_chapter_without_edition_language()
+        {
+            var chapters = new WorkCollection { Id = 3, SeriesId = 4, Kind = WorkKind.Chapter };
+            _seriesWorks.Collections.Add(chapters);
+
+            Score(GivenWork(21, WorkKind.Chapter, chapters), Language.Japanese).Should().NotContain(_editionLanguage);
+        }
     }
 }

@@ -271,7 +271,7 @@ namespace NzbDrone.Core.CustomFormats
 
         private Lazy<Language> GetEditionLanguage(Series series, Func<IEnumerable<int>> workIds)
         {
-            return new Lazy<Language>(() => series == null ? null : _workEditionService.GetEdition(series, workIds() ?? [])?.GetLanguage());
+            return new Lazy<Language>(() => series == null ? null : _workEditionService.GetEditionLanguage(series, workIds() ?? []));
         }
 
         private static bool? GetMeasuredWebtoon(ComicMediaInfoModel mediaInfo)

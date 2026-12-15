@@ -37,8 +37,8 @@ namespace NzbDrone.Core.Test.CustomFormats
                   .Returns(new List<CustomFormat> { _editionLanguage });
 
             Mocker.GetMock<IWorkEditionService>()
-                  .Setup(s => s.GetEdition(_series, It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 12 }))))
-                  .Returns(new WorkCollection { Language = "de" });
+                  .Setup(s => s.GetEditionLanguage(_series, It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 12 }))))
+                  .Returns(Language.German);
         }
 
         [Test]
