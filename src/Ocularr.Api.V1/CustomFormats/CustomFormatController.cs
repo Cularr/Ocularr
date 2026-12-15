@@ -210,7 +210,7 @@ public class CustomFormatController : RestController<CustomFormatResource>
             Name = "Edited"
         };
 
-        yield return new SeriesReleaseGroupSpecification
+        yield return new EditionReleaseGroupSpecification
         {
             Name = "Same Release Group"
         };

@@ -21,7 +21,7 @@ namespace NzbDrone.Core.CustomFormats
         public bool IsUpscaled { get; set; }
         public bool? IsWebtoon { get; set; }
         public bool IsCoverToCover { get; set; }
-        public string SeriesReleaseGroup { get; set; }
+        public Func<EditionReleaseGroupMode, string> EditionReleaseGroup { get; set; }
         public Lazy<Language> EditionLanguage { get; set; }
 
         public CustomFormatInput()

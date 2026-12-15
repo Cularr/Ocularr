@@ -8,6 +8,7 @@ namespace NzbDrone.Core.Works
     public interface IWorkEditionService
     {
         WorkCollection GetEdition(Series series, IEnumerable<int> workIds);
+        WorkCollection GetEdition(Series series, SeriesWorks seriesWorks, IEnumerable<int> workIds);
         Language GetEditionLanguage(Series series, IEnumerable<int> workIds);
     }
 
@@ -22,7 +23,12 @@ namespace NzbDrone.Core.Works
 
         public WorkCollection GetEdition(Series series, IEnumerable<int> workIds)
         {
-            return GetEditions(series, workIds).FirstOrDefault();
+            return GetEdition(series, _workService.GetSeriesWorks(series.Id), workIds);
+        }
+
+        public WorkCollection GetEdition(Series series, SeriesWorks seriesWorks, IEnumerable<int> workIds)
+        {
+            return GetEditions(series, seriesWorks, workIds).FirstOrDefault();
         }
 
         public Language GetEditionLanguage(Series series, IEnumerable<int> workIds)
@@ -34,15 +40,14 @@ namespace NzbDrone.Core.Works
                 return null;
             }
 
-            return GetEditions(series, ids, selectedAncestorOnly: true)
+            return GetEditions(series, _workService.GetSeriesWorks(series.Id), ids, selectedAncestorOnly: true)
                 .Select(e => e.GetLanguage())
                 .FirstOrDefault(l => l != Language.Unknown, series.Language);
         }
 
-        private IEnumerable<WorkCollection> GetEditions(Series series, IEnumerable<int> workIds, bool selectedAncestorOnly = false)
+        private IEnumerable<WorkCollection> GetEditions(Series series, SeriesWorks seriesWorks, IEnumerable<int> workIds, bool selectedAncestorOnly = false)
         {
             var ids = workIds.ToHashSet();
-            var seriesWorks = _workService.GetSeriesWorks(series.Id);
             var works = seriesWorks.Works.Where(w => ids.Contains(w.Id)).ToList();
 
             foreach (var edition in seriesWorks.GetEditions(works, series.SelectedCollectionId))
