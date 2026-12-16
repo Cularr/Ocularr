@@ -19,6 +19,9 @@ namespace NzbDrone.Core.MediaFiles
         private const int MaxThumbnailHeight = 10_000_000;
         private const long MaxParallelImagePixels = 25_000_000;
         private const int CoverJpegQuality = 92;
+        private const int DarkBarLuma = 32;
+        private const int BarLumaTolerance = 16;
+        private const int MinimumBarShare = 20;
 
         private static readonly Dictionary<string, string> PageLoaders = new(StringComparer.Ordinal)
         {
@@ -170,6 +173,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var (rgba, thumbnailWidth, thumbnailHeight) = gated || (long)width * height <= MaxParallelImagePixels ? Thumbnail(bytes, page, loader) : Gated(() => Thumbnail(bytes, page, loader));
+                var columns = GetContentColumns(rgba, thumbnailWidth, thumbnailHeight);
 
                 return new ComicPageSampleModel
                 {
@@ -178,8 +182,8 @@ namespace NzbDrone.Core.MediaFiles
                     ImageFormat = format,
                     ColorProfile = ComicPageColor.Classify(rgba, thumbnailWidth, thumbnailHeight),
                     JpegQuality = quality,
-                    TopEdge = GetEdge(rgba, thumbnailWidth, 0),
-                    BottomEdge = GetEdge(rgba, thumbnailWidth, thumbnailHeight - 1)
+                    TopEdge = GetEdge(rgba, thumbnailWidth, 0, columns),
+                    BottomEdge = GetEdge(rgba, thumbnailWidth, thumbnailHeight - 1, columns)
                 };
             }
         }
@@ -240,19 +244,67 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private byte[] GetEdge(byte[] rgba, int width, int y)
+        private byte[] GetEdge(byte[] rgba, int width, int y, EdgeColumns columns)
         {
             var edge = new byte[ComicPageLayout.EdgeSamples];
 
             for (var i = 0; i < edge.Length; i++)
             {
-                var pixel = ((y * width) + (i * width / edge.Length)) * 4;
-                edge[i] = (byte)(((rgba[pixel] * 299) + (rgba[pixel + 1] * 587) + (rgba[pixel + 2] * 114)) / 1000);
+                edge[i] = GetLuma(rgba, width, columns.Left + (i * (columns.Right - columns.Left) / edge.Length), y);
             }
 
             return edge;
         }
 
+        private EdgeColumns GetContentColumns(byte[] rgba, int width, int height)
+        {
+            var full = new EdgeColumns(0, width);
+            var corner = GetLuma(rgba, width, 0, 0);
+
+            if (corner > DarkBarLuma)
+            {
+                return full;
+            }
+
+            var left = 0;
+
+            while (left < width && IsBar(rgba, width, height, left, corner))
+            {
+                left++;
+            }
+
+            var right = width;
+
+            while (right > left && IsBar(rgba, width, height, right - 1, corner))
+            {
+                right--;
+            }
+
+            var minimum = width / MinimumBarShare;
+
+            if (left < minimum || width - right < minimum || right - left <= 2)
+            {
+                return full;
+            }
+
+            return new EdgeColumns(left + 1, right - 1);
+        }
+
+        private bool IsBar(byte[] rgba, int width, int height, int x, byte corner)
+        {
+            return Math.Abs(GetLuma(rgba, width, x, 0) - corner) <= BarLumaTolerance &&
+                   Math.Abs(GetLuma(rgba, width, x, height - 1) - corner) <= BarLumaTolerance;
+        }
+
+        private byte GetLuma(byte[] rgba, int width, int x, int y)
+        {
+            var pixel = ((y * width) + x) * 4;
+
+            return (byte)(((rgba[pixel] * 299) + (rgba[pixel + 1] * 587) + (rgba[pixel + 2] * 114)) / 1000);
+        }
+
         private sealed record ThumbnailData(byte[] Rgba, int Width, int Height);
+
+        private sealed record EdgeColumns(int Left, int Right);
     }
 }
