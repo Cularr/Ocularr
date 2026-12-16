@@ -83,6 +83,33 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
             return header.Concat(record0).Concat(imageRecord ?? Array.Empty<byte>()).ToArray();
         }
 
+        public static byte[] Azw6(string title, params byte[][] images)
+        {
+            var name = Encoding.UTF8.GetBytes(title);
+            var header = new byte[48 + name.Length];
+            Encoding.ASCII.GetBytes("CONT").CopyTo(header, 0);
+            SetInt(header, 4, header.Length);
+            SetInt(header, 12, 65001);
+            SetInt(header, 40, 48);
+            SetInt(header, 44, name.Length);
+            name.CopyTo(header, 48);
+
+            var records = images.Select(i => Encoding.ASCII.GetBytes("CRES").Concat(new byte[8]).Concat(i).ToArray()).Prepend(header).ToList();
+            var start = 80 + (records.Count * 8);
+            var database = new byte[start];
+            Encoding.ASCII.GetBytes("RBINCONT").CopyTo(database, 60);
+            database[76] = (byte)(records.Count >> 8);
+            database[77] = (byte)records.Count;
+
+            for (var i = 0; i < records.Count; i++)
+            {
+                SetInt(database, 78 + (i * 8), start);
+                start += records[i].Length;
+            }
+
+            return database.Concat(records.SelectMany(r => r)).ToArray();
+        }
+
         public static byte[] Pdf(string info, string xmp, bool deflate = false, byte[] rawXmp = null)
         {
             var objects = new List<byte[]>

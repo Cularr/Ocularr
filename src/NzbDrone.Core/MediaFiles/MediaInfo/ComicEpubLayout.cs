@@ -28,34 +28,32 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             }
 
             var byPath = images.GroupBy(i => i.FilePath, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-            var ordered = new List<EpubLocalByteContentFileRef>();
+            var documents = new List<ComicDocument<EpubLocalByteContentFileRef>>();
             var budget = MaxTotalTextBytes;
 
             foreach (var document in readingOrder ?? [])
             {
                 var folder = document.FilePath.Contains('/') ? document.FilePath[..document.FilePath.LastIndexOf('/')] : string.Empty;
-                var documentImages = new HashSet<EpubLocalByteContentFileRef>();
+                var content = ReadText(document, ref budget);
+                var documentImages = new List<EpubLocalByteContentFileRef>();
 
-                foreach (Match match in ImageSourceRegex().Matches(ReadText(document, ref budget)))
+                foreach (Match match in ImageSourceRegex().Matches(content))
                 {
                     var source = Uri.UnescapeDataString(match.Groups["src"].Value.Split('#', '?')[0]);
 
                     if (byPath.TryGetValue(ResolvePath(folder, source), out var image))
                     {
                         documentImages.Add(image);
-
-                        if (!ordered.Contains(image))
-                        {
-                            ordered.Add(image);
-                        }
                     }
                 }
 
-                referencedCount += documentImages.Count;
+                documents.Add(new ComicDocument<EpubLocalByteContentFileRef>(documentImages, documentImages.Count > 1 && HasText(content)));
             }
 
-            ordered.AddRange(images.Except(ordered));
-            return ordered;
+            var pages = documents.ToPages();
+            referencedCount = pages.PageCount;
+
+            return pages.Samples.Concat(images.Except(documents.SelectMany(d => d.Images))).ToList();
         }
 
         private static string ResolvePath(string folder, string source)

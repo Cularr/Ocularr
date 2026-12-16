@@ -1,5 +1,6 @@
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using FluentAssertions;
 using Moq;
@@ -7,6 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.MediaFiles.BookMetadata;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -57,6 +59,39 @@ namespace NzbDrone.Core.Test.MediaFiles
             using var stream = File.OpenRead(path);
 
             Subject.ReadMobi(path, stream).IsRightToLeft.Should().Be(rightToLeft);
+        }
+
+        [TestCase("kcc-manga.mobi")]
+        [TestCase("kcc-comic.mobi")]
+        public void should_count_and_sample_kindle_pages(string name)
+        {
+            Mocker.GivenVipsImageService();
+            var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Comics", "Kindle", name);
+
+            using var stream = File.OpenRead(path);
+            var model = Subject.ReadMobi(path, stream);
+
+            model.PageCount.Should().Be(2);
+            model.ImageWidth.Should().BeGreaterThan(0);
+        }
+
+        [Test]
+        public void should_sample_hd_images_from_companion_file()
+        {
+            Mocker.GivenVipsImageService();
+            var path = Path.Combine(TempFolder, "book.mobi");
+            var companion = Path.Combine(TempFolder, "book.azw.res");
+            var page = Enumerable.Repeat((byte)200, 1234 * 1850 * 3).ToArray().ToJpeg(1234, 1850);
+            File.Copy(Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Comics", "Kindle", "kcc-manga.mobi"), path);
+            File.WriteAllBytes(companion, TestBooks.Azw6("kcc-manga", page, page));
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(companion)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.OpenReadStream(companion)).Returns(() => File.OpenRead(companion));
+
+            using var stream = File.OpenRead(path);
+            var model = Subject.ReadMobi(path, stream);
+
+            model.PageCount.Should().Be(2);
+            model.ImageWidth.Should().Be(1234);
         }
     }
 }
