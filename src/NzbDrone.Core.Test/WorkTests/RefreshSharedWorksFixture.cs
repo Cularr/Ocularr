@@ -9,7 +9,7 @@ using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -27,9 +27,9 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
-                  .Returns(new List<Language>());
+            Mocker.GetMock<IEditionProfileService>()
+                  .Setup(s => s.GetOrDefault(It.IsAny<int>()))
+                  .Returns(new EditionProfile { Items = new List<EditionProfileItem> { new(EditionProfileItemType.Ordering, "hierarchical") } });
 
             Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());

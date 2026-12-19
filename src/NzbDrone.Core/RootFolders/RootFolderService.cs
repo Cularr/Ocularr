@@ -140,6 +140,7 @@ namespace NzbDrone.Core.RootFolders
             var existing = _rootFolderRepository.Get(rootFolder.Id);
 
             existing.DefaultQualityProfileId = rootFolder.DefaultQualityProfileId;
+            existing.DefaultEditionProfileId = rootFolder.DefaultEditionProfileId;
             existing.DefaultMonitorOption = rootFolder.DefaultMonitorOption;
             existing.DefaultNewItemMonitorOption = rootFolder.DefaultNewItemMonitorOption;
             existing.DefaultTags = rootFolder.DefaultTags ?? new HashSet<int>();

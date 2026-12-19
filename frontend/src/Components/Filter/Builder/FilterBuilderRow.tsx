@@ -14,6 +14,7 @@ import translate from 'Utilities/String/translate';
 import BoolFilterBuilderRowValue from './BoolFilterBuilderRowValue';
 import DateFilterBuilderRowValue from './DateFilterBuilderRowValue';
 import DefaultFilterBuilderRowValue from './DefaultFilterBuilderRowValue';
+import EditionProfileFilterBuilderRowValue from './EditionProfileFilterBuilderRowValue';
 import HistoryEventTypeFilterBuilderRowValue from './HistoryEventTypeFilterBuilderRowValue';
 import IndexerFilterBuilderRowValue from './IndexerFilterBuilderRowValue';
 import LanguageFilterBuilderRowValue from './LanguageFilterBuilderRowValue';
@@ -97,6 +98,9 @@ function getRowValueConnector<T>(
 
     case filterBuilderValueTypes.INDEXER:
       return IndexerFilterBuilderRowValue;
+
+    case filterBuilderValueTypes.EDITION_PROFILE:
+      return EditionProfileFilterBuilderRowValue;
 
     case filterBuilderValueTypes.LANGUAGE:
       return LanguageFilterBuilderRowValue;

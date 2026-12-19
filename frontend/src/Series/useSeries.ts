@@ -486,6 +486,12 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
+    name: 'editionProfileId',
+    label: () => translate('EditionProfile'),
+    type: filterBuilderTypes.EXACT,
+    valueType: filterBuilderValueTypes.EDITION_PROFILE,
+  },
+  {
     name: 'nextReleasing',
     label: () => translate('NextRelease'),
     type: filterBuilderTypes.DATE,
@@ -790,7 +796,11 @@ export const useSaveSeries = () => {
   const { mutate, isPending, error } = useApiMutation<
     Series,
     SaveSeriesRequest,
-    { data: SaveSeriesRequest; moveFiles: boolean; afterSave?: () => void }
+    {
+      data: SaveSeriesRequest;
+      moveFiles: boolean;
+      afterSave?: (updatedSeries: Series) => void;
+    }
   >({
     path: '/series',
     method: 'PUT',
@@ -800,7 +810,7 @@ export const useSaveSeries = () => {
     }),
     mutationOptions: {
       onSuccess: (updatedSeries, { afterSave }) => {
-        afterSave?.();
+        afterSave?.(updatedSeries);
 
         const previousSeries = queryClient
           .getQueryData<Series[]>(['/series'])
@@ -808,8 +818,9 @@ export const useSaveSeries = () => {
 
         if (
           previousSeries &&
-          previousSeries.selectedCollectionId !==
-            updatedSeries.selectedCollectionId
+          (previousSeries.selectedCollectionId !==
+            updatedSeries.selectedCollectionId ||
+            previousSeries.editionProfileId !== updatedSeries.editionProfileId)
         ) {
           queryClient.invalidateQueries({ queryKey: ['/work'] });
         }
@@ -845,7 +856,7 @@ export const useSaveSeries = () => {
         ...payload
       }: SaveSeriesPayload,
       moveFiles = false,
-      afterSave?: () => void
+      afterSave?: (updatedSeries: Series) => void
     ) => {
       mutate({
         data: {
@@ -1029,10 +1040,10 @@ export const useSaveSeriesEditor = () => {
     path: '/series/editor',
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeries, { monitored, ordering }) => {
+      onSuccess: (updatedSeries, { monitored, editionProfileId }) => {
         queryClient.invalidateQueries({ queryKey: ['/calendar'] });
 
-        if (ordering) {
+        if (editionProfileId !== undefined) {
           queryClient.invalidateQueries({ queryKey: ['/series'] });
           queryClient.invalidateQueries({ queryKey: ['/work'] });
 

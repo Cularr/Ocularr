@@ -31,11 +31,12 @@ import Series from 'Series/Series';
 import SeriesFolderInputs from 'Series/SeriesFolderInputs';
 import SeriesMovePending from 'Series/SeriesMovePending';
 import { useSaveSeries, useSingleSeries } from 'Series/useSeries';
+import { MANUAL_EDITION_PROFILE_ID } from 'Settings/Profiles/Edition/useEditionProfiles';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
 import translate from 'Utilities/String/translate';
 import EditSeriesAlsoMonitor from './EditSeriesAlsoMonitor';
-import getEditionOptions, { getEditionOrder } from './getEditionOptions';
+import getEditionOptions from './getEditionOptions';
 import RootFolderModal from './RootFolder/RootFolderModal';
 import { RootFolderUpdated } from './RootFolder/RootFolderModalContent';
 import useEditSeriesMonitored from './useEditSeriesMonitored';
@@ -60,7 +61,7 @@ function EditSeriesModalContent({
     volumeFolder,
     editionFolder,
     qualityProfileId,
-    ordering,
+    editionProfileId,
     collections,
     selectedCollectionId,
     language,
@@ -74,14 +75,23 @@ function EditSeriesModalContent({
     usePendingChangesStore<Series>({}, series);
   const pendingCollectionId =
     pendingChanges.selectedCollectionId ?? selectedCollectionId;
+  const isEditionProfileChanged =
+    !!pendingChanges.editionProfileId &&
+    pendingChanges.editionProfileId !== editionProfileId;
   const {
     monitored,
     isMonitoredChanged,
     saveMonitored,
     handleMonitoredChange,
     handleEditionsMonitoredChange,
+    resetEditionsMonitored,
     ...editions
-  } = useEditSeriesMonitored(series, pendingCollectionId, onModalClose);
+  } = useEditSeriesMonitored(
+    series,
+    pendingCollectionId,
+    isEditionProfileChanged,
+    onModalClose
+  );
   const { onClose, pendingChangesModalProps } = useUnsavedChanges({
     hasUnsavedChanges: hasPendingChanges || isMonitoredChanged,
     onDiscard: onModalClose,
@@ -106,7 +116,7 @@ function EditSeriesModalContent({
         volumeFolder,
         editionFolder,
         qualityProfileId,
-        ordering,
+        editionProfileId,
         selectedCollectionId,
         language,
         path,
@@ -120,7 +130,7 @@ function EditSeriesModalContent({
     volumeFolder,
     editionFolder,
     qualityProfileId,
-    ordering,
+    editionProfileId,
     selectedCollectionId,
     language,
     path,
@@ -133,18 +143,27 @@ function EditSeriesModalContent({
     return getEditionOptions(collections, series.chapterTerm);
   }, [collections, series.chapterTerm]);
 
-  const derivedOrdering = getEditionOrder(
-    collections,
-    settings.selectedCollectionId.value,
-    settings.ordering.value
-  );
-
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged) => {
       // @ts-expect-error name needs to be keyof Series
       setPendingChange(name, value);
     },
     [setPendingChange]
+  );
+
+  const handleEditionProfileChange = useCallback(
+    ({ name, value }: InputChanged) => {
+      handleInputChange({ name, value });
+
+      if (value !== MANUAL_EDITION_PROFILE_ID) {
+        handleInputChange({
+          name: 'selectedCollectionId',
+          value: selectedCollectionId,
+        });
+        resetEditionsMonitored();
+      }
+    },
+    [selectedCollectionId, handleInputChange, resetEditionsMonitored]
   );
 
   const handleRootFolderPress = useCallback(() => {
@@ -195,10 +214,16 @@ function EditSeriesModalContent({
   }, [series, pendingChanges, saveSeries, saveMonitored]);
 
   useEffect(() => {
-    if (!isSaving && wasSaving && !saveError && !isMonitoredChanged) {
+    if (!isSaving && wasSaving && !saveError && !editions.isSavingMonitored) {
       onModalClose();
     }
-  }, [isSaving, wasSaving, saveError, isMonitoredChanged, onModalClose]);
+  }, [
+    isSaving,
+    wasSaving,
+    saveError,
+    editions.isSavingMonitored,
+    onModalClose,
+  ]);
 
   return (
     <ModalContent onModalClose={onClose}>
@@ -259,40 +284,43 @@ function EditSeriesModalContent({
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('Edition')}</FormLabel>
+            <FormLabel>{translate('EditionProfile')}</FormLabel>
 
-            <FormInputHelpText text={translate('EditionHelpText')} />
+            <FormInputHelpText text={translate('EditionProfileEditHelpText')} />
             <FormInput
-              type={inputTypes.SELECT}
-              name="selectedCollectionId"
-              {...settings.selectedCollectionId}
-              values={collectionOptions}
-              isDisabled={!collectionOptions.length}
-              onChange={handleInputChange}
+              type={inputTypes.EDITION_PROFILE_SELECT}
+              name="editionProfileId"
+              {...settings.editionProfileId}
+              includeManual={true}
+              onChange={handleEditionProfileChange}
             />
           </FormRow>
 
-          <EditSeriesAlsoMonitor
-            collections={collections}
-            selectedCollectionId={pendingCollectionId}
-            chapterTerm={series.chapterTerm}
-            editionsMonitored={editions.editionsMonitored}
-            onChange={handleEditionsMonitoredChange}
-          />
+          {settings.editionProfileId.value === MANUAL_EDITION_PROFILE_ID ? (
+            <>
+              <FormRow size={sizes.MEDIUM}>
+                <FormLabel>{translate('Edition')}</FormLabel>
 
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('Ordering')}</FormLabel>
+                <FormInputHelpText text={translate('EditionHelpText')} />
+                <FormInput
+                  type={inputTypes.SELECT}
+                  name="selectedCollectionId"
+                  {...settings.selectedCollectionId}
+                  values={collectionOptions}
+                  isDisabled={!collectionOptions.length}
+                  onChange={handleInputChange}
+                />
+              </FormRow>
 
-            <FormInputHelpText text={translate('OrderingHelpText')} />
-            <FormInput
-              type={inputTypes.ORDER_SELECT}
-              name="ordering"
-              {...settings.ordering}
-              value={derivedOrdering}
-              isDisabled={true}
-              onChange={handleInputChange}
-            />
-          </FormRow>
+              <EditSeriesAlsoMonitor
+                collections={collections}
+                selectedCollectionId={pendingCollectionId}
+                chapterTerm={series.chapterTerm}
+                editionsMonitored={editions.editionsMonitored}
+                onChange={handleEditionsMonitoredChange}
+              />
+            </>
+          ) : null}
 
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('Language')}</FormLabel>

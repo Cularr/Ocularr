@@ -8,7 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 using NzbDrone.Test.Common;
@@ -31,9 +31,9 @@ namespace NzbDrone.Core.Test.WorkTests
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
-                  .Returns(new List<Language>());
+            Mocker.GetMock<IEditionProfileService>()
+                  .Setup(s => s.GetOrDefault(It.IsAny<int>()))
+                  .Returns(new EditionProfile { Items = new List<EditionProfileItem> { new(EditionProfileItemType.Ordering, "hierarchical") } });
 
             Mocker.SetConstant<IWorkLinkRepository>(Mocker.Resolve<WorkLinkRepository>());
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
@@ -327,9 +327,11 @@ namespace NzbDrone.Core.Test.WorkTests
 
         private void GivenPreferredLanguage(Language language, int score)
         {
-            Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.GetAcceptableLanguages(_series.QualityProfileId, It.IsAny<Language>()))
-                  .Returns(score > 0 ? new List<Language> { language } : new List<Language>());
+            var items = score > 0 ? new List<EditionProfileItem> { new(EditionProfileItemType.Language, language.Id.ToString()) } : new List<EditionProfileItem>();
+
+            Mocker.GetMock<IEditionProfileService>()
+                  .Setup(s => s.GetOrDefault(_series.EditionProfileId))
+                  .Returns(new EditionProfile { Items = items });
         }
 
         private SeriesInfo GivenEditions()

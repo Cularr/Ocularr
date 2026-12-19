@@ -14,13 +14,15 @@ public class VolumePassController : Controller
     private readonly IWorkMonitoredService _workMonitoredService;
     private readonly IWorkService _workService;
     private readonly IEditionMonitoredService _editionMonitoredService;
+    private readonly IApplyEditionProfileService _applyEditionProfileService;
 
-    public VolumePassController(ISeriesService seriesService, IWorkMonitoredService workMonitoredService, IWorkService workService, IEditionMonitoredService editionMonitoredService)
+    public VolumePassController(ISeriesService seriesService, IWorkMonitoredService workMonitoredService, IWorkService workService, IEditionMonitoredService editionMonitoredService, IApplyEditionProfileService applyEditionProfileService)
     {
         _seriesService = seriesService;
         _workMonitoredService = workMonitoredService;
         _workService = workService;
         _editionMonitoredService = editionMonitoredService;
+        _applyEditionProfileService = applyEditionProfileService;
     }
 
     [HttpPost]
@@ -58,7 +60,10 @@ public class VolumePassController : Controller
 
             if (resource.MonitoringOptions?.Monitor == MonitorTypes.UnmonitorHiddenEditions)
             {
-                _editionMonitoredService.UnmonitorHiddenEditions(series);
+                if (_editionMonitoredService.UnmonitorHiddenEditions(series))
+                {
+                    _applyEditionProfileService.SwitchToManualIfEditionsDiffer(series);
+                }
             }
             else
             {

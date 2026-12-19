@@ -198,7 +198,7 @@ function ImportSeriesFooter() {
         monitor: defaults.monitor,
         qualityProfileId: defaults.qualityProfileId,
         volumeFolder: defaults.volumeFolder,
-        ordering: defaults.ordering,
+        editionProfileId: defaults.editionProfileId,
       });
     });
   }, [defaults, defaultLanguage, importableIds]);

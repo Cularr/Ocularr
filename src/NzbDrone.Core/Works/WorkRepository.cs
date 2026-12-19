@@ -305,8 +305,10 @@ namespace NzbDrone.Core.Works
             var set = string.Join(", ", columns.Select(c => $"\"{c}\" = @{c}"));
 
             using (var conn = _database.OpenConnection())
+            using (var transaction = conn.BeginTransaction(IsolationLevel.ReadCommitted))
             {
-                conn.Execute($"UPDATE \"WorkLinks\" SET {set} WHERE \"SeriesId\" = @SeriesId AND \"WorkId\" = @Id", works);
+                conn.Execute($"UPDATE \"WorkLinks\" SET {set} WHERE \"SeriesId\" = @SeriesId AND \"WorkId\" = @Id", works, transaction);
+                transaction.Commit();
             }
         }
 

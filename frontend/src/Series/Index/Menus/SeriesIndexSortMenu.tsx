@@ -74,6 +74,15 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
+          name="editionProfileId"
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onPress={onSortSelect}
+        >
+          {translate('EditionProfile')}
+        </SortMenuItem>
+
+        <SortMenuItem
           name="nextReleasing"
           sortKey={sortKey}
           sortDirection={sortDirection}

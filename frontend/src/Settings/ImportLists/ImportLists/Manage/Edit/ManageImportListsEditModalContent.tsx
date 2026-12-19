@@ -21,6 +21,7 @@ import styles from './ManageImportListsEditModalContent.module.css';
 interface SavePayload {
   enableAutomaticAdd?: boolean;
   qualityProfileId?: number;
+  editionProfileId?: number;
   rootFolderPath?: string;
   language?: Language;
   tagExisting?: TagExisting;
@@ -76,6 +77,9 @@ function ManageImportListsEditModalContent(
   const [qualityProfileId, setQualityProfileId] = useState<string | number>(
     NO_CHANGE
   );
+  const [editionProfileId, setEditionProfileId] = useState<string | number>(
+    NO_CHANGE
+  );
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [language, setLanguage] = useState<string | Language>(NO_CHANGE);
   const [tagExisting, setTagExisting] = useState<
@@ -94,6 +98,11 @@ function ManageImportListsEditModalContent(
     if (qualityProfileId !== NO_CHANGE) {
       hasChanges = true;
       payload.qualityProfileId = qualityProfileId as number;
+    }
+
+    if (editionProfileId !== NO_CHANGE) {
+      hasChanges = true;
+      payload.editionProfileId = editionProfileId as number;
     }
 
     if (rootFolderPath !== NO_CHANGE) {
@@ -119,6 +128,7 @@ function ManageImportListsEditModalContent(
   }, [
     enableAutomaticAdd,
     qualityProfileId,
+    editionProfileId,
     rootFolderPath,
     language,
     tagExisting,
@@ -133,6 +143,9 @@ function ManageImportListsEditModalContent(
         break;
       case 'qualityProfileId':
         setQualityProfileId(value as number);
+        break;
+      case 'editionProfileId':
+        setEditionProfileId(value as number);
         break;
       case 'rootFolderPath':
         setRootFolderPath(value as string);
@@ -176,6 +189,19 @@ function ManageImportListsEditModalContent(
               type={inputTypes.QUALITY_PROFILE_SELECT}
               name="qualityProfileId"
               value={qualityProfileId}
+              includeNoChange={true}
+              includeNoChangeDisabled={false}
+              onChange={onInputChange}
+            />
+          </FormRow>
+
+          <FormRow>
+            <FormLabel>{translate('EditionProfile')}</FormLabel>
+
+            <FormInput
+              type={inputTypes.EDITION_PROFILE_SELECT}
+              name="editionProfileId"
+              value={editionProfileId}
               includeNoChange={true}
               includeNoChangeDisabled={false}
               onChange={onInputChange}

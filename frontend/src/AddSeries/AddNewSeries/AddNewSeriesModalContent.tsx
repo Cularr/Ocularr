@@ -5,7 +5,6 @@ import {
   setAddSeriesOption,
   useAddSeriesOptions,
 } from 'AddSeries/addSeriesOptionsStore';
-import OrderPopoverContent from 'AddSeries/OrderPopoverContent';
 import SeriesMonitoringOptionsPopoverContent from 'AddSeries/SeriesMonitoringOptionsPopoverContent';
 import { useAppDimension } from 'App/appStore';
 import CheckInput from 'Components/Form/CheckInput';
@@ -28,7 +27,6 @@ import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
 import useRootFolders from 'RootFolder/useRootFolders';
-import { Order } from 'Series/Series';
 import SeriesFolderInputs from 'Series/SeriesFolderInputs';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
@@ -43,13 +41,11 @@ import styles from './AddNewSeriesModalContent.module.css';
 
 export interface AddNewSeriesModalContentProps {
   series: AddSeries;
-  initialOrdering: Order;
   onModalClose: () => void;
 }
 
 function AddNewSeriesModalContent({
   series,
-  initialOrdering,
   onModalClose,
 }: AddNewSeriesModalContentProps) {
   const {
@@ -94,21 +90,15 @@ function AddNewSeriesModalContent({
     return selectSettings(options, {}, addError);
   }, [options, addError]);
 
-  const [ordering, setOrdering] = useState<Order>(
-    initialOrdering === 'hierarchical'
-      ? settings.ordering.value
-      : initialOrdering
-  );
-
   const {
     monitor,
     qualityProfileId,
+    editionProfileId,
     rootFolderPath,
     searchForCutoffUnmetChapters,
     searchForMissingChapters,
     volumeFolder,
     editionFolder,
-    ordering: orderingSetting,
     tags,
   } = settings;
 
@@ -152,17 +142,16 @@ function AddNewSeriesModalContent({
     [folderOptions, rootFolders]
   );
 
-  const handleOrderingChange = useCallback(
-    ({ value }: InputChanged<string | number | boolean | number[]>) => {
-      setOrdering(value as Order);
-      setAddSeriesOption('ordering', value as Order);
+  const handleQualityProfileIdChange = useCallback(
+    ({ value }: InputChanged<string | number>) => {
+      setAddSeriesOption('qualityProfileId', value as number);
     },
     []
   );
 
-  const handleQualityProfileIdChange = useCallback(
+  const handleEditionProfileIdChange = useCallback(
     ({ value }: InputChanged<string | number>) => {
-      setAddSeriesOption('qualityProfileId', value as number);
+      setAddSeriesOption('editionProfileId', value as number);
     },
     []
   );
@@ -178,7 +167,7 @@ function AddNewSeriesModalContent({
         searchForCutoffUnmetChapters: searchForCutoffUnmetChapters.value,
       },
       qualityProfileId: qualityProfileId.value,
-      ordering,
+      editionProfileId: editionProfileId.value,
       language,
       volumeFolder: volumeFolder.value,
       editionFolder: editionFolder.value,
@@ -186,12 +175,12 @@ function AddNewSeriesModalContent({
     });
   }, [
     series,
-    ordering,
     rootFolderPath,
     chosen,
     language,
     monitor,
     qualityProfileId,
+    editionProfileId,
     volumeFolder,
     editionFolder,
     searchForMissingChapters,
@@ -312,25 +301,14 @@ function AddNewSeriesModalContent({
               </FormRow>
 
               <FormRow>
-                <FormLabel>
-                  {translate('Ordering')}
+                <FormLabel>{translate('EditionProfile')}</FormLabel>
 
-                  <Popover
-                    anchor={
-                      <Icon className={styles.labelIcon} name={icons.INFO} />
-                    }
-                    title={translate('Ordering')}
-                    body={<OrderPopoverContent />}
-                    position={tooltipPositions.RIGHT}
-                  />
-                </FormLabel>
-                <FormInputHelpText text={translate('OrderingHelpText')} />
+                <FormInputHelpText text={translate('EditionProfileHelpText')} />
                 <FormInput
-                  type={inputTypes.ORDER_SELECT}
-                  name="ordering"
-                  onChange={handleOrderingChange}
-                  {...orderingSetting}
-                  value={ordering}
+                  type={inputTypes.EDITION_PROFILE_SELECT}
+                  name="editionProfileId"
+                  onChange={handleEditionProfileIdChange}
+                  {...editionProfileId}
                 />
               </FormRow>
 

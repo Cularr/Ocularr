@@ -83,7 +83,8 @@
 
 .originalCountry,
 .originalLanguage,
-.qualityProfileId {
+.qualityProfileId,
+.editionProfileId {
   composes: cell;
 
   flex: 1 0 125px;

@@ -98,7 +98,7 @@ export const useImportSeries = () => {
             monitorNewItems: 'all',
             qualityProfileId: item.qualityProfileId,
             path: getSeriesPath(item, selectedSeries.folder),
-            ordering: item.ordering,
+            editionProfileId: item.editionProfileId,
             language: item.language,
             volumeFolder: item.volumeFolder,
             addOptions: {

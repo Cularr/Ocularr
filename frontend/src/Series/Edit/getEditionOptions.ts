@@ -1,20 +1,7 @@
 import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
-import { Collection, CollectionMedium, Order } from 'Series/Series';
-import * as orders from 'Utilities/Series/orders';
-import translate from 'Utilities/String/translate';
+import { Collection } from 'Series/Series';
+import getCollectionMediumLabel from 'Utilities/Series/getCollectionMediumLabel';
 import { getWorkTerm } from 'Work/workTerms';
-
-function getCollectionOrder({ kind }: Collection): Order {
-  if (kind === 'chapter') {
-    return orders.SEQUENTIAL;
-  }
-
-  if (kind === 'magazine') {
-    return orders.CHRONOLOGICAL;
-  }
-
-  return orders.HIERARCHICAL;
-}
 
 function getAxisName({ kind }: Collection, chapterTerm?: string) {
   return getWorkTerm(
@@ -23,35 +10,12 @@ function getAxisName({ kind }: Collection, chapterTerm?: string) {
   ).plural();
 }
 
-export function getEditionOrder(
-  collections: Collection[],
-  collectionId: number | undefined,
-  ordering: Order
-): Order {
-  const collection = collections.find(({ id }) => id === collectionId);
-
-  return collection ? getCollectionOrder(collection) : ordering;
-}
-
-const MEDIUM_KEYS: Partial<Record<CollectionMedium, string>> = {
-  paperback: 'Paperback',
-  hardcover: 'Hardcover',
-  digital: 'Digital',
-  print: 'Print',
-};
-
-function getMediumLabel(medium: CollectionMedium) {
-  const key = MEDIUM_KEYS[medium];
-
-  return key ? translate(key) : undefined;
-}
-
 function getEditionLabel(collection: Collection) {
   return [
     ...new Set(
       [
         collection.editionName,
-        getMediumLabel(collection.medium),
+        getCollectionMediumLabel(collection.medium),
         collection.language,
       ].filter(Boolean)
     ),

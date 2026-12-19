@@ -9,6 +9,7 @@ public class RootFolderResource : RestResource
 {
     public string? Path { get; set; }
     public int DefaultQualityProfileId { get; set; }
+    public int DefaultEditionProfileId { get; set; }
     public MonitorTypes DefaultMonitorOption { get; set; }
     public NewItemMonitorTypes DefaultNewItemMonitorOption { get; set; }
     public HashSet<int> DefaultTags { get; set; } = [];
@@ -30,6 +31,7 @@ public static class RootFolderResourceMapper
             Id = model.Id,
             Path = model.Path.GetCleanPath(),
             DefaultQualityProfileId = model.DefaultQualityProfileId,
+            DefaultEditionProfileId = model.DefaultEditionProfileId,
             DefaultMonitorOption = model.DefaultMonitorOption,
             DefaultNewItemMonitorOption = model.DefaultNewItemMonitorOption,
             DefaultTags = model.DefaultTags,
@@ -50,6 +52,7 @@ public static class RootFolderResourceMapper
 
             Path = resource.Path,
             DefaultQualityProfileId = resource.DefaultQualityProfileId,
+            DefaultEditionProfileId = resource.DefaultEditionProfileId,
             DefaultMonitorOption = resource.DefaultMonitorOption,
             DefaultNewItemMonitorOption = resource.DefaultNewItemMonitorOption,
             DefaultTags = resource.DefaultTags

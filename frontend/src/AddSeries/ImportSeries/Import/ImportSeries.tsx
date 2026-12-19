@@ -12,6 +12,7 @@ import PageContentBody from 'Components/Page/PageContentBody';
 import PageHeading from 'Components/Page/PageHeading';
 import { kinds } from 'Helpers/Props';
 import useRootFolders, { useRootFolder } from 'RootFolder/useRootFolders';
+import { useEditionProfilesData } from 'Settings/Profiles/Edition/useEditionProfiles';
 import { useQualityProfilesData } from 'Settings/Profiles/Quality/useQualityProfiles';
 import translate from 'Utilities/String/translate';
 import ImportSeriesFooter from './ImportSeriesFooter';
@@ -60,6 +61,10 @@ function ImportSeries() {
 
   const defaultQualityProfileId = useAddSeriesOption('qualityProfileId');
 
+  const editionProfiles = useEditionProfilesData();
+
+  const defaultEditionProfileId = useAddSeriesOption('editionProfileId');
+
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo(() => {
@@ -80,6 +85,18 @@ function ImportSeries() {
       setAddSeriesOption('qualityProfileId', qualityProfiles[0].id);
     }
   }, [defaultQualityProfileId, qualityProfiles]);
+
+  useEffect(() => {
+    if (
+      editionProfiles.length &&
+      !editionProfiles.some((p) => p.id === defaultEditionProfileId)
+    ) {
+      setAddSeriesOption(
+        'editionProfileId',
+        Math.min(...editionProfiles.map((p) => p.id))
+      );
+    }
+  }, [defaultEditionProfileId, editionProfiles]);
 
   return (
     <SelectProvider items={items}>

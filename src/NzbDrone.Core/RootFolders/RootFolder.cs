@@ -8,6 +8,7 @@ namespace NzbDrone.Core.RootFolders
     {
         public string Path { get; set; }
         public int DefaultQualityProfileId { get; set; }
+        public int DefaultEditionProfileId { get; set; }
         public MonitorTypes DefaultMonitorOption { get; set; }
         public NewItemMonitorTypes DefaultNewItemMonitorOption { get; set; }
         public HashSet<int> DefaultTags { get; set; } = new();

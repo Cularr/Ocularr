@@ -49,6 +49,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IRootFolderService _rootFolderService;
     private readonly IWorkService _workService;
+    private readonly IApplyEditionProfileService _applyEditionProfileService;
 
     private readonly LockByIdPool _seriesLockPool = new();
 
@@ -62,6 +63,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         IMapCoversToLocal coverMapper,
                         IRootFolderService rootFolderService,
                         IWorkService workService,
+                        IApplyEditionProfileService applyEditionProfileService,
                         RootFolderValidator rootFolderValidator,
                         MappedNetworkDriveValidator mappedNetworkDriveValidator,
                         SeriesPathValidator seriesPathValidator,
@@ -69,6 +71,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         SeriesAncestorValidator seriesAncestorValidator,
                         SystemFolderValidator systemFolderValidator,
                         QualityProfileExistsValidator qualityProfileExistsValidator,
+                        EditionProfileExistsValidator editionProfileExistsValidator,
                         RootFolderExistsValidator rootFolderExistsValidator,
                         SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator,
                         ReservedFolderValidator reservedFolderValidator)
@@ -84,6 +87,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         _coverMapper = coverMapper;
         _rootFolderService = rootFolderService;
         _workService = workService;
+        _applyEditionProfileService = applyEditionProfileService;
 
         SharedValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
             .IsValidPath()
@@ -114,11 +118,14 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .ValidId()
             .SetValidator(qualityProfileExistsValidator);
 
+        SharedValidator.RuleFor(s => s.EditionProfileId).SetValidator(editionProfileExistsValidator);
+
         SharedValidator.RuleFor(s => s.Language).Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(l => IsoLanguages.Get(l!) != null)
             .WithMessage("Invalid Language value");
 
+        PostValidator.RuleFor(s => s.EditionProfileId).ValidId();
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.ForeignSeriesId).NotEmpty().SetValidator(seriesExistsValidator);
     }
@@ -217,10 +224,30 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         var series = _seriesService.GetSeries(seriesResource.Id);
         var sourcePath = series.Path;
         var destinationPath = seriesResource.Path;
+        var editionChanged = seriesResource.SelectedCollectionId != series.SelectedCollectionId;
+        var editionProfileChanged = seriesResource.EditionProfileId != series.EditionProfileId;
 
         var model = seriesResource.ToModel(series);
 
+        if (editionChanged)
+        {
+            _applyEditionProfileService.SelectManualIfEditionNotInProfile(model);
+        }
+        else if (editionProfileChanged)
+        {
+            _applyEditionProfileService.SelectEdition(model);
+        }
+
         _seriesService.UpdateSeries(model, sourcePath, destinationPath, moveFiles);
+
+        if (editionChanged)
+        {
+            _applyEditionProfileService.SwitchToManualIfEditionsDiffer(model);
+        }
+        else if (editionProfileChanged)
+        {
+            _applyEditionProfileService.Apply(model);
+        }
 
         return TypedAccepted(seriesResource.Id);
     }

@@ -31,8 +31,9 @@ namespace NzbDrone.Api.Test.RootFolders
                                   StartupFolderValidator startupFolderValidator,
                                   SystemFolderValidator systemFolderValidator,
                                   FolderWritableValidator folderWritableValidator,
-                                  QualityProfileExistsValidator qualityProfileExistsValidator)
-                : base(rootFolderService, signalRBroadcaster, rootFolderValidator, pathExistsValidator, mappedNetworkDriveValidator, recycleBinValidator, startupFolderValidator, systemFolderValidator, folderWritableValidator, qualityProfileExistsValidator)
+                                  QualityProfileExistsValidator qualityProfileExistsValidator,
+                                  EditionProfileExistsValidator editionProfileExistsValidator)
+                : base(rootFolderService, signalRBroadcaster, rootFolderValidator, pathExistsValidator, mappedNetworkDriveValidator, recycleBinValidator, startupFolderValidator, systemFolderValidator, folderWritableValidator, qualityProfileExistsValidator, editionProfileExistsValidator)
             {
             }
 

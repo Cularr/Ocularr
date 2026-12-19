@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import React, { forwardRef, ReactNode } from 'react';
+import EditionProfileName from 'Settings/Profiles/Edition/EditionProfileName';
 import { QualityProfileModel } from 'Settings/Profiles/Quality/useQualityProfiles';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { useTagList } from 'Tags/useTags';
@@ -26,6 +27,7 @@ interface SeriesIndexOverviewInfoProps {
   nextReleasing?: string;
   publisher?: string;
   qualityProfile?: QualityProfileModel;
+  editionProfileId: number;
   previousReleasing?: string;
   added?: string;
   volumeCount: number;
@@ -54,6 +56,7 @@ const SeriesIndexOverviewInfo = forwardRef<
     nextReleasing,
     publisher,
     qualityProfile,
+    editionProfileId,
     previousReleasing,
     added,
     volumeCount,
@@ -114,6 +117,14 @@ const SeriesIndexOverviewInfo = forwardRef<
     chips.push(
       <span key="qualityProfile" className={styles.chip}>
         {qualityProfile.name}
+      </span>
+    );
+  }
+
+  if (sortKey === 'editionProfileId') {
+    chips.push(
+      <span key="editionProfile" className={styles.chip}>
+        <EditionProfileName editionProfileId={editionProfileId} />
       </span>
     );
   }

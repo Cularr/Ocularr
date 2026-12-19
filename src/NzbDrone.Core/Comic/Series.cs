@@ -39,6 +39,7 @@ namespace NzbDrone.Core.Comic
 
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
+        public int EditionProfileId { get; set; }
         public bool VolumeFolder { get; set; }
         public bool EditionFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
@@ -127,12 +128,12 @@ namespace NzbDrone.Core.Comic
 
             Path = otherSeries.Path;
             QualityProfileId = otherSeries.QualityProfileId;
+            EditionProfileId = otherSeries.EditionProfileId;
 
             VolumeFolder = otherSeries.VolumeFolder;
             EditionFolder = otherSeries.EditionFolder;
             MonitorNewItems = otherSeries.MonitorNewItems;
 
-            Ordering = otherSeries.Ordering;
             SelectedCollectionId = otherSeries.SelectedCollectionId;
             RootFolderPath = otherSeries.RootFolderPath;
             Tags = otherSeries.Tags;

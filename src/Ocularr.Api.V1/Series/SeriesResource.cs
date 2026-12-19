@@ -36,6 +36,7 @@ public class SeriesResource : RestResource
     public string? Path { get; set; }
     public string? PendingPath { get; set; }
     public int QualityProfileId { get; set; }
+    public int EditionProfileId { get; set; }
     public bool VolumeFolder { get; set; }
     public bool EditionFolder { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
@@ -96,6 +97,7 @@ public static class SeriesResourceMapper
             Path = model.Path,
             PendingPath = model.PendingPath,
             QualityProfileId = model.QualityProfileId,
+            EditionProfileId = model.EditionProfileId,
             VolumeFolder = model.VolumeFolder,
             EditionFolder = model.EditionFolder,
             MonitorNewItems = model.MonitorNewItems,
@@ -140,6 +142,7 @@ public static class SeriesResourceMapper
             OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,
             QualityProfileId = resource.QualityProfileId,
+            EditionProfileId = resource.EditionProfileId,
             VolumeFolder = resource.VolumeFolder,
             EditionFolder = resource.EditionFolder,
             MonitorNewItems = resource.MonitorNewItems,
@@ -147,7 +150,6 @@ public static class SeriesResourceMapper
             ForeignSeriesId = resource.ForeignSeriesId,
             FirstReleased = resource.FirstReleased,
             SeriesType = resource.SeriesType,
-            Ordering = resource.Ordering,
             SelectedCollectionId = resource.SelectedCollectionId,
             CleanTitle = resource.CleanTitle,
             TitleSlug = resource.TitleSlug,

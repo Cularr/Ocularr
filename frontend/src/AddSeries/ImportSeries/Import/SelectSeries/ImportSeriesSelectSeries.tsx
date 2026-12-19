@@ -64,13 +64,11 @@ function handleResultsMouseDown(event: MouseEvent<HTMLDivElement>) {
 
 interface ImportSeriesSelectSeriesProps {
   id: string;
-  onInputChange: (input: InputChanged) => void;
   onEditingChange: (isEditing: boolean) => void;
 }
 
 function ImportSeriesSelectSeries({
   id,
-  onInputChange,
   onEditingChange,
 }: ImportSeriesSelectSeriesProps) {
   const importSeriesItem = useImportSeriesItem(id);
@@ -183,12 +181,8 @@ function ImportSeriesSelectSeries({
       updateImportSeriesItem({ id, selectedSeries: nextSeries });
       setIsEditing(false);
       inputRef.current?.blur();
-
-      if (nextSeries.ordering !== 'hierarchical') {
-        onInputChange({ name: 'ordering', value: nextSeries.ordering });
-      }
     },
-    [id, data, onInputChange]
+    [id, data]
   );
 
   const handleKeyDown = useCallback(
@@ -220,23 +214,10 @@ function ImportSeriesSelectSeries({
     }
 
     const canAutoMatch = !isEditing && !selectedSeries && query === name;
-    const match = applyLookupResult(id, data, selectedSeries, canAutoMatch);
-
-    if (match && match.ordering !== 'hierarchical') {
-      onInputChange({ name: 'ordering', value: match.ordering });
-    }
+    applyLookupResult(id, data, selectedSeries, canAutoMatch);
 
     removeFromLookupQueue(id);
-  }, [
-    id,
-    isFetched,
-    data,
-    selectedSeries,
-    isEditing,
-    query,
-    name,
-    onInputChange,
-  ]);
+  }, [id, isFetched, data, selectedSeries, isEditing, query, name]);
 
   useEffect(() => {
     onEditingChange(isEditing);

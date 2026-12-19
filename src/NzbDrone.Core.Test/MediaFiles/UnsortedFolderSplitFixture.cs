@@ -13,6 +13,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
@@ -40,6 +41,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns(new List<RootFolder> { new RootFolder { Path = _root, DefaultQualityProfileId = 1 } });
             Mocker.GetMock<IQualityProfileService>().Setup(s => s.Exists(1)).Returns(true);
+            Mocker.GetMock<IEditionProfileService>().Setup(s => s.GetOrDefault(0)).Returns(new EditionProfile { Id = 1 });
             Mocker.GetMock<IConfigService>().SetupGet(s => s.PreferredMetadataLanguage).Returns(Language.English.Id);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_root)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetDirectories(_root)).Returns(new[] { _unsorted });

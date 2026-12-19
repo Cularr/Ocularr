@@ -27,7 +27,8 @@ public class RootFolderController : RestControllerWithSignalR<RootFolderResource
                             StartupFolderValidator startupFolderValidator,
                             SystemFolderValidator systemFolderValidator,
                             FolderWritableValidator folderWritableValidator,
-                            QualityProfileExistsValidator qualityProfileExistsValidator)
+                            QualityProfileExistsValidator qualityProfileExistsValidator,
+                            EditionProfileExistsValidator editionProfileExistsValidator)
     : base(signalRBroadcaster)
     {
         _rootFolderService = rootFolderService;
@@ -47,6 +48,9 @@ public class RootFolderController : RestControllerWithSignalR<RootFolderResource
 
         SharedValidator.RuleFor(c => c.DefaultQualityProfileId)
             .SetValidator(qualityProfileExistsValidator);
+
+        SharedValidator.RuleFor(c => c.DefaultEditionProfileId)
+            .SetValidator(editionProfileExistsValidator);
     }
 
     protected override RootFolderResource GetResourceById(int id)

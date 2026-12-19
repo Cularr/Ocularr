@@ -28,6 +28,7 @@ function getExpectedMonitored(
 function useEditSeriesMonitored(
   series: Series,
   collectionId: number | undefined,
+  isEditionProfileChanged: boolean,
   onSaved: () => void
 ) {
   const [choices, setChoices] = useState<MonitoredByEdition>({});
@@ -57,6 +58,7 @@ function useEditSeriesMonitored(
     [collections, editionsMonitored, expected]
   );
 
+  const monitored = collectionId ? !!editionsMonitored[collectionId] : false;
   const isMonitoredChanged = changedIds.length > 0;
 
   const handleEditionsMonitoredChange = useCallback(
@@ -93,23 +95,42 @@ function useEditSeriesMonitored(
     [collectionId, handleEditionsMonitoredChange]
   );
 
+  const resetEditionsMonitored = useCallback(() => {
+    setChoices((current) =>
+      selectedCollectionId &&
+      selectedCollectionId === collectionId &&
+      selectedCollectionId in current
+        ? { [selectedCollectionId]: current[selectedCollectionId] }
+        : {}
+    );
+  }, [collectionId, selectedCollectionId]);
+
   const saveMonitored = useMemo(() => {
-    if (!changedIds.length) {
+    if (!isMonitoredChanged && !isEditionProfileChanged) {
       return undefined;
     }
 
-    return async () => {
+    return async (updatedSeries: Series) => {
       setIsSavingMonitored(true);
       setSaveMonitoredError(null);
 
+      const shownId = updatedSeries.selectedCollectionId;
+      const choice =
+        isEditionProfileChanged && shownId
+          ? { [shownId]: monitored }
+          : editionsMonitored;
+
       try {
-        for (const monitored of [true, false]) {
-          const collectionIds = changedIds.filter(
-            (id) => editionsMonitored[id] === monitored
-          );
+        for (const value of [true, false]) {
+          const collectionIds = updatedSeries.collections
+            .filter((c) => choice[c.id] === value && c.monitored !== value)
+            .map(({ id }) => id);
 
           if (collectionIds.length) {
-            await toggleSeriesMonitoredAsync({ monitored, collectionIds });
+            await toggleSeriesMonitoredAsync({
+              monitored: value,
+              collectionIds,
+            });
           }
         }
 
@@ -120,16 +141,24 @@ function useEditSeriesMonitored(
         setIsSavingMonitored(false);
       }
     };
-  }, [changedIds, editionsMonitored, toggleSeriesMonitoredAsync, onSaved]);
+  }, [
+    monitored,
+    isMonitoredChanged,
+    isEditionProfileChanged,
+    editionsMonitored,
+    toggleSeriesMonitoredAsync,
+    onSaved,
+  ]);
 
   return {
-    monitored: collectionId ? !!editionsMonitored[collectionId] : false,
+    monitored,
     editionsMonitored,
     isMonitoredChanged,
     isSavingMonitored,
     saveMonitoredError,
     handleMonitoredChange,
     handleEditionsMonitoredChange,
+    resetEditionsMonitored,
     saveMonitored,
   };
 }

@@ -125,6 +125,12 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: true,
         },
         {
+          name: 'editionProfileId',
+          label: () => translate('EditionProfile'),
+          isSortable: true,
+          isVisible: false,
+        },
+        {
           name: 'nextReleasing',
           label: () => translate('NextRelease'),
           isSortable: true,

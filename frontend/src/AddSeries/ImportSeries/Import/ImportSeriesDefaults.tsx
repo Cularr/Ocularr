@@ -5,12 +5,12 @@ import {
   useAddSeriesLanguage,
   useAddSeriesOptions,
 } from 'AddSeries/addSeriesOptionsStore';
+import EditionProfileSelectInput from 'Components/Form/Select/EditionProfileSelectInput';
 import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
 import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorWorksSelectInput from 'Components/Form/Select/MonitorWorksSelectInput';
-import OrderSelectInput from 'Components/Form/Select/OrderSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Button from 'Components/Link/Button';
 import { kinds } from 'Helpers/Props';
@@ -18,8 +18,6 @@ import Language from 'Language/Language';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import styles from './ImportSeriesDefaults.module.css';
-
-const HIDE_HINT = { includeHint: false };
 
 interface ImportSeriesDefaultsProps {
   isApplyDisabled: boolean;
@@ -30,7 +28,7 @@ function ImportSeriesDefaults({
   isApplyDisabled,
   onApplyDefaults,
 }: ImportSeriesDefaultsProps) {
-  const { monitor, qualityProfileId, volumeFolder, ordering } =
+  const { monitor, qualityProfileId, volumeFolder, editionProfileId } =
     useAddSeriesOptions();
   const language = useAddSeriesLanguage();
 
@@ -82,12 +80,13 @@ function ImportSeriesDefaults({
         </div>
 
         <div className={styles.setting}>
-          <div className={styles.settingLabel}>{translate('Ordering')}</div>
-          <OrderSelectInput
-            name="ordering"
-            value={ordering}
-            modalTitle={translate('Ordering')}
-            selectedValueOptions={HIDE_HINT}
+          <div className={styles.settingLabel}>
+            {translate('EditionProfile')}
+          </div>
+          <EditionProfileSelectInput
+            name="editionProfileId"
+            value={editionProfileId}
+            modalTitle={translate('EditionProfile')}
             onChange={handleInputChange}
           />
         </div>

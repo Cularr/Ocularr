@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.ComicTests
         }
 
         [Test]
-        public void should_keep_requested_ordering_over_metadata_default()
+        public void should_take_ordering_from_metadata()
         {
             _fakeSeries.Ordering = Order.Sequential;
 
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.ComicTests
             GivenValidSeries(newSeries.ForeignSeriesId);
             GivenValidPath();
 
-            Subject.AddSeries(newSeries).Ordering.Should().Be(Order.Hierarchical);
+            Subject.AddSeries(newSeries).Ordering.Should().Be(Order.Sequential);
         }
 
         [Test]

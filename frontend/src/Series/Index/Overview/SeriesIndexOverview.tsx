@@ -245,6 +245,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             added={added}
             volumeCount={volumeCount}
             qualityProfile={qualityProfile}
+            editionProfileId={series.editionProfileId}
             sizeOnDisk={sizeOnDisk}
             path={path}
             sortKey={sortKey}

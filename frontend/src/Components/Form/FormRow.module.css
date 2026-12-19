@@ -9,7 +9,8 @@
   border-top: 1px solid var(--borderColor);
 }
 
-.row:first-child {
+.row:first-child,
+h3 + .row {
   padding-top: 0;
 }
 

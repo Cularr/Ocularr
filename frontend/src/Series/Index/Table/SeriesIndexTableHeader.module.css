@@ -33,7 +33,8 @@
 
 .originalCountry,
 .originalLanguage,
-.qualityProfileId {
+.qualityProfileId,
+.editionProfileId {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 1 0 125px;

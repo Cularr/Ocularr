@@ -37,6 +37,7 @@ function EditRootFolderModalContent({
 
   const {
     defaultQualityProfileId,
+    defaultEditionProfileId,
     defaultMonitorOption,
     defaultNewItemMonitorOption,
     defaultTags,
@@ -100,6 +101,16 @@ function EditRootFolderModalContent({
               type={inputTypes.QUALITY_PROFILE_SELECT}
               name="defaultQualityProfileId"
               {...defaultQualityProfileId}
+              onChange={handleInputChange}
+            />
+          </FormRow>
+
+          <FormRow>
+            <FormLabel>{translate('EditionProfile')}</FormLabel>
+            <FormInput
+              type={inputTypes.EDITION_PROFILE_SELECT}
+              name="defaultEditionProfileId"
+              {...defaultEditionProfileId}
               onChange={handleInputChange}
             />
           </FormRow>

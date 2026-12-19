@@ -1,6 +1,12 @@
 import Column from 'Components/Table/Column';
 
-const growableColumns = ['publishers', 'qualityProfileId', 'path', 'tags'];
+const growableColumns = [
+  'publishers',
+  'qualityProfileId',
+  'editionProfileId',
+  'path',
+  'tags',
+];
 
 export default function hasGrowableColumns(columns: Column[]) {
   return columns.some((column) => {

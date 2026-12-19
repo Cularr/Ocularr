@@ -17,6 +17,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("RootFolders")
                 .WithColumn("Path").AsString().NotNullable().Unique()
                 .WithColumn("DefaultQualityProfileId").AsInt32().WithDefaultValue(0)
+                .WithColumn("DefaultEditionProfileId").AsInt32().WithDefaultValue(0)
                 .WithColumn("DefaultMonitorOption").AsInt32().WithDefaultValue(0)
                 .WithColumn("DefaultNewItemMonitorOption").AsInt32().WithDefaultValue(0)
                 .WithColumn("DefaultTags").AsString().WithDefaultValue("[]");
@@ -61,6 +62,11 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ProfileId").AsInt32().NotNullable()
                 .WithColumn("QualityId").AsInt32().NotNullable()
                 .WithColumn("Score").AsDouble().NotNullable();
+
+            // EditionProfiles
+            Create.TableForModel("EditionProfiles")
+                .WithColumn("Name").AsString().NotNullable().Unique()
+                .WithColumn("Items").AsString().NotNullable();
 
             // DelayProfiles
             Create.TableForModel("DelayProfiles")

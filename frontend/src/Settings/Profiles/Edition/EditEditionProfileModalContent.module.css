@@ -1,0 +1,7 @@
+.deleteButtonContainer {
+  composes: deleteButtonContainer from 'Settings/Profiles/Quality/EditQualityProfileModalContent.module.css';
+}
+
+.deleteButtonInfoIcon {
+  composes: deleteButtonInfoIcon from 'Settings/Profiles/Quality/EditQualityProfileModalContent.module.css';
+}

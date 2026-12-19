@@ -77,7 +77,9 @@ namespace NzbDrone.Core.Works
 
         private static List<HashSet<Work>> GetEditions(SeriesWorks seriesWorks, int? selectedCollectionId)
         {
-            var editions = new List<HashSet<Work>> { seriesWorks.Works.Where(w => w.InEdition).ToHashSet() };
+            var chapterMemberIds = seriesWorks.Collections.Where(c => c.Kind == WorkKind.Chapter).SelectMany(c => seriesWorks.GetMemberIds(c.Id)).ToHashSet();
+            var chapterIds = seriesWorks.GetCoveredIds(seriesWorks.Works.Where(w => chapterMemberIds.Contains(w.Id)));
+            var editions = new List<HashSet<Work>> { seriesWorks.Works.Where(w => w.InEdition || chapterIds.Contains(w.Id)).ToHashSet() };
 
             foreach (var collectionId in seriesWorks.Members.Select(m => m.CollectionId).Where(id => id != selectedCollectionId).Distinct())
             {

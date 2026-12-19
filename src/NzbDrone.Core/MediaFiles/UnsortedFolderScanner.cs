@@ -12,6 +12,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.RootFolders;
 
@@ -41,6 +42,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly ISeriesService _seriesService;
         private readonly IAddSeriesService _addSeriesService;
         private readonly IQualityProfileService _qualityProfileService;
+        private readonly IEditionProfileService _editionProfileService;
         private readonly IConfigService _configService;
         private readonly IImportSeriesMatchService _importSeriesMatchService;
         private readonly Logger _logger;
@@ -57,6 +59,7 @@ namespace NzbDrone.Core.MediaFiles
                                      ISeriesService seriesService,
                                      IAddSeriesService addSeriesService,
                                      IQualityProfileService qualityProfileService,
+                                     IEditionProfileService editionProfileService,
                                      IConfigService configService,
                                      IImportSeriesMatchService importSeriesMatchService,
                                      Logger logger)
@@ -73,6 +76,7 @@ namespace NzbDrone.Core.MediaFiles
             _seriesService = seriesService;
             _addSeriesService = addSeriesService;
             _qualityProfileService = qualityProfileService;
+            _editionProfileService = editionProfileService;
             _configService = configService;
             _importSeriesMatchService = importSeriesMatchService;
             _logger = logger;
@@ -270,6 +274,7 @@ namespace NzbDrone.Core.MediaFiles
 
             series.RootFolderPath = rootFolder.Path;
             series.QualityProfileId = rootFolder.DefaultQualityProfileId;
+            series.EditionProfileId = _editionProfileService.GetOrDefault(rootFolder.DefaultEditionProfileId).Id;
             series.MonitorNewItems = rootFolder.DefaultNewItemMonitorOption;
             series.Tags = rootFolder.DefaultTags;
             series.Language = language;

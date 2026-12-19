@@ -7,6 +7,7 @@ import { useLanguages } from 'Language/useLanguages';
 import useSeries from 'Series/useSeries';
 import useIndexerFlags from 'Settings/Indexers/useIndexerFlags';
 import { useMetadataSourceSettings } from 'Settings/MetadataSource/useMetadataSourceSettings';
+import { useEditionProfiles } from 'Settings/Profiles/Edition/useEditionProfiles';
 import { useQualityProfiles } from 'Settings/Profiles/Quality/useQualityProfiles';
 import { useUiSettings } from 'Settings/UI/useUiSettings';
 import useSystemStatus from 'System/Status/useSystemStatus';
@@ -36,6 +37,9 @@ const useAppPage = () => {
   const { isFetched: isQualityProfilesFetched, error: qualityProfilesError } =
     useQualityProfiles();
 
+  const { isFetched: isEditionProfilesFetched, error: editionProfilesError } =
+    useEditionProfiles();
+
   const { isFetched: isLanguagesFetched, error: languagesError } =
     useLanguages();
 
@@ -57,6 +61,7 @@ const useAppPage = () => {
     isTranslationsFetched &&
     isUiSettingsFetched &&
     isQualityProfilesFetched &&
+    isEditionProfilesFetched &&
     isLanguagesFetched &&
     isMetadataSourceSettingsFetched;
 
@@ -67,6 +72,7 @@ const useAppPage = () => {
         seriesError ||
         uiSettingsError ||
         qualityProfilesError ||
+        editionProfilesError ||
         languagesError ||
         indexerFlagsError ||
         systemStatusError ||
@@ -80,6 +86,7 @@ const useAppPage = () => {
         tagsError,
         uiSettingsError,
         qualityProfilesError,
+        editionProfilesError,
         languagesError,
         indexerFlagsError,
         systemStatusError,
@@ -92,6 +99,7 @@ const useAppPage = () => {
     seriesError,
     uiSettingsError,
     qualityProfilesError,
+    editionProfilesError,
     languagesError,
     indexerFlagsError,
     systemStatusError,

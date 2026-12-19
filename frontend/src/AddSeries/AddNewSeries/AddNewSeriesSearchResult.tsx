@@ -61,7 +61,6 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
     statistics = {} as Statistics,
     ratings,
     overview: lookupOverview,
-    ordering,
     translations,
     images,
     isExcluded,
@@ -231,7 +230,6 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
       <AddNewSeriesModal
         isOpen={isNewAddSeriesModalOpen && !existingSeries}
         series={series}
-        initialOrdering={ordering}
         onModalClose={handleAddSeriesModalClose}
       />
     </div>

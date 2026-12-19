@@ -20,9 +20,9 @@ public class SeriesEditorController : Controller
     private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly ISeriesExternalLinkService _seriesExternalLinkService;
     private readonly IEditionMonitoredService _editionMonitoredService;
-    private readonly IEditionSelectionService _editionSelectionService;
+    private readonly IApplyEditionProfileService _applyEditionProfileService;
 
-    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, ISeriesTranslationService seriesTranslationService, ISeriesExternalLinkService seriesExternalLinkService, IEditionMonitoredService editionMonitoredService, IEditionSelectionService editionSelectionService)
+    public SeriesEditorController(ISeriesService seriesService, IManageCommandQueue commandQueueManager, SeriesEditorValidator seriesEditorValidator, ISeriesTranslationService seriesTranslationService, ISeriesExternalLinkService seriesExternalLinkService, IEditionMonitoredService editionMonitoredService, IApplyEditionProfileService applyEditionProfileService)
     {
         _seriesService = seriesService;
         _commandQueueManager = commandQueueManager;
@@ -30,7 +30,7 @@ public class SeriesEditorController : Controller
         _seriesTranslationService = seriesTranslationService;
         _seriesExternalLinkService = seriesExternalLinkService;
         _editionMonitoredService = editionMonitoredService;
-        _editionSelectionService = editionSelectionService;
+        _applyEditionProfileService = applyEditionProfileService;
     }
 
     [HttpPut]
@@ -83,9 +83,10 @@ public class SeriesEditorController : Controller
                 series.Language = resource.Language;
             }
 
-            if (resource.Ordering.HasValue)
+            if (resource.EditionProfileId.HasValue)
             {
-                series.SelectedCollectionId = _editionSelectionService.SelectForOrdering(series, resource.Ordering.Value)?.Id ?? series.SelectedCollectionId;
+                series.EditionProfileId = resource.EditionProfileId.Value;
+                _applyEditionProfileService.SelectEdition(series);
             }
 
             if (resource.Tags != null)
@@ -116,6 +117,11 @@ public class SeriesEditorController : Controller
         }
 
         var updated = _seriesService.UpdateSeries(seriesToUpdate, resource.MoveFiles);
+
+        if (resource.EditionProfileId.HasValue)
+        {
+            updated.ForEach(_applyEditionProfileService.Apply);
+        }
 
         if (resource.Monitored.HasValue)
         {

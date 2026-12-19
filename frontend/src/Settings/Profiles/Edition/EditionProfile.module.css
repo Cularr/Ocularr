@@ -1,0 +1,20 @@
+.chips {
+  composes: chips from 'Settings/Profiles/Quality/QualityProfile.module.css';
+}
+
+.groupReference {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.groupChip {
+  composes: groupChip from 'Settings/Profiles/Quality/QualityProfile.module.css';
+}
+
+.groupName {
+  composes: groupName from 'Settings/Profiles/Quality/QualityProfile.module.css';
+}
+
+.groupCount {
+  composes: groupCount from 'Settings/Profiles/Quality/QualityProfile.module.css';
+}

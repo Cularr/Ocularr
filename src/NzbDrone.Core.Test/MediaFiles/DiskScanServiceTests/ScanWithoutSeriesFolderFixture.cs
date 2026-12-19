@@ -10,7 +10,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
@@ -59,9 +59,9 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                   .Setup(s => s.GetImportDecisions(series, rootFolder, series.AddOptions.UnsortedFiles))
                   .Returns(new List<ImportDecision> { new ImportDecision(unsorted) });
             Mocker.GetMock<IWorkService>().Setup(s => s.GetSeriesWorks(1)).Returns(seriesWorks);
-            Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
-                  .Returns(new List<Language>());
+            Mocker.GetMock<IEditionProfileService>()
+                  .Setup(s => s.GetOrDefault(It.IsAny<int>()))
+                  .Returns(new EditionProfile { Items = new List<EditionProfileItem> { new(EditionProfileItemType.Ordering, "hierarchical") } });
 
             Mocker.SetConstant<IEditionSelectionService>(Mocker.Resolve<EditionSelectionService>());
             Mocker.SetConstant<IScanImportDecisionMaker>(Mocker.Resolve<ScanImportDecisionMaker>());

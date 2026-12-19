@@ -4,7 +4,7 @@ import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
-import { MonitorNewItems, Order, SeriesMonitor } from 'Series/Series';
+import { MonitorNewItems, SeriesMonitor } from 'Series/Series';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import {
   getProviderTestAllResults,
@@ -34,7 +34,7 @@ export interface ImportListModel extends Provider {
   monitorNewItems: MonitorNewItems;
   rootFolderPath: string;
   qualityProfileId: number;
-  ordering: Order;
+  editionProfileId: number;
   language: Language;
   volumeFolder: boolean;
   listType: string;
@@ -175,7 +175,6 @@ export const useManageImportList = (
         name: selectedSchema.presetName ?? schema.implementationName,
         enableAutomaticAdd: true,
         shouldMonitor: 'all' as SeriesMonitor,
-        ordering: 'hierarchical' as Order,
         language: preferredLanguage,
         volumeFolder: true,
         rootFolderPath: '',

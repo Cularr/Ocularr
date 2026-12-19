@@ -2,12 +2,12 @@ import classNames from 'classnames';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
+import EditionProfileSelectInput from 'Components/Form/Select/EditionProfileSelectInput';
 import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
 import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorWorksSelectInput from 'Components/Form/Select/MonitorWorksSelectInput';
-import OrderSelectInput from 'Components/Form/Select/OrderSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
@@ -27,8 +27,6 @@ import {
 } from './importSeriesStore';
 import ImportSeriesSelectSeries from './SelectSeries/ImportSeriesSelectSeries';
 import styles from './ImportSeriesCard.module.css';
-
-const HIDE_HINT = { includeHint: false };
 
 function getMatchStatusLabel(eligibility: ImportSeriesEligibility) {
   switch (eligibility) {
@@ -70,7 +68,7 @@ function ImportSeriesCard({
     monitor,
     qualityProfileId,
     volumeFolder,
-    ordering,
+    editionProfileId,
     selectedSeries,
     files,
     fileCount,
@@ -187,7 +185,6 @@ function ImportSeriesCard({
               <div className={styles.titleRow}>
                 <ImportSeriesSelectSeries
                   id={id}
-                  onInputChange={handleInputChange}
                   onEditingChange={setIsSearching}
                 />
               </div>
@@ -242,7 +239,6 @@ function ImportSeriesCard({
               <div className={styles.matchAction}>
                 <ImportSeriesSelectSeries
                   id={id}
-                  onInputChange={handleInputChange}
                   onEditingChange={setIsSearching}
                 />
               </div>
@@ -277,14 +273,15 @@ function ImportSeriesCard({
             </div>
 
             <div className={styles.setting}>
-              <div className={styles.settingLabel}>{translate('Ordering')}</div>
+              <div className={styles.settingLabel}>
+                {translate('EditionProfile')}
+              </div>
 
-              <OrderSelectInput
-                name="ordering"
-                value={ordering}
-                modalTitle={translate('Ordering')}
+              <EditionProfileSelectInput
+                name="editionProfileId"
+                value={editionProfileId}
+                modalTitle={translate('EditionProfile')}
                 isDisabled={!selectedSeries}
-                selectedValueOptions={HIDE_HINT}
                 onChange={handleInputChange}
               />
             </div>

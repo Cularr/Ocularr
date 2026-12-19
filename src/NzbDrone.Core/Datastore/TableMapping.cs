@@ -35,6 +35,7 @@ using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Sources;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Delay;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Qualities;
@@ -179,6 +180,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(d => d.UsenetDelay)
                   .Ignore(d => d.TorrentDelay)
                   .Ignore(d => d.PreferredProtocol);
+            Mapper.Entity<EditionProfile>("EditionProfiles").RegisterModel();
             Mapper.Entity<User>("Users").RegisterModel();
             Mapper.Entity<OidcLogout>("OidcLogouts").RegisterModel();
             Mapper.Entity<CommandModel>("Commands").RegisterModel()

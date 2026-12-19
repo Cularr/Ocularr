@@ -62,7 +62,7 @@ namespace NzbDrone.Core.MetadataSource.Gutter
             series.TitleSlug = gutterSeries.Slug;
             series.Status = MapSeriesStatus(gutterSeries.Status);
             series.SeriesType = MapSeriesType(gutterSeries.Type);
-            series.Ordering = DefaultOrdering(series.SeriesType);
+            series.Ordering = series.SeriesType.GetOrdering();
             series.Ratings = MapRatings(gutterSeries.Rating);
 
             if (gutterSeries.PagesPerChapter.HasValue)
@@ -163,13 +163,6 @@ namespace NzbDrone.Core.MetadataSource.Gutter
 
             return creator;
         }
-
-        private static Order DefaultOrdering(SeriesType seriesType) => seriesType switch
-        {
-            SeriesType.Manhwa or SeriesType.Manhua or SeriesType.Comic or SeriesType.Doujinshi or SeriesType.OneShot => Order.Sequential,
-            SeriesType.Magazine => Order.Chronological,
-            _ => Order.Hierarchical
-        };
 
         private static SeriesStatusType MapSeriesStatus(string status)
         {

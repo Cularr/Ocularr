@@ -1,5 +1,5 @@
 import Language from 'Language/Language';
-import Series, { MonitorNewItems, Order, SeriesMonitor } from 'Series/Series';
+import Series, { MonitorNewItems, SeriesMonitor } from 'Series/Series';
 
 interface NewSeriesPayload {
   rootFolderPath: string;
@@ -7,7 +7,7 @@ interface NewSeriesPayload {
   monitor: SeriesMonitor;
   monitorNewItems: MonitorNewItems;
   qualityProfileId: number;
-  ordering: Order;
+  editionProfileId: number;
   volumeFolder: boolean;
   tags: number[];
   searchForMissingChapters?: boolean;
@@ -20,7 +20,7 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
     monitor,
     monitorNewItems,
     qualityProfileId,
-    ordering,
+    editionProfileId,
     language,
     volumeFolder,
     tags,
@@ -38,7 +38,7 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
   series.monitorNewItems = monitorNewItems;
   series.qualityProfileId = qualityProfileId;
   series.rootFolderPath = rootFolderPath;
-  series.ordering = ordering;
+  series.editionProfileId = editionProfileId;
   series.language = language;
   series.volumeFolder = volumeFolder;
   series.tags = tags;

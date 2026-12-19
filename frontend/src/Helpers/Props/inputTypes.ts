@@ -11,6 +11,7 @@ export const NUMBER = 'number';
 export const OAUTH = 'oauth';
 export const PASSWORD = 'password';
 export const PATH = 'path';
+export const EDITION_PROFILE_SELECT = 'editionProfileSelect';
 export const QUALITY_PROFILE_SELECT = 'qualityProfileSelect';
 export const INDEXER_SELECT = 'indexerSelect';
 export const INDEXER_FLAGS_SELECT = 'indexerFlagsSelect';
@@ -20,7 +21,6 @@ export const ROOT_FOLDER_SELECT = 'rootFolderSelect';
 export const SELECT = 'select';
 export const SERIES_TAG = 'seriesTag';
 export const DYNAMIC_SELECT = 'dynamicSelect';
-export const ORDER_SELECT = 'orderSelect';
 export const TAG = 'tag';
 export const TEXT = 'text';
 export const TEXT_AREA = 'textArea';
@@ -42,6 +42,7 @@ export const all = [
   OAUTH,
   PASSWORD,
   PATH,
+  EDITION_PROFILE_SELECT,
   QUALITY_PROFILE_SELECT,
   INDEXER_SELECT,
   DOWNLOAD_CLIENT_SELECT,
@@ -50,7 +51,6 @@ export const all = [
   SELECT,
   SERIES_TAG,
   DYNAMIC_SELECT,
-  ORDER_SELECT,
   TAG,
   TEXT,
   TEXT_AREA,
@@ -75,6 +75,7 @@ export type InputType =
   | 'oauth'
   | 'password'
   | 'path'
+  | 'editionProfileSelect'
   | 'qualityProfileSelect'
   | 'indexerSelect'
   | 'indexerFlagsSelect'
@@ -84,7 +85,6 @@ export type InputType =
   | 'select'
   | 'seriesTag'
   | 'dynamicSelect'
-  | 'orderSelect'
   | 'tag'
   | 'text'
   | 'textArea'

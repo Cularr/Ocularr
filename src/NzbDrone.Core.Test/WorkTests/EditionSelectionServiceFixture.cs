@@ -6,7 +6,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
 
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.Test.WorkTests
                   .Setup(s => s.GetSeriesWorks(_series.Id))
                   .Returns(_seriesWorks);
 
-            Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
-                  .Returns(new List<Language>());
+            Mocker.GetMock<IEditionProfileService>()
+                  .Setup(s => s.GetOrDefault(It.IsAny<int>()))
+                  .Returns(new EditionProfile { Items = new List<EditionProfileItem> { new(EditionProfileItemType.Ordering, "sequential") } });
 
             Mocker.GetMock<IWorkCollectionRepository>()
                   .Setup(s => s.GetBySeriesId(_series.Id))
@@ -79,6 +79,18 @@ namespace NzbDrone.Core.Test.WorkTests
 
             _series.SelectedCollectionId.Should().Be(2);
             Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(_series, It.IsAny<bool>()), Times.Once());
+        }
+
+        [Test]
+        public void should_monitor_edition_covering_files_next_to_several_editions_of_profile()
+        {
+            _seriesWorks.Collections[0].Monitored = true;
+            _seriesWorks.Collections.Add(new WorkCollection { Id = 3, Kind = WorkKind.Volume, Language = "fr", Monitored = true });
+            GivenFiles(3, 4);
+
+            Subject.SelectFromFiles(_series);
+
+            _seriesWorks.Collections[1].Monitored.Should().BeTrue();
         }
 
         [Test]
@@ -144,31 +156,6 @@ namespace NzbDrone.Core.Test.WorkTests
             Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
         }
 
-        [Test]
-        public void should_select_best_edition_of_ordering_kind()
-        {
-            _seriesWorks.Collections.Add(new WorkCollection { Id = 3, Kind = WorkKind.Volume, Language = "fr" });
-
-            Subject.SelectForOrdering(_series, Order.Hierarchical).Id.Should().Be(2);
-        }
-
-        [Test]
-        public void should_not_select_when_selected_edition_has_ordering_kind()
-        {
-            _seriesWorks.Collections.Add(new WorkCollection { Id = 3, Kind = WorkKind.Chapter, Language = "de" });
-            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 3, WorkId = 3 });
-            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 3, WorkId = 4 });
-            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 3, WorkId = 1 });
-
-            Subject.SelectForOrdering(_series, Order.Sequential).Should().BeNull();
-        }
-
-        [Test]
-        public void should_not_select_without_edition_of_ordering_kind()
-        {
-            Subject.SelectForOrdering(_series, Order.Chronological).Should().BeNull();
-        }
-
         [TestCase(MonitorTypes.All, true)]
         [TestCase(MonitorTypes.Future, true)]
         [TestCase(MonitorTypes.None, false)]
@@ -198,6 +185,31 @@ namespace NzbDrone.Core.Test.WorkTests
             _seriesWorks.Collections[0].Monitored = true;
 
             Subject.SelectDefault(_series, _seriesWorks.Collections, _seriesWorks.Members, false).Monitored.Should().BeTrue();
+        }
+
+        [TestCase(MonitorTypes.All, null, true)]
+        [TestCase(MonitorTypes.None, null, false)]
+        [TestCase(MonitorTypes.All, true, false)]
+        [TestCase(null, null, false)]
+        public void should_monitor_further_editions_of_profile_only_on_add(MonitorTypes? monitor, bool? removedMonitored, bool monitored)
+        {
+            var german = _seriesWorks.Collections[1];
+            var french = new WorkCollection { Id = 3, Kind = WorkKind.Volume, Language = "fr" };
+            _seriesWorks.Collections.Add(french);
+            _series.EditionProfileId = 5;
+            _series.AddOptions = monitor.HasValue ? new AddSeriesOptions { Monitor = monitor.Value } : null;
+
+            Mocker.GetMock<IEditionProfileService>()
+                  .Setup(s => s.GetOrDefault(5))
+                  .Returns(new EditionProfile
+                  {
+                      Items = new List<EditionProfileItem> { new(EditionProfileItemType.Language, Language.French.Id.ToString(), Language.German.Id.ToString()) { Monitor = EditionProfileMonitor.OneForEach } }
+                  });
+
+            Subject.SelectDefault(_series, _seriesWorks.Collections, _seriesWorks.Members, removedMonitored).Should().Be(french);
+
+            french.Monitored.Should().Be(monitor != MonitorTypes.None);
+            german.Monitored.Should().Be(monitored);
         }
     }
 }

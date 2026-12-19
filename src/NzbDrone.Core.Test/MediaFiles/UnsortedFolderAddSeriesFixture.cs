@@ -12,6 +12,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ChapterImport;
 using NzbDrone.Core.MediaFiles.ChapterImport.Identification;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
@@ -38,6 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 Path = _root,
                 DefaultQualityProfileId = 2,
+                DefaultEditionProfileId = 3,
                 DefaultMonitorOption = MonitorTypes.Future,
                 DefaultNewItemMonitorOption = NewItemMonitorTypes.None,
                 DefaultTags = new HashSet<int> { 7 }
@@ -57,6 +59,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.Identify(It.IsAny<List<string>>(), It.IsAny<IdentificationConfig>()))
                   .Returns(() => new List<LocalSeriesGroup> { _group });
             Mocker.GetMock<IQualityProfileService>().Setup(s => s.Exists(2)).Returns(true);
+            Mocker.GetMock<IEditionProfileService>().Setup(s => s.GetOrDefault(3)).Returns(new EditionProfile { Id = 3 });
             Mocker.GetMock<IConfigService>().SetupGet(s => s.PreferredMetadataLanguage).Returns(Language.English.Id);
         }
 
@@ -83,6 +86,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Verify(s => s.AddSeries(It.Is<Series>(n => n.ForeignSeriesId == _remote.ForeignSeriesId &&
                                                               n.RootFolderPath == _root &&
                                                               n.QualityProfileId == 2 &&
+                                                              n.EditionProfileId == 3 &&
                                                               n.MonitorNewItems == NewItemMonitorTypes.None &&
                                                               n.Tags.SequenceEqual(new[] { 7 }) &&
                                                               n.AddOptions.Monitor == MonitorTypes.Future &&

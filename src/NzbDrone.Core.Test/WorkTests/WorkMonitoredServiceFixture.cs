@@ -286,6 +286,26 @@ namespace NzbDrone.Core.Test.WorkTests
             other.Should().OnlyContain(w => !w.Monitored);
         }
 
+        [TestCase(MonitorTypes.All, true)]
+        [TestCase(MonitorTypes.Pilot, false)]
+        public void should_include_chapters_of_hidden_chapter_edition_on_add(MonitorTypes monitor, bool monitored)
+        {
+            var chapter = GivenWork(7, WorkKind.Chapter, 4, -10);
+            var part = GivenWork(8, WorkKind.PartialChapter, 4.1m, -10);
+            chapter.InEdition = false;
+            part.InEdition = false;
+            _seriesWorks.Works.AddRange(new[] { chapter, part });
+            _seriesWorks.Bindings.Add(new WorkBinding { ParentWorkId = chapter.Id, ChildWorkId = part.Id });
+            _seriesWorks.Collections.Add(new WorkCollection { Id = 1, Kind = WorkKind.Chapter });
+            _seriesWorks.Members.Add(new WorkCollectionMember { CollectionId = 1, WorkId = chapter.Id });
+
+            Subject.SetWorkMonitoredStatus(_series, new AddSeriesOptions { Monitor = monitor });
+
+            chapter.Monitored.Should().Be(monitored);
+            part.Monitored.Should().Be(monitored);
+            _chapter1.Monitored.Should().BeTrue();
+        }
+
         [Test]
         public void should_pick_first_volume_of_edition()
         {

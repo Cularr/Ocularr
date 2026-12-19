@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect } from 'react';
-import OrderPopoverContent from 'AddSeries/OrderPopoverContent';
 import SeriesMonitoringOptionsPopoverContent from 'AddSeries/SeriesMonitoringOptionsPopoverContent';
 import SeriesMonitorNewItemsOptionsPopoverContent from 'AddSeries/SeriesMonitorNewItemsOptionsPopoverContent';
 import Alert from 'Components/Alert';
@@ -72,7 +71,7 @@ function EditImportListModalContent({
     rootFolderPath,
     monitorNewItems,
     qualityProfileId,
-    ordering,
+    editionProfileId,
     language,
     volumeFolder,
     tags,
@@ -242,6 +241,19 @@ function EditImportListModalContent({
             </FormRow>
 
             <FormRow>
+              <FormLabel>{translate('EditionProfile')}</FormLabel>
+              <FormInputHelpText
+                text={translate('ListEditionProfileHelpText')}
+              />
+              <FormInput
+                type={inputTypes.EDITION_PROFILE_SELECT}
+                name="editionProfileId"
+                {...editionProfileId}
+                onChange={handleInputChange}
+              />
+            </FormRow>
+
+            <FormRow>
               <FormLabel>{translate('Language')}</FormLabel>
               <FormInputHelpText text={translate('ListLanguageHelpText')} />
               <FormInput
@@ -250,28 +262,6 @@ function EditImportListModalContent({
                 includeAny={false}
                 onChange={handleInputChange}
                 {...language}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>
-                {translate('Ordering')}
-
-                <Popover
-                  anchor={
-                    <Icon className={styles.labelIcon} name={icons.INFO} />
-                  }
-                  title={translate('Ordering')}
-                  body={<OrderPopoverContent />}
-                  position={tooltipPositions.RIGHT}
-                />
-              </FormLabel>
-
-              <FormInput
-                type={inputTypes.ORDER_SELECT}
-                name="ordering"
-                onChange={handleInputChange}
-                {...ordering}
               />
             </FormRow>
 

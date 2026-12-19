@@ -20,6 +20,7 @@ import SeriesMovePending from 'Series/SeriesMovePending';
 import { useSeriesTableOptions } from 'Series/seriesOptionsStore';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
 import { SERIES_TYPE_LABELS } from 'Series/seriesTypeLabels';
+import EditionProfileName from 'Settings/Profiles/Edition/EditionProfileName';
 import { SelectStateInputProps } from 'typings/props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import getPublisher from 'Utilities/Series/getPublisher';
@@ -142,6 +143,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     volumeFolder,
     images,
     ordering,
+    editionProfileId,
     seriesType,
     originalLanguage,
     contentRating,
@@ -284,6 +286,16 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
             <VirtualTableRowCell key={name} className={styles[name]}>
               <span className={styles.qualityChip}>
                 {qualityProfile?.name ?? ''}
+              </span>
+            </VirtualTableRowCell>
+          );
+        }
+
+        if (name === 'editionProfileId') {
+          return (
+            <VirtualTableRowCell key={name} className={styles[name]}>
+              <span className={styles.qualityChip}>
+                <EditionProfileName editionProfileId={editionProfileId} />
               </span>
             </VirtualTableRowCell>
           );

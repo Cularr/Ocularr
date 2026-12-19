@@ -52,6 +52,12 @@ const COLUMNS: Column[] = [
     isVisible: true,
   },
   {
+    name: 'editionProfileId',
+    label: () => translate('EditionProfile'),
+    isSortable: true,
+    isVisible: true,
+  },
+  {
     name: 'rootFolderPath',
     label: () => translate('RootFolder'),
     isSortable: true,

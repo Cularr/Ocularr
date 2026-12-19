@@ -20,6 +20,9 @@ import PathInput, { PathInputProps } from './PathInput';
 import DownloadClientSelectInput, {
   DownloadClientSelectInputProps,
 } from './Select/DownloadClientSelectInput';
+import EditionProfileSelectInput, {
+  EditionProfileSelectInputProps,
+} from './Select/EditionProfileSelectInput';
 import EnhancedSelectInput, {
   EnhancedSelectInputProps,
 } from './Select/EnhancedSelectInput';
@@ -38,9 +41,6 @@ import MonitorNewItemsSelectInput, {
 import MonitorWorksSelectInput, {
   MonitorWorksSelectInputProps,
 } from './Select/MonitorWorksSelectInput';
-import OrderSelectInput, {
-  OrderSelectInputProps,
-} from './Select/OrderSelectInput';
 import ProviderDataSelectInput, {
   ProviderOptionSelectInputProps,
 } from './Select/ProviderOptionSelectInput';
@@ -80,11 +80,11 @@ const componentMap: Record<InputType, ElementType> = {
   oauth: OAuthInput,
   password: PasswordInput,
   path: PathInput,
+  editionProfileSelect: EditionProfileSelectInput,
   qualityProfileSelect: QualityProfileSelectInput,
   rootFolderSelect: RootFolderSelectInput,
   select: EnhancedSelectInput,
   seriesTag: SeriesTagInput,
-  orderSelect: OrderSelectInput,
   tag: SeriesTagInput,
   tagSelect: TagSelectInput,
   text: TextInput,
@@ -133,6 +133,8 @@ type PickProps<V, C extends InputType> = C extends 'action'
   ? TextInputProps
   : C extends 'path'
   ? PathInputProps
+  : C extends 'editionProfileSelect'
+  ? EditionProfileSelectInputProps
   : C extends 'qualityProfileSelect'
   ? QualityProfileSelectInputProps
   : C extends 'rootFolderSelect'
@@ -142,8 +144,6 @@ type PickProps<V, C extends InputType> = C extends 'action'
     EnhancedSelectInputProps<any, V>
   : C extends 'seriesTag'
   ? SeriesTagInputProps<V>
-  : C extends 'orderSelect'
-  ? OrderSelectInputProps
   : C extends 'tag'
   ? SeriesTagInputProps<V>
   : C extends 'tagSelect'

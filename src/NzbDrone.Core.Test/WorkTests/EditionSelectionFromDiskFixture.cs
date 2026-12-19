@@ -7,7 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Profiles.Editions;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Works;
@@ -38,9 +38,9 @@ namespace NzbDrone.Core.Test.WorkTests
                   .Setup(s => s.GetSeriesWorks(_series.Id))
                   .Returns(_seriesWorks);
 
-            Mocker.GetMock<IQualityProfileService>()
-                  .Setup(s => s.GetAcceptableLanguages(It.IsAny<int>(), It.IsAny<Language>()))
-                  .Returns(() => _preferred);
+            Mocker.GetMock<IEditionProfileService>()
+                  .Setup(s => s.GetOrDefault(It.IsAny<int>()))
+                  .Returns(() => new EditionProfile { Items = new List<EditionProfileItem> { new(EditionProfileItemType.Language, _preferred.Select(l => l.Id.ToString()).ToArray()) } });
         }
 
         private WorkCollection GivenEdition(string language, int first, int last)
@@ -145,6 +145,19 @@ namespace NzbDrone.Core.Test.WorkTests
             Subject.SelectFromDisk(_series, new List<LocalWork> { FileOf(japanese, 1, Language.Japanese) }).Should().BeFalse();
 
             Mocker.GetMock<ISeriesService>().Verify(s => s.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        public void should_monitor_edition_on_disk_next_to_several_editions_of_profile(bool germanMonitored, bool monitored)
+        {
+            GivenEdition("ja", 1, 9).Monitored = true;
+            GivenEdition("de", 1, 8).Monitored = germanMonitored;
+            var english = GivenEdition("en", 1, 6);
+
+            Subject.SelectFromDisk(_series, new List<LocalWork> { FileOf(english, 1, Language.English) }).Should().BeTrue();
+
+            english.Monitored.Should().Be(monitored);
         }
 
         [Test]

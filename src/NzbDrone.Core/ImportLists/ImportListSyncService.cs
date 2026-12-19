@@ -189,7 +189,7 @@ namespace NzbDrone.Core.ImportLists
                         MonitorNewItems = importList.MonitorNewItems,
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
-                        Ordering = importList.Ordering,
+                        EditionProfileId = importList.EditionProfileId,
                         Language = importList.Language,
                         VolumeFolder = importList.VolumeFolder,
                         Tags = new HashSet<int>(importList.Tags),

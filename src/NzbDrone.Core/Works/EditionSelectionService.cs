@@ -5,7 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Profiles.Editions;
 
 namespace NzbDrone.Core.Works
 {
@@ -14,27 +14,27 @@ namespace NzbDrone.Core.Works
         void SelectFromFiles(Series series);
         bool SelectFromDisk(Series series, List<LocalWork> localWorks);
         WorkCollection SelectDefault(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, bool? monitored);
-        WorkCollection SelectForOrdering(Series series, Order ordering);
+        List<WorkCollection> SelectByProfile(Series series);
     }
 
     public class EditionSelectionService : IEditionSelectionService
     {
         private readonly IWorkService _workService;
-        private readonly IQualityProfileService _qualityProfileService;
+        private readonly IEditionProfileService _editionProfileService;
         private readonly ISeriesService _seriesService;
         private readonly IWorkCollectionRepository _collectionRepository;
         private readonly IWorkCollectionMemberRepository _memberRepository;
         private readonly Logger _logger;
 
         public EditionSelectionService(IWorkService workService,
-                                       IQualityProfileService qualityProfileService,
+                                       IEditionProfileService editionProfileService,
                                        ISeriesService seriesService,
                                        IWorkCollectionRepository collectionRepository,
                                        IWorkCollectionMemberRepository memberRepository,
                                        Logger logger)
         {
             _workService = workService;
-            _qualityProfileService = qualityProfileService;
+            _editionProfileService = editionProfileService;
             _seriesService = seriesService;
             _collectionRepository = collectionRepository;
             _memberRepository = memberRepository;
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Works
 
             var seriesWorks = _workService.GetSeriesWorks(series.Id);
             var fileCounts = seriesWorks.Collections.ToDictionary(c => c.Id, c => CountCoveredFiles(seriesWorks, c, withFiles));
-            var selected = Select(series, seriesWorks.Collections, seriesWorks.Members, fileCounts);
+            var selected = Select(series, seriesWorks.Collections, seriesWorks.Members, fileCounts).FirstOrDefault();
 
             if (selected == null || selected.Id == series.SelectedCollectionId)
             {
@@ -61,8 +61,7 @@ namespace NzbDrone.Core.Works
 
             _logger.Debug("[{0}] Selecting edition {1} matching existing files", series.Title, selected.Id);
 
-            series.SelectedCollectionId = selected.Id;
-            _seriesService.UpdateSeries(series);
+            SelectEdition(series, seriesWorks, selected);
         }
 
         public bool SelectFromDisk(Series series, List<LocalWork> localWorks)
@@ -79,7 +78,7 @@ namespace NzbDrone.Core.Works
             var tied = seriesWorks.Collections.Where(c => fileCounts.GetValueOrDefault(c.Id) == fileCounts.Values.Max()).ToList();
             var fileVolumes = files.SelectMany(l => l.Works.Where(w => w.Kind == WorkKind.Volume)).DistinctBy(w => w.Id).ToList();
             var held = tied.ToDictionary(c => c.Id, c => CountHeldVolumes(seriesWorks, c, fileVolumes));
-            var selected = Select(series, tied.Where(c => held[c.Id] == held.Values.Max()).ToList(), seriesWorks.Members, null);
+            var selected = Select(series, tied.Where(c => held[c.Id] == held.Values.Max()).ToList(), seriesWorks.Members, null).FirstOrDefault();
 
             if (selected == null || selected.Id == series.SelectedCollectionId)
             {
@@ -88,44 +87,47 @@ namespace NzbDrone.Core.Works
 
             _logger.Debug("[{0}] Selecting edition {1} most files on disk belong to", series.Title, selected.Id);
 
-            series.SelectedCollectionId = selected.Id;
-            _seriesService.UpdateSeries(series);
+            SelectEdition(series, seriesWorks, selected);
 
             return true;
         }
 
         public WorkCollection SelectDefault(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, bool? monitored)
         {
-            var selected = Select(series, collections, members, null);
+            var editions = Select(series, collections, members, null);
 
-            if (selected is { Monitored: false } && (monitored ?? series.AddOptions.MonitorsOnAdd()))
+            if (monitored ?? series.AddOptions.MonitorsOnAdd())
+            {
+                foreach (var edition in editions.Take(monitored.HasValue || series.AddOptions == null ? 1 : editions.Count).Where(c => !c.Monitored))
+                {
+                    edition.Monitored = true;
+                    _collectionRepository.SetFields(edition, c => c.Monitored);
+                }
+            }
+
+            return editions.FirstOrDefault();
+        }
+
+        public List<WorkCollection> SelectByProfile(Series series)
+        {
+            return Select(series, _collectionRepository.GetBySeriesId(series.Id), _memberRepository.GetBySeriesId(series.Id), null);
+        }
+
+        private void SelectEdition(Series series, SeriesWorks seriesWorks, WorkCollection selected)
+        {
+            if (!selected.Monitored && seriesWorks.Collections.Count(c => c.Monitored) > 1)
             {
                 selected.Monitored = true;
                 _collectionRepository.SetFields(selected, c => c.Monitored);
             }
 
-            return selected;
+            series.SelectedCollectionId = selected.Id;
+            _seriesService.UpdateSeries(series);
         }
 
-        public WorkCollection SelectForOrdering(Series series, Order ordering)
+        private List<WorkCollection> Select(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, Dictionary<int, int> fileCounts)
         {
-            var matching = _collectionRepository.GetBySeriesId(series.Id)
-                .Where(c => DefaultCollectionSelector.OrderingFor(c.Kind) == ordering)
-                .ToList();
-
-            if (matching.Empty() || matching.Any(c => c.Id == series.SelectedCollectionId))
-            {
-                return null;
-            }
-
-            return Select(series, matching, _memberRepository.GetBySeriesId(series.Id), null);
-        }
-
-        private WorkCollection Select(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, Dictionary<int, int> fileCounts)
-        {
-            var preferred = _qualityProfileService.GetAcceptableLanguages(series.QualityProfileId, series.OriginalLanguage);
-
-            return DefaultCollectionSelector.Select(series.Ordering, collections, members, preferred, fileCounts);
+            return DefaultCollectionSelector.Select(series, collections, members, _editionProfileService.GetOrDefault(series.EditionProfileId), fileCounts);
         }
 
         private static int CountHeldVolumes(SeriesWorks seriesWorks, WorkCollection collection, List<Work> volumes)

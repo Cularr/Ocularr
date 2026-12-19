@@ -10,6 +10,7 @@ import {
   ImportListModel,
   TagExisting,
 } from 'Settings/ImportLists/ImportLists/useImportLists';
+import EditionProfileName from 'Settings/Profiles/Edition/EditionProfileName';
 import { useQualityProfile } from 'Settings/Profiles/Quality/useQualityProfiles';
 import { SelectStateInputProps } from 'typings/props';
 import translate from 'Utilities/String/translate';
@@ -20,6 +21,7 @@ interface ManageImportListsModalRowProps {
   name: string;
   rootFolderPath: string;
   qualityProfileId: number;
+  editionProfileId: number;
   implementation: string;
   tags: number[];
   tagExisting: TagExisting;
@@ -33,6 +35,7 @@ function ManageImportListsModalRow(props: ManageImportListsModalRowProps) {
     name,
     rootFolderPath,
     qualityProfileId,
+    editionProfileId,
     implementation,
     enableAutomaticAdd,
     tags,
@@ -71,6 +74,10 @@ function ManageImportListsModalRow(props: ManageImportListsModalRowProps) {
 
       <TableRowCell className={styles.qualityProfileId}>
         {qualityProfile?.name ?? translate('None')}
+      </TableRowCell>
+
+      <TableRowCell className={styles.editionProfileId}>
+        <EditionProfileName editionProfileId={editionProfileId} />
       </TableRowCell>
 
       <TableRowCell className={styles.rootFolderPath}>

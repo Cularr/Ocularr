@@ -1,0 +1,81 @@
+.item {
+  composes: qualityProfileItem from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.nameContainer {
+  composes: qualityNameContainer from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+
+  flex: 0 0 140px;
+}
+
+.checkInputContainer {
+  composes: checkInputContainer from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.checkInput {
+  composes: checkInput from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.name {
+  composes: qualityName from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.notAllowed {
+  composes: notAllowed from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+.values {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.valuesInput {
+  composes: internalInput from 'Components/Form/Tag/TagInput.module.css';
+
+  &:not(:focus) {
+    min-width: 0;
+  }
+}
+
+.monitor {
+  flex: 0 0 160px;
+}
+
+.hint {
+  flex: 1 1 auto;
+  padding: 8px 0;
+  color: var(--inkMuted);
+  font-size: 12px;
+}
+
+.dragHandle {
+  composes: dragHandle from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+
+  margin-left: 0;
+}
+
+.isDragging {
+  composes: isDragging from 'Settings/Profiles/Quality/QualityProfileItem.module.css';
+}
+
+@media (--breakpointSmall) {
+  .item {
+    flex-wrap: wrap;
+  }
+
+  .nameContainer {
+    flex: 1 1 auto;
+  }
+
+  .values,
+  .monitor,
+  .hint {
+    order: 1;
+
+    flex-basis: 100%;
+  }
+}

@@ -2,6 +2,7 @@ export const BOOL = 'bool';
 export const BYTES = 'bytes';
 export const DATE = 'date';
 export const DEFAULT = 'default';
+export const EDITION_PROFILE = 'editionProfile';
 export const HISTORY_EVENT_TYPE = 'historyEventType';
 export const INDEXER = 'indexer';
 export const LANGUAGE = 'language';
@@ -23,6 +24,7 @@ export type FilterBuildValueType =
   | 'bytes'
   | 'date'
   | 'default'
+  | 'editionProfile'
   | 'historyEventType'
   | 'indexer'
   | 'language'

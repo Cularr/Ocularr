@@ -12,7 +12,8 @@ namespace NzbDrone.Core.Works
     {
         void SetEditionsMonitored(int seriesId, List<int> collectionIds, bool monitored);
         void SetSelectedEditionMonitored(Series series, bool monitored);
-        void UnmonitorHiddenEditions(Series series);
+        bool UnmonitorHiddenEditions(Series series);
+        void MonitorOnly(Series series, List<int> collectionIds);
         void MonitorEditionsWithFiles(Series series);
     }
 
@@ -58,12 +59,25 @@ namespace NzbDrone.Core.Works
             }
         }
 
-        public void UnmonitorHiddenEditions(Series series)
+        public bool UnmonitorHiddenEditions(Series series)
         {
             var seriesCollections = _collectionRepository.GetBySeriesId(series.Id);
             var hiddenIds = seriesCollections.Where(c => c.Id != series.SelectedCollectionId).Select(c => c.Id).ToList();
 
-            SetMonitored(series, seriesCollections, hiddenIds, false);
+            return SetMonitored(series, seriesCollections, hiddenIds, false);
+        }
+
+        public void MonitorOnly(Series series, List<int> collectionIds)
+        {
+            var seriesCollections = _collectionRepository.GetBySeriesId(series.Id);
+
+            if (seriesCollections.None(c => c.Monitored))
+            {
+                return;
+            }
+
+            SetMonitored(series, seriesCollections, collectionIds, true);
+            SetMonitored(series, seriesCollections, seriesCollections.Select(c => c.Id).Except(collectionIds).ToList(), false);
         }
 
         public void MonitorEditionsWithFiles(Series series)
@@ -80,13 +94,13 @@ namespace NzbDrone.Core.Works
             SetMonitored(series, _collectionRepository.GetBySeriesId(series.Id), collectionIds, monitored);
         }
 
-        private void SetMonitored(Series series, List<WorkCollection> seriesCollections, List<int> collectionIds, bool monitored)
+        private bool SetMonitored(Series series, List<WorkCollection> seriesCollections, List<int> collectionIds, bool monitored)
         {
             var collections = seriesCollections.Where(c => collectionIds.Contains(c.Id) && c.Monitored != monitored).ToList();
 
             if (collections.Empty())
             {
-                return;
+                return false;
             }
 
             foreach (var collection in collections)
@@ -108,6 +122,8 @@ namespace NzbDrone.Core.Works
             }
 
             _eventAggregator.PublishEvent(new SeriesWorksMonitoredChangedEvent(new List<int> { series.Id }));
+
+            return true;
         }
     }
 }

@@ -181,6 +181,7 @@ interface Series extends ModelBase {
   previousReleasing?: string;
   nextReleasing?: string;
   qualityProfileId: number;
+  editionProfileId: number;
   ratings: Ratings;
   rootFolderPath: string;
   volumeFolder: boolean;

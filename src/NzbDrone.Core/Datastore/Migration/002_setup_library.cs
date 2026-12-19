@@ -35,6 +35,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ContentRating").AsString().Nullable()
                 .WithColumn("SortTitle").AsString().Nullable()
                 .WithColumn("QualityProfileId").AsInt32().Nullable()
+                .WithColumn("EditionProfileId").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()

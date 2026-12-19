@@ -27,6 +27,7 @@ export interface RootFolder extends ModelBase {
   isEmpty: boolean;
   freeSpace?: number;
   defaultQualityProfileId: number;
+  defaultEditionProfileId: number;
   defaultMonitorOption: SeriesMonitor;
   defaultNewItemMonitorOption: MonitorNewItems;
   defaultTags: number[];
@@ -46,6 +47,7 @@ const NEW_ROOT_FOLDER: RootFolder = {
   accessible: true,
   isEmpty: true,
   defaultQualityProfileId: 0,
+  defaultEditionProfileId: 0,
   defaultMonitorOption: 'all',
   defaultNewItemMonitorOption: 'all',
   defaultTags: [],

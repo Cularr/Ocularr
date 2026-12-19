@@ -8,7 +8,7 @@ namespace Ocularr.Api.V1.Series;
 
 public class SeriesEditorValidator : AbstractValidator<NzbDrone.Core.Comic.Series>
 {
-    public SeriesEditorValidator(RootFolderExistsValidator rootFolderExistsValidator, QualityProfileExistsValidator qualityProfileExistsValidator)
+    public SeriesEditorValidator(RootFolderExistsValidator rootFolderExistsValidator, QualityProfileExistsValidator qualityProfileExistsValidator, EditionProfileExistsValidator editionProfileExistsValidator)
     {
         RuleFor(s => s.RootFolderPath).Cascade(CascadeMode.Stop)
             .IsValidPath()
@@ -18,6 +18,8 @@ public class SeriesEditorValidator : AbstractValidator<NzbDrone.Core.Comic.Serie
         RuleFor(c => c.QualityProfileId).Cascade(CascadeMode.Stop)
             .ValidId()
             .SetValidator(qualityProfileExistsValidator);
+
+        RuleFor(s => s.EditionProfileId).SetValidator(editionProfileExistsValidator);
 
         RuleFor(s => s.Language).Cascade(CascadeMode.Stop)
             .NotNull()

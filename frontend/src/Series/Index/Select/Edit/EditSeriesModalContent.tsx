@@ -84,7 +84,9 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
   const [qualityProfileId, setQualityProfileId] = useState<string | number>(
     NO_CHANGE
   );
-  const [ordering, setOrdering] = useState(NO_CHANGE);
+  const [editionProfileId, setEditionProfileId] = useState<string | number>(
+    NO_CHANGE
+  );
   const [volumeFolder, setVolumeFolder] = useState(NO_CHANGE);
   const [editionFolder, setEditionFolder] = useState(NO_CHANGE);
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
@@ -116,9 +118,9 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
         payload.qualityProfileId = qualityProfileId as number;
       }
 
-      if (ordering !== NO_CHANGE) {
+      if (editionProfileId !== NO_CHANGE) {
         hasChanges = true;
-        payload.ordering = ordering;
+        payload.editionProfileId = editionProfileId as number;
       }
 
       if (volumeFolder !== NO_CHANGE) {
@@ -148,7 +150,7 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
       monitored,
       monitorNewItems,
       qualityProfileId,
-      ordering,
+      editionProfileId,
       volumeFolder,
       editionFolder,
       rootFolderPath,
@@ -172,8 +174,8 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
         case 'qualityProfileId':
           setQualityProfileId(value as string);
           break;
-        case 'ordering':
-          setOrdering(value as string);
+        case 'editionProfileId':
+          setEditionProfileId(value as number);
           break;
         case 'volumeFolder':
           setVolumeFolder(value as string);
@@ -270,12 +272,12 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
         </FormRow>
 
         <FormRow>
-          <FormLabel>{translate('Ordering')}</FormLabel>
-          <FormInputHelpText text={translate('OrderingHelpText')} />
+          <FormLabel>{translate('EditionProfile')}</FormLabel>
           <FormInput
-            type={inputTypes.ORDER_SELECT}
-            name="ordering"
-            value={ordering}
+            type={inputTypes.EDITION_PROFILE_SELECT}
+            name="editionProfileId"
+            value={editionProfileId}
+            includeManual={true}
             includeNoChange={true}
             includeNoChangeDisabled={false}
             onChange={onInputChange}
