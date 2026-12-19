@@ -263,6 +263,7 @@ namespace NzbDrone.Core.Test.PluginTests
         public void should_hash_new_generation_with_same_size_and_time()
         {
             var stamp = new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc);
+            var receiptStamp = stamp;
 
             foreach (var content in new[] { "AAAA", "BBBB" })
             {
@@ -272,6 +273,8 @@ namespace NzbDrone.Core.Test.PluginTests
                 File.WriteAllText(file, content);
                 File.SetLastWriteTimeUtc(file, stamp);
                 Subject.WriteReceipt(staging, new PluginReceipt { Version = "1.0.0" });
+                receiptStamp = receiptStamp.AddSeconds(1);
+                File.SetLastWriteTimeUtc(Path.Combine(staging, PluginReceipt.FileName), receiptStamp);
                 Subject.CommitPending("owner", "name", staging);
                 Subject.GetPending("owner", "name").MatchesReceipt.Should().BeTrue();
                 PluginActivator.ActivatePending(Subject.PluginFolder);
