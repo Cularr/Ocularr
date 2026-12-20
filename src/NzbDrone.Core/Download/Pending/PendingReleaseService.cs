@@ -215,11 +215,12 @@ namespace NzbDrone.Core.Download.Pending
             }
 
             // Return best quality release for each chapter group, this may result in multiple for the same chapter if the chapters in each release differ
-            var deduped = queued.Where(q => q.Works.Any()).GroupBy(q => q.Works.Select(e => e.Id)).Select(g =>
+            var deduped = queued.Where(q => q.Works.Any()).GroupBy(q => string.Join(",", q.Works.Select(e => e.Id).Order())).Select(g =>
             {
                 var series = g.First().Series;
 
                 return g.OrderByDescending(e => e.Quality, new QualityModelComparer(series.QualityProfile))
+                        .ThenByDescending(q => series.QualityProfile.Value.CalculateCustomFormatScore(q.RemoteWork.CustomFormats))
                         .ThenBy(q => PrioritizeDownloadProtocol(q.Series, q.Protocol))
                         .First();
             });
