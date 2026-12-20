@@ -153,11 +153,8 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
 
   const [filter, setFilter] = useState('');
 
-  const { isFetching, isFetched, data, items, error } = useSelectableWorks(
-    seriesId,
-    volumeNumbers,
-    volumeIds
-  );
+  const { isFetching, isFetched, data, items, orderedWorks, error } =
+    useSelectableWorks(seriesId, volumeNumbers, volumeIds);
   const showVolumeNumber = (volumeNumbers?.length ?? 0) !== 1;
   const series = useSingleSeries(seriesId);
   const { chapterTerm, title: seriesTitle } = series ?? {};
@@ -214,7 +211,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
   const onWorksSelectWrapper = useCallback(() => {
     const workIds: number[] = getSelectedIds();
 
-    const selectedWorks = data.reduce((acc: Work[], item) => {
+    const selectedWorks = orderedWorks.reduce((acc: Work[], item) => {
       if (workIds.indexOf(item.id) > -1) {
         acc.push(item);
       }
@@ -223,13 +220,10 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
     }, []);
 
     const worksPerFile = selectedWorks.length / selectedIds.length;
-    const sortedWorks = selectedWorks.sort((a, b) => {
-      return (a.volumeNumber ?? 0) - (b.volumeNumber ?? 0);
-    });
 
     const mappedWorks = selectedIds.map((id, index): SelectedWork => {
       const startingIndex = index * worksPerFile;
-      const works = sortedWorks.slice(
+      const works = selectedWorks.slice(
         startingIndex,
         startingIndex + worksPerFile
       );
@@ -241,7 +235,7 @@ function SelectWorkModalContentInner(props: SelectWorkModalContentProps) {
     });
 
     onWorksSelect(mappedWorks);
-  }, [selectedIds, data, getSelectedIds, onWorksSelect]);
+  }, [selectedIds, orderedWorks, getSelectedIds, onWorksSelect]);
 
   let details = selectedDetails;
 
