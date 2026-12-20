@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex YearInTitleRegex();
 
         // Title components
-        [GeneratedRegex(@"^(?:(?<title>.+?)\s*\((?<title>.+?)\)|(?<title>.+?)\s*\|\s*(?<title>.+?)|(?<title>.+?)\s+AKA\s+(?<title>.+?)|(?<title>.+?)\s*/\s*(?<title>[^/]+))(?:\s*/\s*)?$", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(?:(?<title>.+?)\s*\((?<title>.+?)\)|(?<title>.+?)(?:\s*\|\s*(?<title>.+?))+|(?<title>.+?)\s+AKA\s+(?<title>.+?)|(?<title>.+?)(?:\s+/\s+(?<title>.+?))+|(?<title>.+?)\s*/\s*(?<title>[^/]+))(?:\s*/\s*)?$", RegexOptions.IgnoreCase)]
         private static partial Regex TitleComponentsRegex();
 
         // Part in parentheses

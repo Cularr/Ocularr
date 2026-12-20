@@ -152,6 +152,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Название.серии.AKA.Series.Legacy.v02.ScanFHD.Digital-APEX", "Название серии", "Series Legacy")]
         [TestCase("[Judas] Series E (Series J) (Volume 04) [Retail ScanFHD] (Batch)", "Series E", "Series J")]
         [TestCase("Serie / Series [v01.Ch.002] [MULTI] [ScanFHD] [Digital]", "Serie", "Series")]
+        [TestCase("Serie / Series / Seriale [v01.Ch.002] [MULTI] [ScanFHD] [Digital]", "Serie", "Series", "Seriale")]
+        [TestCase("Series/Title / Serie [v01.Ch.002] [MULTI] [ScanFHD] [Digital]", "Series/Title", "Serie")]
+        [TestCase("[SubGroup] Series Romanized | Series Title | Series Alias v02 [Digital]", "Series Romanized", "Series Title", "Series Alias")]
         public void should_parse_multiple_series_titles(string postTitle, params string[] titles)
         {
             var seriesTitleInfo = Parser.Parser.ParseTitle(postTitle).SeriesTitleInfo;
