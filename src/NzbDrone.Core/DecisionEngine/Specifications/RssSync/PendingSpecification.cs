@@ -2,6 +2,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Works;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
@@ -9,14 +10,17 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
     public class PendingSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly IPendingReleaseService _pendingReleaseService;
+        private readonly IDelayProfileService _delayProfileService;
         private readonly IWorkService _workService;
         private readonly Logger _logger;
 
         public PendingSpecification(IPendingReleaseService pendingReleaseService,
+                                  IDelayProfileService delayProfileService,
                                   IWorkService workService,
                                   Logger logger)
         {
             _pendingReleaseService = pendingReleaseService;
+            _delayProfileService = delayProfileService;
             _workService = workService;
             _logger = logger;
         }
@@ -36,6 +40,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             if (information.SearchCriteria is { UserInvokedSearch: true })
             {
                 _logger.Debug("Ignoring delay for user invoked search");
+                return DownloadSpecDecision.Accept();
+            }
+
+            var delayProfile = _delayProfileService.BestForTags(subject.Series.Tags);
+
+            if (delayProfile.GetBypass(subject) != DelayProfileBypass.None)
+            {
+                _logger.Debug("Release meets delay profile bypass, not delaying pushed release");
                 return DownloadSpecDecision.Accept();
             }
 
