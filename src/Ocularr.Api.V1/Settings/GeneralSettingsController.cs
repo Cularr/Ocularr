@@ -10,6 +10,7 @@ using NzbDrone.Core.Update;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using Ocularr.Http;
+using Ocularr.Http.Authentication;
 using Ocularr.Http.Validation;
 
 namespace Ocularr.Api.V1.Settings;
@@ -165,6 +166,7 @@ public class GeneralSettingsController : SettingsController<GeneralSettingsResou
         return resource;
     }
 
+    [RefreshFormsSession]
     public override Results<Accepted<GeneralSettingsResource>, NotFound> SaveSettings(GeneralSettingsResource resource)
     {
         resource.TrustedNetworks = IPNetworkParser.NormalizeList(resource.TrustedNetworks);
