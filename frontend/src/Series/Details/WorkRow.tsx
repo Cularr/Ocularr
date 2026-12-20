@@ -230,7 +230,7 @@ function WorkRow({
           );
 
           return (
-            <RowCell key={name} className={styles.nowrap}>
+            <RowCell key={name} className={styles.cell}>
               {seriesType === 'magazine' && linkedSeries.length ? (
                 <LinkedSeriesTitle linkedSeries={linkedSeries}>
                   {chapterTitleLink}
