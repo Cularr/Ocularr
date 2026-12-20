@@ -947,6 +947,10 @@ export const useToggleVolumeMonitored = (seriesId: number) => {
             return series;
           });
         });
+
+        queryClient.invalidateQueries({
+          queryKey: ['/work', { seriesId }],
+        });
       },
     },
   });
