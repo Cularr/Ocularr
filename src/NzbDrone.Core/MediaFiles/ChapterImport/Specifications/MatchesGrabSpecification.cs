@@ -45,10 +45,10 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
 
                 if (unexpected.Count == 1)
                 {
-                    return ImportSpecDecision.Reject(ImportRejectionReason.ChapterNotFoundInRelease, "Chapter {0} was not found in the grabbed release: {1}", FormatChapter(unexpected), releaseInfo.Title);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.ChapterNotFoundInRelease, "File parsed as chapter {0}, which was not part of the grabbed release: {1}", FormatChapter(unexpected), releaseInfo.Title);
                 }
 
-                return ImportSpecDecision.Reject(ImportRejectionReason.ChapterNotFoundInRelease, "Chapters {0} were not found in the grabbed release: {1}", FormatChapter(unexpected), releaseInfo.Title);
+                return ImportSpecDecision.Reject(ImportRejectionReason.ChapterNotFoundInRelease, "File parsed as chapters {0}, which were not part of the grabbed release: {1}", FormatChapter(unexpected), releaseInfo.Title);
             }
 
             return ImportSpecDecision.Accept();
