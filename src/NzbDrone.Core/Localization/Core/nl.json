@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "Het Client secret geregistreerd bij de OIDC-provider",
     "OidcDiscoveryFailedHealthCheckMessage": "Kan de OIDC-configuratie niet ophalen van {authority}, inloggen met je identiteitsprovider zal mislukken tot deze bereikbaar is",
     "OidcNotConfiguredHealthCheckMessage": "OIDC-authenticatie is ingeschakeld, maar autoriteit, client-ID, client secret, gebruiker en scopes zijn niet allemaal geconfigureerd",
+    "OidcProviderName": "Naam van OIDC-provider",
+    "OidcProviderNameHelpText": "De naam van de OIDC-provider die op de inlogknop wordt weergegeven, bijv. 'Pocket ID', standaard 'OpenID Connect'.",
     "OidcScopes": "OIDC-scopes",
     "OidcScopesHelpText": "De scopes die worden opgevraagd bij de OIDC-provider; deze moeten 'openid' bevatten",
     "OidcUserIdentifier": "OIDC-gebruiker",

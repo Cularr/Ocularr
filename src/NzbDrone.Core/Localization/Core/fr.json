@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "La clé secrète du client enregistrée auprès du fournisseur OIDC",
     "OidcDiscoveryFailedHealthCheckMessage": "Impossible de récupérer la configuration OIDC auprès de {authority} ; la connexion via votre fournisseur d'identité échouera tant que celui-ci ne sera pas accessible",
     "OidcNotConfiguredHealthCheckMessage": "L'authentification OIDC est activée, mais l'autorité, l'identifiant client, la clé secrète client, l'utilisateur et les périmètres ne sont pas tous configurés",
+    "OidcProviderName": "Nom du fournisseur OIDC",
+    "OidcProviderNameHelpText": "Le nom du fournisseur OIDC affiché sur le bouton de connexion, par exemple « Pocket ID », par défaut « OpenID Connect ».",
     "OidcScopes": "Autorisations OIDC",
     "OidcScopesHelpText": "Les autorisations à demander au fournisseur OIDC doivent inclure « openid »",
     "OidcUserIdentifier": "Utilisateur OIDC",

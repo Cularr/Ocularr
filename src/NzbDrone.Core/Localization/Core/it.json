@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "Segreto client registrato presso il provider OIDC",
     "OidcDiscoveryFailedHealthCheckMessage": "Impossibile recuperare la configurazione OIDC da {authority}; l'accesso con il provider di identità non funzionerà finché non sarà raggiungibile",
     "OidcNotConfiguredHealthCheckMessage": "L'autenticazione OIDC è abilitata, ma autorità, ID client, segreto client, utente e ambiti non sono tutti configurati",
+    "OidcProviderName": "Nome Provider OIDC",
+    "OidcProviderNameHelpText": "Nome del provider OIDC mostrato sul pulsante di accesso, es. 'Pocket ID', predefinito 'OpenID Connect'.",
     "OidcScopes": "Ambiti OIDC",
     "OidcScopesHelpText": "Ambiti da richiedere al provider OIDC; devono includere 'openid'",
     "OidcUserIdentifier": "Utente OIDC",

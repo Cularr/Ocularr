@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "OIDC 제공자에 등록한 클라이언트 시크릿",
     "OidcDiscoveryFailedHealthCheckMessage": "{authority}에서 OIDC 구성을 가져오지 못했습니다. 연결될 때까지 ID 공급자로 로그인할 수 없습니다",
     "OidcNotConfiguredHealthCheckMessage": "OIDC 인증이 켜져 있지만 인증 기관, 클라이언트 ID, 클라이언트 시크릿, 사용자, 범위 중 일부가 구성되지 않았습니다",
+    "OidcProviderName": "OIDC 제공자 이름",
+    "OidcProviderNameHelpText": "로그인 버튼에 표시할 OIDC 제공자 이름입니다. 예: 'Pocket ID', 기본값: 'OpenID Connect'.",
     "OidcScopes": "OIDC 범위",
     "OidcScopesHelpText": "OIDC 제공자에 요청할 범위입니다. 'openid'를 포함해야 합니다",
     "OidcUserIdentifier": "OIDC 사용자",

@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "Das Client Secret, das beim OIDC-Provider registriert ist",
     "OidcDiscoveryFailedHealthCheckMessage": "OIDC-Konfiguration kann nicht von {authority} geladen werden. Die Anmeldung beim Identitätsprovider schlägt fehl, bis er erreichbar ist",
     "OidcNotConfiguredHealthCheckMessage": "OIDC-Authentifizierung ist aktiviert, aber Autoritätsstelle, Client ID, Client Secret, Benutzer und Bereiche sind nicht vollständig konfiguriert",
+    "OidcProviderName": "Name des OIDC-Providers",
+    "OidcProviderNameHelpText": "Der auf der Anmeldeschaltfläche angezeigte Name des OIDC-Providers, z. B. \"Pocket ID\", standardmäßig \"OpenID Connect\".",
     "OidcScopes": "OIDC-Bereiche",
     "OidcScopesHelpText": "Die Bereiche, die vom OIDC-Provider angefordert werden sollen, müssen \"openid\" enthalten",
     "OidcUserIdentifier": "OIDC-Benutzer",

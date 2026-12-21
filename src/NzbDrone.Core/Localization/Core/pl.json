@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "Sekret klienta zarejestrowany u dostawcy OIDC",
     "OidcDiscoveryFailedHealthCheckMessage": "Nie można pobrać konfiguracji OIDC z {authority}. Logowanie za pomocą dostawcy tożsamości nie będzie możliwe, dopóki adres nie będzie dostępny",
     "OidcNotConfiguredHealthCheckMessage": "Uwierzytelnianie OIDC jest włączone, ale nie skonfigurowano wszystkich ustawień: Adres dostawcy, Identyfikator klienta, Sekret klienta, Użytkownik i Zakresy",
+    "OidcProviderName": "Nazwa dostawcy OIDC",
+    "OidcProviderNameHelpText": "Nazwa dostawcy OIDC wyświetlana na przycisku logowania, np. „Pocket ID”, domyślnie „OpenID Connect”.",
     "OidcScopes": "Zakresy OIDC",
     "OidcScopesHelpText": "Zakresy żądane od dostawcy OIDC; muszą zawierać „openid”",
     "OidcUserIdentifier": "Użytkownik OIDC",

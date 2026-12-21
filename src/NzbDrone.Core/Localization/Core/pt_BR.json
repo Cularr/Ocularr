@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "O Segredo do cliente registrado no provedor do OIDC",
     "OidcDiscoveryFailedHealthCheckMessage": "Não foi possível recuperar a configuração do OIDC de {authority}. O login com seu provedor de identidade falhará até que esteja acessível",
     "OidcNotConfiguredHealthCheckMessage": "A autenticação via OIDC está habilitada, mas Autoridade, ID do cliente, Segredo do cliente, Usuário e Escopos não estão todos configurados",
+    "OidcProviderName": "Nome do provedor do OIDC",
+    "OidcProviderNameHelpText": "O nome do provedor do OIDC exibido no botão de login, por exemplo, \"Pocket ID\". O padrão é \"OpenID Connect\".",
     "OidcScopes": "Escopos do OIDC",
     "OidcScopesHelpText": "Os escopos a solicitar ao provedor do OIDC; devem incluir \"openid\"",
     "OidcUserIdentifier": "Usuário do OIDC",

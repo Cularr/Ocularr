@@ -1832,6 +1832,8 @@
     "OidcClientSecretHelpText": "OIDC プロバイダーに登録されたクライアントシークレット",
     "OidcDiscoveryFailedHealthCheckMessage": "{authority} から OIDC 設定を取得できません。接続できるようになるまで、ID プロバイダーでのサインインは失敗します",
     "OidcNotConfiguredHealthCheckMessage": "OIDC 認証は有効ですが、オーソリティ、クライアント ID、クライアントシークレット、ユーザー、スコープの設定がそろっていません",
+    "OidcProviderName": "OIDC プロバイダー名",
+    "OidcProviderNameHelpText": "ログインボタンに表示する OIDC プロバイダー名です。例：'Pocket ID'。既定値は 'OpenID Connect' です。",
     "OidcScopes": "OIDC スコープ",
     "OidcScopesHelpText": "OIDC プロバイダーに要求するスコープです。'openid' を含める必要があります",
     "OidcUserIdentifier": "OIDC ユーザー",
