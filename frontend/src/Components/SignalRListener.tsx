@@ -9,7 +9,7 @@ import { throttledRefreshQueue } from 'Activity/Queue/queueRefresh';
 import { setAppValue, setVersion } from 'App/appStore';
 import ModelBase from 'App/ModelBase';
 import Command from 'Commands/Command';
-import { useUpdateCommand } from 'Commands/useCommands';
+import { refreshCommands, useUpdateCommand } from 'Commands/useCommands';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
 import Series from 'Series/Series';
 import { DownloadClientModel } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
@@ -82,7 +82,7 @@ function SignalRListener() {
     // Repopulate the page (if a repopulator is set) to ensure things
     // are in sync after reconnecting.
     queryClient.invalidateQueries({ queryKey: ['/series'] });
-    queryClient.invalidateQueries({ queryKey: ['/command'] });
+    refreshCommands(queryClient, updateCommand);
     invalidatePlugins(queryClient);
 
     repopulatePage();

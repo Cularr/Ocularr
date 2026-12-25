@@ -1,6 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef } from 'react';
-import { showMessage } from 'App/messagesStore';
+import { getMessages, hideMessage, showMessage } from 'App/messagesStore';
 import Command, { CommandBody, NewCommandBody } from 'Commands/Command';
 import useApiMutation, {
   addOrUpdateQueryClientItem,
@@ -12,7 +12,9 @@ import {
   type MessageType,
   SUCCESS,
 } from 'Helpers/Props/messageTypes';
-import { isSameCommand } from 'Utilities/Command';
+import { isCommandExecuting, isSameCommand } from 'Utilities/Command';
+import fetchJson from 'Utilities/Fetch/fetchJson';
+import getQueryPath from 'Utilities/Fetch/getQueryPath';
 
 const DEFAULT_COMMANDS: Command[] = [];
 const COMMAND_REFETCH_INTERVAL = 5 * 60 * 1000;
@@ -176,6 +178,49 @@ export const useExecutingCommands = () => {
   return commands.filter(
     (command) => command.status === 'queued' || command.status === 'started'
   );
+};
+
+const getRunningMessageIds = () =>
+  getMessages()
+    .filter((message) => message.type === INFO && message.hideAfter === 0)
+    .map((message) => message.id);
+
+export const refreshCommands = (
+  queryClient: QueryClient,
+  updateCommand: (command: Command) => void
+) => {
+  const messageIds = getRunningMessageIds();
+
+  queryClient
+    .fetchQuery({
+      queryKey: ['/command'],
+      queryFn: () =>
+        fetchJson<Command[], unknown>({
+          path: getQueryPath('/command'),
+          headers: {
+            'X-Api-Key': window.Ocularr.apiKey,
+            'X-Ocularr-Client': 'Ocularr',
+          },
+        }),
+      retry: 3,
+    })
+    .then((commands) => {
+      const runningIds = getRunningMessageIds();
+
+      messageIds
+        .filter((id) => runningIds.includes(id))
+        .forEach((id) => {
+          const command = commands.find((c) => c.id === id);
+
+          if (command?.status === 'completed' || command?.status === 'failed') {
+            updateCommand(command);
+          } else if (!isCommandExecuting(command)) {
+            hideMessage({ id });
+            delete commandFinishedCallbacks[id];
+          }
+        });
+    })
+    .catch((error) => console.error(error));
 };
 
 export const useUpdateCommand = () => {
