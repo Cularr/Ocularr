@@ -1608,6 +1608,8 @@
     "OidcClientSecretHelpText": "El secret de client registrat al proveïdor OIDC",
     "OidcDiscoveryFailedHealthCheckMessage": "No s'ha pogut obtenir la configuració OIDC de {authority}; l'inici de sessió amb el vostre proveïdor d'identitat fallarà fins que hi hagi accés",
     "OidcNotConfiguredHealthCheckMessage": "L'autenticació OIDC està habilitada, però l'autoritat, l'ID de client, el secret de client, l'usuari i els àmbits no estan tots configurats",
+    "OidcProviderName": "Nom del proveïdor OIDC",
+    "OidcProviderNameHelpText": "El nom del proveïdor OIDC que es mostra al botó d'inici de sessió, per exemple 'Pocket ID'; el valor per defecte és 'OpenID Connect'.",
     "OidcScopes": "Àmbits OIDC",
     "OidcScopesHelpText": "Els àmbits que s'han de sol·licitar al proveïdor OIDC; ha d'incloure 'openid'",
     "OidcUserIdentifier": "Usuari OIDC",
