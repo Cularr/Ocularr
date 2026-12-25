@@ -4,6 +4,8 @@ namespace NzbDrone.Core.Parser
 {
     public static partial class Parser
     {
+        private const string MagazineEnglishIssue = @"[ ]+(?:(?:19|20)\d{2}[ ]+(?:Issue[ ]+)?|Issue[ ]+)\d{1,2}(?:[-・]\d{1,2})?";
+
         // Multi-chapter with chapters in square brackets [V01C11C12]
         [GeneratedRegex(@"(?:.*(?:^))(?<title>.*?)[-._ ]+\[V(?<volume>(?<!\d+)\d{2}(?!\d+))(?:[C-]{1,2}(?<chapter>(?<!\d+)\d{2}(?!\d+)))+\]", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex MultiChapterSquareBracketsRegex();
@@ -117,7 +119,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex CoverYearRegex();
 
         // Japanese magazine issues (2017年9月号, 2018年36・37合併号, 2026年35号（2026年7月29日発売号）)
-        [GeneratedRegex(@"^(?:\[[^\]]+\][ ]*)?(?:デジタル版)?(?<title>(?:(?!(?:19|20)\d{2}[-.]\d).)+?)[-_. ]*(?<issueyear>[1１][9９]\d{2}|[2２][0０]\d{2})年[ ]*(?:(?:No\.?|#)[ ]*(?<issueofyear>\d{1,2})(?!\d)|(?<issueofyear>\d{1,2})(?:[-・](?<issueofyear>\d{1,2}))?(?:月号?|合併号|号)(?!号?増刊))(?:[ ]*[(（\[](?<issuedateyear>[1１][9９]\d{2}|[2２][0０]\d{2})年(?<issuedatemonth>\d{1,2})月(?<issuedateday>\d{1,2})日発売号?[)）\]])?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?:\[[^\]]+\][ ]*)?(?:デジタル版)?(?<title>(?:(?!(?:19|20)\d{2}[-.]\d|" + MagazineEnglishIssue + @"\D).)+?)(?:" + MagazineEnglishIssue + @"\D+?)?[-_. ]*(?<issueyear>[1１][9９]\d{2}|[2２][0０]\d{2})年[ ]*(?:(?:No\.?|#)[ ]*(?<issueofyear>\d{1,2})(?!\d)|(?<issueofyear>\d{1,2})(?:[-・](?<issueofyear>\d{1,2}))?(?:月号?|合併号|号)(?!号?増刊))(?:[ ]*[(（\[](?<issuedateyear>[1１][9９]\d{2}|[2２][0０]\d{2})年(?<issuedatemonth>\d{1,2})月(?<issuedateday>\d{1,2})日発売号?[)）\]])?", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex JapaneseMagazineIssueRegex();
 
         // Japanese magazine issues numbered by year and volume (月刊ビッグガンガン 2020 Vol.05)
@@ -133,7 +135,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex MagazineIssueWithCoverDateRegex();
 
         // Magazine cover dates (July 2024, Jul-Aug 2015, December 2023 - January 2024, January 14, 2024)
-        [GeneratedRegex(@"^" + MagazineTitle + @"[-_. –—]+\(?(?<issuemonth>" + MagazineMonth + @")(?:(?:[ ]?[-/][ ]?|[ ])" + MagazineMonth + @")?(?:[ ](?<issueday>\d{1,2}),?)?[ ]+(?<issueyear>(?:19|20)\d{2})(?:[ ]?-[ ]?" + MagazineMonth + @"[ ]+(?:19|20)\d{2})?(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^" + MagazineTitle + @"[-_. –—]+\(?(?<issuemonth>" + MagazineMonth + @")(?:(?:[ ]?[-/][ ]?|[ ]+)" + MagazineMonth + @")?(?:[ ](?<issueday>\d{1,2}),?)?[ ]+(?<issueyear>(?:19|20)\d{2})(?:[ ]?-[ ]?" + MagazineMonth + @"[ ]+(?:19|20)\d{2})?(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex MagazineCoverDateRegex();
 
         // Seasonal magazine issues (Spring 2024, Fall/Winter 2024, Winter 2024/2025)

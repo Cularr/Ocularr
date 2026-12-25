@@ -70,6 +70,8 @@ namespace NzbDrone.Core.Works
 
         public bool HasExactReleaseDate => ReleaseDateUtc.HasValue && !HasPartialReleaseDate;
 
+        public int? CoverYear => Kind == WorkKind.Magazine ? VolumeNumber : null;
+
         public decimal? LabelNumber => NumberLabel.IsNotNullOrWhiteSpace() && decimal.TryParse(ParserCommon.FractionNumberRegex.Replace(NumberLabel.Trim()), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? number : null;
 
         public decimal? EffectiveNumber => NumberLabel.IsNullOrWhiteSpace() ? Number : LabelNumber;

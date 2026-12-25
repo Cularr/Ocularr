@@ -12,7 +12,7 @@ using NzbDrone.Core.ThingiProvider;
 
 namespace NzbDrone.Core.Indexers.Newznab
 {
-    public class NewznabRequestGenerator : IIndexerRequestGenerator
+    public partial class NewznabRequestGenerator : IIndexerRequestGenerator
     {
         private readonly Logger _logger;
         private readonly INewznabCapabilitiesProvider _capabilitiesProvider;
@@ -212,6 +212,10 @@ namespace NzbDrone.Core.Indexers.Newznab
                 {
                     AddTextRequests(pageableRequests, GetSearchCategories(searchCriteria), GetQueryTitles(searchCriteria), GetChapterSuffixes(searchCriteria.ChapterNumber));
                 }
+                else
+                {
+                    _logger.Debug("Indexer capabilities lacking volume & ep query parameters, no Standard series search possible: {0}", Definition.Name);
+                }
 
                 return pageableRequests;
             }
@@ -250,6 +254,10 @@ namespace NzbDrone.Core.Indexers.Newznab
                 {
                     AddTextVolumeRequests(pageableRequests, GetSearchCategories(searchCriteria), GetQueryTitles(searchCriteria), searchCriteria.VolumeNumber);
                 }
+                else
+                {
+                    _logger.Debug("Indexer capabilities lacking volume query parameter, no Standard series search possible: {0}", Definition.Name);
+                }
 
                 return pageableRequests;
             }
@@ -272,72 +280,6 @@ namespace NzbDrone.Core.Indexers.Newznab
                 GetSearchCategories(searchCriteria),
                 searchCriteria,
                 $"&volume={NewznabifyVolumeNumber(searchCriteria.VolumeNumber)}");
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(ChronologicalChapterSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (!SupportsChapterSearch)
-            {
-                _logger.Debug("Indexer capabilities lacking volume & ep query parameters, no chronological series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            if (!SupportsComicTextSearches && !SupportsComicIdSearches)
-            {
-                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no chronological series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            AddComicIdPageableRequests(pageableRequests,
-                GetSearchCategories(searchCriteria),
-                searchCriteria,
-                $"&volume={searchCriteria.ReleaseDate:yyyy}&ch={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
-
-            pageableRequests.AddTier();
-
-            AddTitlePageableRequests(pageableRequests,
-                GetSearchCategories(searchCriteria),
-                searchCriteria,
-                $"&volume={searchCriteria.ReleaseDate:yyyy}&ch={searchCriteria.ReleaseDate:MM}/{searchCriteria.ReleaseDate:dd}");
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(ChronologicalVolumeSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (!SupportsChapterSearch)
-            {
-                _logger.Debug("Indexer capabilities lacking volume query parameter, no chronological series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            if (!SupportsComicTextSearches && !SupportsComicIdSearches)
-            {
-                _logger.Debug("Indexer capabilities lacking q, title, gutterid, malid, anilistid, mangaupdatesid parameters, no chronological series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            AddComicIdPageableRequests(pageableRequests,
-                GetSearchCategories(searchCriteria),
-                searchCriteria,
-                $"&volume={searchCriteria.Year}");
-
-            pageableRequests.AddTier();
-
-            AddTitlePageableRequests(pageableRequests,
-                GetSearchCategories(searchCriteria),
-                searchCriteria,
-                $"&volume={searchCriteria.Year}");
 
             return pageableRequests;
         }

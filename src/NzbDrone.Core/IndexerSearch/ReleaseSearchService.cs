@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using NLog;
@@ -12,6 +11,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Works;
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.IndexerSearch
         Task<List<DownloadDecision>> YearSearch(int seriesId, int year, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
-    public class ReleaseSearchService : ISearchForReleases
+    public partial class ReleaseSearchService : ISearchForReleases
     {
         private readonly IIndexerFactory _indexerFactory;
         private readonly IAlternativeTitleService _alternativeTitleService;
@@ -120,7 +120,8 @@ namespace NzbDrone.Core.IndexerSearch
         public async Task<List<DownloadDecision>> YearSearch(int seriesId, int year, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var series = _seriesService.GetSeries(seriesId);
-            var works = _workService.GetYearWorks(seriesId, year);
+            var seriesWorks = _workService.GetSeriesWorks(seriesId);
+            var works = seriesWorks.Works.Where(w => w.CoverYear == year && w.InEdition).ToList();
 
             if (works.Count == 0)
             {
@@ -128,14 +129,14 @@ namespace NzbDrone.Core.IndexerSearch
                 return new List<DownloadDecision>();
             }
 
-            return await SearchChronologicalVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+            return await SearchChronologicalVolume(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
         private async Task<List<DownloadDecision>> SearchChapter(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, TitleSearchResult titleSearch = null)
         {
-            if (series.Ordering == Order.Chronological && chapter.Kind != WorkKind.PartialChapter && chapter.ReleaseDate.IsNotNullOrWhiteSpace() && !chapter.HasPartialReleaseDate)
+            if (series.Ordering == Order.Chronological && chapter.Kind != WorkKind.PartialChapter && HasSearchDate(chapter))
             {
-                return await SearchChronological(series, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
+                return await SearchChronological(series, seriesWorks, chapter, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
             if (!chapter.HasNumber)
@@ -202,7 +203,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (series.Ordering == Order.Chronological)
             {
-                return await SearchChronologicalVolume(series, works, monitoredOnly, userInvokedSearch, interactiveSearch);
+                return await SearchChronologicalVolume(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
             var searchSpec = Get<VolumeSearchCriteria>(series, seriesWorks, works, monitoredOnly, userInvokedSearch, interactiveSearch);
@@ -229,17 +230,6 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(decisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchChronological(Series series, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
-        {
-            var releaseDate = DateTime.ParseExact(chapter.ReleaseDate, Work.RELEASE_DATE_FORMAT, CultureInfo.InvariantCulture);
-            var searchSpec = Get<ChronologicalChapterSearchCriteria>(series, null, new List<Work> { chapter }, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.ReleaseDate = releaseDate;
-
-            var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
-
-            return DeDupeDecisions(downloadDecisions);
-        }
-
         private async Task<List<DownloadDecision>> SearchSequential(Series series, SeriesWorks seriesWorks, Work chapter, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, bool isVolumeSearch = false, TitleSearchResult titleSearch = null)
         {
             if (HasNonNumericLabel(chapter))
@@ -261,17 +251,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchSpecial(Series series, SeriesWorks seriesWorks, List<Work> chapters, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, TitleSearchResult titleSearch = null)
         {
-            var downloadDecisions = new List<DownloadDecision>();
-
-            var searchSpec = Get<SpecialChapterSearchCriteria>(series, seriesWorks, chapters, monitoredOnly, userInvokedSearch, interactiveSearch);
-
-            searchSpec.ChapterQueryTitles = chapters.Where(e => !string.IsNullOrWhiteSpace(e.Title))
-                                                    .Where(e => interactiveSearch || !monitoredOnly || e.Monitored)
-                                                    .SelectMany(e => searchSpec.SceneTitleLanguages.SelectMany(t => new[] { e.Title, e.TitleIn(t.Language) }.Where(w => w.IsNotNullOrWhiteSpace()).Select(w => SearchCriteriaBase.GetCleanSceneTitle(t.Title) + " " + SearchCriteriaBase.GetCleanSceneTitle(w))))
-                                                    .Distinct(StringComparer.InvariantCultureIgnoreCase)
-                                                    .ToArray();
-
-            downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
+            var downloadDecisions = await SearchChapterTitles(series, seriesWorks, chapters, monitoredOnly, userInvokedSearch, interactiveSearch);
 
             foreach (var chapter in chapters.Where(e => e.EffectiveNumber.HasValue))
             {
@@ -284,6 +264,23 @@ namespace NzbDrone.Core.IndexerSearch
             }
 
             return DeDupeDecisions(downloadDecisions);
+        }
+
+        private async Task<List<DownloadDecision>> SearchChapterTitles(Series series, SeriesWorks seriesWorks, List<Work> chapters, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        {
+            var searchSpec = Get<SpecialChapterSearchCriteria>(series, seriesWorks, chapters, monitoredOnly, userInvokedSearch, interactiveSearch);
+
+            searchSpec.ChapterQueryTitles = chapters.Where(e => interactiveSearch || !monitoredOnly || e.Monitored)
+                                                    .SelectMany(e => searchSpec.SceneTitleLanguages.SelectMany(t => new[] { e.Title, e.TitleIn(t.Language) }.Where(ParserCommon.IsRealTitle).Select(w => SearchCriteriaBase.GetCleanSceneTitle(t.Title) + " " + SearchCriteriaBase.GetCleanSceneTitle(w))))
+                                                    .Distinct(StringComparer.InvariantCultureIgnoreCase)
+                                                    .ToArray();
+
+            if (searchSpec.ChapterQueryTitles.Empty())
+            {
+                return new List<DownloadDecision>();
+            }
+
+            return await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
         }
 
         private async Task<List<DownloadDecision>> SearchSeriesTitle(Series series, SeriesWorks seriesWorks, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, TitleSearchResult titleSearch = null)
@@ -357,36 +354,6 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchChronologicalVolume(Series series, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
-        {
-            var downloadDecisions = new List<DownloadDecision>();
-
-            var chaptersToSearch = works
-                .Where(w => w.Kind != WorkKind.Volume)
-                .Where(ep => interactiveSearch || !monitoredOnly || ep.Monitored)
-                .Where(ep => ep.ReleaseDate.IsNotNullOrWhiteSpace() && !ep.HasPartialReleaseDate)
-                .ToList();
-
-            foreach (var yearGroup in chaptersToSearch.GroupBy(v => DateTime.ParseExact(v.ReleaseDate, Work.RELEASE_DATE_FORMAT, CultureInfo.InvariantCulture).Year))
-            {
-                var yearChapters = yearGroup.ToList();
-
-                if (yearChapters.Count > 1)
-                {
-                    var searchSpec = Get<ChronologicalVolumeSearchCriteria>(series, null, yearChapters, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.Year = yearGroup.Key;
-
-                    downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
-                }
-                else
-                {
-                    downloadDecisions.AddRange(await SearchChronological(series, yearChapters.First(), monitoredOnly, userInvokedSearch, interactiveSearch));
-                }
-            }
-
-            return DeDupeDecisions(downloadDecisions);
-        }
-
         private TSpec Get<TSpec>(Series series, SeriesWorks seriesWorks, List<Work> works, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
             where TSpec : SearchCriteriaBase, new()
         {
@@ -394,7 +361,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             spec.Series = series;
             spec.Works = works;
-            spec.SeriesWorks = seriesWorks ?? _workService.GetSeriesWorks(series.Id);
+            spec.SeriesWorks = seriesWorks;
             spec.MonitoredChaptersOnly = monitoredOnly;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;
