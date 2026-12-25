@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
 using NuGet.Versioning;
 using NUnit.Framework;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Commands;
 using NzbDrone.Core.Plugins.Sources;
@@ -120,15 +121,31 @@ namespace NzbDrone.Api.Test.System.Plugins
             GivenSource(1, "owner", "Repo");
             GivenSource(2, "owner", "Repo");
 
-            _pluginService.Setup(s => s.SetSource("owner", "Repo", 2))
-                          .Callback(() => _definition = new PluginDefinition { Id = 5, Owner = "owner", Name = "Repo", SourceId = 2, Settings = NullConfig.Instance });
+            _installService.Setup(s => s.Install(It.Is<InstallPluginCommand>(c => c.SourceId == 2 && c.Restart)))
+                           .Callback(() => _definition = new PluginDefinition { Id = 5, Owner = "owner", Name = "Repo", SourceId = 2, Settings = NullConfig.Instance });
             _pluginService.Setup(s => s.FindDefinition(5)).Returns(() => _definition);
 
             var result = Subject.CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(2) });
 
             result.Result.Should().BeOfType<Created<PluginResource>>().Which.Value.Id.Should().Be(5);
-            _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 5, SourceId = 2 });
+            _queued.Should().BeEmpty();
+            _pluginService.Verify(v => v.SetSource(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>()), Times.Never());
             _pluginService.Verify(v => v.SetAutoUpdate(It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [TestCase("Plugin is already installed in /plugins/owner/Other", "Install failed. Plugin is already installed in /plugins/owner/Other")]
+        [TestCase("No compatible release found for Plugin Name", "Install failed. No compatible release found for Plugin Name")]
+        public void should_not_store_plugin_when_install_fails(string message, string expected)
+        {
+            GivenSource(1, "owner", "Repo");
+
+            _installService.Setup(s => s.Install(It.IsAny<InstallPluginCommand>()))
+                           .Throws(new CommandFailedException(message));
+
+            var ex = Assert.Throws<ValidationException>(() => Subject.CreatePlugin(new PluginResource { Owner = "owner", Name = "Repo", Fields = SourceField(1) }));
+
+            ex.Errors.Should().ContainSingle().Which.ErrorMessage.Should().Be(expected);
+            _queued.Should().BeEmpty();
         }
 
         [Test]

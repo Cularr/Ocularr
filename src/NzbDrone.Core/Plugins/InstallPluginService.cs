@@ -13,7 +13,7 @@ using NzbDrone.Core.Plugins.Sources.GitHub;
 
 namespace NzbDrone.Core.Plugins
 {
-    public class InstallPluginService : IExecute<InstallPluginCommand>, IExecute<UninstallPluginCommand>, IExecute<CheckPluginUpdatesCommand>, IExecute<RollbackPluginCommand>
+    public class InstallPluginService : IInstallPluginService, IExecute<InstallPluginCommand>, IExecute<UninstallPluginCommand>, IExecute<CheckPluginUpdatesCommand>, IExecute<RollbackPluginCommand>
     {
         private readonly IPluginService _pluginService;
         private readonly IPluginUpdateService _updateService;
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Plugins
 
         public void Execute(InstallPluginCommand message)
         {
-            Handle(message);
+            Install(message);
         }
 
         public void Execute(UninstallPluginCommand message)
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Plugins
             }
         }
 
-        private void Handle(InstallPluginCommand message)
+        public void Install(InstallPluginCommand message)
         {
             var definition = message switch
             {

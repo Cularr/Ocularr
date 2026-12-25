@@ -49,6 +49,7 @@ namespace NzbDrone.Core.Test.PluginTests.IntegrationTests
 
             Mocker.SetConstant<ICacheManager>(new CacheManager());
             Mocker.SetConstant<IPluginSourceCache>(Mocker.Resolve<PluginSourceCache>());
+            Mocker.SetConstant<IGitHubRepositoryProvider>(Mocker.Resolve<GitHubRepositoryProvider>());
             Mocker.SetConstant<IPluginFolderService>(Mocker.Resolve<PluginFolderService>());
             Dapper.SqlMapper.AddTypeHandler(typeof(TestPluginSettings), new NzbDrone.Core.Datastore.Converters.ProviderSettingConverter());
             Mocker.SetConstant<IPluginSourceRepository>(Mocker.Resolve<PluginSourceRepository>());

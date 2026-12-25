@@ -108,11 +108,11 @@ namespace NzbDrone.Core.Test.PluginTests
                              Release("v5.0.0", "0123456789abcdef0123456789abcdef01234567", "2026-01-07T00:00:00Z", $"Plugin.{_framework}.zip", id: 7),
                              Release("v6.0.0", "draft-branch", "2026-01-08T00:00:00Z", $"Plugin.{_framework}.zip", draft: true, id: 8));
 
-            var options = Newtonsoft.Json.Linq.JObject.Parse(Subject.RequestAction("getBranches", new Dictionary<string, string>()).ToJson())["options"]
-                .Select(o => ((string)o["value"], (string)o["hint"]))
-                .ToList();
+            var options = Newtonsoft.Json.Linq.JObject.Parse(Subject.RequestAction("getBranches", new Dictionary<string, string>()).ToJson())["options"];
 
-            options.Should().Equal(("", "(1.0.0)"), ("develop", "(3.0.0)"), ("feature-x", "(2.1.0)"));
+            options.Select(o => (string)o["value"]).Should().Equal("", "develop", "feature-x");
+            options.Select(o => (string)o["hint"]).Should().Equal("(5.0.0)", "(3.0.0)", "(2.1.0)");
+            options.Select(o => (string)o["name"]).Should().Equal("Master", "develop", "feature-x");
         }
 
         [Test]

@@ -146,6 +146,7 @@ namespace NzbDrone.Host
                 if (shouldRestart)
                 {
                     Logger.Info("Application restart requested, reinitializing host");
+                    startupContext.Flags.Add(StartupContext.NO_BROWSER);
                     ClearPluginTypes();
                     NzbDroneLogger.ResetAllTargets(startupContext, false, true);
 

@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
 using NuGet.Versioning;
 using NUnit.Framework;
+using NzbDrone.Core.Lifecycle.Commands;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Commands;
 using NzbDrone.Core.Plugins.Sources;
@@ -127,7 +129,21 @@ namespace NzbDrone.Api.Test.System.Plugins
 
             Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 1) });
 
-            _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 1, SourceId = 1 });
+            _installService.Verify(s => s.Install(It.Is<InstallPluginCommand>(c => c.PluginId == 1 && c.SourceId == null && !c.Restart)), Times.Once());
+            _queued.Should().ContainSingle().Which.Should().BeOfType<RestartCommand>();
+        }
+
+        [Test]
+        public void should_show_failed_update_under_version()
+        {
+            GivenVersions("1.0.0", latest: "1.1.0");
+            _installService.Setup(s => s.Install(It.IsAny<InstallPluginCommand>()))
+                           .Throws(new CommandFailedException("No compatible release found for Plugin Name"));
+
+            var ex = Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 1) }));
+
+            ex.Errors.Should().ContainSingle().Which.PropertyName.Should().Be(PluginStandardFields.VersionField);
+            _queued.Should().BeEmpty();
         }
 
         [Test]
@@ -141,12 +157,27 @@ namespace NzbDrone.Api.Test.System.Plugins
         }
 
         [Test]
+        public void should_save_settings_before_rolling_back()
+        {
+            GivenVersions("1.0.0", previous: "0.9.0");
+
+            var queuedAtSave = -1;
+            _pluginService.Setup(s => s.Update(It.IsAny<PluginDefinition>(), false)).Callback(() => queuedAtSave = _queued.Count);
+
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7, version: 2) });
+
+            queuedAtSave.Should().Be(0);
+            _queued.Should().ContainSingle().Which.Should().BeOfType<RollbackPluginCommand>();
+        }
+
+        [Test]
         public void should_keep_current_version_on_save()
         {
             GivenVersions("1.0.0", latest: "1.1.0", previous: "0.9.0");
 
             Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 0) });
 
+            _installService.Verify(s => s.Install(It.IsAny<InstallPluginCommand>()), Times.Never());
             _queued.Should().BeEmpty();
         }
 
@@ -157,6 +188,7 @@ namespace NzbDrone.Api.Test.System.Plugins
 
             Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, version: 1) }));
 
+            _installService.Verify(s => s.Install(It.IsAny<InstallPluginCommand>()), Times.Never());
             _queued.Should().BeEmpty();
         }
 
@@ -168,7 +200,8 @@ namespace NzbDrone.Api.Test.System.Plugins
 
             Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2, version: 1) });
 
-            _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 1, SourceId = 2 });
+            _installService.Verify(s => s.Install(It.Is<InstallPluginCommand>(c => c.PluginId == 1 && c.SourceId == 2 && !c.Restart)), Times.Once());
+            _queued.Should().ContainSingle().Which.Should().BeOfType<RestartCommand>();
         }
     }
 }

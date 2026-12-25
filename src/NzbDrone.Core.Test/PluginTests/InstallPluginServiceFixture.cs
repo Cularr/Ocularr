@@ -30,6 +30,15 @@ namespace NzbDrone.Core.Test.PluginTests
         }
 
         [Test]
+        public void should_request_restart_when_installing_directly()
+        {
+            Subject.Install(new InstallPluginCommand { SourceId = 7 });
+
+            Mocker.GetMock<IPluginService>().Verify(s => s.SetSource("owner", "Repo", 7), Times.Once());
+            VerifyRestarts(1);
+        }
+
+        [Test]
         public void should_install_plugin_from_requested_source()
         {
             var definition = new PluginDefinition { Id = 1, Owner = "owner", Name = "Repo", SourceId = 8 };

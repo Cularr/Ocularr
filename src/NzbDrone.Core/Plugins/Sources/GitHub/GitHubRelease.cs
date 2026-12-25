@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
     {
         public List<Release> Items { get; set; } = new List<Release>();
         public bool Incomplete { get; set; }
+        public string FullName { get; set; }
     }
 
     public class Release

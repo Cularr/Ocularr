@@ -6,6 +6,7 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Lifecycle.Commands;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Commands;
@@ -121,7 +122,38 @@ namespace NzbDrone.Api.Test.System.Plugins
 
             Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2) });
 
-            _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.Should().BeEquivalentTo(new { PluginId = 1, SourceId = 2 });
+            _installService.Verify(v => v.Install(It.Is<InstallPluginCommand>(c => c.PluginId == 1 && c.SourceId == 2 && !c.Restart)), Times.Once());
+            _queued.Should().ContainSingle().Which.Should().BeOfType<RestartCommand>();
+        }
+
+        [Test]
+        public void should_restart_after_saving_settings_when_switching_source()
+        {
+            GivenLoaded();
+            GivenSource(2, "owner", "Plugin", "Plugin develop");
+
+            var queuedAtSave = -1;
+            _pluginService.Setup(s => s.Update(It.IsAny<PluginDefinition>(), false)).Callback(() => queuedAtSave = _queued.Count);
+
+            Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7, source: 2) });
+
+            queuedAtSave.Should().Be(0);
+            _queued.Should().ContainSingle().Which.Should().BeOfType<RestartCommand>();
+        }
+
+        [Test]
+        public void should_not_save_settings_when_switching_source_fails()
+        {
+            GivenLoaded();
+            GivenSource(2, "owner", "Plugin", "Plugin develop");
+
+            _installService.Setup(s => s.Install(It.IsAny<InstallPluginCommand>()))
+                           .Throws(new CommandFailedException("No compatible release found for Plugin develop"));
+
+            var ex = Assert.Throws<ValidationException>(() => Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(7, source: 2) }));
+
+            ex.Errors.Should().ContainSingle().Which.ErrorMessage.Should().Be("Install failed. No compatible release found for Plugin develop");
+            _pluginService.Verify(v => v.Update(It.IsAny<PluginDefinition>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]

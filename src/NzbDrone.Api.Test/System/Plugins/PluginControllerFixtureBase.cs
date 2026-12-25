@@ -8,6 +8,7 @@ using Moq;
 using NuGet.Versioning;
 using NUnit.Framework;
 using NzbDrone.Core.Annotations;
+using NzbDrone.Core.Lifecycle.Commands;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
@@ -85,6 +86,7 @@ namespace NzbDrone.Api.Test.System.Plugins
         protected Mock<IPluginSourceFactory> _sourceFactory;
         protected Mock<IPluginFolderService> _folderService;
         protected Mock<IManageCommandQueue> _commandQueue;
+        protected Mock<IInstallPluginService> _installService;
         protected Mock<ILocalizationService> _localization;
         protected List<Command> _queued;
         private IPluginSource _availableSource;
@@ -145,6 +147,11 @@ namespace NzbDrone.Api.Test.System.Plugins
             _commandQueue.Setup(s => s.Push(It.IsAny<RollbackPluginCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()))
                          .Callback<RollbackPluginCommand, CommandPriority, CommandTrigger>((c, _, _) => _queued.Add(c))
                          .Returns(new CommandModel { Id = 9 });
+            _commandQueue.Setup(s => s.Push(It.IsAny<RestartCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()))
+                         .Callback<RestartCommand, CommandPriority, CommandTrigger>((c, _, _) => _queued.Add(c))
+                         .Returns(new CommandModel { Id = 10 });
+
+            _installService = Mocker.GetMock<IInstallPluginService>();
 
             Subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
             Subject.Url = Mock.Of<IUrlHelper>();

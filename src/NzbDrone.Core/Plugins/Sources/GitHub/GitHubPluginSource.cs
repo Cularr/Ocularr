@@ -8,21 +8,24 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
-using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Annotations;
 
 namespace NzbDrone.Core.Plugins.Sources.GitHub
 {
     public partial class GitHubPluginSource : PluginSourceBase<GitHubPluginSourceSettings>
     {
-        private const int ReleasesPerPage = 100;
-        private const int MaxReleasePages = 10;
+        private const string DefaultBranchName = "master / main";
 
         private static readonly string[] DefaultTrees = { "master", "main" };
 
-        public GitHubPluginSource(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, IDiskProvider diskProvider, IPluginPackageService pluginPackageService, Logger logger)
+        private readonly IGitHubRepositoryProvider _repositoryProvider;
+        private readonly IPluginSourceRepository _sourceRepository;
+
+        public GitHubPluginSource(IHttpClient httpClient, IPluginSourceCache cache, IPlatformInfo platformInfo, IDiskProvider diskProvider, IPluginPackageService pluginPackageService, IGitHubRepositoryProvider repositoryProvider, IPluginSourceRepository sourceRepository, Logger logger)
             : base(httpClient, cache, platformInfo, diskProvider, pluginPackageService, logger)
         {
+            _repositoryProvider = repositoryProvider;
+            _sourceRepository = sourceRepository;
         }
 
         public override string Name => "GitHub";
@@ -54,13 +57,15 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
                 return null;
             }
 
-            var channel = GetChannel(Settings.Branch?.Trim());
             var releases = GetReleases(owner, name, refresh, out var stale);
 
             if (releases == null)
             {
                 return null;
             }
+
+            (owner, name, _) = ParseRepository(Settings.RepositoryUrl);
+            var channel = GetChannel(Settings.Branch?.Trim());
 
             var includePrerelease = Settings.IncludePrerelease || channel != null;
 
@@ -109,7 +114,7 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
                 return new { };
             }
 
-            var options = new List<FieldSelectStringOption> { new FieldSelectStringOption { Value = string.Empty, Name = "master / main", Order = 0 } };
+            var options = new List<FieldSelectStringOption> { new FieldSelectStringOption { Value = string.Empty, Name = DefaultBranchName, Order = 0 } };
             var (owner, name, _) = ParseRepository(Settings.RepositoryUrl);
 
             if (owner == null)
@@ -129,10 +134,11 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
                     .Select((g, i) => new FieldSelectStringOption { Value = g.Key, Name = g.Key, Order = i + 1, Hint = $"({g.First().Version.ToNormalizedString()})" });
 
                 var latestDefault = candidates.FirstOrDefault(c => IsInChannel(c.Release.TargetCommitish, null) && (Settings.IncludePrerelease || !IsPrerelease(c)));
+                var defaultBranch = candidates.FirstOrDefault(c => IsDefaultTree(c.Release.TargetCommitish)).Release?.TargetCommitish ?? DefaultBranchName;
 
                 options = new List<FieldSelectStringOption>
                 {
-                    new FieldSelectStringOption { Value = string.Empty, Name = "master / main", Order = 0, Hint = latestDefault.Version != null ? $"({latestDefault.Version.ToNormalizedString()})" : string.Empty }
+                    new FieldSelectStringOption { Value = string.Empty, Name = defaultBranch, Order = 0, Hint = latestDefault.Version != null ? $"({latestDefault.Version.ToNormalizedString()})" : string.Empty }
                 };
                 options.AddRange(branches);
             }
@@ -211,111 +217,45 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
         {
             var key = PluginSourceCache.GetKey("github", ApiUrl, owner.ToLowerInvariant(), name.ToLowerInvariant(), Settings.Token ?? string.Empty);
 
-            return _cache.Get(key, refresh, AllowStale, () => FetchReleases(owner, name), out stale);
+            var releases = _cache.Get(key, refresh, AllowStale, () => FetchReleases(owner, name), out stale);
+
+            UpdateRepositoryUrl(releases?.FullName);
+
+            return releases;
         }
 
         private ReleaseList FetchReleases(string owner, string name)
         {
-            var host = new HttpUri(ApiUrl).Host;
+            var rateLimitKey = RateLimitKey(new HttpUri(ApiUrl).Host);
 
-            if (_cache.IsRateLimited(RateLimitKey(host)))
-            {
-                throw new PluginSourceException($"{host} rate limit reached, try again later");
-            }
-
-            var releases = new List<Release>();
-            var paginated = false;
-
-            for (var page = 1; page <= MaxReleasePages; page++)
-            {
-                var request = new HttpRequest($"{ApiUrl}/repos/{owner}/{name}/releases?per_page={ReleasesPerPage}&page={page}");
-                request.Headers.Accept = "application/vnd.github+json";
-                request.Headers.Set("X-GitHub-Api-Version", "2022-11-28");
-
-                var response = Execute(request);
-
-                if (_cache.CheckRateLimit(RateLimitKey(host), response))
-                {
-                    throw new PluginSourceException($"{host} rate limit reached, try again later");
-                }
-
-                if (response.HasHttpError)
-                {
-                    throw new PluginSourceException($"Unable to get releases for {owner}/{name}: {(int)response.StatusCode} {response.StatusCode}");
-                }
-
-                var items = Json.Deserialize<List<Release>>(response.Content) ?? new List<Release>();
-                releases.AddRange(items);
-
-                var link = response.Headers.GetSingleValue("Link");
-                paginated |= link != null;
-
-                if (paginated ? link?.Contains("rel=\"next\"", StringComparison.OrdinalIgnoreCase) != true : items.Count < ReleasesPerPage)
-                {
-                    return new ReleaseList { Items = releases };
-                }
-            }
-
-            _logger.Warn("{0}/{1} has more than {2} releases, only the newest were checked", owner, name, MaxReleasePages * ReleasesPerPage);
-
-            return new ReleaseList { Items = releases, Incomplete = true };
+            return _repositoryProvider.GetReleases(ApiUrl, owner, name, rateLimitKey, r => Execute(r));
         }
 
-        public static PluginRepositoryInfo ParseRepository(string input)
+        private void UpdateRepositoryUrl(string fullName)
         {
-            if (input.IsNullOrWhiteSpace())
+            var (owner, name, _) = ParseRepository(Settings.RepositoryUrl);
+            var url = $"https://github.com/{fullName}";
+
+            if (fullName == null || !fullName.Equals($"{owner}/{name}", StringComparison.OrdinalIgnoreCase) || url == Settings.RepositoryUrl)
             {
-                return default;
+                return;
             }
 
-            input = input.Trim();
+            var previousUrl = Settings.RepositoryUrl;
+            Settings.RepositoryUrl = url;
 
-            var urlMatch = GitHubUrlRegex().Match(input);
-
-            if (urlMatch.Success)
+            if (Definition.Id == 0)
             {
-                var repo = urlMatch.Groups["n"].Value;
-                repo = repo.EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? repo[..^4] : repo;
-                var repoOwner = urlMatch.Groups["owner"].Value;
-
-                return PluginReleaseRules.IsSafeName(repoOwner) && PluginReleaseRules.IsSafeName(repo)
-                    ? new PluginRepositoryInfo(repoOwner, repo, urlMatch.Groups["tree"].Success ? urlMatch.Groups["tree"].Value : null)
-                    : default;
+                return;
             }
 
-            string owner = null;
-            string tree = null;
-            var nameTokens = new List<string>();
+            var stored = _sourceRepository.Find(Definition.Id);
 
-            foreach (var token in input.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            if (stored?.Settings is GitHubPluginSourceSettings storedSettings && storedSettings.RepositoryUrl == previousUrl)
             {
-                var parts = TagSplitterRegex().Split(token).Where(p => p.IsNotNullOrWhiteSpace()).ToArray();
-
-                for (var i = 0; i < parts.Length; i++)
-                {
-                    switch (parts[i])
-                    {
-                        case "@" when i + 1 < parts.Length:
-                            owner = parts[++i];
-                            break;
-                        case "#" when i + 1 < parts.Length:
-                            tree = parts[++i];
-                            break;
-                        case not "@" and not "#":
-                            nameTokens.Add(parts[i]);
-                            break;
-                    }
-                }
+                storedSettings.RepositoryUrl = url;
+                _sourceRepository.UpdateSettings(stored);
             }
-
-            var name = nameTokens.Count > 0 ? string.Concat(nameTokens).Trim() : null;
-
-            if (!PluginReleaseRules.IsSafeName(owner) || !PluginReleaseRules.IsSafeName(name))
-            {
-                return default;
-            }
-
-            return new PluginRepositoryInfo(owner, name, tree);
         }
 
         private List<ReleaseCandidate> GetCandidates(ReleaseList releases)
@@ -342,7 +282,7 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
         private static bool IsInChannel(string targetCommitish, string channel) =>
             targetCommitish != null &&
             (channel == null
-                ? IsDefaultTree(targetCommitish)
+                ? IsDefaultTree(targetCommitish) || CommitShaRegex().IsMatch(targetCommitish)
                 : targetCommitish.Equals(channel, StringComparison.Ordinal));
 
         public static NuGetVersion ParseTag(string tag)
@@ -369,12 +309,6 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
         {
             return WithoutDefaultTreeLabel(version);
         }
-
-        [GeneratedRegex(@"^https?://github\.com/(?<owner>[^/]+)/(?<n>[^/\s]+)(?:/tree/(?<tree>[^\s]+?))?(?:\.git)?/?$", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-        private static partial Regex GitHubUrlRegex();
-
-        [GeneratedRegex(@"([@#])", RegexOptions.Compiled)]
-        private static partial Regex TagSplitterRegex();
 
         [GeneratedRegex(@"^[0-9a-fA-F]{40}$", RegexOptions.Compiled)]
         private static partial Regex CommitShaRegex();

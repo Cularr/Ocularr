@@ -44,11 +44,21 @@ namespace NzbDrone.Core.Test.PluginTests
         [Test]
         public void should_not_match_branch_by_tag_name_or_commit_sha()
         {
-            GivenReleaseList(Release("main", "main", "2026-01-01T00:00:00Z", $"Plugin.{_framework}.zip", id: 1),
+            GivenRepository("https://github.com/owner/repo", "develop");
+            GivenReleaseList(Release("develop", "main", "2026-01-01T00:00:00Z", $"Plugin.{_framework}.zip", id: 1),
                           Release("v2.0.0", "0123456789abcdef0123456789abcdef01234567", "2026-02-01T00:00:00Z", $"Plugin.{_framework}.zip", id: 2));
 
             Subject.GetLatestRelease().Should().BeNull();
             ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_count_commit_releases_as_default_branch()
+        {
+            GivenReleaseList(Release("v1.0.0", "master", "2026-01-01T00:00:00Z", $"Plugin.{_framework}.zip", id: 1),
+                          Release("v1.1.0", "0123456789abcdef0123456789abcdef01234567", "2026-01-02T00:00:00Z", $"Plugin.{_framework}.zip", id: 2));
+
+            Subject.GetLatestRelease().Version.ToNormalizedString().Should().Be("1.1.0");
         }
 
         [Test]

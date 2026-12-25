@@ -3,7 +3,9 @@ import Label from 'Components/Label';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import SettingsCard from 'Components/SettingsCard/SettingsCard';
 import settingsCardStyles from 'Components/SettingsCard/SettingsCard.module.css';
-import SettingsCardStatus from 'Components/SettingsCard/SettingsCardStatus';
+import SettingsCardStatus, {
+  SettingsCardStatusValue,
+} from 'Components/SettingsCard/SettingsCardStatus';
 import { kinds, sizes } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import { usePluginsData } from '../usePlugins';
@@ -58,9 +60,13 @@ function PluginSource({
       <SettingsCardStatus
         dot={pluginName ? 'active' : 'muted'}
         segments={[
-          pluginName
-            ? `${pluginOwner}/${pluginName}`
-            : translate('NoPluginFound'),
+          pluginName ? (
+            <SettingsCardStatusValue>
+              {pluginOwner}/{pluginName}
+            </SettingsCardStatusValue>
+          ) : (
+            translate('NoPluginFound')
+          ),
         ]}
       />
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Lifecycle.Commands;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
@@ -21,6 +22,7 @@ namespace Ocularr.Api.V1.System.Plugins
     public class PluginController : RestController<PluginResource>
     {
         private readonly IPluginService _pluginService;
+        private readonly IInstallPluginService _installService;
         private readonly IPluginUpdateService _updateService;
         private readonly IPluginSourceFactory _sourceFactory;
         private readonly IPluginFolderService _folderService;
@@ -29,6 +31,7 @@ namespace Ocularr.Api.V1.System.Plugins
         private readonly PluginSourceResourceMapper _sourceMapper;
 
         public PluginController(IPluginService pluginService,
+                                IInstallPluginService installService,
                                 IPluginUpdateService updateService,
                                 IPluginSourceFactory sourceFactory,
                                 IPluginFolderService folderService,
@@ -37,6 +40,7 @@ namespace Ocularr.Api.V1.System.Plugins
                                 PluginSourceResourceMapper sourceMapper)
         {
             _pluginService = pluginService;
+            _installService = installService;
             _updateService = updateService;
             _sourceFactory = sourceFactory;
             _folderService = folderService;
@@ -115,13 +119,9 @@ namespace Ocularr.Api.V1.System.Plugins
                 throw PluginSettings.Invalid(nameof(PluginResource.Name), $"Plugin {key.Owner}/{key.Name} is already installed");
             }
 
-            _pluginService.SetSource(key.Owner, key.Name, source.Id);
+            Install(new InstallPluginCommand { SourceId = source.Id }, PluginStandardFields.SourceField);
 
-            var definition = _pluginService.FindDefinition(key.Owner, key.Name) ?? throw new NotFoundException();
-
-            _commandQueueManager.Push(new InstallPluginCommand { PluginId = definition.Id, SourceId = source.Id });
-
-            return TypedCreated(definition.Id);
+            return TypedCreated(_pluginService.FindDefinition(key.Owner, key.Name)?.Id ?? throw new NotFoundException());
         }
 
         [RestPutById]
@@ -140,12 +140,9 @@ namespace Ocularr.Api.V1.System.Plugins
             var version = PluginStandardFields.GetVersion(resource.Fields, () => PluginStandardFields.GetVersionOptions(_updateService.GetStatus(definition), _localizationService));
             var autoUpdate = PluginStandardFields.GetAutoUpdate(resource.Fields) ?? definition.AutoUpdate;
             var plugin = _pluginService.GetPlugin(id);
+            PluginDefinition? updated = null;
 
-            if (plugin == null)
-            {
-                _pluginService.SetAutoUpdate(id, autoUpdate);
-            }
-            else
+            if (plugin != null)
             {
                 var existing = _pluginService.GetDefinition(plugin);
                 var settings = PluginSettings.Read(plugin, resource.Fields, existing.Settings);
@@ -163,24 +160,29 @@ namespace Ocularr.Api.V1.System.Plugins
                         PluginSettings.Verify(plugin.Test(settings), skipValidation);
                     }
 
-                    var updated = new PluginDefinition
-                    {
-                        Id = existing.Id,
-                        AutoUpdate = autoUpdate,
-                        Settings = settings
-                    };
-
-                    _pluginService.Update(updated, false);
+                    updated = new PluginDefinition { Id = existing.Id, AutoUpdate = autoUpdate, Settings = settings };
                 }
             }
 
-            if (switchTo != null)
+            var install = switchTo != null || version == PluginVersionChoice.Latest;
+
+            if (install)
             {
-                _commandQueueManager.Push(new InstallPluginCommand { PluginId = definition.Id, SourceId = switchTo.Id });
+                Install(new InstallPluginCommand { PluginId = definition.Id, SourceId = switchTo?.Id, Restart = false }, switchTo != null ? PluginStandardFields.SourceField : PluginStandardFields.VersionField);
             }
-            else if (version == PluginVersionChoice.Latest)
+
+            if (plugin == null)
             {
-                _commandQueueManager.Push(new InstallPluginCommand { PluginId = definition.Id, SourceId = _pluginService.GetSource(definition)?.Id });
+                _pluginService.SetAutoUpdate(id, autoUpdate);
+            }
+            else if (updated != null)
+            {
+                _pluginService.Update(updated, false);
+            }
+
+            if (install)
+            {
+                _commandQueueManager.Push(new RestartCommand());
             }
             else if (version == PluginVersionChoice.Previous)
             {
@@ -333,6 +335,18 @@ namespace Ocularr.Api.V1.System.Plugins
 
             return (!state.PendingRemoval && (state.Active != null || state.Pending != null)) ||
                    _pluginService.GetInstalledPlugins().Any(p => Plugin.IsSameKey(Plugin.GetKey(p), key));
+        }
+
+        private void Install(InstallPluginCommand command, string field)
+        {
+            try
+            {
+                _installService.Install(command);
+            }
+            catch (CommandFailedException ex)
+            {
+                throw PluginSettings.Invalid(field, $"Install failed. {ex.Message}");
+            }
         }
 
         private PluginSourceDefinition GetSource(int? sourceId)

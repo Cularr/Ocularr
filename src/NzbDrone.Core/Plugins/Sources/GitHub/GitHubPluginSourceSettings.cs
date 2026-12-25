@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Plugins.Sources.GitHub
         public string RepositoryUrl { get; set; }
 
         [FieldDefinition(1, Label = "PluginSourceSettingsBranch", HelpText = "PluginSourceSettingsBranchHelpText", Type = FieldType.Select, SelectOptionsProviderAction = "getBranches")]
-        public string Branch { get; set; }
+        public string Branch { get; set; } = string.Empty;
 
         [FieldDefinition(2, Label = "PluginSourceSettingsToken", HelpText = "PluginSourceSettingsTokenHelpText", Privacy = PrivacyLevel.ApiKey, Advanced = true)]
         public string Token { get; set; }

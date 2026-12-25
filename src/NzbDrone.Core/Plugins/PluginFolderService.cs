@@ -238,7 +238,7 @@ namespace NzbDrone.Core.Plugins
             {
                 if (FindFolderWithAssembly(assembly, owner, name) is { } duplicate)
                 {
-                    throw new CommandFailedException($"{assembly} is already installed in {duplicate}, uninstall that plugin first");
+                    throw new CommandFailedException($"Plugin is already installed in {duplicate}");
                 }
             }
         }

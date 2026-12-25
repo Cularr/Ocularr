@@ -6,6 +6,7 @@ namespace NzbDrone.Core.Plugins.Sources
 {
     public interface IPluginSourceRepository : IProviderRepository<PluginSourceDefinition>
     {
+        void UpdateSettings(PluginSourceDefinition model);
     }
 
     public class PluginSourceRepository : ProviderRepository<PluginSourceDefinition>, IPluginSourceRepository
@@ -13,6 +14,11 @@ namespace NzbDrone.Core.Plugins.Sources
         public PluginSourceRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
+        }
+
+        public void UpdateSettings(PluginSourceDefinition model)
+        {
+            SetFields(model, m => m.Settings);
         }
     }
 }

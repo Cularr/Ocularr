@@ -1,6 +1,8 @@
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Lifecycle.Commands;
 using NzbDrone.Core.Plugins.Commands;
 using Ocularr.Api.V1.System.Plugins;
 
@@ -51,7 +53,8 @@ namespace NzbDrone.Api.Test.System.Plugins
 
             Subject.UpdatePlugin(1, new PluginResource { Id = 1, Fields = LimitFields(5, source: 2) });
 
-            _queued.Should().ContainSingle().Which.Should().BeOfType<InstallPluginCommand>().Which.SourceId.Should().Be(2);
+            _installService.Verify(s => s.Install(It.Is<InstallPluginCommand>(c => c.SourceId == 2)), Times.Once());
+            _queued.Should().ContainSingle().Which.Should().BeOfType<RestartCommand>();
         }
 
         [Test]
