@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using NLog;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 
@@ -105,7 +106,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (fileSize > maxBytes)
                 {
-                    _logger.Warn("{0} file exceeds maximum allowed size of {1} GB: {2} ({3} bytes)", formatName, maxBytes / (1024 * 1024 * 1024), path, fileSize);
+                    _logger.Warn("{0} file exceeds maximum allowed size of {1}: {2} ({3} bytes)", formatName, maxBytes.SizeSuffix(), path, fileSize);
                     return false;
                 }
 

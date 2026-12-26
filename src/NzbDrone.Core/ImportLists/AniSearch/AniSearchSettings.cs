@@ -28,7 +28,7 @@ namespace NzbDrone.Core.ImportLists.AniSearch
         }
     }
 
-    public class AniSearchSettings : ImportListSettingsBase<AniSearchSettings>
+    public class AniSearchSettings : ImportListSettingsBase<AniSearchSettings>, IOAuthImportListSettings
     {
         private static readonly AniSearchSettingsValidator Validator = new();
 

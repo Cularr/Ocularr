@@ -305,7 +305,7 @@ namespace NzbDrone.Core.MediaFiles
         private long GetMaxBytes(string folder)
         {
             var free = _diskProvider.GetAvailableSpace(folder);
-            var reserve = Math.Max(MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting * 1024L * 1024L);
+            var reserve = Math.Max(MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting.Megabytes());
 
             return free.HasValue ? Math.Min(MaxConvertedBytes, free.Value - reserve) : MaxConvertedBytes;
         }

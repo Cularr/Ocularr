@@ -1,10 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Net;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 
@@ -66,28 +62,7 @@ namespace NzbDrone.Core.Notifications.Komga
 
         public ValidationFailure Test(KomgaSettings settings)
         {
-            try
-            {
-                _logger.Debug("Testing connection to Komga: {0}", settings.Address);
-                _proxy.GetLibraries(settings);
-            }
-            catch (HttpException ex)
-            {
-                if (ex.Response.StatusCode == HttpStatusCode.Unauthorized)
-                {
-                    return new ValidationFailure("ApiKey", _localizationService.GetLocalizedString("NotificationsValidationInvalidApiKey"));
-                }
-
-                _logger.Trace(ex, "Error when connecting to Komga");
-                return new ValidationFailure("Host", _localizationService.GetLocalizedString("NotificationsValidationUnableToSendTestMessage", new Dictionary<string, object> { { "exceptionMessage", ex.Message } }));
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Unable to connect to Komga");
-                return new ValidationFailure("Host", _localizationService.GetLocalizedString("NotificationsValidationUnableToSendTestMessage", new Dictionary<string, object> { { "exceptionMessage", ex.Message } }));
-            }
-
-            return null;
+            return settings.TestConnection("Komga", () => _proxy.GetLibraries(settings), _localizationService, _logger);
         }
     }
 }

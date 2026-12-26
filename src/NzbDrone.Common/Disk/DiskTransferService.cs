@@ -125,7 +125,7 @@ namespace NzbDrone.Common.Disk
             {
                 var totalSize = _diskProvider.GetFileInfos(sourcePath).Sum(v => v.Length);
 
-                if (totalSize > (100 * 1024L * 1024L))
+                if (totalSize > 100.Megabytes())
                 {
                     throw new IOException($"Large files still exist in {sourcePath} after folder move, not deleting source folder");
                 }

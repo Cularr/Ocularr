@@ -33,9 +33,9 @@ namespace NzbDrone.Core.MediaFiles
 
     public class ArchivePackLimits
     {
-        public long MaxTotalBytes { get; set; } = 50L * 1024 * 1024 * 1024;
+        public long MaxTotalBytes { get; set; } = 50.Gigabytes();
         public int MaxEntries { get; set; } = 10_000;
-        public long MinFreeSpaceBytes { get; set; } = 100L * 1024 * 1024;
+        public long MinFreeSpaceBytes { get; set; } = 100.Megabytes();
         public long MaxExpansion { get; set; } = 10;
     }
 
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.MediaFiles
         private void ExtractEntries(string path, ArchivePackExtraction extraction)
         {
             var freeSpace = _diskProvider.GetAvailableSpace(extraction.StagingFolder);
-            var reserve = Math.Max(Limits.MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting * 1024L * 1024L);
+            var reserve = Math.Max(Limits.MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting.Megabytes());
             var maxBytes = Math.Min(Limits.MaxTotalBytes, _diskProvider.GetFileSize(path) * Limits.MaxExpansion);
             var state = new ExtractionState
             {

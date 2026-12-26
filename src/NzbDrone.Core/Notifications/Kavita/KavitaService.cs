@@ -1,9 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Net;
 using FluentValidation.Results;
 using NLog;
-using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 
@@ -41,27 +37,7 @@ namespace NzbDrone.Core.Notifications.Kavita
 
         public ValidationFailure Test(KavitaSettings settings)
         {
-            try
-            {
-                _logger.Debug("Testing connection to Kavita: {0}", settings.Address);
-                var user = _proxy.Authenticate(settings);
-                _proxy.GetLibraries(settings, user.Token);
-            }
-            catch (HttpException ex) when (ex.Response.StatusCode == HttpStatusCode.Forbidden)
-            {
-                return new ValidationFailure("ApiKey", _localizationService.GetLocalizedString("NotificationsKavitaValidationAdminRequired"));
-            }
-            catch (HttpException ex) when (ex.Response.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                return new ValidationFailure("ApiKey", _localizationService.GetLocalizedString("NotificationsValidationInvalidApiKey"));
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Unable to connect to Kavita");
-                return new ValidationFailure("Host", _localizationService.GetLocalizedString("NotificationsValidationUnableToSendTestMessage", new Dictionary<string, object> { { "exceptionMessage", ex.Message } }));
-            }
-
-            return null;
+            return settings.TestConnection("Kavita", () => _proxy.GetLibraries(settings, _proxy.Authenticate(settings).Token), _localizationService, _logger, "NotificationsKavitaValidationAdminRequired");
         }
     }
 }

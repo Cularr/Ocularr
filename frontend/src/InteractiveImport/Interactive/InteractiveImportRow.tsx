@@ -11,6 +11,7 @@ import Popover from 'Components/Tooltip/Popover';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import SelectEditionModal from 'InteractiveImport/Edition/SelectEditionModal';
 import useChangeEdition from 'InteractiveImport/Edition/useChangeEdition';
+import useEditionSelection from 'InteractiveImport/Edition/useEditionSelection';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import InteractiveImport from 'InteractiveImport/InteractiveImport';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
@@ -21,7 +22,6 @@ import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseT
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
 import { useUpdateInteractiveImportItem } from 'InteractiveImport/useInteractiveImport';
 import {
-  getChapterVolumeIds,
   getItemEditionId,
   getVolumeLabel,
   getVolumeWorks,
@@ -45,7 +45,6 @@ import translate from 'Utilities/String/translate';
 import ChapterFormats from 'Work/ChapterFormats';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import { isWithoutWorkNumber } from 'Work/getChapterLabel';
-import { getEditionChoices } from 'Work/getEditionSource';
 import getReleaseTypeName from 'Work/getReleaseTypeName';
 import IndexerFlags from 'Work/IndexerFlags';
 import useWorks from 'Work/useWorks';
@@ -148,29 +147,12 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     [works]
   );
   const editionId = getItemEditionId(currentSeries, works, keptEditionId);
-  const choices = useMemo(
-    () =>
-      currentSeries && volumeWorks.length
-        ? getEditionChoices(
-            currentSeries,
-            allWorks,
-            volumeWorks.map(({ id }) => id)
-          )
-        : [],
-    [currentSeries, allWorks, volumeWorks]
-  );
-  const edition = choices.find((choice) => choice.edition.id === editionId);
-  const selectedVolumeIds = useMemo(
-    () =>
-      volumeWorks.length
-        ? volumeWorks.map(({ id }) => id)
-        : getChapterVolumeIds(
-            currentSeries,
-            allWorks,
-            chapterWorks.map(({ id }) => id),
-            editionId
-          ),
-    [currentSeries, allWorks, volumeWorks, chapterWorks, editionId]
+  const { choices, edition, selectedVolumeIds } = useEditionSelection(
+    currentSeries,
+    allWorks,
+    volumeWorks,
+    chapterWorks,
+    editionId
   );
   const volumeNumbers = useMemo(
     () =>

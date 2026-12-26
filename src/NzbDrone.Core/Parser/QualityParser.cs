@@ -341,7 +341,7 @@ namespace NzbDrone.Core.Parser
             }
 
             var groupTag = trailingTags.Groups["tag"].Captures.Last();
-            var candidates = sourceMatches.Where(m => !ReleaseGroupParser.IsBracketReleaseGroup(groupTag.Value) || m.Index < groupTag.Index || m.Index >= groupTag.Index + groupTag.Length).ToList();
+            var candidates = sourceMatches.Where(m => !ReleaseGroupParser.IsBracketReleaseGroup(groupTag.Value) || m.Index < groupTag.Index || m.Index >= groupTag.EndIndex()).ToList();
 
             if (candidates.Count == 0)
             {
@@ -349,7 +349,7 @@ namespace NzbDrone.Core.Parser
             }
 
             var tags = BracketTagRegex().Matches(name);
-            var explicitWebRip = candidates.LastOrDefault(m => ExplicitWebRipRegex().IsMatch(m.Groups["webrip"].Value) && tags.Any(t => t.Index < m.Index && m.Index + m.Length < t.Index + t.Length));
+            var explicitWebRip = candidates.LastOrDefault(m => ExplicitWebRipRegex().IsMatch(m.Groups["webrip"].Value) && tags.Any(t => t.Index < m.Index && m.EndIndex() < t.EndIndex()));
 
             if (explicitWebRip == null)
             {

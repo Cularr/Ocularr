@@ -81,7 +81,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
         private static SeamCounts CountSeams(IReadOnlyCollection<ComicPageSampleModel> pages)
         {
-            var byIndex = pages.Where(p => !p.IsCover).GroupBy(p => p.PageIndex).ToDictionary(g => g.Key, g => g.First());
+            var byIndex = pages.Where(p => !p.IsCover).ToDictionaryIgnoreDuplicates(p => p.PageIndex);
             var busy = 0;
             var continuous = 0;
 

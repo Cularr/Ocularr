@@ -764,7 +764,7 @@ namespace NzbDrone.Core.Organizer
                         @"[-_. ]*(?:\([-_. ]*" + Regex.Escape(token) + @"[-_. ]*\)|\[[-_. ]*" + Regex.Escape(token) + @"[-_. ]*\]|" + Regex.Escape(token) + @")(?<after>[-_. ]*)(?<conditional>\{[-_. ]+(?=[a-z]))?",
                         m =>
                         {
-                            var end = m.Index + m.Length;
+                            var end = m.EndIndex();
                             var before = m.Index > 0 && "([".IndexOf(specialPattern[m.Index - 1]) < 0 ? " - " : string.Empty;
                             var after = end < specialPattern.Length && ")]".IndexOf(specialPattern[end]) < 0 ? (m.Groups["after"].Value.Contains('-') ? " - " : " ") : string.Empty;
 

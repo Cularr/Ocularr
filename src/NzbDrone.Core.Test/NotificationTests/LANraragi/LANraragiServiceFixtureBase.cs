@@ -6,6 +6,7 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications.LANraragi;
@@ -58,7 +59,7 @@ namespace NzbDrone.Core.Test.NotificationTests.LANraragi
             new System.Random(volume).NextBytes(data);
             File.WriteAllBytes(path, data);
 
-            var id = System.Convert.ToHexString(SHA1.HashData(data.Take(512000).ToArray())).ToLowerInvariant();
+            var id = SHA1.HashData(data.Take(512000).ToArray()).ToHexString().ToLowerInvariant();
             var file = new WorkFile { Id = volume, SeriesId = _series.Id, Path = path, VolumeNumber = volume };
             _files.Add(file);
             _ids[path] = id;

@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Parser
                 .ThenBy(c => c.Collections.Any(col => MatchesMedium(parsedWorkInfo, col)) ? 0 : 1)
                 .ThenBy(c => series.SelectedCollectionId.HasValue && c.Collections.Any(col => col.Id == series.SelectedCollectionId.Value) ? 0 : 1)
                 .ThenBy(c => parsedWorkInfo.VolumeNumbers.FirstOrDefault() > 0 && c.Work.VolumeNumber == parsedWorkInfo.VolumeNumbers.First() ? 0 : 1)
-                .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).DefaultIfEmpty(0).Max())
+                .ThenByDescending(c => c.Collections.Select(col => seriesWorks.Members.Count(m => m.CollectionId == col.Id)).MaxOrDefault())
                 .ThenBy(c => c.Work.Id)
                 .Select(c => c.Work)
                 .FirstOrDefault();

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
@@ -23,7 +22,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.ComicTags
             {
                 var volume = works.OrderBy(w => w.Number).First();
 
-                tag.Number = volume.NumberLabel ?? volume.Number?.ToString("0.##", CultureInfo.InvariantCulture);
+                tag.Number = WorkNumberFormatter.FormatNumber(volume);
             }
 
             if (Settings.Target == (int)ComicTagsTarget.Kavita && works.Any() && works.All(w => w.VolumeNumber == 0))

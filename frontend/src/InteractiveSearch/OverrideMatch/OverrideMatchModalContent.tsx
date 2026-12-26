@@ -10,11 +10,11 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import SelectEditionModal from 'InteractiveImport/Edition/SelectEditionModal';
+import useEditionSelection from 'InteractiveImport/Edition/useEditionSelection';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
 import {
-  getChapterVolumeIds,
   getVolumeLabel,
   getVolumeWorks,
   getWorksEditionId,
@@ -34,7 +34,6 @@ import translate from 'Utilities/String/translate';
 import formatVolumeNumbers from 'Volume/formatVolumeNumbers';
 import formatWorkNumber from 'Work/formatWorkNumber';
 import { getCoveredWorks } from 'Work/getChildWorks';
-import { getEditionChoices } from 'Work/getEditionSource';
 import useWorks from 'Work/useWorks';
 import Work from 'Work/Work';
 import WorkLanguages from 'Work/WorkLanguages';
@@ -135,29 +134,12 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const editionId =
     (series ? getWorksEditionId(series, selectedWorks) : undefined) ??
     keptEditionId;
-  const choices = useMemo(
-    () =>
-      series && volumeWorks.length
-        ? getEditionChoices(
-            series,
-            allWorks,
-            volumeWorks.map(({ id }) => id)
-          )
-        : [],
-    [series, allWorks, volumeWorks]
-  );
-  const edition = choices.find((choice) => choice.edition.id === editionId);
-  const selectedVolumeIds = useMemo(
-    () =>
-      volumeWorks.length
-        ? volumeWorks.map(({ id }) => id)
-        : getChapterVolumeIds(
-            series,
-            allWorks,
-            chapterWorks.map(({ id }) => id),
-            editionId
-          ),
-    [series, allWorks, volumeWorks, chapterWorks, editionId]
+  const { choices, edition, selectedVolumeIds } = useEditionSelection(
+    series,
+    allWorks,
+    volumeWorks,
+    chapterWorks,
+    editionId
   );
   const numberLabel =
     volumeNumbers.length > 1

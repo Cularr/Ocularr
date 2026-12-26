@@ -23,19 +23,4 @@ namespace NzbDrone.Core.ImportLists.MangaBaka
         public int Id { get; set; }
         public string Title { get; set; }
     }
-
-    public class MangaBakaAuthToken
-    {
-        [JsonProperty("token_type")]
-        public string TokenType { get; set; }
-
-        [JsonProperty("expires_in")]
-        public int ExpiresIn { get; set; }
-
-        [JsonProperty("access_token")]
-        public string AccessToken { get; set; }
-
-        [JsonProperty("refresh_token")]
-        public string RefreshToken { get; set; }
-    }
 }

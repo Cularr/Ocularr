@@ -107,7 +107,7 @@ namespace NzbDrone.Core.MediaFiles
                 model.StoryArc = string.Join(", ", info.Arcs.Select(a => a.Name));
             }
 
-            model.ContentRating = FormatMetronAgeRating(info.AgeRating);
+            model.ContentRating = MetronInfoMapper.FormatAgeRating(info.AgeRating);
 
             if (info.Credits?.Count > 0)
             {
@@ -137,17 +137,6 @@ namespace NzbDrone.Core.MediaFiles
             MetronSeriesFormat.Omnibus => QualitySource.Retail,
             MetronSeriesFormat.TradePaperback => QualitySource.Retail,
             _ => QualitySource.Unknown
-        };
-
-        private static string FormatMetronAgeRating(MetronAgeRating rating) => rating switch
-        {
-            MetronAgeRating.Everyone => "Everyone",
-            MetronAgeRating.Teen => "Teen",
-            MetronAgeRating.TeenPlus => "Teen Plus",
-            MetronAgeRating.Mature => "Mature 17+",
-            MetronAgeRating.Explicit => "Explicit",
-            MetronAgeRating.Adult => "Adults Only 18+",
-            _ => null
         };
 
         private static QualitySource DetermineQualitySource(string format, string scanInfo)

@@ -1580,7 +1580,7 @@ namespace NzbDrone.Core.Parser
             }
 
             var start = mappedTitle.GetOriginalStartIndex(titleGroup.Captures[0].Index);
-            var end = mappedTitle.GetOriginalEndIndex(titleGroup.Index + titleGroup.Length);
+            var end = mappedTitle.GetOriginalEndIndex(titleGroup.EndIndex());
 
             if (end <= start || end > releaseTitle.Length || end > title.Length || string.CompareOrdinal(title, start, releaseTitle, start, end - start) != 0)
             {
@@ -1611,7 +1611,7 @@ namespace NzbDrone.Core.Parser
 
                     if (tags.Count != 0)
                     {
-                        seriesEnd = Math.Max(seriesEnd, tags[^1].Index + tags[^1].Length);
+                        seriesEnd = Math.Max(seriesEnd, tags[^1].EndIndex());
                     }
 
                     return title[..seriesStart] + string.Join(" ", tags.Select(m => m.Value)) + title[seriesEnd..];

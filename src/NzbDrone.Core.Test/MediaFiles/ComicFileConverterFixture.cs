@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -7,6 +6,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var path = GivenFixture("ArchiveFormats/format_folder");
             var expected = Directory.GetFiles(path, "*", SearchOption.AllDirectories)
                 .Where(f => ComicArchiveEntries.IsImageEntry(f))
-                .ToDictionary(f => Path.GetRelativePath(path, f).Replace('\\', '/'), f => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f))));
+                .ToDictionary(f => Path.GetRelativePath(path, f).Replace('\\', '/'), f => SHA256.HashData(File.ReadAllBytes(f)).ToHexString());
 
             var result = Subject.ConvertToCbz(path);
 

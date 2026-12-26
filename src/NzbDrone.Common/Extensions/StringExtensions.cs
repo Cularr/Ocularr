@@ -146,7 +146,7 @@ namespace NzbDrone.Common.Extensions
 
         public static string ToHexString(this byte[] input)
         {
-            return string.Concat(Array.ConvertAll(input, x => x.ToString("X2")));
+            return Convert.ToHexString(input);
         }
 
         public static string FromOctalString(this string octalValue)

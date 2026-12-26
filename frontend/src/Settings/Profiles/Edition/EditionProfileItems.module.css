@@ -1,3 +1,0 @@
-.items {
-  composes: qualities from 'Settings/Profiles/Quality/QualityProfileItems.module.css';
-}

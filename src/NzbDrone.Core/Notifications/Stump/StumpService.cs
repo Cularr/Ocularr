@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 
@@ -84,22 +82,7 @@ namespace NzbDrone.Core.Notifications.Stump
 
         public ValidationFailure Test(StumpSettings settings)
         {
-            try
-            {
-                _logger.Debug("Testing connection to Stump: {0}", settings.Address);
-                _proxy.GetLibraries(settings);
-            }
-            catch (HttpException ex) when (ex.Response.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                return new ValidationFailure("ApiKey", _localizationService.GetLocalizedString("NotificationsValidationInvalidApiKey"));
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Unable to connect to Stump");
-                return new ValidationFailure("Host", _localizationService.GetLocalizedString("NotificationsValidationUnableToSendTestMessage", new Dictionary<string, object> { { "exceptionMessage", ex.Message } }));
-            }
-
-            return null;
+            return settings.TestConnection("Stump", () => _proxy.GetLibraries(settings), _localizationService, _logger);
         }
 
         private static string MapPath(StumpSettings settings, Series series)

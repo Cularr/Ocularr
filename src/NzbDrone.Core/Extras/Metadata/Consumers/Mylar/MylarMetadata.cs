@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -95,7 +94,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Mylar
                     Publisher = series.GetMainPublisher() ?? string.Empty,
                     Name = series.Title,
                     Year = series.Year,
-                    DescriptionText = Regex.Replace(_markdownTextConverter.ToPlainText(series.Overview) ?? string.Empty, @"\s+", " ").Trim(),
+                    DescriptionText = (_markdownTextConverter.ToPlainText(series.Overview) ?? string.Empty).CleanSpaces(),
                     DescriptionFormatted = series.Overview,
                     BookType = "Print",
                     AgeRating = SeriesContentRating.ToMylarAgeRating(series.ContentRating),

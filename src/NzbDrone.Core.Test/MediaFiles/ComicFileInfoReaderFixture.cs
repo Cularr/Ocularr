@@ -11,6 +11,7 @@ using FluentAssertions.Execution;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.BookMetadata;
 using NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augmenters.Quality;
@@ -192,7 +193,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             return archive.ReadEntries(path, archive.GetImageEntries(path)).ToDictionary(e => e.Entry, e =>
             {
                 using var stream = e.Data;
-                return Convert.ToHexString(SHA256.HashData(stream));
+                return SHA256.HashData(stream).ToHexString();
             });
         }
     }

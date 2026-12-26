@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Works
 
         public void SyncLinks(List<Work> storedWorks, List<Work> remoteWorks)
         {
-            var workIds = storedWorks.GroupBy(w => w.ForeignWorkId).ToDictionary(g => g.Key, g => g.First().Id);
+            var workIds = storedWorks.ToDictionaryIgnoreDuplicates(w => w.ForeignWorkId, w => w.Id);
             var remoteLinks = remoteWorks.Where(w => workIds.ContainsKey(w.ForeignWorkId))
                                          .DistinctBy(w => w.ForeignWorkId)
                                          .ToDictionary(w => workIds[w.ForeignWorkId], w => w.ExternalLinks ?? []);

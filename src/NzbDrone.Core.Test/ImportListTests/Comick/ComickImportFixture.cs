@@ -14,6 +14,7 @@ using NzbDrone.Core.ImportLists.Comick;
 using NzbDrone.Core.ImportLists.ImportListItems;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.ImportListTests.Comick
 {
@@ -85,19 +86,38 @@ namespace NzbDrone.Core.Test.ImportListTests.Comick
             ((ComickSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
 
             Mocker.GetMock<IHttpClient>()
-                  .Setup(s => s.Post<ComickAuthToken>(It.IsAny<HttpRequest>()))
-                  .Returns<HttpRequest>(r => new HttpResponse<ComickAuthToken>(new HttpResponse(r, new HttpHeader(), "{ \"access_token\": \"new\", \"expires_in\": 3600, \"refresh_token\": \"next\" }")));
+                  .Setup(s => s.Post<ImportListAuthToken>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => new HttpResponse<ImportListAuthToken>(new HttpResponse(r, new HttpHeader(), "{ \"access_token\": \"new\", \"expires_in\": 3600, \"refresh_token\": \"next\" }")));
 
             GivenLibrary(null, null);
 
             Subject.Fetch();
 
             Mocker.GetMock<IHttpClient>()
-                  .Verify(v => v.Post<ComickAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/comick/renew" && r.Headers.ContentType == "application/x-www-form-urlencoded" && r.ContentSummary == null && Encoding.UTF8.GetString(r.ContentData) == "refresh_token=refresh")), Times.Once());
+                  .Verify(v => v.Post<ImportListAuthToken>(It.Is<HttpRequest>(r => r.Url.FullUri == "https://system.ocularr.ink/v1/oauth/comick/renew" && r.Headers.ContentType == "application/x-www-form-urlencoded" && r.ContentSummary == null && Encoding.UTF8.GetString(r.ContentData) == "refresh_token=refresh")), Times.Once());
 
             var settings = (ComickSettings)Subject.Definition.Settings;
             settings.AccessToken.Should().Be("new");
             settings.RefreshToken.Should().Be("next");
+        }
+
+        [Test]
+        public void should_fail_fetch_when_token_renewal_fails()
+        {
+            ((ComickSettings)Subject.Definition.Settings).Expires = DateTime.UtcNow.AddMinutes(1);
+
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Post<ImportListAuthToken>(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => throw new HttpException(new HttpResponse(r, new HttpHeader(), "{}", HttpStatusCode.InternalServerError)));
+
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(s => s.Execute(It.IsAny<HttpRequest>()))
+                  .Returns<HttpRequest>(r => throw new HttpException(new HttpResponse(r, new HttpHeader(), "{}", HttpStatusCode.Unauthorized)));
+
+            var result = Subject.Fetch();
+
+            result.AnyFailure.Should().BeTrue();
+            ExceptionVerification.IgnoreWarns();
         }
 
         [Test]

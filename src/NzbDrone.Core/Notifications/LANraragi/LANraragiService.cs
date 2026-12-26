@@ -4,14 +4,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Security.Cryptography;
 using System.Threading;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Common.Http;
 using NzbDrone.Core.Comic;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
@@ -174,22 +172,7 @@ namespace NzbDrone.Core.Notifications.LANraragi
 
         public ValidationFailure Test(LANraragiSettings settings)
         {
-            try
-            {
-                _logger.Debug("Testing connection to LANraragi: {0}", settings.Address);
-                _proxy.Test(settings);
-            }
-            catch (HttpException ex) when (ex.Response.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                return new ValidationFailure("ApiKey", _localizationService.GetLocalizedString("NotificationsValidationInvalidApiKey"));
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Unable to connect to LANraragi");
-                return new ValidationFailure("Host", _localizationService.GetLocalizedString("NotificationsValidationUnableToSendTestMessage", new Dictionary<string, object> { { "exceptionMessage", ex.Message } }));
-            }
-
-            return null;
+            return settings.TestConnection("LANraragi", () => _proxy.Test(settings), _localizationService, _logger);
         }
 
         private List<LANraragiArchive> GetArchives(Series series, out bool complete)
@@ -231,7 +214,7 @@ namespace NzbDrone.Core.Notifications.LANraragi
             var buffer = new byte[IdLength];
             var length = stream.ReadAtLeast(buffer, IdLength, false);
 
-            return Convert.ToHexString(SHA1.HashData(buffer.AsSpan(0, length))).ToLowerInvariant();
+            return SHA1.HashData(buffer.AsSpan(0, length)).ToHexString().ToLowerInvariant();
         }
 
         private void UpdateMetadata(LANraragiSettings settings, LANraragiArchive archive, LANraragiMetadataResource metadata)

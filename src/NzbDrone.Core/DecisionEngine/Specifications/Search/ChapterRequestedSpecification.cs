@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -44,11 +43,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
                     if (chapters.Count > 1)
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"{kind}s {FormatNumber(chapters.First())}-{FormatNumber(chapters.Last())} weren't requested");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"{kind}s {WorkNumberFormatter.FormatNumber(chapters.First())}-{WorkNumberFormatter.FormatNumber(chapters.Last())} weren't requested");
                     }
                     else
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"{kind} {FormatNumber(chapters.First())} wasn't requested");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongChapter, $"{kind} {WorkNumberFormatter.FormatNumber(chapters.First())} wasn't requested");
                     }
                 }
                 else
@@ -70,11 +69,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             var seriesWorks = remoteWork.SeriesWorks ?? _workService.GetSeriesWorks(remoteWork.Series.Id);
 
             return seriesWorks.GetCoveredIds(remoteWork.Works).Overlaps(seriesWorks.GetCoveredIds(requested));
-        }
-
-        private static string FormatNumber(Work work)
-        {
-            return work.NumberLabel.IsNotNullOrWhiteSpace() ? work.NumberLabel : work.Number?.ToString("0.##", CultureInfo.InvariantCulture);
         }
     }
 }

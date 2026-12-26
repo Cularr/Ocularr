@@ -63,7 +63,7 @@ namespace NzbDrone.Core.MediaFiles
                 return null;
             }
 
-            var workIds = workFile.Works?.Value?.Select(w => w.Id).Distinct().ToList() ?? [];
+            var workIds = workFile.WorkIds();
             var links = workIds.Empty() ? [] : _workService.GetWorkLinks(workIds).ToList();
             var storyIds = links.SeriesLinkedToAll(workIds);
             var linked = links.Empty() ? [] : _seriesRepository.FindByIds(links.Select(l => l.SeriesId).Distinct().ToList())
@@ -313,7 +313,7 @@ namespace NzbDrone.Core.MediaFiles
             }
             else if (firstChapter != null)
             {
-                var number = firstChapter.NumberLabel ?? firstChapter.Number?.ToString("0.##", CultureInfo.InvariantCulture);
+                var number = WorkNumberFormatter.FormatNumber(firstChapter);
 
                 chapterNumber = isVolumeFile ? null : (firstChapter.Number + ChapterPartValidator.GetNumberOffset(workFile))?.ToString("0.##", CultureInfo.InvariantCulture);
                 var workTitle = firstChapter.TitleFor(language);

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
 using NLog;
 using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Extensions;
@@ -14,18 +13,12 @@ using NzbDrone.Core.ImportLists.ImportListItems;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.ImportLists.Comick
 {
-    public class ComickImport : HttpImportListBase<ComickSettings>
+    public class ComickImport : OAuthImportListBase<ComickSettings>
     {
-        public const string OAuthPath = "oauth/comick/authorize";
-        public const string RenewUriPath = "oauth/comick/renew";
-
-        private readonly IImportListRepository _importListRepository;
         private readonly IImportListItemService _importListItemService;
-        private readonly IHttpRequestBuilderFactory _requestBuilder;
         private ComickParser _parser;
         private HashSet<string> _resolvedHids;
 
@@ -35,51 +28,20 @@ namespace NzbDrone.Core.ImportLists.Comick
         public override TimeSpan RateLimit => TimeSpan.FromSeconds(1);
         public override int PageSize => ComickRequestGenerator.PageSize;
 
+        protected override string OAuthPath => "oauth/comick/authorize";
+        protected override string RenewUriPath => "oauth/comick/renew";
+
         public ComickImport(IImportListRepository netImportRepository, IImportListItemService importListItemService, IHttpClient httpClient, IImportListStatusService importListStatusService, IConfigService configService, IParsingService parsingService, ILocalizationService localizationService, IOcularrCloudRequestBuilder requestBuilder, Logger logger)
-            : base(httpClient, importListStatusService, configService, parsingService, localizationService, logger)
+            : base(netImportRepository, httpClient, importListStatusService, configService, parsingService, localizationService, requestBuilder, logger)
         {
-            _importListRepository = netImportRepository;
             _importListItemService = importListItemService;
-            _requestBuilder = requestBuilder.Services;
         }
 
         public override ImportListFetchResult Fetch()
         {
-            if (Settings.Expires < DateTime.UtcNow.AddMinutes(5))
-            {
-                RefreshToken();
-            }
-
             _resolvedHids = GetResolvedHids();
 
-            return FetchItems(g => g.GetListItems());
-        }
-
-        public override object RequestAction(string action, IDictionary<string, string> query)
-        {
-            if (action == "startOAuth")
-            {
-                var request = _requestBuilder.Create()
-                    .Resource(OAuthPath)
-                    .AddQueryParam("state", query["callbackUrl"])
-                    .Build();
-
-                return new
-                {
-                    OauthUrl = request.Url.ToString()
-                };
-            }
-            else if (action == "getOAuthToken")
-            {
-                return new
-                {
-                    accessToken = query["access_token"],
-                    expires = DateTime.UtcNow.AddSeconds(int.Parse(query["expires_in"])),
-                    refreshToken = query["refresh_token"]
-                };
-            }
-
-            return new { };
+            return base.Fetch();
         }
 
         public override IParseImportListResponse GetParser()
@@ -176,37 +138,6 @@ namespace NzbDrone.Core.ImportLists.Comick
             if (id.IsNotNullOrWhiteSpace())
             {
                 links.Add(new ExternalLink { Name = name, ExternalId = id.Trim() });
-            }
-        }
-
-        private void RefreshToken()
-        {
-            _logger.Trace("Refreshing Token");
-
-            Settings.Validate().Filter("RefreshToken").ThrowOnError();
-
-            var httpReq = _requestBuilder.Create().BuildRenewRequest(RenewUriPath, Settings.RefreshToken);
-
-            try
-            {
-                var httpResp = _httpClient.Post<ComickAuthToken>(httpReq);
-
-                if (httpResp?.Resource != null)
-                {
-                    var token = httpResp.Resource;
-                    Settings.AccessToken = token.AccessToken;
-                    Settings.Expires = DateTime.UtcNow.AddSeconds(token.ExpiresIn);
-                    Settings.RefreshToken = token.RefreshToken ?? Settings.RefreshToken;
-
-                    if (Definition.Id > 0)
-                    {
-                        _importListRepository.UpdateSettings((ImportListDefinition)Definition);
-                    }
-                }
-            }
-            catch (HttpRequestException)
-            {
-                _logger.Error("Error trying to refresh Comick access token.");
             }
         }
     }
