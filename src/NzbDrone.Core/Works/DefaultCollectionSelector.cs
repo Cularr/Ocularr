@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Works
         public static List<WorkCollection> Select(Series series, List<WorkCollection> collections, List<WorkCollectionMember> members, EditionProfile profile, Dictionary<int, int> fileCounts = null)
         {
             var candidates = collections;
-            var mostFiles = fileCounts?.Values.DefaultIfEmpty(0).Max() ?? 0;
+            var mostFiles = fileCounts?.Values.MaxOrDefault() ?? 0;
 
             if (mostFiles > 0)
             {

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using NLog;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
@@ -45,14 +43,7 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Specifications
                 return ImportSpecDecision.Reject(ImportRejectionReason.ChapterPartPartsExist, "Partial chapters of this chapter are already imported, chapter parts not needed");
             }
 
-            var existingChapterPartFiles = new List<WorkFile>(localWork.Works.Count * 3);
-
-            foreach (var chapter in localWork.Works)
-            {
-                var workFiles = _mediaFileService.GetFilesByWork(chapter.Id).Where(f => f.SeriesId == chapter.SeriesId);
-                existingChapterPartFiles.AddRange(workFiles);
-            }
-
+            var existingChapterPartFiles = ChapterPartValidator.GetExistingFiles(localWork.Works, _mediaFileService.GetFilesByWork);
             var validationResult = _chapterPartValidator.ValidateForImport(localWork, existingChapterPartFiles);
 
             if (!validationResult.IsValid)

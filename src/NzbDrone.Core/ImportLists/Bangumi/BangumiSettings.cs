@@ -11,7 +11,7 @@ namespace NzbDrone.Core.ImportLists.Bangumi
         {
             RuleFor(c => c.BaseUrl).ValidRootUrl();
             RuleFor(c => c.Username).NotEmpty().When(c => c.ListType == (int)BangumiListType.Collection);
-            RuleFor(c => c.IndexId).GreaterThan(0).When(c => c.ListType == (int)BangumiListType.Index);
+            RuleFor(c => c.IndexId).ValidId().When(c => c.ListType == (int)BangumiListType.Index);
 
             RuleFor(c => c.ListType).Custom((listType, context) =>
             {

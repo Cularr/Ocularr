@@ -202,7 +202,7 @@ namespace NzbDrone.Core.MediaFiles
         private void ExtractEntries(string path, ArchivePackExtraction extraction)
         {
             var freeSpace = _diskProvider.GetAvailableSpace(extraction.StagingFolder);
-            var reserve = Math.Max(Limits.MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting * 1024L * 1024L);
+            var reserve = Math.Max(Limits.MinFreeSpaceBytes, _configService.MinimumFreeSpaceWhenImporting.Megabytes());
             var maxBytes = Math.Min(Limits.MaxTotalBytes, _diskProvider.GetFileSize(path) * Limits.MaxExpansion);
             var state = new ExtractionState
             {

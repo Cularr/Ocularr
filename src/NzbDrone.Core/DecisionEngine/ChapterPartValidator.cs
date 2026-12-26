@@ -124,7 +124,7 @@ namespace NzbDrone.Core.DecisionEngine
                 return false;
             }
 
-            var total = declaredTotals.Count == 1 ? declaredTotals[0] : partNumbers.DefaultIfEmpty(0).Max();
+            var total = declaredTotals.Count == 1 ? declaredTotals[0] : partNumbers.MaxOrDefault();
 
             return total > 0 && partNumbers.All(p => p <= total) && Enumerable.Range(1, total).All(partNumbers.Contains);
         }
@@ -150,6 +150,11 @@ namespace NzbDrone.Core.DecisionEngine
             partIds.ExceptWith(works.Select(w => w.Id));
 
             return partIds.Any(id => getFilesByWork(id).Any(f => f.SeriesId == seriesId));
+        }
+
+        public static List<WorkFile> GetExistingFiles(List<Work> works, Func<int, List<WorkFile>> getFilesByWork)
+        {
+            return works.SelectMany(w => getFilesByWork(w.Id).Where(f => f.SeriesId == w.SeriesId)).ToList();
         }
 
         public static bool IsSupportedChapterPart(int? part, int? total)

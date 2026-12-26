@@ -232,8 +232,7 @@ namespace NzbDrone.Core.Works
         private void SyncCollections(Series series, List<ForeignWorkCollection> remoteCollections, Dictionary<Guid, Work> works, bool keepMissing)
         {
             var existing = _collectionRepository.GetBySeriesId(series.Id)
-                .GroupBy(CollectionKey)
-                .ToDictionary(g => g.Key, g => g.First());
+                .ToDictionaryIgnoreDuplicates(CollectionKey);
             var members = new List<WorkCollectionMember>();
 
             foreach (var remote in remoteCollections.DistinctBy(c => CollectionKey(c.Collection)))
@@ -318,8 +317,7 @@ namespace NzbDrone.Core.Works
         private void SyncMembers(Series series, List<WorkCollectionMember> members, bool keepMissing)
         {
             var existing = _memberRepository.GetBySeriesId(series.Id)
-                .GroupBy(m => new { m.CollectionId, m.WorkId })
-                .ToDictionary(g => g.Key, g => g.First());
+                .ToDictionaryIgnoreDuplicates(m => new { m.CollectionId, m.WorkId });
             var toInsert = new List<WorkCollectionMember>();
             var toUpdate = new List<WorkCollectionMember>();
             var lastPositions = existing.Values.GroupBy(m => m.CollectionId).ToDictionary(g => g.Key, g => g.Max(m => m.Position));

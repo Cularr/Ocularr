@@ -24,7 +24,7 @@ namespace NzbDrone.Core.ImportLists.Hardcover
         }
     }
 
-    public class HardcoverSettings : ImportListSettingsBase<HardcoverSettings>
+    public class HardcoverSettings : ImportListSettingsBase<HardcoverSettings>, IOAuthImportListSettings
     {
         private static readonly HardcoverSettingsValidator Validator = new();
 

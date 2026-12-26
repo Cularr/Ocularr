@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Plugins.Sources
             {
                 file.Position = 0;
 
-                if (!Convert.ToHexString(SHA256.HashData(file)).Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
+                if (!SHA256.HashData(file).ToHexString().Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new InvalidDataException($"Plugin package {release.PackageUrl} does not match its published SHA-256 digest");
                 }

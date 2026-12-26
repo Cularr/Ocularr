@@ -1,10 +1,10 @@
-using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using UglyToad.PdfPig.Core;
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var result = Subject.ConvertToCbz(path);
 
             result.Should().NotBeNull();
-            ZipPageHashes(result).Should().Equal(pages.Select(p => Convert.ToHexString(SHA256.HashData(p))));
+            ZipPageHashes(result).Should().Equal(pages.Select(p => SHA256.HashData(p).ToHexString()));
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var expected = new[] { "OEBPS/i2.png", "OEBPS/i0.png", "OEBPS/i1.png" }.Select(n =>
             {
                 using var stream = epub.GetEntry(n).Open();
-                return Convert.ToHexString(SHA256.HashData(stream));
+                return SHA256.HashData(stream).ToHexString();
             });
             ZipPageHashes(result).Should().Equal(expected);
         }

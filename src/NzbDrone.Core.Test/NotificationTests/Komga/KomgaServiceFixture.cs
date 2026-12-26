@@ -163,6 +163,8 @@ namespace NzbDrone.Core.Test.NotificationTests.Komga
 
             result.Should().NotBeNull();
             result.PropertyName.Should().Be("Host");
+
+            ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]

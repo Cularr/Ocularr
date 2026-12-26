@@ -28,7 +28,7 @@ namespace NzbDrone.Core.ImportLists.Comick
         }
     }
 
-    public class ComickSettings : ImportListSettingsBase<ComickSettings>
+    public class ComickSettings : ImportListSettingsBase<ComickSettings>, IOAuthImportListSettings
     {
         private static readonly ComickSettingsValidator Validator = new();
 

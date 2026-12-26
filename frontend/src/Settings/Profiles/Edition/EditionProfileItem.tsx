@@ -4,9 +4,8 @@ import React, { useCallback, useMemo } from 'react';
 import CheckInput from 'Components/Form/CheckInput';
 import EnhancedSelectInput from 'Components/Form/Select/EnhancedSelectInput';
 import TagInput from 'Components/Form/Tag/TagInput';
-import SortableHandle, {
-  SortableHandleOption,
-} from 'Components/Sortable/SortableHandle';
+import getMoveOptions from 'Components/Sortable/getMoveOptions';
+import SortableHandle from 'Components/Sortable/SortableHandle';
 import { useFilteredLanguages } from 'Language/useLanguages';
 import { EnhancedSelectInputChanged, InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -133,18 +132,9 @@ function EditionProfileItem({
     [index, values, onItemChange]
   );
 
-  const moveOptions: SortableHandleOption[] = [
-    {
-      isDisabled: isFirst,
-      label: translate('MoveItemUp', { item: name }),
-      onPress: () => onMove(index, -1),
-    },
-    {
-      isDisabled: isLast,
-      label: translate('MoveItemDown', { item: name }),
-      onPress: () => onMove(index, 1),
-    },
-  ];
+  const moveOptions = getMoveOptions(name, isFirst, isLast, (offset) =>
+    onMove(index, offset)
+  );
 
   return (
     <div

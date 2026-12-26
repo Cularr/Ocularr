@@ -28,7 +28,7 @@ namespace NzbDrone.Core.ImportLists.MangaBaka
         }
     }
 
-    public class MangaBakaSettings : ImportListSettingsBase<MangaBakaSettings>
+    public class MangaBakaSettings : ImportListSettingsBase<MangaBakaSettings>, IOAuthImportListSettings
     {
         private static readonly MangaBakaSettingsValidator Validator = new();
 

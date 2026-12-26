@@ -152,7 +152,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
                 Notes = metronInfo.Notes,
                 PageCount = metronInfo.PageCount,
                 GTIN = metronInfo.ISBN ?? metronInfo.UPC,
-                AgeRating = MapMetronAgeRating(metronInfo.AgeRating),
+                AgeRating = FormatAgeRating(metronInfo.AgeRating) ?? "Unknown",
                 Format = metronInfo.Series?.Format
             };
 
@@ -467,7 +467,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             };
         }
 
-        private string MapMetronAgeRating(MetronAgeRating rating) => rating switch
+        public static string FormatAgeRating(MetronAgeRating rating) => rating switch
         {
             MetronAgeRating.Everyone => "Everyone",
             MetronAgeRating.Teen => "Teen",
@@ -475,7 +475,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
             MetronAgeRating.Mature => "Mature 17+",
             MetronAgeRating.Explicit => "Explicit",
             MetronAgeRating.Adult => "Adults Only 18+",
-            _ => "Unknown"
+            _ => null
         };
 
         private string MapComicInfoFormat(string format)

@@ -1,8 +1,8 @@
-using System;
 using System.IO;
 using Microsoft.AspNetCore.Http;
 using NLog;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MetadataSource.Credits;
 using Ocularr.Http.Extensions;
 
@@ -29,7 +29,7 @@ namespace Ocularr.Http.Frontend.Mappers
 
         public override bool CanHandle(string resourceUrl)
         {
-            return resourceUrl.StartsWith(Prefix, StringComparison.InvariantCultureIgnoreCase);
+            return resourceUrl.StartsWithIgnoreCase(Prefix);
         }
 
         protected override Stream GetContentStream(HttpContext context, string filePath)

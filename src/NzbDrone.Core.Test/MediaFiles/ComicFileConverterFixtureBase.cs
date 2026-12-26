@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MetronInfo;
 using NzbDrone.Core.Test.Framework;
@@ -88,7 +89,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .ToDictionary(e => e.Key.Replace('\\', '/'), e =>
                 {
                     using var stream = e.OpenEntryStream();
-                    return Convert.ToHexString(SHA256.HashData(stream));
+                    return SHA256.HashData(stream).ToHexString();
                 });
         }
 
@@ -101,7 +102,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .Select(e =>
                 {
                     using var stream = e.Open();
-                    return Convert.ToHexString(SHA256.HashData(stream));
+                    return SHA256.HashData(stream).ToHexString();
                 })
                 .ToList();
         }

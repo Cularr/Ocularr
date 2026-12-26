@@ -1,8 +1,10 @@
 using System;
 using System.IO;
 using System.Net;
+using System.Security.Cryptography;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Plugins.Sources;
 using NzbDrone.Core.Test.Framework;
@@ -48,7 +50,7 @@ namespace NzbDrone.Core.Test.PluginTests
             GivenResponse(new HttpHeader(), HttpStatusCode.OK);
 
             var file = Path.Combine(TempFolder, "plugin.package");
-            var emptySha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Array.Empty<byte>()));
+            var emptySha256 = SHA256.HashData(Array.Empty<byte>()).ToHexString();
 
             Subject.DownloadPackage(new RemotePlugin { PackageUrl = "https://example.com/plugin.zip", Sha256 = emptySha256.ToLowerInvariant() }, file);
         }

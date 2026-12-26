@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Plugins;
 using NzbDrone.Core.Plugins.Commands;
@@ -84,7 +86,7 @@ namespace NzbDrone.Core.Test.PluginTests.IntegrationTests
 
         private void GivenGitHubRelease(string owner, string repo, string version, string downloadUrl, string body = "", int assetId = 1, byte[] package = null, string tree = "main")
         {
-            var digest = package == null ? string.Empty : $"\"digest\":\"sha256:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(package))}\",";
+            var digest = package == null ? string.Empty : $"\"digest\":\"sha256:{SHA256.HashData(package).ToHexString()}\",";
 
             _server.AddJson($"/api/repos/{owner}/{repo}/releases?per_page=100&page=1",
                 $"[{{\"id\":{assetId},\"html_url\":\"https://github.com/{owner}/{repo}/releases/tag/v{version}\",\"tag_name\":\"v{version}\",\"target_commitish\":\"{tree}\",\"draft\":false,\"published_at\":\"2026-01-01T00:00:00Z\",\"body\":\"{body}\"," +

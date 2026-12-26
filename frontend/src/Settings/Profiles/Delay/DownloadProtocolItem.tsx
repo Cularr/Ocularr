@@ -3,9 +3,8 @@ import classNames from 'classnames';
 import React, { useCallback } from 'react';
 import CheckInput from 'Components/Form/CheckInput';
 import FormInput from 'Components/Form/FormInput';
-import SortableHandle, {
-  SortableHandleOption,
-} from 'Components/Sortable/SortableHandle';
+import getMoveOptions from 'Components/Sortable/getMoveOptions';
+import SortableHandle from 'Components/Sortable/SortableHandle';
 import { inputTypes } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -47,18 +46,9 @@ function DownloadProtocolItem({
     [index, onItemChange]
   );
 
-  const moveOptions: SortableHandleOption[] = [
-    {
-      isDisabled: isFirst,
-      label: translate('MoveItemUp', { item: name }),
-      onPress: () => onMove(index, -1),
-    },
-    {
-      isDisabled: isLast,
-      label: translate('MoveItemDown', { item: name }),
-      onPress: () => onMove(index, 1),
-    },
-  ];
+  const moveOptions = getMoveOptions(name, isFirst, isLast, (offset) =>
+    onMove(index, offset)
+  );
 
   return (
     <div

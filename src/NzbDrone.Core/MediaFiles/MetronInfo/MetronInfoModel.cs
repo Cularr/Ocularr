@@ -27,7 +27,7 @@ namespace NzbDrone.Core.MediaFiles.MetronInfo
         public MetronInfoPublisher Publisher { get; set; }
         public MetronInfoSeries Series { get; set; }
         public string MangaVolume { get; set; }
-        public int? MangaVolumeNumber => int.TryParse(MangaVolume?.Split('-')[0].Trim(), out var volume) ? volume : null;
+        public int? MangaVolumeNumber => MangaVolume?.Split('-')[0].Trim().ParseInt32();
         public string CollectionTitle { get; set; }
         public string Title => CollectionTitle.IsNotNullOrWhiteSpace() ? CollectionTitle : Stories?.Count == 1 ? Stories[0].Title : null;
         public string Number { get; set; }

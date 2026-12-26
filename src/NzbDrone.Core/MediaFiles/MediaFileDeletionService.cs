@@ -174,11 +174,8 @@ namespace NzbDrone.Core.MediaFiles
 
                     foreach (var workFile in mediaFiles)
                     {
-                        if (handOver.TryGetValue(workFile.Id, out var target) &&
-                            _transfer.Move(series, target.Holder, workFile, target.WorkIds, new List<WorkFileWork>()) is { } renamed)
+                        if (_transfer.TryHandOver(series, workFile, handOver, moved, out var target))
                         {
-                            moved.Add(new WorkFileTransfer(target.Holder, renamed));
-
                             if (_configService.AutoUnmonitorPreviouslyDownloadedChapters)
                             {
                                 _workService.SetMonitored(series.Id, target.WorkIds, false);

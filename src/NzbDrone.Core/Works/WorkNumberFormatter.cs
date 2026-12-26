@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Works
                 return string.Empty;
             }
 
-            var number = work.NumberLabel.IsNotNullOrWhiteSpace() ? work.NumberLabel : work.Number?.ToString("0.##", CultureInfo.InvariantCulture);
+            var number = FormatNumber(work);
 
             if (work.Kind == WorkKind.Volume)
             {
@@ -29,6 +29,11 @@ namespace NzbDrone.Core.Works
             var chapter = $"Ch {number}".TrimEnd();
 
             return includeVolume && work.VolumeNumber > 0 ? $"Vol {work.VolumeNumber} {chapter}" : chapter;
+        }
+
+        public static string FormatNumber(Work work)
+        {
+            return work.NumberLabel.IsNotNullOrWhiteSpace() ? work.NumberLabel : work.Number?.ToString("0.##", CultureInfo.InvariantCulture);
         }
 
         public static string Format(IEnumerable<Work> works)

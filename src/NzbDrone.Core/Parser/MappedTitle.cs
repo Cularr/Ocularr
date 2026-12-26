@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Parser
 {
@@ -30,7 +31,7 @@ namespace NzbDrone.Core.Parser
             {
                 Append(value, origins, position, match.Index);
                 AppendReplacement(value, origins, match.Index, match.Length, evaluator(match));
-                position = match.Index + match.Length;
+                position = match.EndIndex();
             }
 
             Append(value, origins, position, Value.Length);

@@ -1,7 +1,6 @@
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Works;
 
@@ -30,9 +29,8 @@ namespace NzbDrone.Core.MediaFiles.ChapterImport.Aggregation.Aggregators.Augment
             var selectedCollectionId = localWork.Series.SelectedCollectionId;
 
             var language = seriesWorks.GetEditions(localWork.Works, selectedCollectionId)
-                .Where(c => c.Language.IsNotNullOrWhiteSpace())
-                .Select(c => IsoLanguages.Find(c.Language)?.Language)
-                .FirstOrDefault(l => l != null);
+                .Select(c => c.GetLanguage())
+                .FirstOrDefault(l => l != Languages.Language.Unknown);
 
             return language == null ? null : new AugmentLanguageResult(new[] { language }.ToList(), Confidence.Collection);
         }
