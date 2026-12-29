@@ -46,13 +46,20 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title 001 (c2c) (digital) (Name-Empire)")]
         [TestCase("Series Title 037 (2013) (Publisher Name) (DCP Digital)")]
         [TestCase("Series Title 015 (2012) (DCP Digital).cbr")]
-        [TestCase("Series Title (01-04) (Name) (2017) [Digital-2100] [Manga FR] (TONER-NaMe+)")]
         [TestCase("Series Title 001 (2018) (Name 2018 PX Other Exclusive Variant) (Digital) (Name-Empire).cbz")]
         public void should_infer_digital_mq_without_claiming_a_resolution(string title)
         {
             var result = QualityParser.ParseQuality(title);
             result.Quality.Should().Be(Quality.DigitalMQ);
             result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Unknown);
+        }
+
+        [Test]
+        public void should_read_resolution_after_digital_source_word()
+        {
+            var result = QualityParser.ParseQuality("Series Title (01-04) (Name) (2017) [Digital-2100] [Manga FR] (TONER-NaMe+)");
+            result.Quality.Should().Be(Quality.DigitalHQ);
+            result.ResolutionDetectionSource.Should().Be(QualityDetectionSource.Name);
         }
 
         [TestCase("Series Title Magazine 012 (2014) (n4me Empire).cbr")]

@@ -450,6 +450,20 @@ namespace NzbDrone.Core.Parser
             // Parse using the folder and file separately, but combine if they both parse correctly.
             var chapterNumberMatch = SimpleChapterNumberRegex().Match(fileName);
 
+            if (result != null && fileInfo.Directory?.Name != null && result.AbsoluteChapterNumbers.Any() && result.VolumeNumbers.All(v => v == 0) && KoreanChapterNumberRegex().IsMatch(fileStem))
+            {
+                var volumeMatch = VolumeFolderRegex().Match(fileInfo.Directory.Name);
+
+                if (volumeMatch.Success)
+                {
+                    result.VolumeNumbers = [ParseNumber(volumeMatch.Groups["volume"].Value)];
+                    result.ChapterNumbers = result.AbsoluteChapterNumbers;
+                    result.AbsoluteChapterNumbers = [];
+
+                    return result;
+                }
+            }
+
             if (chapterNumberMatch.Success && fileInfo.Directory?.Name != null && (result == null || result.IsMiniSeries || result.AbsoluteChapterNumbers.Any()))
             {
                 var volumeMatch = VolumeFolderRegex().Match(fileInfo.Directory.Name);
@@ -600,7 +614,7 @@ namespace NzbDrone.Core.Parser
                     releaseTitle = UnderscoresRegex().Replace(releaseTitle, " ").Trim();
                 }
 
-                foreach (var replace in ParserCommon.PreSubstitutionRegex)
+                foreach (var replace in ParserCommon.ScenePreSubstitutionRegex.Concat(ParserCommon.PreSubstitutionRegex))
                 {
                     if (replace.TryReplace(ref releaseTitle))
                     {
@@ -635,6 +649,8 @@ namespace NzbDrone.Core.Parser
 
                 var mappedTitle = new MappedTitle(releaseTitle);
 
+                mappedTitle.Replace(SourceResolutionNumberRegex(), m => new string('X', m.Length));
+                mappedTitle.Replace(YearBeforeSourceRegex(), m => $"({m.Value})");
                 mappedTitle.Replace(SimpleTitleRegex(), m =>
                     m.Groups["word"].Success && (m.Index < subGroupLength || (m.Index < titleNumberIndex && (m.Index == 0 || !"([{".Contains(releaseTitle[m.Index - 1])))) ? m.Value : string.Empty);
 
@@ -649,6 +665,7 @@ namespace NzbDrone.Core.Parser
                 mappedTitle.RemoveSuffix(ParserCommon.WebsitePostfixRegex.Replace(mappedTitle.Value));
                 mappedTitle.RemoveSuffix(ParserCommon.CleanTorrentSuffixRegex.Replace(mappedTitle.Value));
                 mappedTitle.Replace(YearRangeRegex(), _ => string.Empty);
+                mappedTitle.Replace(TitleWordNumberRegex(), m => new string('X', m.Length));
                 mappedTitle.Replace(BracketedRangeRegex(), m => VolumeMarkerRegex().IsMatch(mappedTitle.Value[..m.Index]) ? m.Value : $" {m.Groups["range"].Value} ");
 
                 mappedTitle.Replace(CleanQualityBracketsRegex(), m =>
@@ -733,7 +750,7 @@ namespace NzbDrone.Core.Parser
 
                                 var releaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseGroupTitle);
 
-                                result.Quality = QualityParser.ParseQuality(RemoveSeriesTitle(title, releaseTitle, mappedTitle, match[0].Groups["title"], result.SeriesTitle, releaseGroup));
+                                result.Quality = QualityParser.ParseQuality(RemoveSeriesTitle(ParserCommon.SceneRepostSuffixRegex.Replace(title), releaseTitle, mappedTitle, match[0].Groups["title"], result.SeriesTitle, releaseGroup));
                                 Logger.Debug("Quality parsed: {0}", result.Quality);
 
                                 result.CoverYear = GetCoverYear(result);
@@ -827,9 +844,18 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"\[[^\[\]]+\]|\([^()]+\)|（[^（）]+）")]
         private static partial Regex TitleTagRegex();
 
+        [GeneratedRegex(@"^(?<title>.+)\.\((?:19|20)\d{2}\)\..*eBook-[a-z0-9]+$", RegexOptions.IgnoreCase)]
+        private static partial Regex SceneVolumeTitleRegex();
+
         public static ParsedWorkInfo ParseVolumeTitle(string title)
         {
             var releaseTitle = FileExtensions.RemoveFileExtension(title);
+            var sceneTitle = releaseTitle;
+
+            foreach (var replace in ParserCommon.ScenePreSubstitutionRegex)
+            {
+                sceneTitle = replace.Replace(sceneTitle);
+            }
 
             if (FansubSpecialMarkerRegex().IsMatch(releaseTitle) || NumberedSpecialMarkerRegex().IsMatch(releaseTitle))
             {
@@ -839,7 +865,17 @@ namespace NzbDrone.Core.Parser
             // Fansub volume packs are commonly named after the volume's own title with no volume or
             // chapter numbers. ParsingService will determine the correct series and volume number
             // from scene mappings.
-            var seriesTitle = FansubVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
+            var sceneMatch = SceneVolumeTitleRegex().Match(sceneTitle);
+            var seriesTitle = sceneMatch.Success ? sceneMatch.Groups["title"].Value.Replace('.', ' ') : FansubVolumeReleaseMetadataRegex().Replace(releaseTitle, " ");
+            var titleYear = VolumeTitleYearRegex().Match(sceneTitle).Groups["year"].Value;
+            var sourceYear = YearBeforeSourceRegex().Match(releaseTitle);
+
+            if (sourceYear.Success && releaseTitle.IndexOfAny(['[', ']', '(', ')', '{', '}']) < 0)
+            {
+                seriesTitle = releaseTitle[..sourceYear.Index];
+                titleYear = sourceYear.Value;
+            }
+
             seriesTitle = ColoredEditionRegex().Replace(seriesTitle, " ");
             seriesTitle = RemoveReleaseMarkers(seriesTitle);
             seriesTitle = DuplicateSpacesRegex().Replace(seriesTitle, " ");
@@ -859,7 +895,7 @@ namespace NzbDrone.Core.Parser
                 {
                     Title = seriesTitle,
                     TitleWithoutYear = seriesTitle,
-                    Year = int.TryParse(VolumeTitleYearRegex().Match(releaseTitle).Groups["year"].Value, out var year) ? year : 0
+                    Year = int.TryParse(titleYear, out var year) ? year : 0
                 },
                 ChapterNumbers = [],
                 AbsoluteChapterNumbers = [],
@@ -873,7 +909,7 @@ namespace NzbDrone.Core.Parser
                 CoverToCover = CoverToCoverParser.IsCoverToCover(releaseTitle),
                 Edited = EditedParser.IsEdited(releaseTitle),
                 Languages = LanguageParser.ParseLanguages(releaseTitle),
-                Quality = QualityParser.ParseQuality(title),
+                Quality = QualityParser.ParseQuality(ParserCommon.SceneRepostSuffixRegex.Replace(title)),
                 ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle)
             };
 
@@ -1020,9 +1056,31 @@ namespace NzbDrone.Core.Parser
             return UncensoredSuffixRegex().Replace(seriesName, "");
         }
 
+        private static string UnmaskTitle(Group titleGroup, string releaseTitle, MappedTitle mappedTitle)
+        {
+            var value = titleGroup.Value;
+
+            if (!value.Contains('X'))
+            {
+                return value;
+            }
+
+            var start = mappedTitle.GetOriginalStartIndex(titleGroup.Index);
+            var end = mappedTitle.GetOriginalEndIndex(titleGroup.EndIndex());
+
+            if (end - start != value.Length || end > releaseTitle.Length)
+            {
+                return value;
+            }
+
+            var original = releaseTitle.Substring(start, value.Length);
+
+            return value.Select((c, i) => c == original[i] || (c == 'X' && char.IsDigit(original[i]))).All(same => same) ? original : value;
+        }
+
         private static ParsedWorkInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle, MappedTitle mappedTitle)
         {
-            var seriesName = LanguageParser.RemoveTrailingLanguageTag(CleanSeriesName(matchCollection[0].Groups["title"].Value), out var languageTag);
+            var seriesName = LanguageParser.RemoveTrailingLanguageTag(CleanSeriesName(UnmaskTitle(matchCollection[0].Groups["title"], releaseTitle, mappedTitle)), out var languageTag);
 
             int.TryParse(matchCollection[0].Groups["releaseyear"].Value, out var releaseyear);
 
@@ -1065,8 +1123,9 @@ namespace NzbDrone.Core.Parser
                         }
 
                         var hasDecimal = firstStr.Contains('.') || lastStr.Contains('.');
+                        var decimalEndRange = chapterCaptures.Count == 2 ? GetDecimalEndRange(first, last) : null;
 
-                        if (hasDecimal || (first % 1) != 0 || (last % 1) != 0)
+                        if (decimalEndRange == null && (hasDecimal || (first % 1) != 0 || (last % 1) != 0))
                         {
                             if (chapterCaptures.Count != 1)
                             {
@@ -1095,7 +1154,7 @@ namespace NzbDrone.Core.Parser
                         else
                         {
                             var count = last - first + 1;
-                            var chapterRange = Enumerable.Range((int)first, (int)count).Select(n => (decimal)n).ToArray();
+                            var chapterRange = decimalEndRange ?? Enumerable.Range((int)first, (int)count).Select(n => (decimal)n).ToArray();
 
                             if (first >= TO_ABSOLUTE_THRESHOLD && !result.NumberedSpecial)
                             {
@@ -1137,7 +1196,9 @@ namespace NzbDrone.Core.Parser
                             return null;
                         }
 
-                        if ((first % 1) != 0 || (last % 1) != 0)
+                        var decimalEndRange = absoluteChapterCaptures.Count == 2 ? GetDecimalEndRange(first, last) : null;
+
+                        if (decimalEndRange == null && ((first % 1) != 0 || (last % 1) != 0))
                         {
                             if (absoluteChapterCaptures.Count != 1)
                             {
@@ -1153,7 +1214,7 @@ namespace NzbDrone.Core.Parser
                         else
                         {
                             var count = last - first + 1;
-                            result.AbsoluteChapterNumbers = Enumerable.Range((int)first, (int)count).Select(n => (decimal)n).ToArray();
+                            result.AbsoluteChapterNumbers = decimalEndRange ?? Enumerable.Range((int)first, (int)count).Select(n => (decimal)n).ToArray();
 
                             if (matchGroup.Groups["special"].Success)
                             {
@@ -1416,10 +1477,30 @@ namespace NzbDrone.Core.Parser
 
             result.SeriesTitle = seriesName;
             result.SeriesTitleInfo = GetSeriesTitleInfo(result.SeriesTitle, matchCollection);
+            result.RunNumber = matchCollection[0].Groups["run"].Value.ParseInt32();
 
             Logger.Debug("Chapter Parsed. {0}", result);
 
             return result;
+        }
+
+        private static decimal[] GetDecimalEndRange(decimal first, decimal last)
+        {
+            var whole = decimal.Truncate(last);
+
+            if ((first % 1) != 0 || whole == last || whole < first)
+            {
+                return null;
+            }
+
+            GetWorkNumber(last, out var chapterPart);
+
+            if (chapterPart != null)
+            {
+                return null;
+            }
+
+            return Enumerable.Range((int)first, (int)(whole - first) + 1).Select(n => (decimal)n).Append(TrimTrailingZeros(last)).ToArray();
         }
 
         private static bool IsValidRange(decimal first, decimal last, int count)

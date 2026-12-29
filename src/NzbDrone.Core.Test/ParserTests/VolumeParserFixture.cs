@@ -208,6 +208,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("(一般コミック) [山本タロウ] シリーズタイトル 5", "シリーズタイトル", 5)]
         [TestCase("シリーズタイトル Vol. 10 [DL版]", "シリーズタイトル", 10)]
         [TestCase("シリーズタイトル Vol.  10 [DL版]", "シリーズタイトル", 10)]
+        [TestCase("Series Title Vol.02", "Series Title", 2)]
         public void should_parse_full_volume_release(string postTitle, string title, int volume)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -537,6 +538,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Vol. 1 - Vol. 3", "Series", new[] { 1, 2, 3 })]
         [TestCase("Series (v01-v03)", "Series", new[] { 1, 2, 3 })]
         [TestCase("Series Title Vol.01-03 C2C (Digital)", "Series Title", new[] { 1, 2, 3 })]
+        [TestCase("[Group] Series Title V02 V01 (Digital)", "Series Title", new[] { 1, 2 })]
         public void should_parse_multi_volume_release(string postTitle, string title, int[] expectedVolumes)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

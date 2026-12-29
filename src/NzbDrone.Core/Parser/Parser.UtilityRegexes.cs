@@ -4,6 +4,8 @@ namespace NzbDrone.Core.Parser
 {
     public static partial class Parser
     {
+        internal const string SourceResolutionWidth = @"(?<=[(\[](?:[^)\]]*-)?(?i:Digital|eBook officiel)[ -])(?<width>\d{3,4})(?=[)\]])";
+
         // ==================== SpecialChapterTitleRegex ====================
 
         [GeneratedRegex(@"(?:C(?:h(?:apter)?)?|C)\.?\s*\d+(?:\.\d+)?[\s.\-]+(?<chaptertitle>.+?)(?:[\s.\-](?:(?:Scan|Retail|Hybrid|Digital|WebRip|Master|CAM|SD|LQ|MQ|HD|HQ|FHD|UHD|Vector)(?:[\s.\-]?)){1,2}(?=[\s.\-\(\[\{]|$)|\s*[\(\[\{]|\-[A-Z][A-Za-z0-9]+$|\.\w{2,4}$|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -114,15 +116,19 @@ namespace NzbDrone.Core.Parser
         private static partial Regex DuplicateSpacesRegex();
 
         // Volume folder
-        [GeneratedRegex(@"^(?:V(?:ol(?:ume)?)?|T(?:ome)?|Sezon|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[-_. ]*(?<volume>(?<!\d+)\d{1,4}(?!\d+))(?:[_. ]+(?!\d+)|$)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(?:V(?:ol(?:ume)?)?|T(?:ome)?|Sezon|巻|권|卷|册|เล่ม(?:ที่)?|Том[а]?)[-_. ]*(?<volume>(?<!\d+)\d{1,4}(?!\d+))(?:[_. ]+(?!\d+)|$)|^(?:제[ ]?)?(?<volume>\d{1,4})[ ]?권$", RegexOptions.IgnoreCase)]
         private static partial Regex VolumeFolderRegex();
 
         [GeneratedRegex(@"^V(?:ol(?:ume)?)?\.?[-_ ]*(?<volume>\d{1,3})[_. ]+C(?:h(?:ap(?:ter)?)?)?\.?[-_ ]*(?<chapter>\d{1,4})(?=$|[ _]+[-(\[])", RegexOptions.IgnoreCase)]
         private static partial Regex VolumeChapterFolderRegex();
 
         // Simple chapter number
-        [GeneratedRegex(@"^(?:C(?:h(?:ap(?:ter)?)?)?|x)?(?<chapter>(?<!\d+)\d{1,3}(?!\d+))(?:(?:C(?:h(?:ap(?:ter)?)?)?|x|-)(?<chapter>(?<!\d+)\d{1,3}(?!\d+)))?(?:[_. ](?!\d+)(?<remaining>.+)|$)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(?:C(?:h(?:ap(?:ter)?)?)?|x|제[ ]?)?(?<chapter>(?<!\d+)\d{1,3}(?!\d+))(?:(?:C(?:h(?:ap(?:ter)?)?)?|x|-)(?<chapter>(?<!\d+)\d{1,3}(?!\d+)))?[화회]?(?:[_. ](?!\d+)(?<remaining>.+)|$)", RegexOptions.IgnoreCase)]
         private static partial Regex SimpleChapterNumberRegex();
+
+        // Korean chapter number: XX화, XX회
+        [GeneratedRegex(@"\d[ ]?[화회](?=$|[-_. (\[])")]
+        private static partial Regex KoreanChapterNumberRegex();
 
         // Request info
         [GeneratedRegex(@"^(?:\[.+?\])+")]
@@ -140,6 +146,15 @@ namespace NzbDrone.Core.Parser
 
         [GeneratedRegex(@"[\(\[{]\s*(?:19|20)\d{2}\s*[-~]\s*(?:19|20)\d{2}\s*[\)\]}]")]
         private static partial Regex YearRangeRegex();
+
+        [GeneratedRegex(@"\b(?:19|20)\d0(?=s\b)|(?<![\p{L}\p{N}])\d{1,3}(?=(?:st|nd|rd|th)[ ](?!Issue\b|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\p{L}*[ ]\d)\p{L})|(?<![\p{L}\p{N}])\d{2,3}(?=[ ]Page[ ]Giant\b)|(?<=(?:^|[ ._])T)\d{1,2}(?=[ ._](?-i:v)\d{2,3}(?!\d))", RegexOptions.IgnoreCase)]
+        private static partial Regex TitleWordNumberRegex();
+
+        [GeneratedRegex(SourceResolutionWidth)]
+        private static partial Regex SourceResolutionNumberRegex();
+
+        [GeneratedRegex(@"(?<=\S[ ])(?:19|20)\d{2}(?=[ ](?:digital|c2c|scan)\b)", RegexOptions.IgnoreCase)]
+        private static partial Regex YearBeforeSourceRegex();
 
         [GeneratedRegex(@"\((?<range>(?:(?:Ch(?:apter)?|Vol(?:ume)?)\.?\s*)?\d{1,4}\s*-\s*\d{1,4})\)|\[(?<range>(?:Ch(?:apter)?|Vol(?:ume)?)\.?\s*\d{1,4}\s*-\s*\d{1,4})\]", RegexOptions.IgnoreCase)]
         private static partial Regex BracketedRangeRegex();

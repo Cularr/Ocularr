@@ -55,6 +55,10 @@ public static class ReleaseGroupParser
 
     private static readonly Regex LanguageWordRegex = new(@"^(?:" + BracketLanguageWords + @")$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static readonly Regex NumberMarkerAfterGroupRegex = new(@"^[ ._]+(?:T|v|Vol(?:ume)?|Tome|c|Ch(?:apter)?)\.?[ ]?\d", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex TitleHyphenRegex = new(TitleHyphen + "$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private static readonly Regex TrailingBracketRegex = new(@"[\s._-]*\[\s*(?<word>[^\[\]]+?)\s*\]$", RegexOptions.Compiled);
 
     private static readonly HashSet<string> LanguageNames = Language.All.Where(l => l.Id > 0).Select(l => l.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -88,7 +92,7 @@ public static class ReleaseGroupParser
     internal static bool EndsWithTitleFragment(this string title, string group)
     {
         return title.EndsWith("-" + group, StringComparison.Ordinal) &&
-               Regex.IsMatch(title.AsSpan(..^group.Length), TitleHyphen + "$", RegexOptions.IgnoreCase);
+               TitleHyphenRegex.IsMatch(title.AsSpan(..^group.Length));
     }
 
     internal static bool IsBracketReleaseGroup(string group)
@@ -215,6 +219,8 @@ public static class ReleaseGroupParser
             }
         }
 
+        title = ParserCommon.SceneRepostSuffixRegex.Replace(title);
+
         foreach (var replace in ParserCommon.PreSubstitutionRegex)
         {
             if (replace.TryReplace(ref title))
@@ -274,6 +280,13 @@ public static class ReleaseGroupParser
             }
 
             var group = match.Groups["releasegroup"].Value;
+
+            if (!match.Groups["bracket"].Success &&
+                TitleHyphenRegex.IsMatch(title[..match.Groups["releasegroup"].Index]) &&
+                NumberMarkerAfterGroupRegex.IsMatch(title[(match.Groups["releasegroup"].Index + group.Length)..]))
+            {
+                return null;
+            }
 
             if (int.TryParse(group, out _))
             {

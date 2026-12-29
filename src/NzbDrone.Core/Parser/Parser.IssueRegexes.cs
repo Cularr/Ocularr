@@ -5,13 +5,13 @@ namespace NzbDrone.Core.Parser
     public static partial class Parser
     {
         // Comic - Vol.N Ch.N (single chapter only, not ranges like C01-15 or C2-3 or "Ch.3 and 4")
-        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]*)?[(\[]*(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?|Band|Bd|Tom[eo])\.?\s*)(?<volume>(?<!\d+)0*\d{1,3}(?!\d+))[-_. ]*(?:(?:C(?:h(?:apter)?)?|Cap(?:[íi]tulo)?|Kap(?:itel)?)\.?\s*)(?<chapter>(?<!\d+)\d{1,4}(?:\.\d{1,2}(?!\.\d))?)(?:(?:-|[ ]-[ ]|[ ]?[–—~][ ]?)(?:C(?:h(?:apter)?)?\.?\s*)?(?<chapter>\d{1,4})(?:v\d)?(?=[ ]*(?:$|[\[(])|[ ]-[ ](?!\d)|\.[a-z0-9]{2,4}$)|(?!\d+|-\d))(?![-_. ]+and[-_. ]+\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]*)?[(\[]*(?<title>.+?)[-_. ]+(?:(?:V(?:ol(?:ume)?)?|Band|Bd|Tom[eo])\.?\s*)(?<volume>(?<!\d+)0*\d{1,3}(?!\d+))[-_., ]*(?:(?:C(?:h(?:apter)?)?|Cap(?:[íi]tulo)?|Kap(?:itel)?)\.?\s*)(?<chapter>(?<!\d+)\d{1,4}(?:\.\d{1,2}(?!\.\d))?)(?:(?:-|[ ]-[ ]|[ ]?[–—~][ ]?)(?:C(?:h(?:apter)?)?\.?\s*)?(?<chapter>\d{1,4})(?:v\d)?(?=[ ]*(?:$|[\[(])|[ ]-[ ](?!\d)|\.[a-z0-9]{2,4}$)|(?!\d+|-\d))(?![-_. ]+and[-_. ]+\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ComicVolChRegex();
 
         // Comic - Issue/# number (supports ranges like #1-5, #Issue10, Issue#1, Issue 1, i.42)
         [GeneratedRegex(
             @"^#(?<absolutechapter>\d{1,4})\.(?<issuelanguage>\p{L}+)$|" +
-            @"(?:.*(?:""|^))(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|\d{1,3}))?[-_. ]+(?:" +
+            @"(?:.*(?:""|^))(?<title>.+?)(?:[-_. ]+V(?:(?<seriesyear>(?:19|20)\d{2})|(?:ol(?:ume)?\.?[ ]?)?(?<run>\d{1,3})),?)??[-_. ]+(?:" +
             @"(?<=\((?:19|20)\d{2}\)[ ])" + ParserCommon.VolumeIssuePrefix + @"(?<absolutechapter>\.\d{1,2})(?=$|[ ]\(|[ ]-[ ]\p{L})|" +
             @"(?:Issues?[-_. ]*#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|#(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*(?:Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*)?|Issues?(?:[_. ]|-(?!0*[1-9](?!\d|\.\d)))*|i[-_. ]*)(?<absolutechapter>-?(?<!\d+)\d{1,4}(?:\.\d{1,2})?(?!\d+))(?:(?:[-~]|[ ]?[–—][ ]?|[ ]-[ ](?=\d+(?:v\d)?(?:[ ]*(?:$|[\[(])|[ ]-[ ](?!\d))))(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?))?)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ComicIssueNumberRegex();
@@ -25,13 +25,13 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^(?!.*[(\[][0-9A-F]{8}[)\]]$)(?:\[(?:DEU|GER|FRA?|ITA|SPA|NLD|HRV|ELL|JPN|HUN|SWE|DAN|SRP|POR|KOR)\][ ]+)?(?!\[)(?<title>(?:(?!(?<![\p{L}])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Part|(?<!\d)[SE]|x(?!-)|(?<!\.)(?-i:[ciI])|(?<![-.])(?-i:C)|(?<!\.)(?-i:C)(?=\d)|Глав[аы]|Issues?|No)[-_. ]*\d|\d[ ]*(?:,(?!\d{3}(?!\d))|[+&~–—-]|bis|à|of)[ ]*\d|(?<![\d.])(?:\d{1,3}|\d+\.\d+)[ ]+-[ ]|#|[第巻話권卷册화章장话]|เล่ม|บทที่|ตอนที่).)+?)(?<!(?:^|[-_. ])(?:V(?:ol(?:ume)?)?s?|Books?|Band|Bände|Bd|Tom[eo]s?|T(?:ome)?|Тома?|Ch(?:ap(?:ters?)?)?|Chapitres?|Ep(?:isode)?s?|Cap(?:[íi]tulo)?s?|Kap(?:itel)?|Глав[аы]|Part|Issues?|No))(?<!(?:^|[_. ])[ci])(?<!-(?-i:[ciI]))(?<![ ]-)[ ]#?(?:(?<issuelabel>\d{0,4}½|\d{1,4}(?-i:[A-Z]{1,2}))|(?<absolutechapter>1000000|(?<!(?<!\p{L}-\d*)\d[ ]#?)\d{1,2}(?:\.\d{1,2})?|\d{3,4}(?:\.\d{1,2})?))[ ]\((?:19|20)\d{2}\)(?=[ ]*$|[ ]+\()", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         internal static partial Regex ComicScanIssueYearRegex();
 
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+V(?:ol(?:ume)?)?(?:[ ]?\.+[ ]?|[ _])?(?<!\d)\d{1,2}[_ ]+(?<absolutechapter>\d{1,2})(?!\d)(?=[-_. ]*(?:$|[(\[{]|V(?:19|20)\d{2}\b|\d{1,4}p\b|-[ ]))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+V(?:ol(?:ume)?)?(?:[ ]?\.+[ ]?|[ _])?(?<!\d)(?<run>\d{1,2})(?:[_ ]+|(?<=^(?!\[).*[ ]-[ ]V(?:ol(?:ume)?)?(?:[ ]?\.+[ ]?|[ _])?\d{1,2})[ ]-[ ](?=0+(?:[ ]+\((?![^()]*special|[0-9A-F]{8}\))[^()\d]*(?:(?:19|20)\d{2}[^()\d]*)?\))*[ ]*$))(?<absolutechapter>\d{1,2})(?!\d)(?=[-_. ]*(?:$|[(\[{]|V(?:19|20)\d{2}\b|\d{1,4}p\b|-[ ])|[ ]\p{L}[^()\[\]\d]*[ ]\((?:19|20)\d{2}\))", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ComicRunShortIssueRegex();
 
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+V[1-9](?:[_. ]+(?<absolutechapter>\d{3})(?=[_. ]+\((?:19|20)\d{2}\)(?:$|[-_. (\[]))|-(?<absolutechapter>\d{3})$)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ]+V0?(?<run>[1-9])(?:[_. ]+(?<absolutechapter>\d{3})(?=$|[_. ]*[(\[]|[_. ]+-[ ]|[ ](?:19|20)\d{2}(?!\d)|[ ]\d{1,4}p\b)|[ ](?<absolutechapter>\d{2,3})(?=[ ]\p{L})|(?<=^(?!\[).*)[ ]-[ ](?<absolutechapter>\d{3}|(?<=V[2-9][ ]-[ ])\d{2})(?=$|[ ]\((?:19|20)\d{2}\))|-(?<absolutechapter>\d{3})$)", RegexOptions.IgnoreCase)]
         private static partial Regex ComicRunIssueYearRegex();
 
-        [GeneratedRegex(@"^(?<title>.+?)(?<![-_. \d])(?:[-_. ]+\([ ]*(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?)[ ]+of[ ]+\d{1,4}[ ]*\)|(?<!(?:#|(?<![\d.])(?:\d{1,3}|\d+\.\d+)[ ]+-[ ]).*)(?:[ ]+V\d{1,2})?[ ]+(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?)[ ]+(?:\(of[ ]+\d{1,4}\)|(?<!\b(?:Part|Pt|Book|Bk)\.?[ ]+\d{1,4}(?:\.\d{1,2})?[ ]+)of[ ]+\d{1,4}))(?=$|[-_. (\[])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)(?<![-_. \d])(?:[ ](?<absolutechapter>\d{3})(?=[ ]\[(?:19|20)\d{2}\][ ]\p{L}[^()\[\]\d]+[ ]\d{1,4}[ ]of[ ]\d{1,4}\b)|[-_. ]+\([ ]*(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?)[ ]+of[ ]+\d{1,4}[ ]*\)|(?<!(?:#|(?<![\d.])(?:\d{1,3}|\d+\.\d+)[ ]+-[ ]).*)(?:[ ]+V\d{1,2})?[ ]+(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?)[ ]+(?:\(of[ ]+\d{1,4}\)|(?<!\b(?:Part|Pt|Book|Bk)\.?[ ]+\d{1,4}(?:\.\d{1,2})?[ ]+)of[ ]+\d{1,4}))(?=$|[-_. (\[])", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ComicIssueOfTotalRegex();
 
         [GeneratedRegex(@"^(?:\[(?<subgroup>[^\]]+)\][-_. ]*)?(?<title>.+?)[-_. ]+V(?:ol(?:ume)?)?\.?[-_ ]?(?<volume>0*\d{1,3})(?!\d|\.\d)[ ]+-[ ]+(?=[1-9]\d*(?:st|nd|rd|th)?[ ]+\p{L}|(?:19|20)\d{2}[-–—](?:19|20)\d{2}(?=$|[ (\[]))(?!.*?(?:\b(?:Ch(?:ap(?:ters?)?)?|c|Issue)\.?[ ]?\d|#[ ]?\d))", RegexOptions.IgnoreCase)]
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"^\.\d{1,2}(?=$|[ _\[(]|v\d|\.(?!\d)|-|[–—~])", RegexOptions.IgnoreCase)]
         private static partial Regex DecimalSuffixRegex();
 
-        [GeneratedRegex(@"^(?:-|[ ]?[–—~][ ]?|[ ]-[ ](?=\d+(?:\.\d{1,2})?(?:v\d)?(?:[ ]*(?:$|[\[(])|[ ]-[ ](?!\d))))\d{1,4}(?:\.\d{1,2})?(?=$|[ \[(]|v\d|\.[a-z0-9]{2,4}$)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(?![ ]?-[ ]?(?:19|20)\d{2}[ ]*-)(?:-|[ ]?[–—~][ ]?|[ ]-[ ](?=\d+(?:\.\d{1,2})?(?:v\d)?(?:[ ]*(?:$|[\[(])|[ ]-[ ](?!\d))))\d{1,4}(?:\.\d{1,2})?(?=$|[ \[(]|v\d|\.[a-z0-9]{2,4}$)", RegexOptions.IgnoreCase)]
         private static partial Regex RangeSuffixRegex();
 
         [GeneratedRegex(@"(?:Ch(?:ap(?:ters?)?)?|c|Cap(?:[íi]tulo)?|Kap(?:itel)?|#)\.?[ ]?\d{1,4}(?:\.\d{1,2})?(?:-|[ ]?[–—~][ ]?|[ ]-[ ])$", RegexOptions.IgnoreCase)]
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"(?<=\S) +(?:Uncensored|\(Uncensored\)|\[Uncensored\]) *$", RegexOptions.IgnoreCase)]
         private static partial Regex UncensoredSuffixRegex();
 
-        [GeneratedRegex(@"^(?:(?:第|제)[ ]?(?:\d{1,4}[ ]?[巻권卷册話화话])?|\d{1,4}[ ]?[巻권卷册話화话])?[ ]?[-~～—–]?$")]
+        [GeneratedRegex(@"^(?:(?:第|제)[ ]?(?:\d{1,4}[ ]?[巻권卷册話화话회])?|\d{1,4}[ ]?[巻권卷册話화话회])?[ ]?[-~～—–]?$")]
         private static partial Regex NumberingOnlyTitleRegex();
 
         [GeneratedRegex(@"(?<![\d.]|시즌[ ]?|[\p{L}-[第제]])\d{1,3}[-~～]$")]
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex JapaneseMangaSubGroupSingleChapterRegex();
 
         // CJK - Title XX-YY[話화话] chapter range, unit optional after the first number
-        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. \u3000]+|(?<=\p{L})(?<!第)(?<!(?<!\p{L})제))(?<!\d\.|시즌[ ]?)(?<absolutechapter>\d{1,4})(?:[話话화]|(?<![\p{L}-[第제]]\d{1,4}))[ ]?[-~～—–][ ]?(?:(?:第|제)[ ]?)?(?<absolutechapter>\d{1,4})[話话화](?=$|[-_. \u3000(\[])(?:.*?(?<hash>[(\[][0-9A-Fa-f]{8}[)\]]))?")]
+        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. \u3000]+|(?<=\p{L})(?<!第)(?<!(?<!\p{L})제))(?<!\d\.|시즌[ ]?)(?<absolutechapter>\d{1,4})(?:[話话화회]|(?<![\p{L}-[第제]]\d{1,4}))[ ]?[-~～—–][ ]?(?:(?:第|제)[ ]?)?(?<absolutechapter>\d{1,4})[話话화회](?=$|[-_. \u3000(\[])(?:.*?(?<hash>[(\[][0-9A-Fa-f]{8}[)\]]))?")]
         private static partial Regex NativeChapterRangeRegex();
 
         // CJK - Title XX~YY unitless tilde range
@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex TildeAbsoluteRangeRegex();
 
         // Japanese Manga - Title 第XX話 chapter suffix
-        [GeneratedRegex(@"^(?<title>.+?)(?<![-_. \u3000第제]\d+[ ]?[-~～—–][-_. \u3000]*|\d[話话화][-_. \u3000~～—–]*)(?!(?<=[-_. \u3000第제]\d+)[ ]?[-~～—–])(?:[-_. \u3000]*第|[-_. \u3000]+제)[ ]?(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?)(?:[話话화]?[ ]?[-~～—–][ ]?(?:第|제)?[ ]?(?<absolutechapter>\d{1,4}))?(?:[話话화]|回(?=$|[-_. \u3000(\[]))(?![ ]?[-~～—–][ ]?(?:第|제)?[ ]?\d{1,4}(?:\.\d{1,2})?(?:[話话화]|(?=$|[-_. \u3000(\[])))")]
+        [GeneratedRegex(@"^(?<title>.+?)(?<![-_. \u3000第제]\d+[ ]?[-~～—–][-_. \u3000]*|\d[話话화회][-_. \u3000~～—–]*)(?!(?<=[-_. \u3000第제]\d+)[ ]?[-~～—–])(?:[-_. \u3000]*第|[-_. \u3000]+제)[ ]?(?<absolutechapter>\d{1,4}(?:\.\d{1,2})?)(?:[話话화회]?[ ]?[-~～—–][ ]?(?:第|제)?[ ]?(?<absolutechapter>\d{1,4}))?(?:[話话화]|[回회](?=$|[-_. \u3000(\[]))(?![ ]?[-~～—–][ ]?(?:第|제)?[ ]?\d{1,4}(?:\.\d{1,2})?(?:[話话화회]|(?=$|[-_. \u3000(\[])))")]
         private static partial Regex JapaneseMangaChapterSuffixRegex();
 
         [GeneratedRegex(@"^(?:(?<title>.+?)[-_. \u3000]*)?[卷册](?<volume>\d{1,3})[-_. \u3000]*第(?<chapter>\d{1,4})[話话]")]
@@ -169,11 +169,11 @@ namespace NzbDrone.Core.Parser
         private static partial Regex JapaneseMangaPlusChapterRangeRegex();
 
         // CJK - Title [第]XX[巻권卷册] [第]YY-ZZ[話화话] (Volume + Chapter Range) - Japanese/Korean/Chinese consolidated
-        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+|(?<=\p{L})(?<!第)(?<!(?<!\p{L})제))(?:(?:第|(?<=[-_. (\[])제)[ ]?)?(?<volume>\d{1,3})[ ]?[巻권卷册][-_. ]+(?:(?:第|제)[ ]?)?(?<chapter>\d{1,4})[話화话]?[ ]?[-~～—–][ ]?(?:(?:第|제)[ ]?)?(?<chapter>\d{1,4})[話화话]")]
+        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+|(?<=\p{L})(?<!第)(?<!(?<!\p{L})제))(?:(?:第|(?<=[-_. (\[])제)[ ]?)?(?<volume>\d{1,3})[ ]?[巻권卷册][-_. ]+(?:(?:第|제)[ ]?)?(?<chapter>\d{1,4})[話화话회]?[ ]?[-~～—–][ ]?(?:(?:第|제)[ ]?)?(?<chapter>\d{1,4})[話화话회]")]
         private static partial Regex NativeVolumeChapterRangeRegex();
 
         // CJK - Title [第]XX[巻권卷册] [第]YY[話화话] (Volume + Single Chapter) - Japanese/Korean/Chinese consolidated
-        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+|(?<=\p{L})(?<!第)(?<!(?<!\p{L})제))(?:(?:第|(?<=[-_. (\[])제)[ ]?)?(?<volume>\d{1,3})[ ]?[巻권卷册][-_. ]+(?:(?:第|제)[ ]?)?(?<chapter>\d{1,4})[話화话]")]
+        [GeneratedRegex(@"^(?<title>.+?)(?:[-_. ]+|(?<=\p{L})(?<!第)(?<!(?<!\p{L})제))(?:(?:第|(?<=[-_. (\[])제)[ ]?)?(?<volume>\d{1,3})[ ]?[巻권卷册][-_. ]+(?:(?:第|제)[ ]?)?(?<chapter>\d{1,4})(?:[話화话]|회(?=$|[-_. (\[]))")]
         private static partial Regex NativeVolumeChapterRegex();
 
         // Thai - Title เล่ม XX บทที่/ตอนที่ YY (Volume XX Chapter YY)

@@ -50,6 +50,7 @@ namespace NzbDrone.Core.Parser.Model
         public int VolumePart { get; set; }
         public string ReleaseTokens { get; set; }
         public int? DailyPart { get; set; }
+        public int? RunNumber { get; set; }
 
         public int? ChapterPart { get; set; }
         public int? ChapterPartTotal { get; set; }

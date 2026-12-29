@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
         [TestCase("Series Title # 008 V2016.cbz", "Series Title", 8)]
         [TestCase("Series Title V21 999 (2015)", "Series Title V21", 999)]
-        [TestCase("Series Title v01 037 (1993)", "Series Title v01", 37)]
+        [TestCase("Series Title v01 037 (1993)", "Series Title", 37)]
         public void should_keep_existing_comic_issue_parse(string postTitle, string title, int number)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

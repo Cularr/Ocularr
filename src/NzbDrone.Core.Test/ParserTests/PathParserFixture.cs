@@ -47,6 +47,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase(@"C:\Manga\Series\Vol.1 Chapter 2\v03c04.cbz", 3, 4)]
         [TestCase(@"C:\Manga\Series\Vol.1 Ch.2 - Title\001.jpg", 1, 2)]
         [TestCase(@"C:\Test\Series\Series Title V02 01.cbz", 2, 1)]
+        [TestCase(@"C:\Test\시리즈 제목\2권\015화.cbz", 2, 15)]
+        [TestCase(@"C:\Test\시리즈 제목\02권\015화.cbz", 2, 15)]
+        [TestCase(@"C:\Test\시리즈 제목\제2권\015화.cbz", 2, 15)]
+        [TestCase(@"C:\Test\시리즈 제목\제 2 권\제15회.cbz", 2, 15)]
+        [TestCase(@"C:\Test\시리즈 제목\2권\시리즈 제목 015화.cbz", 2, 15)]
+        [TestCase(@"C:\Test\시리즈 제목\2권\015.cbz", 2, 15)]
         public void should_parse_from_path(string path, int volume, int chapter)
         {
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
@@ -91,6 +97,14 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteChapterNumbers.Should().Equal(12);
 
             ExceptionVerification.IgnoreWarns();
+        }
+
+        [TestCase("2권", 2)]
+        [TestCase("제02권", 2)]
+        [TestCase("권 2", 2)]
+        public void should_parse_korean_volume_folder(string folderName, int volume)
+        {
+            Parser.Parser.ParseVolumeFolder(folderName).Should().Be(volume);
         }
 
         [TestCase(@"01-03\The Series Title (2010) - 1x01-02-03 - Chapter Title Scan-HD Proper", "The Series Title (2010)", 1, new[] { 1, 2, 3 })]

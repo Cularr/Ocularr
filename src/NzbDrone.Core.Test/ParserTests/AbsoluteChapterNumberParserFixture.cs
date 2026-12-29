@@ -197,8 +197,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title 001 (2020) (Digital) (Zone-Empire)", "Series Title", 1, 0, 0)]
         [TestCase("Series Title c012.5v2 [Group].cbz", "Series Title", 12.5, 0, 0)]
         [TestCase("Series Title - 012 - 100 Years Later [Group]", "Series Title", 12, 0, 0)]
-        [TestCase("Series Title - Volume Title, Chapter 12", "Series Title - Volume Title,", 12, 0, 0)]
-        [TestCase("Series Title - Volume Title, Chapter 12 [Dametrans][v2]", "Series Title - Volume Title,", 12, 0, 0)]
+        [TestCase("Series Title - Volume Title, Chapter 12", "Series Title - Volume Title", 12, 0, 0)]
+        [TestCase("Series Title - Volume Title, Chapter 12 [Dametrans][v2]", "Series Title - Volume Title", 12, 0, 0)]
         [TestCase("Series Title - Episode 3 - Chapter Title #02.cbz", "Series Title - Episode 3 - Chapter Title", 2, 0, 0)]
         [TestCase("Название серии Глава 2", "Название серии", 2, 0, 0)]
         [TestCase("Series Title 2019 - Ch. 1.pdf", "Series Title 2019", 1, 0, 0)]
@@ -244,6 +244,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title V2000 #57", "Series Title", 57, 0, 0)]
         [TestCase("Series Title v1 038 (1972) (c2c).cbr", "Series Title", 38, 0, 0)]
         [TestCase("Series-Title v1 #201 (September 2007).cbz", "Series-Title", 201, 0, 0)]
+        [TestCase("Series Title Vol.2 #1of4 (Release Group 2020)", "Series Title", 1, 0, 0)]
+        [TestCase("Series Title Volume 1 Issue 1", "Series Title", 1, 0, 0)]
+        [TestCase("Series Title Volume 3, Issue 12", "Series Title", 12, 0, 0)]
+        [TestCase("Series Title - V2 - 00", "Series Title", 0, 0, 0)]
+        [TestCase("Series Title - V2 - 00 (2020) (digital) (Release Group).cbz", "Series Title", 0, 0, 0)]
+        [TestCase("Series Title - V2 - 00 (2020) (Digital).cbz", "Series Title", 0, 0, 0)]
+        [TestCase("[Group] Series Title V2 - 00 [A1B2C3D4]", "Series Title V2", 0, 0, 0)]
+        [TestCase("[Group] Series Title - V02 - 00 [A1B2C3D4]", "Series Title - V02", 0, 0, 0)]
+        [TestCase("Series Title Volume 2020 Issue 5", "Series Title Volume 2020", 5, 0, 0)]
         [TestCase("Series-Title 2099 v1 001 (1992)", "Series-Title 2099", 1, 0, 0)]
         [TestCase("Series Title - Episode 406 (52 Pages).7z", "Series Title", 406, 0, 0)]
         [TestCase("Series Title Other Series - Ep. 014 - Moving In", "Series Title Other Series", 14, 0, 0)]
@@ -275,7 +284,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series 2b #3", "Series 2b", 3, 0, 0)]
         [TestCase("Series Title 003 (2014) (2 covers) (c2c) (Digi-Hybrid) (SBK-EMPIRE-HD)", "Series Title", 3, 0, 0)]
         [TestCase("The.Series.Title-man.v1.396.c2c.1994.RedRyder", "The Series Title-man v1", 396, 0, 0)]
-        [TestCase("Series Title v01 037 (1993, 2012 LT edition) (digital) (Name of Group-Empire)", "Series Title v01", 37, 0, 0)]
+        [TestCase("Series Title v01 037 (1993, 2012 LT edition) (digital) (Name of Group-Empire)", "Series Title", 37, 0, 0)]
         [TestCase("DC.Comics-Series.Title.No.05.2025.HYBRID.COMIC", "Series Title", 5, 0, 0)]
         [TestCase("Marvel-Series.Title.1998.No.88.2008.HYBRID.COMIC", "Series Title", 88, 0, 0)]
         [TestCase("Image.Comics-The.Series.Title.No.31.2025.HYBRID.COMIC", "The Series Title", 31, 0, 0)]
@@ -322,6 +331,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("アザーシリーズ 第1話", "アザーシリーズ", 1, 0, 0)]
         [TestCase("시리즈 제목 제1화", "시리즈 제목", 1, 0, 0)]
         [TestCase("시리즈 제목 제 1화", "시리즈 제목", 1, 0, 0)]
+        [TestCase("시리즈 제목 제29회", "시리즈 제목", 29, 0, 0)]
+        [TestCase("[Group] 시리즈 제목 제029회", "시리즈 제목", 29, 0, 0)]
+        [TestCase("시리즈 제목 제 29회", "시리즈 제목", 29, 0, 0)]
         [TestCase("시리즈 제목 - 제10.5화", "시리즈 제목", 10.5, 0, 0)]
         [TestCase("作品 - 第10.5話", "作品", 10.5, 0, 0)]
         [TestCase("시리즈 제목001화", "시리즈 제목", 1, 0, 0)]
@@ -357,6 +369,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Group] 시리즈 제목 10화 [abcdef12]", "abcdef12")]
         [TestCase("[Group] 시리즈 제목 01화-10화 [ABCDEF12]", "ABCDEF12")]
         [TestCase("시리즈 제목 01~10 [ABCDEF12]", "ABCDEF12")]
+        [TestCase("Series Title - V02 - 00 (FACBDAEB).cbz", "FACBDAEB")]
         public void should_keep_hash_after_native_chapter(string postTitle, string hash)
         {
             Parser.Parser.ParseTitle(postTitle).ReleaseHash.Should().Be(hash);
@@ -365,6 +378,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[DeadFish] Another Sequential Show - 01 - Special [Retail][ScanHD]", "Another Sequential Show", 1)]
         [TestCase("[DeadFish] Another Sequential Show - 01 - OVA [Retail][ScanHD]", "Another Sequential Show", 1)]
         [TestCase("[DeadFish] Another Sequential Show - 01 - OVD [Retail][ScanHD]", "Another Sequential Show", 1)]
+        [TestCase("[Group] Series Title - V02 - 00 - Special", "Series Title - V02", 0)]
         public void should_parse_absolute_specials(string postTitle, string title, int absoluteChapterNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -480,6 +494,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("作品 1話-10話", "作品", 1, 10)]
         [TestCase("作品 1话 - 10话", "作品", 1, 10)]
         [TestCase("시리즈 제목 1화-10화", "시리즈 제목", 1, 10)]
+        [TestCase("시리즈 제목 제1회-제10회", "시리즈 제목", 1, 10)]
         [TestCase("시리즈 제목1화-10화", "시리즈 제목", 1, 10)]
         [TestCase("시리즈 제목 제 1화-10화", "시리즈 제목", 1, 10)]
         [TestCase("다른시리즈1화-10화", "다른시리즈", 1, 10)]
@@ -490,6 +505,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("作品 第1話-10話", "作品", 1, 10)]
         [TestCase("作品 第1話 — 10話", "作品", 1, 10)]
         [TestCase("작품 제1화-10화", "작품", 1, 10)]
+        [TestCase("[Group] Series Title - V02 - 00 - 05 Complete", "Series Title - V02", 0, 5)]
 
         // [TestCase("", "", 1, 2)]
         public void should_parse_multi_chapter_absolute_numbers(string postTitle, string title, int firstAbsoluteChapterNumber, int lastAbsoluteChapterNumber)
@@ -562,6 +578,32 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteChapterNumbers.First().Should().Be(baseAbsoluteChapter + 0.5m);
             result.Special.Should().BeFalse();
             result.FullVolume.Should().BeFalse();
+        }
+
+        [TestCase("[Group] Series Title - V02 - 00 (V02C00)", 2, 0)]
+        [TestCase("[Group] Series Title - V02 - 00 (V02C01) [Digital]", 2, 1)]
+        [TestCase("Series Title - V02 - 00 - Vol02 Ch.01.cbz", 2, 1)]
+        [TestCase("Series Title - V02 - 00 - v02.Ch.00 [Digital].cbz", 2, 0)]
+        public void should_keep_volume_chapter_after_zero_issue(string postTitle, int volumeNumber, int chapterNumber)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.Should().NotBeNull();
+            result.VolumeNumbers.Should().Equal(volumeNumber);
+            result.ChapterNumbers.Should().Equal(chapterNumber);
+        }
+
+        [TestCase("Series Title - V2 - 00 (Special).cbz")]
+        [TestCase("Series Title - V02 - 00 (Special) [Digital].cbz")]
+        [TestCase("Series Title - V2 - 00 (Holiday Special).cbz")]
+        [TestCase("Series Title - V02 - 00 (Specials).cbz")]
+        [TestCase("Series Title - V02 - 00 (Especial).cbz")]
+        public void should_keep_special_after_zero_issue(string postTitle)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.Should().NotBeNull();
+            result.Special.Should().BeTrue();
         }
     }
 }

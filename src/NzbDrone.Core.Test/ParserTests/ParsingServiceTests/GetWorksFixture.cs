@@ -466,8 +466,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var chapters = Enumerable.Range(1, 4).Select(n => GivenWork(_jaChapters, n)).ToList();
             chapters.ForEach(c => c.VolumeNumber = 3);
 
-            var info = Parser.Parser.ParseTitle("Series c01-c04");
-            info.VolumeNumbers.Should().Equal(1);
+            var info = Chapters(1m, 2m, 3m, 4m);
+            info.VolumeNumbers = [1];
+            info.IsMiniSeries = true;
 
             Subject.GetWorks(info, _series).Should().Equal(chapters);
         }

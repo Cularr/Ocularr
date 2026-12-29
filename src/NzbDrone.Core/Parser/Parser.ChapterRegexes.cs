@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex MultiTitleVolumeChapterRegex();
 
         // Multi-chapter with title (V01C99-100, V01C05-06, V01.Ch.009-010, V22.Ch.5363-5366)
-        [GeneratedRegex(@"^(?<title>.+?)(?:[-_\W](?<![()\[!]))+(?:V(?:ol(?:ume)?)?[-_. ]?)(?<volume>(?<!\d+)(?:\d{1,3})(?!\d+))[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]?)(?<chapter>\d{2,4}(?!\d+))(?:-(?<chapter>\d{2,4}(?!\d+)))+(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)(?:[-_\W](?<![()\[!]))+(?:V(?:ol(?:ume)?)?[-_. ]?)(?<volume>(?<!\d+)(?:\d{1,3})(?!\d+))[-_. ]*(?:C(?:h(?:ap(?:ter)?)?)?[-_. ]?)(?<chapter>\d{2,4}(?!\d+))(?:-(?<chapter>\d{2,4}(?:\.\d{1,2})?(?!\d+)))+(?:[-_. ]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex MultiChapterTitleVCRangeRegex();
 
         // Multi-chapter with title (V01C05-06, V01C05-6, V01.Ch.05-06)

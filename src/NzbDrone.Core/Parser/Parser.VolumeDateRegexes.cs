@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex MultiChapterNoSpaceRegex();
 
         // Multi-chapter with single chapter numbers (V6.C1-C2, V6.C1C2, V6C1C2, Ch.3 and 4, etc)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ](?:V(?:ol(?:ume)?)?[-_. ]?)(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:[-_. ]?(?:C(?:h(?:ap(?:ter)?)?)?|x|and)?[-_. ]?(?<chapter>(?<!\d+)\d{1,2}(?!\d+)))+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ](?:V(?:ol(?:ume)?)?[-_. ]?)(?<volume>(?<!\d+)\d{1,3}(?!\d+))(?:[-_. ]?(?:C(?:h(?:ap(?:ter)?)?)?|x|and)?[-_. ]?(?<chapter>(?<!\d+)\d{1,2}(?:(?<=C(?:h(?:ap(?:ter)?)?)?\.?[ ]?\d{1,2}-\d{1,2})\.\d{1,2})?(?!\d+)))+", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex MultiChapterSingleDigitRegex();
 
         // Single or multi chapter releases with multiple titles in brackets
@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Parser
         private static partial Regex SimpleVolumeTemporadaRegex();
 
         // Fansub - Title Absolute Chapter Number
-        [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+(?<absolutechapter>(?<!\d+)(?<!\p{L}-)\d{2,4}(\.\d{1,2})?(?!\d+|[ip]))(?:[-_. ]+(?<absolutechapter>(?<!\d+)(?<!\p{L}-)\d{2,4}(\.\d{1,2})?(?!\d+|[ip])(?!(?<=[ ]-[ ]\d+(?:\.\d{1,2})?)[ ]+(?!(?:END|Complete|Batch)\b)\p{L})))*.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+(?<absolutechapter>(?<!\d+)(?<!\p{L}-)(?:\d{2,4}(\.\d{1,2})?(?!\d+|[ip])|(?<=[ ])(?<!\b(?:Book|Vol\.?|Volume|Part|Episode|Chapter)[ ])\d(?=[ ](?:-[ ]\p{L}[^()\[\]\d]*[ ]\((?:19|20)\d{2}\)(?:$|[ ]\()|\(\p{L}[^()\d]*\)[ ]\((?:19|20)\d{2}\)))))(?:[-_. ]+(?<absolutechapter>(?<!\d+)(?<!\p{L}-)\d{2,4}(\.\d{1,2})?(?!\d+|[ip])(?!(?<=[ ]-[ ]\d+(?:\.\d{1,2})?)[ ]+(?!(?:END|Complete|Batch)\b)\p{L})))*.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex FansubTitleAbsoluteChapterRegex();
 
         // Fansub - Title {Absolute Chapter Number}
@@ -239,11 +239,11 @@ namespace NzbDrone.Core.Parser
         private static partial Regex FansubTitleAbsoluteBracesRegex();
 
         // Extant multi-chapter naming (extant.10708.hdtv-lol.mp4)
-        [GeneratedRegex(@"^(?<title>.+?)[-_. ](?<volume>[0]?\d?)(?:(?<chapter>\d{2}){2}(?!\d+))[-_. ]", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<title>.+?)[-_. ](?!(?:19|20)\d{2}(?<=-[ ]*\d{4})[ ]*-)(?<volume>[0]?\d?)(?:(?<chapter>\d{2}){2}(?!\d+))[-_. ]", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ExtantMultiChapterRegex();
 
         // A complete explicit Volume tag takes precedence over otherwise ambiguous absolute numbers.
-        [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ])?(?<title>.+?)[-_. ]+?[\[(]Volume[-_. ]?(?<volume>\d{1,3})[)\]][-_. ]*(?<extras>EXTRAS|SUBPACK)?(?!\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?:\[(?<subgroup>.+?)\][-_. ])?(?<title>.+?)[-_. ]+?[\[(](?:Volume|Book)[-_. ]?(?<volume>\d{1,3})[)\]][-_. ]*(?<extras>EXTRAS|SUBPACK)?(?!\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
         private static partial Regex ExplicitBracketedVolumeRegex();
 
         // Volume only releases for poorly named fansub

@@ -154,6 +154,7 @@ namespace NzbDrone.Core.Test.ParserTests
         // Korean native markers (권 = volume, 화 = chapter)
         [TestCase("시리즈 제목 10권 25화", "시리즈 제목", 10, 25)]
         [TestCase("시리즈 제목 1권 제1화", "시리즈 제목", 1, 1)]
+        [TestCase("시리즈 제목 2권 제3회", "시리즈 제목", 2, 3)]
         [TestCase("시리즈 제목 제1권 제 2화", "시리즈 제목", 1, 2)]
         [TestCase("시리즈 제목1권 제1화", "시리즈 제목", 1, 1)]
         [TestCase("시리즈 제목 제 1 권 제1화", "시리즈 제목", 1, 1)]
@@ -212,6 +213,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title_V01C05_C2C_Digital.cbz", "Series Title", 1, 5)]
         [TestCase("Series Title Vol 1 Chap 3", "Series Title", 1, 3)]
         [TestCase("Series Title v01 Chap 3", "Series Title", 1, 3)]
+        [TestCase("Series Title Vol.2 Ch.5", "Series Title", 2, 5)]
+        [TestCase("Series Title Vol. 3, Ch. 12", "Series Title", 3, 12)]
+        [TestCase("Series Title v02 c010", "Series Title", 2, 10)]
         [TestCase("[Group] Series Title V2 - Ch.001", "Series Title", 2, 1)]
         [TestCase("Series Title 01 c001", "Series Title", 1, 1)]
         public void should_parse_single_chapter(string postTitle, string title, int volumeNumber, decimal chapterNumber)

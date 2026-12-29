@@ -518,7 +518,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"(?<!\d)(?<width>\d{3,5})\s*[xX×]\s*(?<height>\d{3,5})(?!\d)", RegexOptions.IgnoreCase)]
         private static partial Regex WidthHeightRegex();
 
-        [GeneratedRegex(@"(?<!\d|\d\s*[-–]\s*)(?<width>\d{3,4}) ?px(?:HD)?\b")]
+        [GeneratedRegex(@"(?<!\d|\d\s*[-–]\s*)(?<width>\d{3,4}) ?px(?:HD)?\b|" + Parser.SourceResolutionWidth)]
         private static partial Regex PixelWidthRegex();
 
         [GeneratedRegex(@"[\s._-]*[(\[]x(?<height>\d{3,4})[)\]]", RegexOptions.IgnoreCase)]
@@ -570,7 +570,7 @@ namespace NzbDrone.Core.Parser
         [GeneratedRegex(@"\b(?<repack>repack|rerip)(?<repacknum>\d)?\b", RegexOptions.IgnoreCase)]
         private static partial Regex RepackRegex();
 
-        [GeneratedRegex(@"c(?:h(?:apter)?)?[\s._-]?\d+[\s._-]*v(?<version>\d{1,9})\b|\d+v(?<version>\d{1,9})\b|[ ]-[ ]\d+[ ]v(?<version>\d{1,9})\b|\[v(?<version>\d{1,9})\]|(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ)[\s._-]+v(?<version>\d{1,9})\b|version[\s._-](?<version>\d{1,9})(?!\d)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"c(?:h(?:apter)?)?[\s._-]?\d+[\s._-]*v(?<version>\d{1,9})\b|(?<=(?:^|[-_. ])C(?:h(?:ap(?:ter)?)?)?\.?[ ]?\d{1,4}(?:[ ][^\s()\[\]]+)+)[ ]v(?<version>\d{1,2})(?=$|\.[a-z0-9]{3,4}$)|\d+v(?<version>\d{1,9})\b|[ ]-[ ]\d+[ ]v(?<version>\d{1,9})\b|\[v(?<version>\d{1,9})\]|(?:FHD|HD|SD|UHD|HQ|MQ|LQ|UHQ)[\s._-]+v(?<version>\d{1,9})\b|version[\s._-](?<version>\d{1,9})(?!\d)", RegexOptions.IgnoreCase)]
         private static partial Regex VersionRegex();
 
         [GeneratedRegex(@"\b(?<real>REAL)\b", RegexOptions.None)]

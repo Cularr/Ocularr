@@ -19,5 +19,16 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = QualityParser.ParseQuality(title);
             result.Revision.Version.Should().Be(version);
         }
+
+        [Test]
+        public void should_take_version_after_chapter_name_as_revision()
+        {
+            var result = Parser.Parser.ParseTitle("Series Title - Chapter 01 Chapter Name v2");
+
+            result.SeriesTitle.Should().Be("Series Title");
+            result.VolumeNumbers.Should().Equal(0);
+            result.AbsoluteChapterNumbers.Should().Equal(1);
+            result.Quality.Revision.Version.Should().Be(2);
+        }
     }
 }
