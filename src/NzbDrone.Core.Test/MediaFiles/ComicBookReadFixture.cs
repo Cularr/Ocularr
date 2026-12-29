@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private string GivenEpub()
         {
             var path = Path.Combine(TempFolder, "Series Title v03.epub");
-            File.WriteAllBytes(path, TestBooks.Epub(Opf, ("OEBPS/toc.ncx", Encoding.UTF8.GetBytes(Toc)), ("OEBPS/p1.xhtml", Page("i1.jpg")), ("OEBPS/p2.xhtml", Page("i2.jpg")), ("OEBPS/i1.jpg", Jpeg(220)), ("OEBPS/i2.jpg", Jpeg(30))));
+            File.WriteAllBytes(path, TestBooks.Epub(Opf, new EpubEntry("OEBPS/toc.ncx", Encoding.UTF8.GetBytes(Toc)), new EpubEntry("OEBPS/p1.xhtml", Page("i1.jpg")), new EpubEntry("OEBPS/p2.xhtml", Page("i2.jpg")), new EpubEntry("OEBPS/i1.jpg", Jpeg(220)), new EpubEntry("OEBPS/i2.jpg", Jpeg(30))));
 
             return path;
         }

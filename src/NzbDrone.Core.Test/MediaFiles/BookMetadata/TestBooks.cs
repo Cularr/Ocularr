@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
   <rootfiles><rootfile full-path=""OEBPS/content.opf"" media-type=""application/oebps-package+xml""/></rootfiles>
 </container>";
 
-        public static byte[] Epub(string opf, params (string Name, byte[] Content)[] extra)
+        public static byte[] Epub(string opf, params EpubEntry[] extra)
         {
             using var stream = new MemoryStream();
 
@@ -182,6 +182,8 @@ namespace NzbDrone.Core.Test.MediaFiles.BookMetadata
             buffer[offset + 3] = (byte)value;
         }
     }
+
+    public record EpubEntry(string Name, byte[] Content);
 
     public class CountingStream : MemoryStream
     {

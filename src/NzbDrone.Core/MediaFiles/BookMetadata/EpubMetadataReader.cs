@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -17,6 +19,10 @@ namespace NzbDrone.Core.MediaFiles.BookMetadata
     public class EpubMetadataReader : IEpubMetadataReader
     {
         private const long MaxXmlEntryBytes = 256 * 1024;
+
+        private static readonly Regex TagRegex = new(@"<[^<>]*>", RegexOptions.Compiled);
+        private static readonly Regex IsbnRegex = new(@"(?:ISBN(?:[- ]?1[03](?![0-9]))?[:\s]*(?<isbn>(?:[0-9][- ]?){12}[0-9]|(?:[0-9][- ]?){9}[0-9X])|(?<!\w|[0-9]-)(?<isbn>(?:[0-9][- ]?){12}[0-9]))(?!\w|-[0-9X])", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex IsbnPageRegex = new(@"(?:copyright|colophon|title).*\.x?html$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private readonly Logger _logger;
 
@@ -49,6 +55,8 @@ namespace NzbDrone.Core.MediaFiles.BookMetadata
                 }
 
                 Populate(model, metadata);
+
+                model.Isbn ??= FindIsbn(metadata.Elements().FirstOrDefault(e => e.Name.LocalName == "description")?.Value) ?? FindPageIsbn(archive);
             }
             catch (Exception ex)
             {
@@ -88,6 +96,52 @@ namespace NzbDrone.Core.MediaFiles.BookMetadata
 
                 model.SeriesIndex = BookMetadataModel.Value(Refinement(metas, collection, "group-position")?.Value);
             }
+        }
+
+        private string FindPageIsbn(ZipArchive archive)
+        {
+            long total = 0;
+
+            foreach (var entry in archive.Entries.Where(e => e.Length <= MaxXmlEntryBytes && IsbnPageRegex.IsMatch(e.Name)))
+            {
+                total += entry.Length;
+
+                if (total > ArchiveLimits.MaxTextEntryBytes)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    using var entryStream = entry.Open();
+                    using var memory = LimitedRead.ToMemory(entryStream, MaxXmlEntryBytes, entry.FullName);
+                    using var reader = new StreamReader(memory);
+                    var isbn = FindIsbn(reader.ReadToEnd());
+
+                    if (isbn != null)
+                    {
+                        return isbn;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Debug(ex, "Unable to read EPUB page {0}", entry.FullName);
+                }
+            }
+
+            return null;
+        }
+
+        private static string FindIsbn(string text)
+        {
+            if (text == null)
+            {
+                return null;
+            }
+
+            return IsbnRegex.Matches(WebUtility.HtmlDecode(TagRegex.Replace(text, " ")))
+                            .Select(m => IsbnValidator.ToIsbn13(m.Groups["isbn"].Value))
+                            .FirstOrDefault(isbn => isbn != null);
         }
 
         private static XElement Refinement(List<XElement> metas, XElement element, string property)
