@@ -15,9 +15,9 @@ import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal'
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
 import {
+  getItemEditionId,
   getVolumeLabel,
   getVolumeWorks,
-  getWorksEditionId,
   VolumeSelection,
 } from 'InteractiveImport/Volume/getVolumeSelection';
 import SelectVolumeModal from 'InteractiveImport/Volume/SelectVolumeModal';
@@ -131,9 +131,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     () => works.filter(({ kind }) => kind !== 'volume'),
     [works]
   );
-  const editionId =
-    (series ? getWorksEditionId(series, selectedWorks) : undefined) ??
-    keptEditionId;
+  const editionId = getItemEditionId(series, selectedWorks, keptEditionId);
   const { choices, edition, selectedVolumeIds } = useEditionSelection(
     series,
     allWorks,

@@ -39,16 +39,22 @@ export function getVolumeWorks(works: Work[]) {
   return works.filter(({ kind }) => kind === 'volume');
 }
 
-export function getWorksEditionId(series: EditionSeries, works: Work[]) {
+export function getWorksEditionId(
+  series: EditionSeries,
+  works: Work[],
+  editionId?: number
+) {
   const volumes = getVolumeWorks(works);
 
   if (!volumes.length) {
     return undefined;
   }
 
-  return getWorkEditions(series, volumes[0].id).find(({ workIds }) =>
-    volumes.every(({ id }) => workIds.includes(id))
-  )?.id;
+  const editions = getWorkEditions(series, volumes[0].id).filter(
+    ({ workIds }) => volumes.every(({ id }) => workIds.includes(id))
+  );
+
+  return (editions.find(({ id }) => id === editionId) ?? editions[0])?.id;
 }
 
 export function getItemEditionId(
@@ -56,7 +62,10 @@ export function getItemEditionId(
   works: Work[],
   editionId?: number
 ) {
-  return (series ? getWorksEditionId(series, works) : undefined) ?? editionId;
+  return (
+    (series ? getWorksEditionId(series, works, editionId) : undefined) ??
+    editionId
+  );
 }
 
 export function getChapterVolumeIds(
@@ -155,7 +164,7 @@ export default function getVolumeSelection(
 
       return value === undefined ? [] : [value];
     }),
-    editionId: getWorksEditionId(series, picked),
+    editionId: getWorksEditionId(series, picked, editionId),
     works: picked,
   };
 }

@@ -11,7 +11,10 @@ import { getEditionChoices } from 'Work/getEditionSource';
 import Work from 'Work/Work';
 import getListedOccupants from './getListedOccupants';
 
-type EditionItem = Pick<InteractiveImport, 'id' | 'works' | 'workFileId'>;
+type EditionItem = Pick<
+  InteractiveImport,
+  'id' | 'works' | 'workFileId' | 'editionId'
+>;
 
 function getEditionWorks(
   series: Series,
@@ -55,7 +58,7 @@ export default function useChangeEdition() {
         .getQueriesData<InteractiveImport[]>({ queryKey: ['/manualimport'] })
         .flatMap(([, data]) => data ?? []);
       const involved = new Set(items.map(({ id }) => id));
-      const updates = new Map<number, Work[]>();
+      const updates = new Map<number, { works: Work[]; editionId: number }>();
       const queue: { row: InteractiveImport; toEditionId: number }[] = [];
 
       const enqueueOccupants = (
@@ -66,12 +69,7 @@ export default function useChangeEdition() {
           return;
         }
 
-        const shown = listed.map((row) => ({
-          ...row,
-          works: updates.get(row.id) ?? row.works,
-        }));
-
-        getListedOccupants(shown, workIds, [...involved]).forEach((row) => {
+        getListedOccupants(listed, workIds, [...involved]).forEach((row) => {
           involved.add(row.id);
           queue.push({ row, toEditionId });
         });
@@ -79,13 +77,17 @@ export default function useChangeEdition() {
 
       items.forEach((item) => {
         const target = getEditionWorks(series, allWorks, item.works, editionId);
-        const sourceEditionId = getWorksEditionId(series, item.works);
+        const sourceEditionId = getWorksEditionId(
+          series,
+          item.works,
+          item.editionId
+        );
 
         if (!target) {
           return;
         }
 
-        updates.set(item.id, target);
+        updates.set(item.id, { works: target, editionId });
 
         if (item.workFileId) {
           enqueueOccupants(
@@ -97,11 +99,15 @@ export default function useChangeEdition() {
 
       for (let next = queue.shift(); next; next = queue.shift()) {
         const { row, toEditionId } = next;
-        const fromEditionId = getWorksEditionId(series, row.works);
+        const fromEditionId = getWorksEditionId(
+          series,
+          row.works,
+          row.editionId
+        );
         const moved = getEditionWorks(series, allWorks, row.works, toEditionId);
 
         if (moved) {
-          updates.set(row.id, moved);
+          updates.set(row.id, { works: moved, editionId: toEditionId });
           enqueueOccupants(
             moved.map(({ id }) => id),
             fromEditionId
@@ -113,9 +119,9 @@ export default function useChangeEdition() {
         { queryKey: ['/manualimport'] },
         (oldData: InteractiveImport[] | undefined) =>
           oldData?.map((item) => {
-            const works = updates.get(item.id);
+            const update = updates.get(item.id);
 
-            return works ? { ...item, works } : item;
+            return update ? { ...item, ...update } : item;
           })
       );
 

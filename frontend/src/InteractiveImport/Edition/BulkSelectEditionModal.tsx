@@ -69,7 +69,13 @@ function BulkSelectEditionModalContent({
   }, [series, isSingleSeries, allWorks, items]);
 
   const editionIds = series
-    ? [...new Set(items.map((item) => getWorksEditionId(series, item.works)))]
+    ? [
+        ...new Set(
+          items.map((item) =>
+            getWorksEditionId(series, item.works, item.editionId)
+          )
+        ),
+      ]
     : [];
 
   const handleEditionSelect = useCallback(

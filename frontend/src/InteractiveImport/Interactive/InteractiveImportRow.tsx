@@ -298,7 +298,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       }
 
       const changedIds = changeEdition(
-        [{ id, works, workFileId }],
+        [{ id, works, workFileId, editionId }],
         currentSeries,
         allWorks,
         newEditionId
@@ -324,6 +324,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       currentSeries,
       works,
       workFileId,
+      editionId,
       allWorks,
       changeEdition,
       onReprocessItems,
