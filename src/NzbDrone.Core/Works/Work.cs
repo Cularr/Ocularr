@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Works
 
         public IEnumerable<string> AllTitles => new[] { Title, MainTitle }.Concat(Titles?.Select(t => t.Title) ?? []).Where(t => t.IsNotNullOrWhiteSpace()).Distinct();
 
-        public string TitleIn(Language language) => Titles?.FirstOrDefault(t => t.Language == language)?.Title;
+        public string TitleIn(Language language) => Titles?.FirstOrDefault(t => t.Language == language || t.AlsoIn?.Contains(language) == true)?.Title;
 
         public string PickTitle(Language language, Language originalLanguage) => TitleIn(language) ?? TitleIn(Language.English) ?? TitleIn(originalLanguage) ?? MainTitle;
 

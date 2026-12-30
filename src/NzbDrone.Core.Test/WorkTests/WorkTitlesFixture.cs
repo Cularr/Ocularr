@@ -34,6 +34,14 @@ namespace NzbDrone.Core.Test.WorkTests
         }
 
         [Test]
+        public void should_pick_title_that_is_also_in_selected_language()
+        {
+            _work.Titles[0].AlsoIn = new List<Language> { Language.French };
+
+            _work.PickTitle(Language.French, Language.Korean).Should().Be("Japanese");
+        }
+
+        [Test]
         public void should_fall_back_to_english()
         {
             _work.PickTitle(Language.French, Language.Japanese).Should().Be("English");

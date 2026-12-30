@@ -51,6 +51,17 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_write_title_that_is_also_in_language_of_file()
+        {
+            _file.Works.Value[0].Titles[0].AlsoIn = new List<Language> { Language.French };
+            _file.Languages = new List<Language> { Language.French };
+            _file.MediaInfo.LanguageISO = "fr";
+
+            BuildComicInfo(_file).Title.Should().Be("Chapter Title");
+            BuildTag().Stories.Should().Equal("Chapter Title");
+        }
+
+        [Test]
         public void should_not_write_plain_title_of_unknown_language_into_file_of_known_language()
         {
             _file.Works.Value[0].Titles.Clear();

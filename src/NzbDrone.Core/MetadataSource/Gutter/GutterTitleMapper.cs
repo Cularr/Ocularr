@@ -112,16 +112,16 @@ namespace NzbDrone.Core.MetadataSource.Gutter
         public List<WorkTitle> MapWorkTitles(List<WorkTitleResource> titles)
         {
             return (titles ?? new List<WorkTitleResource>())
-                .Where(t => t.Title.IsNotNullOrWhiteSpace() && t.Language?.EndsWith("-Hant", StringComparison.OrdinalIgnoreCase) != true)
-                .Select(t => new WorkTitle { Language = FindLanguage(t.Language), Title = t.Title.Trim() })
-                .Where(t => t.Language != null && t.Language != Language.Unknown)
+                .Where(t => t.Title.IsNotNullOrWhiteSpace())
+                .Select(MapWorkTitle)
+                .Where(t => t.Language != null)
                 .DistinctBy(t => t.Language)
                 .ToList();
         }
 
         internal static AlternativeTitleType MapAlternativeTitleType(TitleResource title)
         {
-            if (title.Language?.EndsWith("-Latn", StringComparison.OrdinalIgnoreCase) == true ||
+            if (IsRomanized(title.Language) ||
                 FindCommentLanguage(title.Note).Comment?.EndsWith("(Romanized)", StringComparison.Ordinal) == true)
             {
                 return AlternativeTitleType.Romanized;
@@ -157,6 +157,26 @@ namespace NzbDrone.Core.MetadataSource.Gutter
                 .Where(t => t.Language != Language.Unknown)
                 .ToList();
         }
+
+        private static WorkTitle MapWorkTitle(WorkTitleResource title)
+        {
+            var languages = (title.AlsoIn ?? new List<string>())
+                .Prepend(title.Language)
+                .Where(l => !IsRomanized(l) && l?.EndsWith("-Hant", StringComparison.OrdinalIgnoreCase) != true)
+                .Select(FindLanguage)
+                .Where(l => l != null && l != Language.Unknown)
+                .Distinct()
+                .ToList();
+
+            return new WorkTitle
+            {
+                Language = languages.FirstOrDefault(),
+                Title = title.Title.Trim(),
+                AlsoIn = languages.Count > 1 ? languages.Skip(1).ToList() : null
+            };
+        }
+
+        private static bool IsRomanized(string code) => code?.EndsWith("-Latn", StringComparison.OrdinalIgnoreCase) == true;
 
         private static Language FindLanguage(string code)
         {

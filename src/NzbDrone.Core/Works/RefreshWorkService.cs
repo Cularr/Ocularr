@@ -223,7 +223,8 @@ namespace NzbDrone.Core.Works
                    work.Number != remote.Number ||
                    work.NumberLabel != remote.NumberLabel ||
                    work.Title != remote.Title ||
-                   !work.Titles.Select(t => new { t.Language, t.Title }).SequenceEqual(remote.Titles.Select(t => new { t.Language, t.Title })) ||
+                   work.Titles.Count != remote.Titles.Count ||
+                   work.Titles.Zip(remote.Titles, (first, second) => first.IsSameAs(second)).Contains(false) ||
                    work.Overview != remote.Overview ||
                    work.ReleaseDate != remote.ReleaseDate ||
                    work.Isbn != remote.Isbn;

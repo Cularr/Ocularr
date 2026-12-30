@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.WorkTests
         {
             var work = GivenWork(1, 1m);
             work.MainTitle = "Plain";
-            work.Titles = new List<WorkTitle> { new() { Language = Language.German, Title = "Deutsch" } };
+            work.Titles = new List<WorkTitle> { new() { Language = Language.German, Title = "Deutsch", AlsoIn = new List<Language> { Language.French } } };
 
             Subject.Insert(work);
 
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.WorkTests
             var stored = Subject.Get(work.Id);
 
             stored.MainTitle.Should().Be("Plain");
-            stored.Titles.Should().ContainSingle(t => t.Language == Language.German && t.Title == "Deutsch");
+            stored.Titles.Should().ContainSingle(t => t.Language == Language.German && t.Title == "Deutsch" && t.AlsoIn.Single() == Language.French);
         }
 
         [Test]

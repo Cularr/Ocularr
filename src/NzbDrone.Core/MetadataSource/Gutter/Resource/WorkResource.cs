@@ -21,7 +21,8 @@ namespace NzbDrone.Core.MetadataSource.Gutter.Resource
 
     public record WorkTitleResource(
         string Language,
-        string Title);
+        string Title,
+        List<string> AlsoIn = null);
 
     public record WorkBindingResource(
         Guid ParentWorkId,

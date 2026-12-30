@@ -312,6 +312,11 @@ namespace NzbDrone.Core.Test.WorkTests
             info.Works.Single().Titles = new List<WorkTitle> { new() { Language = Language.German, Title = "Kapitel" } };
 
             Subject.RefreshWorks(_series, info).Should().ContainSingle(w => w.ForeignWorkId == _chapter);
+
+            info.Works.Single().Titles = new List<WorkTitle> { new() { Language = Language.German, Title = "Kapitel", AlsoIn = new List<Language> { Language.French } } };
+
+            Subject.RefreshWorks(_series, info).Should().ContainSingle(w => w.ForeignWorkId == _chapter);
+            Subject.RefreshWorks(_series, info).Should().BeEmpty();
         }
 
         [Test]
