@@ -1,7 +1,7 @@
 {
   "name": "ocularr",
-  "version": "4.0.0",
-  "description": "Ocularr is a PVR for Usenet and BitTorrent users",
+  "version": "1.0.0",
+  "description": "Ocularr is an automatic pull list for manga and comics.",
   "type": "module",
   "scripts": {
     "build": "vite build",
