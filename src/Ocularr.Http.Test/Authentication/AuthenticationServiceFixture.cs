@@ -264,7 +264,7 @@ namespace Ocularr.Http.Test.Authentication
             Mocker.GetMock<IUserService>()
                 .Verify(c => c.Upsert("ocularr", "newpassword"), Times.Once());
 
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(17);
         }
 
         [Test]
@@ -289,7 +289,7 @@ namespace Ocularr.Http.Test.Authentication
             Mocker.GetMock<IUserService>()
                 .Verify(c => c.Upsert(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
 
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(120);
         }
 
         [Test]
@@ -315,7 +315,7 @@ namespace Ocularr.Http.Test.Authentication
 
             successes.Should().Be(1);
 
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(16);
         }
     }
 }

@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Comick
             var result = Subject.Fetch();
 
             result.AnyFailure.Should().BeTrue();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(2);
         }
 
         [Test]

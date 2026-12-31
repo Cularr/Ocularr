@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Gutter
             _requested[0].Should().Be("http://gutter.test/v1/series/re/Zero");
             System.Web.HttpUtility.ParseQueryString(new System.Uri(_requested[1]).Query)["q"].Should().Be("re:zero");
 
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(statusCode == HttpStatusCode.BadRequest ? 1 : 0);
         }
 
         [TestCase("tag:Fantasy")]

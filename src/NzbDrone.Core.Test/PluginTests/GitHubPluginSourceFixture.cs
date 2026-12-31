@@ -206,7 +206,6 @@ namespace NzbDrone.Core.Test.PluginTests
             }
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.Execute(It.IsAny<HttpRequest>()), Times.Never());
-            ExceptionVerification.IgnoreWarns();
         }
 
         [TestCase("https://api.nuget.org/v3/index.json", true)]

@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         protected void AssertFailedCleanly(ArchivePackExtraction extraction)
         {
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
             extraction.Success.Should().BeFalse();
             extraction.Error.Should().NotBeNullOrWhiteSpace();
             extraction.Files.Should().BeEmpty();

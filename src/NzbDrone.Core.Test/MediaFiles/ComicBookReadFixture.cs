@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             mediaInfo.Should().NotBeNull();
             mediaInfo.ContainerFormat.Should().Be(format);
             mediaInfo.PageCount.Should().Be(0);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(path)).Returns<string>(File.OpenRead);
 
             Mocker.Resolve<ComicFileInfoReader>().GetComicInfo(path).PageCount.Should().Be(2);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [TestCase(".azw.res")]
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             reader.GetComicInfo(path);
 
             _opened[path].Should().Be(2);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

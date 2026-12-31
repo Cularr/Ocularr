@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var extraction = Subject.Extract(path);
 
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
             extraction.Success.Should().BeFalse();
             extraction.Encrypted.Should().BeTrue();
         }

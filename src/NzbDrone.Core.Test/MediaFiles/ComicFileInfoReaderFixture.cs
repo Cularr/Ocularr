@@ -30,6 +30,17 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class ComicFileInfoReaderFixture : CoreTest<ComicFileInfoReader>
     {
         private static readonly List<MediaFixtureCase> Catalog = MediaFixtureCatalog.Load();
+        private static readonly Dictionary<string, int> BrokenMediaWarns = new()
+        {
+            { "EdgeCases/corrupt_cbz.cbz", 3 },
+            { "EdgeCases/corrupt_epub.epub", 1 },
+            { "EdgeCases/corrupt_mobi.mobi", 1 },
+            { "EdgeCases/corrupt_pdf.pdf", 1 },
+            { "EdgeCases/invalid_xml.cbz", 1 },
+            { "EdgeCases/oversized_metadata.cbz", 1 },
+            { "MetadataFormats/metadata_invalid_metron_fallback.cbz", 1 }
+        };
+
         private readonly List<string> _sampledEntries = new();
         private string _root;
 
@@ -91,7 +102,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var actual = Subject.GetComicInfo(Path.Combine(_root, relative));
             var quality = new AugmentQualityFromMediaInfo(TestLogger).AugmentQuality(new LocalWork { MediaInfo = actual }, null);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(BrokenMediaWarns.GetValueOrDefault(relative));
 
             actual.Should().NotBeNull(relative);
 

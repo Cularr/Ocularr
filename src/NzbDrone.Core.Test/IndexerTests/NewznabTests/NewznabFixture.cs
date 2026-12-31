@@ -266,8 +266,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             await Subject.Fetch(criteria);
 
             criteria.CompleteIndexerIds.Should().BeEmpty();
-            ExceptionVerification.IgnoreWarns();
-            ExceptionVerification.IgnoreErrors();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -287,8 +286,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             releases.Should().HaveCount(99);
             criteria.CompleteIndexerIds.Should().BeEmpty();
-            ExceptionVerification.IgnoreWarns();
-            ExceptionVerification.IgnoreErrors();
+            ExceptionVerification.ExpectedWarns(1);
+            ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]

@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Read(path, true).MediaInfo.PageCount.Should().Be(0);
             _stream.BytesRead.Should().BeLessThan(64 * 1024);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var path = GivenPdf(TestBooks.Pdf("/Title (Series Title) /Junk " + nested, null));
 
             Subject.Read(path, true).MediaInfo.PageCount.Should().Be(0);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

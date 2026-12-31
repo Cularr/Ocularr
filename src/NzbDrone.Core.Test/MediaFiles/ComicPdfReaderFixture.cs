@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>().Setup(s => s.OpenReadStream(path)).Returns(() => new FileStream(path, FileMode.Open, FileAccess.Read));
 
             Subject.Read(path, false).Metadata.IsEmpty.Should().BeTrue();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

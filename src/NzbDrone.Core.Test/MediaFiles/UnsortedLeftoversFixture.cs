@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.ImportFiles(series, _root, new List<string> { Path.Combine(".unsorted", "Series Title 001.cbz"), Path.Combine("Series Title", "Series Title 002.cbz") });
 
             Mocker.GetMock<IUnsortedFilesImportService>().Verify(s => s.ProcessFiles(new List<string> { Path.Combine(_unsorted, "Series Title 001.cbz") }, NzbDrone.Core.MediaFiles.ChapterImport.ImportMode.Move, series, It.IsAny<IReadOnlyDictionary<string, LocalWorkEvidence>>()), Times.Once());
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

@@ -95,8 +95,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeriesTitle.Should().Be("Series Title");
             result.Languages.Should().Equal(Language.Spanish);
             result.AbsoluteChapterNumbers.Should().Equal(12);
-
-            ExceptionVerification.IgnoreWarns();
         }
 
         [TestCase("2권", 2)]

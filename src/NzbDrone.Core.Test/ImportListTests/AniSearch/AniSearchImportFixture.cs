@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.ImportListTests.AniSearch
 
             Subject.Test().IsValid.Should().BeFalse();
 
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

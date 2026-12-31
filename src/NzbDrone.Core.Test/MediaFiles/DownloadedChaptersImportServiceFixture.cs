@@ -686,7 +686,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenImported(extraction, 2);
 
             Subject.ProcessPath(_subFolders[0], ImportMode.Move, new Series(), null);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
 
             Mocker.GetMock<IDiskProvider>().Verify(v => v.DeleteFile(extraction.PackPath), Times.Once());
         }
@@ -698,7 +698,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenImported(extraction, 1);
 
             Subject.ProcessPath(_subFolders[0], ImportMode.Move, new Series(), null);
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
 
             Mocker.GetMock<IDiskProvider>().Verify(v => v.DeleteFile(It.IsAny<string>()), Times.Never());
         }
@@ -742,7 +742,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns(new List<string>());
 
             Subject.ProcessPath(_subFolders[0], ImportMode.Move, new Series(), null);
-            ExceptionVerification.IgnoreWarns();
 
             Mocker.GetMock<IDiskProvider>().Verify(v => v.DeleteFile(It.IsAny<string>()), Times.Never());
         }

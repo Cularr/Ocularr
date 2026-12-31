@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
             var result = Subject.Fetch();
 
             result.AnyFailure.Should().BeTrue();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(2);
         }
 
         [Test]
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
             var result = Subject.Fetch();
 
             result.AnyFailure.Should().BeTrue();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(2);
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Hardcover
 
             result.AnyFailure.Should().BeTrue();
             result.Series.Should().BeEmpty();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

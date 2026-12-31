@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Metron
 
             result.AnyFailure.Should().BeTrue();
             result.Series.Should().BeEmpty();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

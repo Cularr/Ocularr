@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             var result = Subject.Fetch();
 
             result.AnyFailure.Should().BeTrue();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(2);
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.ImportListTests.MangaBaka
             var result = Subject.Fetch();
 
             result.AnyFailure.Should().BeTrue();
-            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.ExpectedWarns(2);
         }
 
         [Test]
