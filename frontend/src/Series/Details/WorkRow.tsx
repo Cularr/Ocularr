@@ -272,7 +272,7 @@ function WorkRow({
 
         if (name === 'customFormats') {
           return (
-            <RowCell key={name} className={styles.cell}>
+            <RowCell key={name} className={styles.badges}>
               <ChapterFormats formats={customFormats} />
             </RowCell>
           );
@@ -295,7 +295,7 @@ function WorkRow({
 
         if (name === 'languages') {
           return (
-            <RowCell key={name} className={styles.cell}>
+            <RowCell key={name} className={styles.badges}>
               <WorkFileLanguages workFileIds={workFileIds} />
             </RowCell>
           );

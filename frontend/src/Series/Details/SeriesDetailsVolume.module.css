@@ -331,3 +331,29 @@
     display: none;
   }
 }
+
+.table > .chunk > div:not(.chunkTitles, .chunkRows) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.chunkTitles {
+  grid-column: title;
+
+  visibility: hidden;
+}
+
+.chunkRows {
+  grid-column: 1 / -1;
+
+  visibility: hidden;
+}
+
+.chunkTitle {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  display: flex;
+  align-items: center;
+  min-height: 45.15px;
+}

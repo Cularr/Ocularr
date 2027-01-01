@@ -1,3 +1,4 @@
+import { chunk } from 'lodash';
 import React, {
   RefObject,
   useCallback,
@@ -23,7 +24,7 @@ import Scroller from 'Components/Scroller/Scroller';
 import SpinnerIcon from 'Components/SpinnerIcon';
 import Popover from 'Components/Tooltip/Popover';
 import usePrevious from 'Helpers/Hooks/usePrevious';
-import useVirtualRows from 'Helpers/Hooks/useVirtualRows';
+import useVisibleChunks from 'Helpers/Hooks/useVisibleChunks';
 import {
   align,
   icons,
@@ -63,12 +64,14 @@ import useWorkTableLayout from './useWorkTableLayout';
 import VolumeInfo from './VolumeInfo';
 import VolumeProgressLabel from './VolumeProgressLabel';
 import VolumeStatsLabels from './VolumeStatsLabels';
+import WorkChunk from './WorkChunk';
 import WorkRowGroup from './WorkRowGroup';
 import WorkTableHeader from './WorkTableHeader';
 import WorkTableSizer from './WorkTableSizer';
 import styles from './SeriesDetailsVolume.module.css';
 
-const WORK_ROW_HEIGHT = 45.15;
+const MIN_VIRTUAL_ROWS = 50;
+const CHUNK_GROUPS = 10;
 
 function getVolumeStatistics(works: Work[], isMissing: boolean) {
   let chapterCount = 0;
@@ -198,25 +201,21 @@ function SeriesDetailsVolume({
   const [expandedWorkIds, setExpandedWorkIds] = useState<Set<number>>(
     () => new Set()
   );
-  const groupRowCounts = useMemo(
+  const rowCount = useMemo(
     () =>
-      items.map((item) =>
-        expandedWorkIds.has(item.id)
-          ? 1 + (childWorksByParentId.get(item.id)?.length ?? 0)
-          : 1
+      items.reduce(
+        (count, item) =>
+          count +
+          (expandedWorkIds.has(item.id)
+            ? 1 + (childWorksByParentId.get(item.id)?.length ?? 0)
+            : 1),
+        0
       ),
     [items, childWorksByParentId, expandedWorkIds]
   );
-  const {
-    topSpacerRef,
-    isVirtual,
-    startGroup,
-    endGroup,
-    topSpacerHeight,
-    bottomSpacerHeight,
-  } = useVirtualRows(
-    groupRowCounts,
-    WORK_ROW_HEIGHT,
+  const isVirtual = !!isExpanded && rowCount >= MIN_VIRTUAL_ROWS;
+  const chunks = useMemo(() => chunk(items, CHUNK_GROUPS), [items]);
+  const { visibleChunks, getChunkRef } = useVisibleChunks(
     scrollerRef,
     !!isExpanded
   );
@@ -516,6 +515,20 @@ function SeriesDetailsVolume({
     }
   }, [workFileCount, previousWorkFileCount]);
 
+  const renderGroup = (item: Work) => (
+    <WorkRowGroup
+      key={item.id}
+      columns={columns}
+      {...item}
+      childWorks={childWorksByParentId.get(item.id) ?? DEFAULT_CHILD_WORKS}
+      isExpanded={expandedWorkIds.has(item.id)}
+      isSaving={isToggling && togglingWorkIds.includes(item.id)}
+      lastToggledChildWorks={lastToggledChildWorks}
+      onExpandPress={handleWorkExpandPress}
+      onMonitorWorkPress={handleMonitorWorkPress}
+    />
+  );
+
   return (
     <div className={styles.volume}>
       <div className={styles.header}>
@@ -796,7 +809,7 @@ function SeriesDetailsVolume({
                     onTableOptionChange={handleTableOptionChange}
                   />
 
-                  {isVirtual && endGroup > startGroup ? (
+                  {isVirtual ? (
                     <WorkTableSizer
                       seriesId={seriesId}
                       columns={columns}
@@ -809,37 +822,21 @@ function SeriesDetailsVolume({
                     />
                   ) : null}
 
-                  {isVirtual ? (
-                    <div
-                      ref={topSpacerRef}
-                      style={{ height: topSpacerHeight }}
-                    />
-                  ) : null}
-
-                  {items.slice(startGroup, endGroup).map((item) => {
-                    return (
-                      <WorkRowGroup
-                        key={item.id}
-                        columns={columns}
-                        {...item}
-                        childWorks={
-                          childWorksByParentId.get(item.id) ??
-                          DEFAULT_CHILD_WORKS
-                        }
-                        isExpanded={expandedWorkIds.has(item.id)}
-                        isSaving={
-                          isToggling && togglingWorkIds.includes(item.id)
-                        }
-                        lastToggledChildWorks={lastToggledChildWorks}
-                        onExpandPress={handleWorkExpandPress}
-                        onMonitorWorkPress={handleMonitorWorkPress}
-                      />
-                    );
-                  })}
-
-                  {bottomSpacerHeight ? (
-                    <div style={{ height: bottomSpacerHeight }} />
-                  ) : null}
+                  {chunks.map((chunkWorks, index) => (
+                    <WorkChunk
+                      key={index}
+                      chunkRef={getChunkRef(index)}
+                      works={chunkWorks}
+                      series={series}
+                      columns={columns}
+                      childWorksByParentId={childWorksByParentId}
+                      expandedWorkIds={expandedWorkIds}
+                    >
+                      {!isVirtual || visibleChunks.has(index)
+                        ? chunkWorks.map(renderGroup)
+                        : null}
+                    </WorkChunk>
+                  ))}
                 </div>
               </Scroller>
             ) : (

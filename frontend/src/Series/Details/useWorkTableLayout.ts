@@ -23,7 +23,7 @@ const FIXED_COLUMNS = ['monitored', 'number', 'actions'];
 
 function getColumnTrack(name: string, ordering: Order, hasTitle: boolean) {
   if (name === 'title') {
-    return 'minmax(max-content, 1fr)';
+    return '[title] minmax(min-content, 1fr)';
   }
 
   const width =

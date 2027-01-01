@@ -27,8 +27,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.badges {
+  composes: cell;
+
+  padding-block: 10px;
+}
+
 .status {
   composes: cell;
+
+  padding-block: 10px;
 
   > span {
     flex: 1;
@@ -39,4 +47,8 @@
   white-space: pre;
   white-space-collapse: preserve-breaks;
   text-wrap-mode: nowrap;
+}
+
+.sizerTitleLines {
+  white-space: pre-line;
 }

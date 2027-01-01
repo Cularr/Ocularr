@@ -234,8 +234,8 @@ function WorkTableSizer({
         );
 
         return (
-          <VirtualTableRowCell key="title" className={rowStyles.nowrap}>
-            <div className={rowStyles.sizerLines}>
+          <VirtualTableRowCell key="title" className={rowStyles.cell}>
+            <div className={rowStyles.sizerTitleLines}>
               {linked ? (
                 <LinkedSeriesTitle
                   linkedSeries={[{ ...linked[0], title: linkedText }]}

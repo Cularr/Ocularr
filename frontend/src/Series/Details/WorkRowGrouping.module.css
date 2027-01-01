@@ -125,11 +125,11 @@
   mask-image: radial-gradient(circle at 7px 8px, transparent 7.5px, #000 7.5px);
 }
 
-.row:last-child > .closedParentMonitored::before,
-.row:last-child > .closedParentMonitored::after,
-.row:last-child > .lastChildMonitored::after,
-.row:last-child .closedJoint,
-.row:last-child .lastRail::after {
+:last-child > .row:last-child > .closedParentMonitored::before,
+:last-child > .row:last-child > .closedParentMonitored::after,
+:last-child > .row:last-child > .lastChildMonitored::after,
+:last-child > .row:last-child .closedJoint,
+:last-child > .row:last-child .lastRail::after {
   display: none;
 }
 
